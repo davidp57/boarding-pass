@@ -1,0 +1,16 @@
+services:
+  boarding-pass:
+    image: ghcr.io/davidp57/boarding-pass:latest
+    build:
+      context: .
+    container_name: boarding-pass
+    restart: unless-stopped
+    # Pas de port publié : le reverse proxy (Caddy) joint le conteneur par son réseau Docker.
+    expose:
+      - "8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      TZ: "Europe/Paris"

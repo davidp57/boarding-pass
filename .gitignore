@@ -24,3 +24,7 @@ data/
 .vscode/
 .idea/
 .DS_Store
+
+# Caches des outils
+.eslintcache
+*.tsbuildinfo

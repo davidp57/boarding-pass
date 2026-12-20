@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.env
+.backlog
+.claude
+design
+docs
+data
+tests
+**/node_modules
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+frontend/dist
