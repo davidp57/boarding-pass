@@ -73,7 +73,7 @@ function reward(): void {
 
   <header class="hello">
     <div>
-      <h2>Hello, Sam</h2>
+      <h2>Hello, you</h2>
       <p>Prête pour l'embarquement ?</p>
     </div>
     <StreakBadge :days="4" />
@@ -84,7 +84,7 @@ function reward(): void {
     :from="{ code: 'CDG', name: 'Paris' }"
     :to="{ code: 'ICN', name: 'Séoul' }"
     :fields="[
-      { label: 'Passagère', value: 'Sam' },
+      { label: 'Passagère', value: 'you' },
       { label: 'Niveau', value: 2 },
       { label: 'Titre', value: 'Voyageuse' },
     ]"

@@ -16,8 +16,8 @@ function mountHome(profile: Partial<Profile> | null) {
 
 describe('HomeView', () => {
   it('salue l’apprenant par son prénom, avec l’accord du profil', () => {
-    const wrapper = mountHome({ displayName: 'Sam', genre: 'f' })
-    expect(wrapper.get('h1').text()).toBe('Hello, Sam')
+    const wrapper = mountHome({ displayName: 'you', genre: 'f' })
+    expect(wrapper.get('h1').text()).toBe('Hello, you')
     expect(wrapper.text()).toContain("Prête pour l'embarquement ?")
   })
 
@@ -28,7 +28,7 @@ describe('HomeView', () => {
   })
 
   it('mène aux réglages', () => {
-    const wrapper = mountHome({ displayName: 'Sam', genre: 'm' })
+    const wrapper = mountHome({ displayName: 'you', genre: 'm' })
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toEqual({ name: 'settings' })
   })
 })
