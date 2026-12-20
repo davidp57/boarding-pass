@@ -90,7 +90,7 @@ describe('GameChat', () => {
     FakeRecognition.last.final('banana')
     await flushPromises()
     expect(wrapper.find('.mine').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Pas compris.')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
     await wrapper.get('.mic').trigger('click')
     FakeRecognition.last.final('yeah sure')
     await flushPromises()

@@ -9,7 +9,6 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
-import type { ScoredResult } from '@/components/voice/MicButton.vue'
 import { pickChoice } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
 import {
@@ -21,7 +20,6 @@ import {
   startScene,
   type SceneState,
 } from '@/core/scene'
-import type { Scorer } from '@/services/voice/asr'
 import { stopSpeaking } from '@/services/voice/tts'
 import { useGameStore } from '@/stores/game'
 import type { Choice, Dialogue, Line, Theme } from '@/types/generated/theme'
@@ -85,19 +83,12 @@ const sigil = computed(() =>
 
 const wheelKey = computed(() => choices.value.map((c) => c.en).join(' | '))
 
-const scorer = computed<Scorer<ScoredResult> | undefined>(() => {
-  if (choices.value.length === 0) return undefined
-  const offered = choices.value
-  return {
-    key: `${questKey}/${npc.value?.id ?? ''}`,
-    score: (alternatives) => {
-      const { pick } = pickChoice(offered, alternatives)
-      pendingPick = pick.kind === 'none' ? null : pick
-      return { ok: pick.kind !== 'none' }
-    },
-    retryMessage: 'Je ne reconnais aucune réplique. Redis-en une, tranquillement.',
-  }
-})
+/** Juge du micro sur la roue : la réplique la plus proche, ou un doute entre deux (`pickChoice`). */
+function judge(alternatives: string[]): MatchResult {
+  const { pick, scores } = pickChoice(choices.value, alternatives)
+  pendingPick = pick.kind === 'none' ? null : pick
+  return { ok: pick.kind !== 'none', score: Math.max(0, ...scores), missing: [] }
+}
 
 /** Fait parler le personnage jusqu'au prochain tour de l'apprenant, ou jusqu'à une fin. */
 async function play(mine: number): Promise<void> {
@@ -159,7 +150,7 @@ async function commit(index?: number): Promise<void> {
   void play(mine)
 }
 
-function onScored(result: ScoredResult): void {
+function onWheelResult(result: MatchResult): void {
   const pick = pendingPick
   if (!result.ok || !pick) return
   if (pick.kind === 'picked') void commit(pick.index)
@@ -297,10 +288,10 @@ onBeforeUnmount(() => {
         <div v-else-if="!touch" class="say">
           <MicButton
             :expected="wheelKey"
-            :scorer="scorer"
+            :judge="judge"
             idle-help="Touche le micro, puis dis la réplique que tu choisis."
             success-help="Réplique choisie."
-            @scored="onScored"
+            @result="onWheelResult"
             @said="touch = true"
           />
         </div>

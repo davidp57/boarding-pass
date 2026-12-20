@@ -4,11 +4,10 @@
 // s'affiche comme son message. Le jargon (gg, brb, afk) est souligné, avec sa forme longue.
 // Le moteur `core/bonus/chat.ts` dit quoi attendre ; ce composant tient les minuteries.
 // Fin : `chat_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
-import type { ScoredResult } from '@/components/voice/MicButton.vue'
 import {
   confirmChatReply,
   deliverMessage,
@@ -17,9 +16,9 @@ import {
   startChat,
   type ChatState,
 } from '@/core/bonus'
+import type { MatchResult } from '@/core/match'
 import { LEARNER_ROLE } from '@/core/scene'
 import { prefersReducedMotion } from '@/design/motion'
-import type { Scorer } from '@/services/voice/asr'
 import { stopSpeaking } from '@/services/voice/tts'
 import type { ChatMessage, ChatScenario, ExpectedReply, Theme } from '@/types/generated/theme'
 
@@ -64,21 +63,14 @@ function tint(id: string): string {
   return `p${(players.get(id)?.index ?? 0) % 3}`
 }
 
-const scorer = computed<Scorer<ScoredResult> | undefined>(() => {
-  const current = awaiting.value
-  if (!current) return undefined
-  return {
-    key: `${props.chat.id}/${current.message.id}`,
-    score: (alternatives) => {
-      // Une écoute relancée pendant la pause qui suit une réponse acceptée : plus rien à juger
-      if (answered.value) return { ok: true }
-      const { state: next, result } = replyToChat(props.chat, state.value, alternatives, slang)
-      pending = result.ok ? next : null
-      return { ok: result.ok }
-    },
-    retryMessage: 'Pas compris. Réessaie, ou dis la réponse proposée.',
-  }
-})
+/** Juge du micro : la réponse passe par mots-clés (`replyToChat`), pas par la phrase modèle. */
+function judge(alternatives: string[]): MatchResult {
+  // Une écoute relancée pendant la pause qui suit une réponse acceptée : plus rien à juger
+  if (answered.value) return { ok: true, score: 1, missing: [] }
+  const { state: next, result } = replyToChat(props.chat, state.value, alternatives, slang)
+  pending = result.ok ? next : null
+  return { ok: result.ok, score: result.ok ? 1 : 0, missing: [] }
+}
 
 async function scrollDown(): Promise<void> {
   await nextTick()
@@ -132,7 +124,7 @@ async function accept(next: ChatState): Promise<void> {
   void play(mine)
 }
 
-function onScored(result: ScoredResult): void {
+function onResult(result: MatchResult): void {
   if (result.ok && pending) void accept(pending)
 }
 
@@ -235,10 +227,10 @@ onBeforeUnmount(() => {
         <p class="sample-fr">{{ fr(awaiting.reply.sample.fr) }}</p>
         <MicButton
           :expected="awaiting.reply.sample.en"
-          :scorer="scorer"
+          :judge="judge"
           idle-help="Touche le micro et réponds dans le chat."
           success-help="Message envoyé."
-          @scored="onScored"
+          @result="onResult"
           @said="onSaid"
         />
       </div>
