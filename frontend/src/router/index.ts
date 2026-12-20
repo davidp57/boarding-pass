@@ -82,6 +82,25 @@ const router = createRouter({
     },
     {
       path: '/',
+      component: AppLayout,
+      meta: { fullscreen: true },
+      children: [
+        {
+          path: 'challenge/:themeId',
+          name: 'challenge',
+          component: () => import('@/views/ChallengeView.vue'),
+          meta: { title: 'Défi à deux', fullscreen: true },
+        },
+        {
+          path: 'themes/:themeId/sheet',
+          name: 'sheet',
+          component: () => import('@/views/ConversationSheet.vue'),
+          meta: { title: 'Fiche conversation', fullscreen: true },
+        },
+      ],
+    },
+    {
+      path: '/',
       component: AuthLayout,
       meta: { public: true },
       children: [
