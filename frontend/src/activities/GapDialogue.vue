@@ -69,6 +69,7 @@ const learnerLines = lines.filter((line) => line.role === learner)
 const readIndex = ref(0)
 const readLine = computed(() => learnerLines[readIndex.value]!)
 const readDone = ref(false)
+let ended = false
 
 function speaker(line: Line): string {
   return line.role === learner ? 'Toi' : (rolesById.get(line.role)?.name ?? line.role)
@@ -131,11 +132,15 @@ function onRead(result: MatchResult | null): void {
 }
 
 function nextRead(): void {
+  // Le bouton qui s'efface reste cliquable pendant sa transition : ni réplique sautée, ni fin
+  // annoncée deux fois
+  if (!readDone.value || ended) return
   if (readIndex.value < learnerLines.length - 1) {
     readIndex.value += 1
     readDone.value = false
     return
   }
+  ended = true
   finale()
   emit('done', { summary: `Dialogue « ${props.dialogue.title} » complété` })
 }

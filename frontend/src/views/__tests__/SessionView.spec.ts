@@ -107,6 +107,18 @@ describe('SessionView', () => {
     )
   })
 
+  it('une fin annoncée deux fois par la même activité ne saute pas d’étape', async () => {
+    const { wrapper } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    const words = wrapper.findComponent(WordCards)
+    words.vm.$emit('done', { summary: 'Mots' })
+    words.vm.$emit('done', { summary: 'Mots' })
+    await flushPromises()
+    expect(wrapper.get('.flight').attributes('aria-valuetext')).toBe(
+      'Étape 2 sur 4 : Quiz d’écoute',
+    )
+  })
+
   it('quitter en cours de route garde les gains et montre le bilan, sans session_completed', async () => {
     const { wrapper, game } = setup()
     await wrapper.get('.actions button').trigger('click')

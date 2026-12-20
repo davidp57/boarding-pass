@@ -126,6 +126,8 @@ async function complete(): Promise<void> {
 }
 
 function next(): void {
+  // Le bouton qui s'efface reste cliquable pendant sa transition : pas de question sautée
+  if (!answered.value || phase.value !== 'quiz') return
   if (last.value) {
     if (props.reverse) void complete()
     else {

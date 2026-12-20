@@ -9,6 +9,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { GapDialogue, ListeningQuiz, PlayScene, WordCards, type ActivityResult } from '@/activities'
+import { plural } from '@/components/progress/labels'
 import { destination } from '@/components/themes/departures'
 import { BpButton, IconButton } from '@/components/ui'
 import { getTheme, themes } from '@/content/themes'
@@ -125,7 +126,16 @@ function onProgress(current: number, total: number): void {
   fraction.value = total > 0 ? (current - 1) / total : 0
 }
 
-async function onDone(result: ActivityResult): Promise<void> {
+/**
+ * Écouteurs de l'activité de l'étape `n`, liés au rendu : une fin annoncée deux fois par la même
+ * activité (double appui) arrive avec son propre `n` et ne fait pas sauter l'étape suivante.
+ */
+function listeners(n: number) {
+  return { progress: onProgress, done: (result: ActivityResult) => void onDone(result, n) }
+}
+
+async function onDone(result: ActivityResult, n: number): Promise<void> {
+  if (phase.value !== 'flight' || n !== results.length) return
   results.push(result)
   const steps = plan.value?.steps ?? []
   if (index.value < steps.length - 1) {
@@ -149,6 +159,7 @@ const report = ref<SessionReport | null>(null)
 const finished = ref(false)
 const lines = ref<SummaryLine[]>([])
 const saidCount = ref(0)
+const subtitle = ref('')
 
 /**
  * Borne de temps : la milliseconde qui suit maintenant. Un événement enregistré jusqu'ici a un
@@ -192,6 +203,17 @@ function showSummary(): void {
     lines.value.push({ label: `${STEP_LABELS[current.kind]}, en cours`, xp: rest })
   const during: GameEvent[] = game.events.filter((event) => Date.parse(event.ts) >= marks[0]!)
   saidCount.value = wordsSaid(during)
+  const elapsed = Math.max(1, Math.round((end - marks[0]!) / 60_000))
+  const dialogue = steps
+    .slice(0, results.length)
+    .find((s) => s.kind === 'gaps' || s.kind === 'scene')
+  subtitle.value = [
+    plural(elapsed, 'minute'),
+    plural(saidCount.value, 'mot dit', 'mots dits'),
+    dialogue ? (dialogue.kind === 'scene' ? 'une scène jouée' : 'un dialogue complété') : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
   phase.value = 'summary'
 }
 
@@ -276,8 +298,7 @@ async function leave(): Promise<void> {
         :theme="theme"
         :words="wordsOf(step)"
         :review="step.kind === 'review'"
-        @progress="onProgress"
-        @done="onDone"
+        v-on="listeners(index)"
       />
       <ListeningQuiz
         v-else-if="step.kind === 'quiz' || step.kind === 'final'"
@@ -285,24 +306,21 @@ async function leave(): Promise<void> {
         :theme="theme"
         :words="wordsOf(step)"
         :reverse="step.kind === 'final'"
-        @progress="onProgress"
-        @done="onDone"
+        v-on="listeners(index)"
       />
       <GapDialogue
         v-else-if="step.kind === 'gaps' && dialogueOf(step)"
         :key="index"
         :theme="theme"
         :dialogue="dialogueOf(step)!"
-        @progress="onProgress"
-        @done="onDone"
+        v-on="listeners(index)"
       />
       <PlayScene
         v-else-if="step.kind === 'scene' && dialogueOf(step)"
         :key="index"
         :theme="theme"
         :dialogue="dialogueOf(step)!"
-        @progress="onProgress"
-        @done="onDone"
+        v-on="listeners(index)"
       />
     </div>
 
@@ -313,6 +331,7 @@ async function leave(): Promise<void> {
       :lines="lines"
       :words-said="saidCount"
       :place="place"
+      :subtitle="subtitle"
       @leave="leave"
     />
   </div>

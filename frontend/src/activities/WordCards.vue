@@ -40,6 +40,7 @@ const said = ref(false)
 // Échecs au micro sur le mot en cours : en révision, un échec et le mot n'est pas su
 let failures = 0
 let saidCount = 0
+let ended = false
 
 const kicker = computed(() => {
   const label = props.review ? 'Révision' : props.words ? 'Mot' : 'Mot nouveau'
@@ -67,7 +68,11 @@ function onResult(result: MatchResult): void {
 }
 
 async function next(): Promise<void> {
+  // Le bouton qui s'efface reste cliquable pendant sa transition : un double appui ne doit ni
+  // sauter un mot ni terminer deux fois
+  if (!said.value || ended) return
   if (last.value) {
+    ended = true
     finale()
     emit('done', { summary: saidCount > 1 ? `${saidCount} mots dits` : `${saidCount} mot dit` })
     return
