@@ -317,6 +317,8 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   `can't`, `cannot` et `can not` donnent tous `can not`.
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
+- `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».
+  `listenAndMatch` s'appuie dessus avec le comparateur ; une activité qui juge autrement (mots-clés, roue de choix) passe son propre juge.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
@@ -329,6 +331,25 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - **iOS Safari** : `webkitSpeechRecognition` existe depuis iOS 14.5 mais reste instable ; la synthèse fonctionne.
 - **Firefox** : pas de reconnaissance vocale ; synthèse disponible.
 - Synthèse et reconnaissance se déclenchent toujours depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
+
+## Activités
+
+Les activités vivent dans `frontend/src/activities/` : `WordCards`, `ListeningQuiz` (et sa variante `reverse`), `GapDialogue`, `PlayScene`.
+Chacune reçoit son thème (et son dialogue), émet `progress(étape, total)` pour la barre d'étapes, et `done({ summary })` à la fin : une séance pourra les enchaîner.
+Chacune se termine par une production orale, et chaque texte français passe par `accorder` selon le genre du profil.
+
+- Route de lancement autonome : `/play/:themeId/:activity`, avec `activity` parmi `words`, `quiz`, `quiz-reverse`, `gaps`, `scene`, et `?dialogue=<id>` pour `gaps` et `scene` (par défaut, la première scène du thème ; une quête est refusée).
+  L'écran `PlayView` montre à la fin le bilan, l'XP gagnée (écart de `xp.total` entre le début et la fin) et un tampon.
+- **Mots** : un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
+  En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
+- **Quiz d'écoute** : `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
+  Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.
+  Le quiz finit par un mot à dire au micro (le premier raté, sinon le dernier), puis `quiz_completed`.
+  En variante inverse, une réponse est juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable.
+- **Dialogue à trous** : la banque montre chaque texte de trou une fois, avec le nombre d'exemplaires restants ; un trou juste ne se vide plus.
+  `dialogue_completed` part quand tout est juste, puis l'apprenant relit ses répliques au micro.
+- **Joue la scène** : l'app lit l'autre rôle (sans synthèse vocale, elle laisse le temps de lire) et enchaîne seule ; seul le micro demande un geste, sauf sur un embranchement où l'apprenant touche la réplique choisie.
+  `scene_played` part à la fin du parcours.
 
 ## Séance de 10 minutes
 

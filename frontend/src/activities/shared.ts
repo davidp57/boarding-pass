@@ -1,0 +1,53 @@
+// Outils communs aux activités : traductions accordées au genre du profil, enregistrement
+// des événements dans le journal, retour joyeux.
+
+import { computed } from 'vue'
+
+import { celebrate } from '@/components/ui/confetti'
+import { useSounds } from '@/components/ui/sounds'
+import { toast } from '@/components/ui/toasts'
+import type { EventType, PayloadByType } from '@/core/events'
+import { accorder, type Genre } from '@/core/state'
+import { useGameStore } from '@/stores/game'
+import { useProfileStore } from '@/stores/profile'
+
+/** Ce qu'une activité rend à la fin : de quoi composer le petit bilan. */
+export interface ActivityResult {
+  /** Phrase courte du bilan, par exemple « 5 mots dits ». */
+  summary: string
+}
+
+export function useActivity() {
+  const profile = useProfileStore()
+  const game = useGameStore()
+  const sounds = useSounds()
+  const genre = computed<Genre>(() => profile.profile?.genre ?? 'neutre')
+
+  /** Texte français accordé au genre du profil (`{masculin|féminin|neutre}`). */
+  function fr(text: string): string {
+    return accorder(text, genre.value)
+  }
+
+  /** Écrit l'événement dans le journal ; un échec n'arrête pas l'activité. */
+  async function record<T extends EventType>(type: T, payload: PayloadByType[T]): Promise<void> {
+    try {
+      await game.record(type, payload)
+    } catch (error) {
+      console.warn(`Événement ${type} non enregistré`, error)
+      toast("Ta progression n'a pas pu être enregistrée.", { tone: 'bad' })
+    }
+  }
+
+  /** Une réussite : confettis légers (le son vient du micro ou de l'appel `sounds`). */
+  function cheer(): void {
+    celebrate('small')
+  }
+
+  /** Fin d'activité : son de gain et grande gerbe. */
+  function finale(): void {
+    sounds.play('xp')
+    celebrate('big')
+  }
+
+  return { fr, record, cheer, finale, sounds }
+}
