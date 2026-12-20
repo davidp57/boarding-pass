@@ -4,7 +4,7 @@
 // Rien n'est calculé ici : tout vient de `sessionReport` (`core/session`).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { BADGE_LABELS, plural } from '@/components/progress/labels'
+import { BADGE_LABELS } from '@/components/progress/labels'
 import BpButton from '@/components/ui/BpButton.vue'
 import PassportPage from '@/components/ui/PassportPage.vue'
 import PassportStamp from '@/components/ui/PassportStamp.vue'
@@ -25,6 +25,8 @@ const props = defineProps<{
   wordsSaid: number
   /** Ville de la séance, pour le tampon quand aucun tampon neuf n'est tombé. */
   place: string
+  /** Résumé d'une ligne : « 9 minutes, 5 mots dits, une scène jouée ». */
+  subtitle: string
 }>()
 
 const emit = defineEmits<{ leave: [] }>()
@@ -57,11 +59,6 @@ const stamps = computed(() =>
     : [{ title: props.finished ? 'Séance' : 'Escale', lines: [props.place, date] }],
 )
 
-const subtitle = computed(() =>
-  [plural(props.wordsSaid, 'mot dit', 'mots dits'), ...props.lines.slice(-2).map((l) => l.label)]
-    .filter(Boolean)
-    .join(', '),
-)
 const level = computed(() => props.report.level)
 </script>
 
