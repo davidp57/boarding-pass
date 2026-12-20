@@ -2,8 +2,11 @@
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
+from sqlalchemy import DateTime, Dialect, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -12,6 +15,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.types import TypeDecorator
 
 from backend.config import get_settings
 
@@ -20,14 +24,48 @@ class Base(DeclarativeBase):
     """Base déclarative commune à tous les modèles."""
 
 
+def utcnow() -> datetime:
+    """Instant présent, en UTC et avec fuseau."""
+    return datetime.now(UTC)
+
+
+class UTCDateTime(TypeDecorator[datetime]):
+    """Date-heure stockée en UTC sans fuseau (SQLite n'en garde pas), relue avec fuseau UTC."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("date-heure sans fuseau refusée")
+        return value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: Any, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        assert isinstance(value, datetime)
+        return value.replace(tzinfo=UTC)
+
+
+def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+    # PRAGMA propre à chaque connexion : sans lui, SQLite ignore les clés étrangères
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
 def _build_engine(database_url: str | None = None) -> AsyncEngine:
     url = database_url or get_settings().database_url
-    return create_async_engine(
+    engine = create_async_engine(
         url,
         echo=False,
         hide_parameters=True,
         connect_args={"check_same_thread": False},
     )
+    event.listen(engine.sync_engine, "connect", _enable_foreign_keys)
+    return engine
 
 
 _engine = _build_engine()
@@ -54,7 +92,6 @@ async def init_db() -> None:
     ensure_database_dir()
     async with _engine.begin() as conn:
         await conn.exec_driver_sql("PRAGMA journal_mode=WAL")
-        await conn.exec_driver_sql("PRAGMA foreign_keys=ON")
 
 
 @asynccontextmanager
