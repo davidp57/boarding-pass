@@ -12,3 +12,12 @@ Sans reconnaissance vocale, l'activité est masquée (le chrono n'a pas de sens 
 ## Acceptance criteria
 
 - [ ] Le record ne compte qu'une phrase validée par le micro.
+
+## Avancement
+
+Fondations faites (branche des fondations BONUS) :
+- `core/bonus/sprint.ts` : tirage de la série de 5 phrases (`drawSprint`, graine fournie par l'interface), temps crédible entre 300 ms et 60 s (`sprintTime`), record battu (`beatsRecord`).
+- Événements `sprint_said` (une phrase validée au micro, avec `ms`) et `sprint_completed` (série finie).
+- `computeState` : `bonus.sprintRecords` garde le meilleur temps de chaque phrase ; record battu +5 XP, série +15 XP.
+
+Reste : l'écran (chrono, animation du record), masqué sans reconnaissance vocale.

@@ -15,3 +15,14 @@ Les scénarios sont décrits dans le fichier de thème (Diablo 4 en premier).
 ## Acceptance criteria
 
 - [ ] Un scénario de chat se joue de bout en bout avec le micro, puis avec « Je l'ai dit ».
+
+## Avancement
+
+Fondations faites (branche des fondations BONUS) :
+- Schéma : `chats` (coéquipiers à pseudo fictif, messages avec délai, réponses attendues) et `slang` (gg, wp, brb, afk, cya avec forme longue).
+- Contenu : « Le chat du groupe » dans Diablo 4 (9 messages, 7 réponses).
+- `core/bonus/chat.ts` : ordre et délais des messages, attente de la réponse, réponse affichée comme message de l'apprenant ; le jargon est accepté dit en entier ou épelé.
+  Un test joue le scénario de bout en bout au micro (réponses modèles), puis avec « Je l'ai dit ».
+- Événement `chat_completed`, +20 XP par chat et par jour.
+
+Reste : la fenêtre de chat, la lecture à voix haute et les minuteries.
