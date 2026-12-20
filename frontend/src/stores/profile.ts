@@ -25,6 +25,8 @@ export const useProfileStore = defineStore('profile', () => {
   const dirty = ref(false)
 
   let db: UserDb | null = null
+  // Numéro d'ouverture : une fermeture pendant `open` l'invalide
+  let session = 0
 
   async function writeCache(): Promise<void> {
     if (!db || !profile.value) return
@@ -39,9 +41,19 @@ export const useProfileStore = defineStore('profile', () => {
 
   /** Ouvre le profil du compte : le cache d'abord, puis le serveur s'il répond. */
   async function open(userId: number): Promise<void> {
-    await close()
-    db = await openUserDb(userId)
+    // `close` incrémente `session` avant sa première attente : le numéro se lit juste après
+    const closing = close()
+    const mine = session
+    await closing
+    const opened = await openUserDb(userId)
+    if (mine !== session) {
+      // Fermé pendant l'ouverture (401 pendant le démarrage) : on n'ouvre rien
+      opened.close()
+      return
+    }
+    db = opened
     const cached = (await db.get('meta', CACHE_KEY)) as CachedProfile | undefined
+    if (mine !== session) return
     if (cached) {
       profile.value = cached.profile
       dirty.value = cached.dirty
@@ -51,6 +63,7 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   async function close(): Promise<void> {
+    session += 1
     window.removeEventListener('online', handleOnline)
     db?.close()
     db = null
@@ -61,8 +74,10 @@ export const useProfileStore = defineStore('profile', () => {
   /** Relit le profil du serveur ; envoie d'abord une modification en attente. Silencieux hors ligne. */
   async function refresh(): Promise<void> {
     if (dirty.value) return push()
+    const mine = session
     try {
       const fetched = await profileApi.get()
+      if (mine !== session) return
       // Modifié sur l'appareil pendant la lecture : la modification locale part d'abord
       if (dirty.value) return push()
       profile.value = fetched
@@ -86,10 +101,11 @@ export const useProfileStore = defineStore('profile', () => {
   async function push(): Promise<void> {
     const sent = profile.value
     if (!sent) return
+    const mine = session
     try {
       const saved = await profileApi.put(sent)
-      // Une modification faite pendant l'envoi reste à envoyer : on ne l'écrase pas
-      if (profile.value?.updatedAt !== sent.updatedAt) return
+      // Session fermée, ou modification faite pendant l'envoi (elle reste à envoyer)
+      if (mine !== session || profile.value?.updatedAt !== sent.updatedAt) return
       profile.value = saved
       dirty.value = false
       await writeCache()

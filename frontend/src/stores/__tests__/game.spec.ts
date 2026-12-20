@@ -91,6 +91,16 @@ describe('game store', () => {
     expect(server.stored).toHaveLength(2)
   })
 
+  it('une fermeture pendant l’ouverture (401 au démarrage) ne laisse aucun journal ouvert', async () => {
+    const game = useGameStore()
+    const opening = game.open(1, { transport: server.transport() })
+    await game.close()
+    await opening
+
+    await expect(game.record('session_completed', {})).rejects.toThrow('Journal fermé')
+    expect(server.posts).toBe(0)
+  })
+
   it('sans profil ni compte, pas d’état', () => {
     useProfileStore().profile = null
     expect(useGameStore().state).toBeNull()
