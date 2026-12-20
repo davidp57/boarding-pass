@@ -39,6 +39,7 @@ Prérequis : Python 3.13, Node 22.
 # Backend (terminal 1)
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"      # sous Windows : .venv\Scripts\pip
+cp .env.example .env                   # puis DEBUG=true, ADMIN_USERNAME et ADMIN_PASSWORD
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn backend.main:app --reload
 
@@ -49,15 +50,22 @@ npm run dev
 ```
 
 Ouvrir <http://localhost:5173> : Vite relaie `/api` vers le backend sur le port 8000.
-Sans fichier `.env`, tout fonctionne en local avec les valeurs par défaut.
+En local, `DEBUG=true` dispense de `JWT_SECRET_KEY` (clé éphémère : les sessions tombent à chaque redémarrage).
+Le premier compte admin se crée au démarrage depuis `ADMIN_USERNAME` et `ADMIN_PASSWORD`, tant que la base n'a aucun compte.
+L'API est décrite dans [docs/api.md](docs/api.md).
 
 ## Déployer avec Docker
 
 L'image est publiée sur GHCR : `ghcr.io/davidp57/boarding-pass` (`latest` suit la branche `main`).
 
 1. Sur le serveur, créer un dossier avec `docker-compose.yml` et un fichier `.env` copié de [`.env.example`](.env.example).
-2. Renseigner `JWT_SECRET_KEY` (`python -c "import secrets; print(secrets.token_hex(32))"`).
-3. Lancer `docker compose up -d`. Les données (SQLite) vivent dans `./data`.
+2. Renseigner `JWT_SECRET_KEY` (`python -c "import secrets; print(secrets.token_hex(32))"`) : sans elle, le serveur refuse de démarrer.
+3. Renseigner `ADMIN_USERNAME` et `ADMIN_PASSWORD` : le premier admin est créé au premier démarrage.
+   Une fois connecté, les retirer du `.env` ; ils ne servent plus tant qu'un compte existe.
+4. Lancer `docker compose up -d`. Les données (SQLite) vivent dans `./data`.
+
+Les autres comptes se créent sur invitation : l'admin génère un lien à usage unique et le transmet.
+Un mot de passe oublié se règle de la même façon, par un lien de réinitialisation.
 
 Le conteneur n'ouvre aucun port sur l'extérieur : un reverse proxy fournit le HTTPS, indispensable au micro et au service worker.
 Si Caddy tourne aussi dans Docker, mettre les deux conteneurs sur un même réseau et écrire dans le `Caddyfile` :

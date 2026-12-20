@@ -1,6 +1,6 @@
 # TEC-002 — Profils et journal d'événements
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `backend/models/`, `backend/api/profile.py`, `backend/api/events.py`, `alembic/versions/`, `tests/`
 
@@ -17,6 +17,6 @@ Voir le format dans [docs/architecture.md](../../../docs/architecture.md#journal
 
 ## Acceptance criteria
 
-- [ ] Renvoyer deux fois le même lot ne crée aucun doublon.
-- [ ] Deux appareils qui envoient chacun leurs événements récupèrent ceux de l'autre par le curseur.
-- [ ] Un utilisateur ne lit jamais les événements ni le profil d'un autre.
+- [x] Renvoyer deux fois le même lot ne crée aucun doublon.
+- [x] Deux appareils qui envoient chacun leurs événements récupèrent ceux de l'autre par le curseur.
+- [x] Un utilisateur ne lit jamais les événements ni le profil d'un autre.
