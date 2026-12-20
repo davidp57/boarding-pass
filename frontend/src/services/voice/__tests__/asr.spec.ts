@@ -97,6 +97,18 @@ describe('listen', () => {
     })
   })
 
+  it("prévient quand l'apprenant s'est tu, avant le résultat", async () => {
+    const onSpeechEnd = vi.fn()
+    await withRecognition(
+      () => listen({ onSpeechEnd }),
+      (r) => {
+        r.onspeechend?.(new Event('speechend'))
+        expect(onSpeechEnd).toHaveBeenCalledOnce()
+        r.final('hello')
+      },
+    )
+  })
+
   it("rejette avec « unavailable » quand l'API manque", async () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     await expect(listen()).rejects.toMatchObject({ code: 'unavailable' })

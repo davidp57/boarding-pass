@@ -112,6 +112,8 @@ function toCode(error: string): AsrErrorCode {
 export interface ListenOptions {
   /** Reçoit le texte provisoire pendant que l'apprenant parle. */
   onInterim?: (text: string) => void
+  /** L'apprenant s'est tu : l'écoute s'arrête et le navigateur analyse (état « analyse »). */
+  onSpeechEnd?: () => void
   timeoutMs?: number
 }
 
@@ -191,7 +193,10 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       // Le délai maximal a déjà posé sa raison ; l'`aborted` qui suit n'en est que l'écho.
       failure ??= new AsrError(toCode(event.error))
     }
-    recognition.onspeechend = () => recognition.stop()
+    recognition.onspeechend = () => {
+      options.onSpeechEnd?.()
+      recognition.stop()
+    }
     recognition.onend = settle
 
     try {
