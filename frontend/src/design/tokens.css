@@ -10,6 +10,8 @@
   /* Couleurs */
   --tangerine: light-dark(#ff6a3d, #ff7d55);
   --tangerine-deep: light-dark(#c94a22, #b4452a);
+  /* Mandarine pour du texte sur fond clair : la mandarine vive n'y tient pas AA (2,85) */
+  --tangerine-ink: light-dark(#c94a22, #ff7d55);
   --lagoon: light-dark(#0b7375, #3cc7c4);
   --lagoon-bright: light-dark(#12a3a0, #7fe3df);
   --on-lagoon: light-dark(#ffffff, #0c2a2a);

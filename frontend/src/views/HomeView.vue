@@ -1,42 +1,65 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
+// Accueil : coquille. L'en-tête mandarine salue l'apprenant ; la carte d'embarquement, les
+// missions et le lancement de séance viendront avec l'écran d'accueil.
+import { computed } from 'vue'
 
-import { useServerStore } from '@/stores/server'
+import IconButton from '@/components/ui/IconButton.vue'
+import { accorder } from '@/core/state'
+import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
-const { t } = useI18n()
-const server = useServerStore()
-const version = __APP_VERSION__
-
-onMounted(() => server.checkHealth())
+const profile = useProfileStore()
+const auth = useAuthStore()
+const name = computed(() => profile.profile?.displayName || auth.account?.username || '')
+const ready = computed(() =>
+  accorder("{Prêt|Prête|Prêt·e} pour l'embarquement ?", profile.profile?.genre ?? 'neutre'),
+)
 </script>
 
 <template>
-  <main class="home">
-    <h1>✈️ {{ t('home.title') }}</h1>
-    <p>{{ t('home.tagline') }}</p>
-    <p data-testid="status">
-      {{
-        t('home.status', {
-          state: t(
-            server.state === 'ok'
-              ? 'home.statusOk'
-              : server.state === 'ko'
-                ? 'home.statusKo'
-                : 'home.statusPending',
-          ),
-        })
-      }}
-    </p>
-    <small>{{ t('home.version', { version }) }}</small>
-  </main>
+  <header class="hello">
+    <div>
+      <h1>Hello{{ name ? `, ${name}` : '' }}</h1>
+      <p>{{ ready }}</p>
+    </div>
+    <IconButton icon="gear" label="Réglages" :to="{ name: 'settings' }" class="on-bright" />
+  </header>
+  <div class="body">
+    <p class="soon">Ta carte d'embarquement et tes missions du jour arrivent ici.</p>
+  </div>
 </template>
 
 <style scoped>
-.home {
-  max-width: 28rem;
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
-  text-align: center;
+.hello {
+  background: var(--tangerine);
+  color: var(--on-bright);
+  padding: 18px var(--gutter) 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hello h1 {
+  font-size: 40px;
+  overflow-wrap: anywhere;
+}
+
+.hello p {
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.hello .on-bright {
+  background: rgba(26, 18, 48, 0.12);
+  color: var(--on-bright);
+}
+
+.body {
+  padding: var(--gutter);
+}
+
+.soon {
+  color: var(--muted);
 }
 </style>

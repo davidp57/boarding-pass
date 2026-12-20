@@ -5,9 +5,13 @@ import App from './App.vue'
 import router from './router'
 import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
+import { listenForInstallPrompt } from './services/pwa/install'
 import { registerServiceWorker } from './services/pwa/register'
 import { useAuthStore } from './stores/auth'
 import './design'
+
+// Avant tout : le navigateur émet l'invite d'installation tôt, une seule fois
+listenForInstallPrompt()
 
 const pinia = createPinia()
 createApp(App).use(pinia).use(router).use(i18n).mount('#app')
@@ -17,7 +21,6 @@ const auth = useAuthStore(pinia)
 // Session perdue (expirée, révoquée, mot de passe réinitialisé) : retour à la connexion
 setUnauthorizedHandler(() => {
   void auth.handleUnauthorized()
-  // TODO(TEC-004) : l'écran de connexion arrive avec l'interface
   if (router.hasRoute('login') && router.currentRoute.value.name !== 'login') {
     void router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
   }
