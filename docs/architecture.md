@@ -97,7 +97,7 @@ Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle
 
 Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
 Les routes `/api/` ne passent jamais par son cache.
-Une nouvelle version attend que l'app passe en arrière-plan pour s'installer : elle ne coupe jamais une scène en cours.
+Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
 
 ## Schéma d'un thème
 
