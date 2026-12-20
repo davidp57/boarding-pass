@@ -30,10 +30,26 @@ class Settings(BaseSettings):
     # Base de données
     database_url: str = "sqlite+aiosqlite:///data/boarding-pass.db"
 
-    # Session (cookie httpOnly signé avec PyJWT ; utilisé par le ticket des comptes)
+    # Session : JWT signé avec PyJWT, dans un cookie httpOnly. Une clé vide empêche le
+    # démarrage, sauf en mode debug (clé éphémère, sessions perdues au redémarrage).
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     session_days: int = 90
+    # Le cookie est réémis quand il lui reste moins de jours que ce seuil
+    session_renew_below_days: int = 60
+
+    # Premier compte admin, créé au démarrage si la base n'a encore aucun utilisateur
+    admin_username: str = ""
+    admin_password: str = ""
+
+    # Durée de validité des liens à usage unique
+    invitation_days: int = 7
+    reset_link_hours: int = 24
+
+    # Limitation des échecs de connexion, sur une fenêtre glissante
+    login_window_minutes: int = 15
+    login_max_failures_per_user: int = 5
+    login_max_failures_per_ip: int = 20
 
     # Mettre à false pour tester en HTTP simple, sans reverse proxy HTTPS
     cookie_secure: bool = True
