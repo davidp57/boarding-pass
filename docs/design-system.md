@@ -34,7 +34,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance |
 | `PassportPage` | `shake`, `label` | Page lignée qui reçoit les tampons ; `shake` la fait trembler à l'impact |
 | `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
-| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate` ; événement `toggle(id)` | Tableau des départs, une ligne par thème |
+| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème ; avec `link(row)`, la ligne ouvre une page et seul le statut bascule « À bord » |
 | `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
 | `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
 | `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
@@ -87,12 +87,20 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 
 ## Coquille
 
-- Routes : `home` (`/`), `themes`, `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Les écrans Accueil, Thèmes et Progrès sont des coquilles vides, à remplir.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, missions du jour, récompenses à réclamer et la prochaine à venir.
+- Séance (`/session`) : écran d'attente tant que la séance de 10 minutes n'est pas construite ; il mène aux thèmes.
+- Thèmes : tableau des départs filtré par niveau (celui du profil au départ) ; le statut met un thème à bord, la ligne ouvre sa page.
+- Page d'un thème : interrupteur « À bord », puis les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
+  Les quêtes n'y figurent pas : elles relèvent des activités bonus.
+  Ces routes arrivent avec leurs propres lots (activités, Défi et Fiche) ; avant elles, le lien retombe sur l'accueil.
+- Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner, calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.
+- Une récompense débloquée aujourd'hui s'anime une fois par appareil (tampon et confettis) sur l'accueil ou Progrès ; l'appareil retient celles déjà montrées dans `localStorage`.
+  « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
