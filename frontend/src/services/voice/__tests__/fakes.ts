@@ -66,6 +66,7 @@ export class FakeRecognition {
   onerror: Handler<{ error: string }> = null
   onend: Handler<Event> = null
   onspeechend: Handler<Event> = null
+  onaudiostart: Handler<Event> = null
 
   constructor() {
     FakeRecognition.instances.push(this)
@@ -85,6 +86,10 @@ export class FakeRecognition {
     this.onend?.(new Event('end'))
   }
 
+  /** Le micro commence à capter (après l'autorisation, au premier usage). */
+  audioStart() {
+    this.onaudiostart?.(new Event('audiostart'))
+  }
   /** Résultat provisoire (affiché pendant que l'on parle). */
   interim(transcript: string) {
     this.onresult?.({

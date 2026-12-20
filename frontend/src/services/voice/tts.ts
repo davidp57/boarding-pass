@@ -8,6 +8,15 @@ export const SLOW_RATE = 0.7
 /** Attente maximale de l'événement `voiceschanged` quand le navigateur charge ses voix. */
 export const VOICES_TIMEOUT_MS = 1500
 
+/**
+ * Durée au-delà de laquelle une lecture est tenue pour finie. Chrome perd parfois un énoncé
+ * sans émettre ni `end` ni `error` (onglet en arrière-plan sur Android) : sans ce garde-fou,
+ * la promesse ne se résoudrait jamais.
+ */
+export function speechGuardMs(text: string, rate: number): number {
+  return 5000 + (text.length * 150) / rate
+}
+
 export interface SpeakOptions {
   accent: VoiceAccent
   speed?: SpeechSpeed
@@ -107,7 +116,9 @@ export async function speak(text: string, options: SpeakOptions): Promise<void> 
   if (voice) utterance.voice = voice
   utterance.rate = options.speed === 'slow' ? SLOW_RATE : 1
   current = utterance
+  let guard: ReturnType<typeof setTimeout> | undefined
   await new Promise<void>((resolve, reject) => {
+    guard = setTimeout(resolve, speechGuardMs(text, utterance.rate))
     utterance.onend = () => resolve()
     utterance.onerror = (event) => {
       // Une lecture coupée par une autre, ou par stopSpeaking, n'est pas une erreur.
@@ -116,6 +127,7 @@ export async function speak(text: string, options: SpeakOptions): Promise<void> 
     }
     s.speak(utterance)
   }).finally(() => {
+    clearTimeout(guard)
     if (current === utterance) current = null
   })
 }

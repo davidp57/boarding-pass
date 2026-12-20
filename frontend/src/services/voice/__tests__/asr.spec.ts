@@ -9,6 +9,7 @@ import {
   listenAndMatch,
   LISTEN_TIMEOUT_MS,
   MAX_ALTERNATIVES,
+  START_TIMEOUT_MS,
   stopListening,
 } from '../asr'
 import { getVoiceState, needsSelfAssessment, resetVoiceState } from '../state'
@@ -126,6 +127,7 @@ describe('listen', () => {
     vi.useFakeTimers()
     const pending = listen().catch((e) => e)
     const r = FakeRecognition.last
+    r.audioStart()
     await vi.advanceTimersByTimeAsync(LISTEN_TIMEOUT_MS)
     const error = await pending
     expect(r.aborted).toBe(true)
@@ -137,8 +139,57 @@ describe('listen', () => {
     const pending = listen({ timeoutMs: 500 }).catch((e) => e)
     const r = FakeRecognition.last
     r.abort = () => (r.aborted = true)
+    r.audioStart()
     await vi.advanceTimersByTimeAsync(500)
     expect((await pending).code).toBe('timeout')
+  })
+
+  it("ne compte pas le temps de la demande d'autorisation du micro", async () => {
+    vi.useFakeTimers()
+    const pending = listen()
+    const r = FakeRecognition.last
+    await vi.advanceTimersByTimeAsync(LISTEN_TIMEOUT_MS * 2)
+    expect(r.aborted).toBe(false)
+    r.audioStart()
+    await vi.advanceTimersByTimeAsync(LISTEN_TIMEOUT_MS - 1)
+    r.final('hello')
+    await expect(pending).resolves.toEqual(['hello'])
+  })
+
+  it('abandonne si le micro ne capte jamais', async () => {
+    vi.useFakeTimers()
+    const pending = listen().catch((e) => e)
+    await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS)
+    expect((await pending).code).toBe('timeout')
+  })
+
+  it('prend le dernier texte provisoire quand aucun résultat final ne vient', async () => {
+    const alternatives = await withRecognition(
+      () => listen({ onInterim: () => {} }),
+      (r) => {
+        r.interim('I would like')
+        r.interim('I would like a coffee')
+        r.end()
+      },
+    )
+    expect(alternatives).toEqual(['I would like a coffee'])
+  })
+
+  it('prend aussi le texte provisoire quand le délai coupe la phrase', async () => {
+    vi.useFakeTimers()
+    const pending = listen({ onInterim: () => {}, timeoutMs: 500 })
+    const r = FakeRecognition.last
+    r.audioStart()
+    r.interim('hello')
+    await vi.advanceTimersByTimeAsync(500)
+    await expect(pending).resolves.toEqual(['hello'])
+  })
+
+  it("ignore le texte provisoire d'une écoute interrompue", async () => {
+    const pending = listen({ onInterim: () => {} }).catch((e) => e)
+    FakeRecognition.last.interim('hello')
+    stopListening()
+    expect((await pending).code).toBe('aborted')
   })
 
   it("une nouvelle écoute interrompt l'ancienne", async () => {
@@ -245,12 +296,27 @@ describe('listenAndMatch', () => {
     expect(getVoiceState().consecutiveFailures).toBe(0)
   })
 
-  it.each(['network', 'no-speech'])('l’erreur %s compte comme un échec', async (code) => {
+  it('un silence compte comme un échec', async () => {
     await withRecognition(
       () => listenAndMatch(expected),
-      (r) => r.error(code),
+      (r) => r.error('no-speech'),
     ).catch(() => {})
     expect(getVoiceState().consecutiveFailures).toBe(1)
+    expect(needsSelfAssessment()).toBe(false)
+  })
+
+  it('sans réseau, le repli s’affiche tout de suite ; une réussite le retire', async () => {
+    await withRecognition(
+      () => listenAndMatch(expected),
+      (r) => r.error('network'),
+    ).catch(() => {})
+    expect(getVoiceState()).toMatchObject({ networkError: true, lastError: ASR_MESSAGES.network })
+    expect(needsSelfAssessment()).toBe(true)
+    await withRecognition(
+      () => listenAndMatch(expected),
+      (r) => r.final('I would like a coffee please'),
+    )
+    expect(needsSelfAssessment()).toBe(false)
   })
 
   it("sans API, l'état passe au repli", async () => {

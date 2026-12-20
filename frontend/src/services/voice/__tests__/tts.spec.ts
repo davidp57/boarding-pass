@@ -6,6 +6,7 @@ import {
   pickVoice,
   SLOW_RATE,
   speak,
+  speechGuardMs,
   stopSpeaking,
   TtsError,
   VOICES_TIMEOUT_MS,
@@ -25,10 +26,10 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const us = voice('en-US', 'Samantha')
-const gb = voice('en-GB', 'Daniel')
-const au = voice('en-AU', 'Karen')
-const fr = voice('fr-FR', 'Thomas', true)
+const us = voice('en-US', 'US voice')
+const gb = voice('en-GB', 'UK voice')
+const au = voice('en-AU', 'AU voice')
+const fr = voice('fr-FR', 'FR voice', true)
 
 describe('pickVoice', () => {
   it("prend la voix de l'accent demandé", () => {
@@ -42,8 +43,8 @@ describe('pickVoice', () => {
   })
 
   it("préfère la voix par défaut parmi celles de l'accent", () => {
-    const other = voice('en-GB', 'Arthur')
-    const preferred = voice('en-GB', 'Martha', true)
+    const other = voice('en-GB', 'UK voice 2')
+    const preferred = voice('en-GB', 'UK voice 3', true)
     expect(pickVoice([other, preferred], 'en-GB')).toBe(preferred)
   })
 
@@ -151,6 +152,16 @@ describe('speak', () => {
     expect(synth.spoken[0]!.text).toBe('Two')
     synth.finish()
     await second
+  })
+
+  it('se résout quand le navigateur perd l’énoncé sans rien émettre', async () => {
+    vi.useFakeTimers()
+    synth.voices = [us]
+    const done = speak('Hello!', { accent: 'en-US', speed: 'slow' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(synth.spoken).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(speechGuardMs('Hello!', SLOW_RATE))
+    await expect(done).resolves.toBeUndefined()
   })
 
   it('rejette sur une vraie erreur de synthèse', async () => {

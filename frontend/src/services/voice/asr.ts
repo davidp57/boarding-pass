@@ -6,6 +6,7 @@ import { matchUtterance, type MatchResult } from '@/core/match'
 import {
   recordFailure,
   recordMicUnavailable,
+  recordNetworkError,
   recordPermissionDenied,
   recordSuccess,
   setAvailability,
@@ -14,8 +15,10 @@ import { isTtsAvailable } from './tts'
 
 export const ASR_LANG = 'en-US'
 export const MAX_ALTERNATIVES = 5
-/** Durée maximale d'une écoute, silence compris. */
+/** Durée maximale d'une écoute, silence compris, comptée dès que le micro capte. */
 export const LISTEN_TIMEOUT_MS = 10_000
+/** Attente maximale avant que le micro capte : laisse le temps de répondre à la demande d'autorisation. */
+export const START_TIMEOUT_MS = 30_000
 
 export type AsrErrorCode =
   | 'unavailable'
@@ -66,6 +69,7 @@ interface Recognition {
   onerror: ((event: { error: string }) => void) | null
   onend: ((event: Event) => void) | null
   onspeechend: ((event: Event) => void) | null
+  onaudiostart: ((event: Event) => void) | null
   start(): void
   stop(): void
   abort(): void
@@ -121,7 +125,9 @@ export function stopListening(): void {
 
 /**
  * Écoute une phrase et renvoie ses alternatives, la plus probable d'abord.
- * L'écoute s'arrête au premier silence, ou au bout de `timeoutMs`.
+ * L'écoute s'arrête au premier silence, ou `timeoutMs` après que le micro a commencé à capter
+ * (la demande d'autorisation du premier usage ne compte pas, dans la limite de `START_TIMEOUT_MS`).
+ * Sans résultat final (Safari iOS en oublie parfois), le dernier texte provisoire en tient lieu.
  * À appeler depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
  */
 export function listen(options: ListenOptions = {}): Promise<string[]> {
@@ -138,6 +144,7 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
 
   return new Promise<string[]>((resolve, reject) => {
     let alternatives: string[] | null = null
+    let lastInterim = ''
     let failure: AsrError | null = null
     let settled = false
 
@@ -147,15 +154,22 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       clearTimeout(timer)
       if (active === recognition) active = null
       if (alternatives && alternatives.length > 0) resolve(alternatives)
-      else reject(failure ?? new AsrError('no-speech'))
+      else if (lastInterim && (failure === null || failure.code === 'timeout')) {
+        resolve([lastInterim])
+      } else reject(failure ?? new AsrError('no-speech'))
     }
 
-    const timer = setTimeout(() => {
+    const expire = () => {
       failure = new AsrError('timeout')
       recognition.abort()
       // Certains navigateurs n'émettent plus `end` après `abort` : on conclut sans attendre.
       settle()
-    }, options.timeoutMs ?? LISTEN_TIMEOUT_MS)
+    }
+    let timer = setTimeout(expire, START_TIMEOUT_MS)
+    recognition.onaudiostart = () => {
+      clearTimeout(timer)
+      timer = setTimeout(expire, options.timeoutMs ?? LISTEN_TIMEOUT_MS)
+    }
 
     recognition.onresult = (event) => {
       let interim = ''
@@ -168,7 +182,10 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
           interim += result[0]?.transcript ?? ''
         }
       }
-      if (interim && options.onInterim) options.onInterim(interim.trim())
+      if (interim.trim()) {
+        lastInterim = interim.trim()
+        options.onInterim?.(lastInterim)
+      }
     }
     recognition.onerror = (event) => {
       // Le délai maximal a déjà posé sa raison ; l'`aborted` qui suit n'en est que l'écho.
@@ -190,7 +207,8 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
 /**
  * Écoute l'apprenant, compare ce qu'il a dit à `expected` et met à jour l'état :
  * un score suffisant remet les échecs à zéro, un score trop bas ou une erreur en ajoute un,
- * un micro refusé active le repli. Une écoute interrompue ne compte pas.
+ * un micro refusé ou absent, ou une erreur réseau, active le repli tout de suite.
+ * Une écoute interrompue ne compte pas.
  * Rejette avec une `AsrError` quand rien n'a pu être comparé.
  */
 export async function listenAndMatch(
@@ -208,6 +226,9 @@ export async function listenAndMatch(
         break
       case 'audio-capture':
         recordMicUnavailable(asrError.message)
+        break
+      case 'network':
+        recordNetworkError(asrError.message)
         break
       case 'unavailable':
         detectVoiceSupport()

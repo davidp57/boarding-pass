@@ -21,7 +21,7 @@ Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts
 ## Notes
 
 - 2026-12-20 : la partie logique est faite, sans composant.
-  `tts.ts` (voix du réglage, repli sur toute voix anglaise, vitesse lente 0,7, attente de `voiceschanged` bornée à 1,5 s), `asr.ts` (`listen`, `listenAndMatch`, erreurs traduites en français, arrêt au silence, délai maximal de 10 s) et `state.ts` (état sans Vue : disponibilité, micro refusé ou absent, échecs d'affilée, `needsSelfAssessment()`) sont testés avec des doubles des API du navigateur.
+  `tts.ts` (voix du réglage, repli sur toute voix anglaise, vitesse lente 0,7, attente de `voiceschanged` bornée à 1,5 s), `asr.ts` (`listen`, `listenAndMatch`, erreurs traduites en français, arrêt au silence, délai maximal de 10 s compté dès que le micro capte, dernier texte provisoire gardé quand aucun résultat final n'arrive) et `state.ts` (état sans Vue : disponibilité, micro refusé ou absent, réseau absent, échecs d'affilée, `needsSelfAssessment()`) sont testés avec des doubles des API du navigateur.
   La section du README sur les navigateurs est écrite.
 - Reste : `SpeakButton` et `MicButton`, qui attendent la validation de la maquette.
   Ils s'abonnent à l'état par `subscribeVoiceState`, appellent `detectVoiceSupport()` au montage, et le ticket reste ⬜ jusque-là.

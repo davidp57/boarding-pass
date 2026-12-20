@@ -13,7 +13,9 @@ export interface VoiceState {
   permissionDenied: boolean
   /** Aucun micro utilisable (absent ou occupé). */
   micUnavailable: boolean
-  /** Échecs d'affilée sur la phrase en cours (score trop bas, silence, réseau, délai). */
+  /** La reconnaissance n'a pas joint son service (Chrome l'exige : hors ligne, pas d'écoute). */
+  networkError: boolean
+  /** Échecs d'affilée sur la phrase en cours (score trop bas, silence, délai). */
   consecutiveFailures: number
   /** Dernier message d'erreur, en français, à afficher sous le bouton micro. */
   lastError: string | null
@@ -32,6 +34,7 @@ function initialState(): VoiceState {
     ttsAvailable: false,
     permissionDenied: false,
     micUnavailable: false,
+    networkError: false,
     consecutiveFailures: 0,
     lastError: null,
   }
@@ -52,12 +55,13 @@ export function subscribeVoiceState(listener: Listener): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, ou deux échecs. */
+/** Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent, ou deux échecs. */
 export function needsSelfAssessment(s: Readonly<VoiceState> = state): boolean {
   return (
     !s.asrAvailable ||
     s.permissionDenied ||
     s.micUnavailable ||
+    s.networkError ||
     s.consecutiveFailures >= MAX_FAILURES
   )
 }
@@ -78,8 +82,8 @@ function focus(expected: string): void {
 
 export function recordSuccess(expected: string): void {
   failuresFor = expected
-  // Un micro occupé tout à l'heure peut s'être libéré.
-  set({ consecutiveFailures: 0, micUnavailable: false, lastError: null })
+  // Un micro occupé ou un réseau coupé tout à l'heure peut être revenu.
+  set({ consecutiveFailures: 0, micUnavailable: false, networkError: false, lastError: null })
 }
 
 export function recordFailure(expected: string, message: string): void {
@@ -93,6 +97,10 @@ export function recordPermissionDenied(message: string): void {
 
 export function recordMicUnavailable(message: string): void {
   set({ micUnavailable: true, lastError: message })
+}
+
+export function recordNetworkError(message: string): void {
+  set({ networkError: true, lastError: message })
 }
 
 /** Remet le compteur à zéro, par exemple quand l'activité change. */
