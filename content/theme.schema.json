@@ -1,5 +1,73 @@
 {
   "$defs": {
+    "Chain": {
+      "additionalProperties": false,
+      "description": "Chaîne question-réponse (BIZ-014) : les questions se suivent dans l'ordre.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/ChainStep"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "steps"
+      ],
+      "title": "Chain",
+      "type": "object"
+    },
+    "ChainStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "speaker": {
+          "description": "Personnage qui pose la question, nom affiché.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "en": {
+          "description": "Question lue à voix haute.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reply": {
+          "$ref": "#/$defs/ExpectedReply"
+        }
+      },
+      "required": [
+        "id",
+        "speaker",
+        "en",
+        "fr",
+        "reply"
+      ],
+      "title": "ChainStep",
+      "type": "object"
+    },
     "ChallengeQuestion": {
       "additionalProperties": false,
       "properties": {
@@ -24,6 +92,108 @@
         "fr"
       ],
       "title": "ChallengeQuestion",
+      "type": "object"
+    },
+    "ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "player": {
+          "description": "Coéquipier qui envoie le message.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "delayMs": {
+          "description": "Attente avant ce message, après le message ou la réponse précédente.",
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reply": {
+          "$ref": "#/$defs/ExpectedReply"
+        }
+      },
+      "required": [
+        "id",
+        "player",
+        "en",
+        "fr",
+        "delayMs"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "ChatPlayer": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "Pseudo fictif du coéquipier.",
+          "maxLength": 20,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ChatPlayer",
+      "type": "object"
+    },
+    "ChatScenario": {
+      "additionalProperties": false,
+      "description": "Scénario de chat de jeu (BIZ-015) : les messages arrivent dans l'ordre du tableau.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "players": {
+          "items": {
+            "$ref": "#/$defs/ChatPlayer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/ChatMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "players",
+        "messages"
+      ],
+      "title": "ChatScenario",
       "type": "object"
     },
     "Choice": {
@@ -52,11 +222,46 @@
       "title": "Choice",
       "type": "object"
     },
+    "CouchMission": {
+      "additionalProperties": false,
+      "description": "Mission canapé (BIZ-013) : la carte tire ses phrases dans `phrases`.",
+      "properties": {
+        "activity": {
+          "description": "Activité à deux pendant laquelle placer les phrases.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "phrases": {
+          "description": "Identifiants de mots du thème.",
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 5,
+          "type": "array"
+        }
+      },
+      "required": [
+        "activity",
+        "phrases"
+      ],
+      "title": "CouchMission",
+      "type": "object"
+    },
     "Dialogue": {
       "additionalProperties": false,
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "kind": {
+          "default": "scene",
+          "description": "`scene` : dialogue à trous ou scène jouée ; `quest` : dialogue de RPG, roue de trois répliques et fins nommées.",
+          "enum": [
+            "scene",
+            "quest"
+          ],
           "type": "string"
         },
         "title": {
@@ -111,6 +316,34 @@
       "title": "Example",
       "type": "object"
     },
+    "ExpectedReply": {
+      "additionalProperties": false,
+      "description": "Réponse libre de l'apprenant, acceptée par mots-clés plutôt que mot pour mot.",
+      "properties": {
+        "keywords": {
+          "description": "Groupes de mots-clés : la réponse est acceptée si elle contient une variante de chaque groupe.",
+          "items": {
+            "items": {
+              "pattern": "^[a-z]+( [a-z]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "sample": {
+          "$ref": "#/$defs/Sample"
+        }
+      },
+      "required": [
+        "keywords",
+        "sample"
+      ],
+      "title": "ExpectedReply",
+      "type": "object"
+    },
     "Line": {
       "additionalProperties": false,
       "properties": {
@@ -148,6 +381,11 @@
           "default": false,
           "description": "Le dialogue se termine après cette ligne.",
           "type": "boolean"
+        },
+        "ending": {
+          "description": "Quête : nom de la fin atteinte, sur chaque ligne qui termine la quête.",
+          "minLength": 1,
+          "type": "string"
         }
       },
       "required": [
@@ -220,6 +458,62 @@
         "id"
       ],
       "title": "Role",
+      "type": "object"
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "description": "Réponse modèle : aide affichée, et phrase à dire avec « Je l'ai dit ».",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Sample",
+      "type": "object"
+    },
+    "Slang": {
+      "additionalProperties": false,
+      "description": "Jargon de jeu, avec sa forme longue : `gg` pour `good game`.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "short": {
+          "pattern": "^[a-z]+$",
+          "type": "string"
+        },
+        "long": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pron": {
+          "description": "Prononciation approchée de la forme courte.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "short",
+        "long",
+        "fr",
+        "pron"
+      ],
+      "title": "Slang",
       "type": "object"
     },
     "Word": {
@@ -325,6 +619,27 @@
         "$ref": "#/$defs/Mission"
       },
       "type": "array"
+    },
+    "chains": {
+      "items": {
+        "$ref": "#/$defs/Chain"
+      },
+      "type": "array"
+    },
+    "chats": {
+      "items": {
+        "$ref": "#/$defs/ChatScenario"
+      },
+      "type": "array"
+    },
+    "slang": {
+      "items": {
+        "$ref": "#/$defs/Slang"
+      },
+      "type": "array"
+    },
+    "couchMission": {
+      "$ref": "#/$defs/CouchMission"
     }
   },
   "required": [
