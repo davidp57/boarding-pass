@@ -13,10 +13,11 @@ import { plural } from '@/components/progress/labels'
 import { destination } from '@/components/themes/departures'
 import { BpButton, IconButton } from '@/components/ui'
 import { getTheme, themes } from '@/content/themes'
-import type { GameEvent } from '@/core/events'
 import {
   buildSession,
+  eventsSince,
   sessionReport,
+  stepXp,
   wordsSaid,
   type SessionPlan,
   type SessionReport,
@@ -69,6 +70,10 @@ const fraction = ref(0)
 /** Début de chaque étape commencée, puis la fin de la séance (voir `instant`). */
 const marks: number[] = []
 const results: ActivityResult[] = []
+// Jour du départ : le bilan compare les missions de ce jour-là, même passé minuit
+let startDay: string | null = null
+// Dernière étape finie, `session_completed` en cours d'écriture : la croix n'a plus à agir
+let landing = false
 
 const step = computed(() => plan.value?.steps[index.value])
 const theme = computed(() => (step.value ? getTheme(step.value.themeId) : undefined))
@@ -119,6 +124,8 @@ function start(): void {
   fraction.value = 0
   marks.splice(0, marks.length, instant())
   results.length = 0
+  startDay = game.today
+  landing = false
   phase.value = 'flight'
 }
 
@@ -145,6 +152,7 @@ async function onDone(result: ActivityResult, n: number): Promise<void> {
     return
   }
   marks.push(instant())
+  landing = true
   try {
     await game.record('session_completed', {})
   } catch (error) {
@@ -172,9 +180,10 @@ function instant(): number {
 /** État du jeu tel qu'il était à un instant : les événements antérieurs seulement. */
 function stateAt(instant: number): GameState | null {
   const profile = playerProfile.value
-  if (!profile || game.today === null) return null
+  const day = startDay ?? game.today
+  if (!profile || day === null) return null
   const before = game.events.filter((event) => Date.parse(event.ts) < instant)
-  return computeState(before, profile, themes, game.today)
+  return computeState(before, profile, themes, day)
 }
 
 function showSummary(): void {
@@ -188,21 +197,13 @@ function showSummary(): void {
   const steps = plan.value?.steps ?? []
   finished.value = results.length === steps.length
   report.value = sessionReport(before, after)
-  // XP de chaque étape faite : l'écart entre son début et le début de la suivante
-  const bounds = [...marks.slice(0, results.length), end]
-  const totals = bounds.map((instant) => stateAt(instant)?.xp.total ?? 0)
-  lines.value = results.map((result, n) => ({
-    label: result.summary,
-    xp: Math.max(0, totals[n + 1]! - totals[n]!),
-  }))
+  const xp = stepXp((at) => stateAt(at)?.xp.total ?? 0, marks, results.length, end)
+  lines.value = results.map((result, n) => ({ label: result.summary, xp: xp.steps[n]! }))
   // Séance interrompue au milieu d'une étape : ce qu'elle a déjà rapporté compte aussi
-  const counted = lines.value.reduce((sum, line) => sum + line.xp, 0)
-  const rest = report.value.xpGained - counted
   const current = steps[results.length]
-  if (!finished.value && current && rest > 0)
-    lines.value.push({ label: `${STEP_LABELS[current.kind]}, en cours`, xp: rest })
-  const during: GameEvent[] = game.events.filter((event) => Date.parse(event.ts) >= marks[0]!)
-  saidCount.value = wordsSaid(during)
+  if (!finished.value && current && xp.current > 0)
+    lines.value.push({ label: `${STEP_LABELS[current.kind]}, en cours`, xp: xp.current })
+  saidCount.value = wordsSaid(eventsSince(game.events, marks[0]!))
   const elapsed = Math.max(1, Math.round((end - marks[0]!) / 60_000))
   const dialogue = steps
     .slice(0, results.length)
@@ -219,8 +220,9 @@ function showSummary(): void {
 
 /** Quitter : en vol, le bilan de ce qui est déjà fait ; avant toute action, l'accueil. */
 function quit(): void {
+  if (landing) return
   if (phase.value === 'flight') {
-    const acted = game.events.some((event) => Date.parse(event.ts) >= marks[0]!)
+    const acted = eventsSince(game.events, marks[0]!).length > 0
     if (results.length > 0 || acted) {
       showSummary()
       return

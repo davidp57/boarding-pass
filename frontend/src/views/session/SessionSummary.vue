@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Bilan de séance (maquette, écran 4) : l'XP gagnée qui défile, le niveau, les tampons obtenus,
 // la série, les mots dits, les missions avancées, puis le détail des étapes.
-// Rien n'est calculé ici : tout vient de `sessionReport` (`core/session`).
+// Aucune règle de jeu ici : les chiffres viennent de `sessionReport` (`core/session`) ; l'écran
+// ne choisit que la présentation (tampon de repli, animation du compteur).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { BADGE_LABELS } from '@/components/progress/labels'

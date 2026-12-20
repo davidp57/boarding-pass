@@ -137,6 +137,24 @@ describe('SessionView', () => {
     expect(game.events.filter((e) => e.type === 'word_said')).toHaveLength(1)
   })
 
+  it('quitter pendant la deuxième étape répartit l’XP entre l’étape faite et celle en cours', async () => {
+    const { wrapper, game } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await finishStep(wrapper, '1 mot dit')
+    await game.record('quiz_answered', {
+      themeId: TRAVEL,
+      quizId: 'listening',
+      questionId: 'hello',
+      ok: true,
+    })
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+
+    const steps = wrapper.get('[aria-labelledby="steps-title"]').findAll('li')
+    expect(steps.map((li) => li.text())).toEqual(['1 mot dit+3', 'Quiz d’écoute, en cours+5'])
+  })
+
   it('quitter après une révision sans XP montre quand même le bilan', async () => {
     // Mot déjà dit aujourd'hui : la révision ne rapporte rien de plus
     const { wrapper, game } = setup([said(TODAY, 'hello')])

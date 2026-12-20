@@ -359,10 +359,10 @@ Chacune se termine par une production orale, et chaque texte français passe par
 Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), dans cet ordre :
 
 1. Révisions dues (8 mots au plus), une étape par thème, les plus en retard d'abord.
-2. 3 à 5 mots nouveaux d'un thème actif, dans l'ordre du thème.
-3. Un quiz d'écoute sur ces mots (4 questions au moins, complétées par les mots vus il y a le plus longtemps).
+2. 3 à 5 mots nouveaux d'un thème actif, dans l'ordre du thème (moins s'il ne lui en reste pas 3).
+3. Un quiz d'écoute sur ces mots : 4 questions au moins, complétées par les mots vus il y a le plus longtemps, puis par d'autres mots neufs du thème.
 4. Un dialogue à trous ou une scène jouée : une scène du thème (jamais une quête), le mode tiré au sort ; une scène sans trou se joue.
-5. Une production orale finale : le quiz inverse sur 3 des mots nouveaux (l'apprenant voit le français et dit l'anglais).
+5. Une production orale finale : le quiz inverse sur 3 des mots nouveaux, ou des mots du quiz quand il n'y en a pas (l'apprenant voit le français et dit l'anglais).
 
 - Le thème est tiré parmi les thèmes actifs qui ont encore des mots jamais dits.
   Quand tous sont épuisés, la séance saute l'étape 2 et fait travailler les mots les plus anciens.
@@ -374,6 +374,7 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
   Le programme est figé au départ : les révisions faites en route ne le recomposent pas.
 - Chaque activité enregistre ses événements : quitter en route ne perd rien.
   La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil avant toute action.
-- Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées, XP de chaque étape.
+- Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après, calculés tous deux sur le jour du départ : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées.
+  `stepXp` donne l'XP de chaque étape, et celle de l'étape en cours quand la séance s'arrête avant la fin.
   `session_completed` part quand toutes les étapes sont faites.
 - Quitter le bilan installe une nouvelle version de l'app si elle attend : c'est le moment calme prévu par le service worker.

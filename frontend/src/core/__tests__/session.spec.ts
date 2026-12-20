@@ -4,8 +4,10 @@ import { themes } from '@/content/themes'
 
 import {
   buildSession,
+  eventsSince,
   SESSION_SECONDS,
   sessionReport,
+  stepXp,
   type SessionPlan,
   type SessionTheme,
 } from '../session'
@@ -98,6 +100,16 @@ describe('buildSession', () => {
     expect(plan.steps.filter((s) => s.kind === 'review').flatMap((s) => s.wordIds)).toHaveLength(8)
   })
 
+  it('garde 4 questions au quiz quand les mots nouveaux sont réduits à 3', () => {
+    // Thème neuf (aucun mot vu) et 8 révisions d'un autre thème : 3 mots nouveaux seulement
+    const due = Array.from({ length: 8 }, (_, i) => progress('sport', `sport-w${i % 6}-${i}`))
+    const plan = buildSession(state([], due), catalog, profile, TODAY)
+    expect(step(plan, 'words').wordIds).toHaveLength(3)
+    expect(step(plan, 'quiz').wordIds).toHaveLength(4)
+    expect(step(plan, 'quiz').wordIds.slice(0, 3)).toEqual(step(plan, 'words').wordIds)
+    expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
+  })
+
   it('reste vide sans thème actif, ou quand les thèmes actifs ont quitté le catalogue', () => {
     expect(buildSession(state(), catalog, { ...profile, activeThemes: [] }, TODAY)).toEqual({
       themeId: null,
@@ -171,6 +183,33 @@ describe('buildSession', () => {
       expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
       expect(kinds(plan)).toEqual(['review', 'words', 'quiz', expect.any(String), 'final'])
     }
+  })
+})
+
+describe('stepXp', () => {
+  // XP totale à chaque instant : 10 XP gagnés à t=15, 5 à t=25, 3 à t=35
+  const xpAt = (t: number) => (t > 15 ? 10 : 0) + (t > 25 ? 5 : 0) + (t > 35 ? 3 : 0)
+
+  it('donne l’XP de chaque étape finie, entre son début et celui de la suivante', () => {
+    // Trois étapes finies : débuts à 10, 20, 30, fin à 40
+    expect(stepXp(xpAt, [10, 20, 30, 40], 3, 40)).toEqual({ steps: [10, 5, 3], current: 0 })
+  })
+
+  it('séance interrompue au milieu d’une étape : l’XP en cours n’est pas comptée à la précédente', () => {
+    // Étape 0 finie (10 → 20), étape 1 commencée à 20, sortie à 40
+    expect(stepXp(xpAt, [10, 20], 1, 40)).toEqual({ steps: [10], current: 8 })
+  })
+
+  it('sortie pendant la première étape', () => {
+    expect(stepXp(xpAt, [10], 0, 20)).toEqual({ steps: [], current: 10 })
+  })
+})
+
+describe('eventsSince', () => {
+  it('garde les événements à partir de l’instant donné', () => {
+    const at = (ts: string) => ({ id: ts, ts, type: 'session_completed', payload: {} }) as const
+    const events = [at('2026-12-20T10:00:00.000Z'), at('2026-12-20T10:00:01.000Z')]
+    expect(eventsSince(events, Date.parse('2026-12-20T10:00:01.000Z'))).toEqual([events[1]])
   })
 })
 

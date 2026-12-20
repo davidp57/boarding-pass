@@ -129,7 +129,15 @@ export function buildSession(
         seconds: newWords.length * DURATION.newWord,
       })
 
-    const pool = [...new Set([...newWords, ...practice.filter((id) => !reviewed(id)), ...practice])]
+    // Mots nouveaux d'abord, puis les plus anciens vus, puis d'autres mots neufs du thème
+    const pool = [
+      ...new Set([
+        ...newWords,
+        ...practice.filter((id) => !reviewed(id)),
+        ...practice,
+        ...unseen(theme).map((w) => w.id),
+      ]),
+    ]
     const quizWords = pool.slice(0, Math.max(MIN_QUIZ, Math.min(MAX_QUIZ, newWords.length)))
     if (quizWords.length > 0)
       steps.push({
@@ -259,4 +267,26 @@ export function wordsSaid(events: readonly GameEvent[]): number {
     if (payload.ok) keys.add(`${payload.themeId}/${payload.wordId}`)
   }
   return keys.size
+}
+
+/** Événements enregistrés depuis `start` (ms), bornes comprises. */
+export function eventsSince(events: readonly GameEvent[], start: number): GameEvent[] {
+  return events.filter((event) => Date.parse(event.ts) >= start)
+}
+
+/**
+ * XP de chaque étape de la séance. `marks[i]` est le début de l'étape `i` ; une étape finie
+ * pousse le début de la suivante (ou la fin de la séance), d'où `marks.length === done + 1`.
+ * `current` est l'XP déjà gagnée dans l'étape en cours, quand la séance s'arrête avant sa fin.
+ * `xpAt(instant)` donne l'XP totale des événements antérieurs à l'instant.
+ */
+export function stepXp(
+  xpAt: (instant: number) => number,
+  marks: readonly number[],
+  done: number,
+  end: number,
+): { steps: number[]; current: number } {
+  const at = (n: number) => xpAt(marks[n] ?? end)
+  const steps = Array.from({ length: done }, (_, n) => Math.max(0, at(n + 1) - at(n)))
+  return { steps, current: Math.max(0, xpAt(end) - at(done)) }
 }
