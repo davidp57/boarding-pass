@@ -100,13 +100,13 @@ function stepLine(s: SessionStep): string {
   const genre = profileStore.profile?.genre ?? 'neutre'
   switch (s.kind) {
     case 'review':
-      return `Revoir ${n} mot${n > 1 ? 's' : ''}`
+      return `Revoir ${plural(n, 'mot')}`
     case 'words':
-      return `${n} mots nouveaux`
+      return plural(n, 'mot nouveau', 'mots nouveaux')
     case 'quiz':
-      return `${n} mots à reconnaître`
+      return `${plural(n, 'mot')} à reconnaître`
     case 'final':
-      return `${n} mots à dire de mémoire`
+      return `${plural(n, 'mot')} à dire de mémoire`
     default:
       return accorder(dialogueOf(s)?.title ?? '', genre)
   }
