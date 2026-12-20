@@ -136,10 +136,11 @@ function reset(forgetFailures = false): void {
   if (forgetFailures) resetFailures()
 }
 
-// Nouvelle phrase : on repart de l'état de départ (le service remet ses échecs à zéro)
+// Nouvelle phrase : on repart de l'état de départ et de zéro échec, sinon « Je l'ai dit »
+// resterait affiché d'emblée après deux échecs sur la phrase précédente
 watch(
   () => props.expected,
-  () => reset(),
+  () => reset(true),
 )
 
 onBeforeUnmount(() => {

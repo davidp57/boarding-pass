@@ -80,6 +80,18 @@ describe('MicButton avec la reconnaissance vocale', () => {
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('idle')
   })
 
+  it("une nouvelle phrase repart de zéro échec : pas de « Je l'ai dit » d'emblée", async () => {
+    const wrapper = mountMic()
+    for (const said of ['hello', 'goodbye']) {
+      await wrapper.get('.mic').trigger('click')
+      FakeRecognition.last.final(said)
+      await flushPromises()
+    }
+    expect(wrapper.find('.said').exists()).toBe(true)
+    await wrapper.setProps({ expected: 'Two nights' })
+    expect(wrapper.find('.said').exists()).toBe(false)
+  })
+
   it('une nouvelle phrase remet le bouton au départ', async () => {
     const wrapper = mountMic()
     await wrapper.get('.mic').trigger('click')

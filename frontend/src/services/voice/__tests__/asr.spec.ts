@@ -220,6 +220,21 @@ describe('listen', () => {
     expect((await pending).code).toBe('aborted')
   })
 
+  it("stopListening conclut même quand le navigateur n'émet pas de fin", async () => {
+    vi.useFakeTimers()
+    const pending = listen({ onInterim: () => {} })
+    const recognition = FakeRecognition.last
+    recognition.abort = () => {
+      recognition.aborted = true
+    }
+    recognition.audioStart()
+    recognition.interim('I have')
+    stopListening()
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
+    // Le délai maximal ne relance rien après coup
+    vi.advanceTimersByTime(LISTEN_TIMEOUT_MS * 2)
+  })
+
   it('rejette si le navigateur refuse de démarrer', async () => {
     vi.stubGlobal(
       'webkitSpeechRecognition',
