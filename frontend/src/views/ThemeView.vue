@@ -24,7 +24,9 @@ const LEVEL_LABELS = { beginner: 'Débutant', intermediate: 'Intermédiaire', ad
 const aboard = computed({
   get: () => profileStore.profile?.activeThemes.includes(themeId.value) ?? false,
   set: (on: boolean) => {
-    const current = profileStore.profile?.activeThemes ?? []
+    // Profil pas encore chargé : rien à enregistrer
+    if (!profileStore.profile) return
+    const current = profileStore.profile.activeThemes
     const next = on ? [...current, themeId.value] : current.filter((id) => id !== themeId.value)
     void profileStore.save({ activeThemes: next })
   },

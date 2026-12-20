@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Thèmes : le tableau des départs du catalogue, filtré par niveau d'anglais (celui du profil au
 // départ). Le statut d'une ligne met le thème à bord ou l'en retire ; la ligne ouvre sa page.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { themeDepartures } from '@/components/themes/departures'
 import { plural } from '@/components/progress/labels'
@@ -25,6 +25,19 @@ const LEVELS: { value: Level; label: string }[] = [
   { value: 'advanced', label: 'Avancé' },
 ]
 const level = ref<Level>(profileStore.profile?.level ?? 'beginner')
+// Le profil peut arriver après le montage (rechargement) : il donne le niveau de départ, tant
+// que l'apprenant n'a pas choisi lui-même
+let picked = false
+watch(
+  () => profileStore.profile?.level,
+  (profileLevel) => {
+    if (profileLevel && !picked) level.value = profileLevel
+  },
+)
+function pick(value: Level): void {
+  picked = true
+  level.value = value
+}
 
 const shown = computed(() => themes.filter((theme) => theme.level === level.value))
 const rows = computed(() => themeDepartures(shown.value, active.value))
@@ -35,6 +48,7 @@ function link(row: DepartureRow) {
 }
 
 function toggle(id: string): void {
+  if (!profileStore.profile) return
   const next = active.value.includes(id)
     ? active.value.filter((themeId) => themeId !== id)
     : [...active.value, id]
@@ -53,7 +67,12 @@ function toggle(id: string): void {
       Choisis les thèmes de tes séances : touche « Disponible » pour mettre un thème à bord. Touche
       une destination pour voir ses activités.
     </p>
-    <SegmentedControl v-model="level" label="Niveau des thèmes" :options="LEVELS" />
+    <SegmentedControl
+      :model-value="level"
+      @update:model-value="pick"
+      label="Niveau des thèmes"
+      :options="LEVELS"
+    />
     <DepartureBoard v-if="rows.length" :rows="rows" :link="link" @toggle="toggle" />
     <p v-else class="empty">
       Aucun thème à ce niveau pour l’instant. Les thèmes débutants t’attendent.
