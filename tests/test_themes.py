@@ -1,0 +1,267 @@
+"""Schéma des thèmes : les vrais thèmes passent, chaque règle a son cas d'échec."""
+
+from __future__ import annotations
+
+import copy
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from backend.content.schema import Theme
+from backend.content.validate import main, validate_file, validate_paths
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES_DIR = ROOT / "content" / "themes"
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "themes"
+SCHEMA_FILE = ROOT / "content" / "theme.schema.json"
+
+Data = dict[str, Any]
+
+
+def _load(name: str) -> Data:
+    data: Data = json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+    return data
+
+
+def _write(tmp_path: Path, data: Data, name: str | None = None) -> Path:
+    file = tmp_path / f"{name or data['id']}.json"
+    file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return file
+
+
+@pytest.mark.parametrize("file", sorted(THEMES_DIR.glob("*.json")), ids=lambda f: f.stem)
+def test_real_themes_are_valid(file: Path) -> None:
+    assert validate_file(file) == []
+
+
+def test_four_real_themes() -> None:
+    assert len(list(THEMES_DIR.glob("*.json"))) >= 4
+
+
+@pytest.mark.parametrize("name", ["minimal", "branching"])
+def test_valid_fixtures(tmp_path: Path, name: str) -> None:
+    assert validate_file(_write(tmp_path, _load(name))) == []
+
+
+def _dialogue(d: Data) -> Data:
+    dialogue: Data = d["dialogues"][0]
+    return dialogue
+
+
+def _set(path: list[str | int], value: Any) -> Callable[[Data], None]:
+    def mutate(d: Data) -> None:
+        target: Any = d
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+
+    return mutate
+
+
+def _append_word_copy(d: Data) -> None:
+    d["words"].append(copy.deepcopy(d["words"][0]))
+
+
+def _two_learners(d: Data) -> None:
+    _dialogue(d)["roles"][0] = {"id": "friend", "learner": True}
+
+
+def _loop(d: Data) -> None:
+    # Les deux lignes se renvoient l'une à l'autre : aucune fin possible.
+    lines = _dialogue(d)["lines"]
+    lines[0]["next"] = "l2"
+    lines[1]["next"] = "l1"
+
+
+def _unreachable(d: Data) -> None:
+    lines = _dialogue(d)["lines"]
+    lines[0]["end"] = True
+
+
+def _choices_and_next(d: Data) -> None:
+    line = _dialogue(d)["lines"][0]
+    line["next"] = "l2"
+    line["choices"] = [
+        {"en": "Yes.", "fr": "Oui.", "next": "l2"},
+        {"en": "No.", "fr": "Non.", "next": "l2"},
+    ]
+
+
+# (cas, mutation du thème minimal, chemin attendu, extrait du message)
+CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
+    ("clé inconnue", _set(["colour"], "red"), "colour", "Extra inputs"),
+    ("version inconnue", _set(["schemaVersion"], 2), "schemaVersion", "Input should be 1"),
+    ("identifiant mal formé", _set(["words", 0, "id"], "Hello World"), "words[0].id", "pattern"),
+    ("id de mot en double", _append_word_copy, "words[2].id", "en double"),
+    (
+        "id de ligne en double",
+        _set(["dialogues", 0, "lines", 1, "id"], "l1"),
+        "dialogues[0].lines[1].id",
+        "en double",
+    ),
+    (
+        "trou vide",
+        _set(["dialogues", 0, "lines", 0, "en"], "Say [ ]!"),
+        "dialogues[0].lines[0].en",
+        "trou vide",
+    ),
+    (
+        "trou avec espace au bord",
+        _set(["dialogues", 0, "lines", 0, "en"], "Say [ hello]!"),
+        "dialogues[0].lines[0].en",
+        "espace au bord",
+    ),
+    (
+        "trou non fermé",
+        _set(["dialogues", 0, "lines", 0, "en"], "Say [hello!"),
+        "dialogues[0].lines[0].en",
+        "sans fermant",
+    ),
+    (
+        "trou imbriqué",
+        _set(["dialogues", 0, "lines", 0, "en"], "Say [he[llo]]!"),
+        "dialogues[0].lines[0].en",
+        "imbriqué",
+    ),
+    (
+        "trou hors réplique",
+        _set(["words", 0, "example", "en"], "[Hello]!"),
+        "words[0].example.en",
+        "répliques",
+    ),
+    (
+        "rôle non déclaré",
+        _set(["dialogues", 0, "lines", 0, "role"], "stranger"),
+        "dialogues[0].lines[0].role",
+        "absent de roles",
+    ),
+    ("deux rôles learner", _two_learners, "dialogues[0].roles", "un seul rôle learner"),
+    (
+        "learner mal nommé",
+        _set(["dialogues", 0, "roles", 1, "id"], "me"),
+        "dialogues[0].roles[1].id",
+        "« you »",
+    ),
+    (
+        "cible de next introuvable",
+        _set(["dialogues", 0, "lines", 0, "next"], "nowhere"),
+        "dialogues[0].lines[0].next",
+        "introuvable",
+    ),
+    ("choices et next", _choices_and_next, "dialogues[0].lines[0]", "ni next ni end"),
+    ("boucle sans fin", _loop, "dialogues[0].lines[0]", "boucle sans fin"),
+    ("ligne jamais atteinte", _unreachable, "dialogues[0].lines[1]", "jamais atteinte"),
+    (
+        "groupe à deux formes",
+        _set(["words", 1, "fr"], "{prêt|prête}"),
+        "words[1].fr",
+        "trois formes",
+    ),
+    (
+        "groupe à forme vide",
+        _set(["words", 1, "fr"], "{prêt||prêt·e}"),
+        "words[1].fr",
+        "trois formes",
+    ),
+    (
+        "accolade non fermée",
+        _set(["words", 1, "fr"], "{prêt|prête|prêt·e"),
+        "words[1].fr",
+        "sans fermante",
+    ),
+    (
+        "accolade non ouverte",
+        _set(["words", 1, "fr"], "prêt}"),
+        "words[1].fr",
+        "sans ouvrante",
+    ),
+    (
+        "groupe imbriqué",
+        _set(["words", 1, "fr"], "{a|{b|c|d}|e}"),
+        "words[1].fr",
+        "imbriqué",
+    ),
+    (
+        "groupe dans l'anglais",
+        _set(["challenge", 0, "en"], "Are you {ready|ready|ready}?"),
+        "challenge[0].en",
+        "texte anglais",
+    ),
+    (
+        "dialogueId introuvable",
+        _set(["missions", 1, "dialogueId"], "nowhere"),
+        "missions[1].dialogueId",
+        "introuvable",
+    ),
+    (
+        "dialogueId sur une mission de mots",
+        _set(["missions", 0, "dialogueId"], "greeting"),
+        "missions[0].dialogueId",
+        "ne vise pas de dialogue",
+    ),
+    (
+        "type de mission inconnu",
+        _set(["missions", 0, "type"], "words_written"),
+        "missions[0].type",
+        "words_said",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("mutate", "path", "excerpt"),
+    [case[1:] for case in CASES],
+    ids=[case[0] for case in CASES],
+)
+def test_invalid_theme_names_file_and_field(
+    tmp_path: Path, mutate: Callable[[Data], None], path: str, excerpt: str
+) -> None:
+    data = _load("minimal")
+    mutate(data)
+    file = _write(tmp_path, data)
+
+    problems = validate_file(file)
+
+    prefix = f"{file}: {path}: "
+    matching = [p for p in problems if p.startswith(prefix)]
+    assert matching, f"aucun problème sur {path} : {problems}"
+    assert any(excerpt in p for p in matching), matching
+
+
+def test_id_must_match_file_name(tmp_path: Path) -> None:
+    file = _write(tmp_path, _load("minimal"), name="other")
+    assert validate_file(file) == [
+        f"{file}: id: « minimal » ne correspond pas au nom du fichier « other »"
+    ]
+
+
+def test_unreadable_json(tmp_path: Path) -> None:
+    file = tmp_path / "broken.json"
+    file.write_text("{", encoding="utf-8")
+    [problem] = validate_file(file)
+    assert problem.startswith(f"{file}: JSON illisible")
+
+
+def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(THEMES_DIR)]) == 0
+
+    data = _load("minimal")
+    data["words"][1]["fr"] = "{prêt|prête}"
+    _write(tmp_path, data)
+    assert main([str(tmp_path)]) == 1
+    assert "minimal.json: words[1].fr: " in capsys.readouterr().err
+
+
+def test_empty_directory(tmp_path: Path) -> None:
+    assert validate_paths([tmp_path]) == [f"aucun thème trouvé dans {tmp_path}"]
+
+
+def test_json_schema_is_up_to_date() -> None:
+    """Le JSON Schema commité, d'où sortent les types TypeScript, suit le modèle."""
+    expected = Theme.model_json_schema(by_alias=True)
+    assert json.loads(SCHEMA_FILE.read_text(encoding="utf-8")) == expected, (
+        "Schéma périmé : lancer `python scripts/export_theme_schema.py`"
+    )

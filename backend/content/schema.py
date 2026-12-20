@@ -104,7 +104,11 @@ def _check_gaps(text: str) -> str:
                     "gap", "crochet fermant sans ouvrant : « {text} »", {"text": text}
                 )
             gap = text[start + 1 : i]
-            if not gap.strip() or gap != gap.strip():
+            if not gap.strip():
+                raise PydanticCustomError(
+                    "gap", "trou vide : « {gap} »", {"gap": text[start : i + 1]}
+                )
+            if gap != gap.strip():
                 raise PydanticCustomError(
                     "gap",
                     "un trou contient un texte sans espace au bord : « {gap} »",

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "branching",
+  "title": "Thème à embranchements",
+  "emoji": "🗺️",
+  "level": "beginner",
+  "tags": ["test", "rpg"],
+  "words": [
+    { "id": "sword", "kind": "word", "en": "sword", "fr": "épée", "pron": "sôrd",
+      "example": { "en": "I have a sword.", "fr": "J'ai une épée." } }
+  ],
+  "dialogues": [
+    {
+      "id": "blacksmith",
+      "title": "Chez le forgeron",
+      "setting": "Une forge de village",
+      "roles": [
+        { "id": "smith", "name": "Blacksmith" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "ask", "role": "smith", "en": "What do you want?", "fr": "Qu'est-ce que tu veux ?",
+          "choices": [
+            { "en": "A [sword], please.", "fr": "Une épée, s'il vous plaît.", "next": "buy" },
+            { "en": "Nothing, thanks.", "fr": "Rien, merci.", "next": "bye" },
+            { "en": "Can you repeat?", "fr": "Vous pouvez répéter ?", "next": "ask" }
+          ] },
+        { "id": "buy", "role": "smith", "en": "Here is your [sword].", "fr": "Voici ton épée.", "next": "thanks" },
+        { "id": "bye", "role": "smith", "en": "Goodbye!", "fr": "Au revoir !", "end": true },
+        { "id": "thanks", "role": "you", "en": "Thank you!", "fr": "Merci !" }
+      ]
+    }
+  ],
+  "challenge": [],
+  "missions": [
+    { "id": "talk", "label": "Parle au forgeron", "type": "dialogue_completed", "target": 1 }
+  ]
+}
