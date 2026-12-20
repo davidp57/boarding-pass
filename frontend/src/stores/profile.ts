@@ -1,0 +1,103 @@
+// Profil du compte : réglages, thèmes actifs, récompenses (voir docs/api.md, « Profil »).
+// Le dernier qui écrit gagne, selon `updatedAt`. Le profil est gardé dans IndexedDB : l'app
+// s'ouvre hors ligne avec le dernier profil connu, et une modification faite hors ligne part
+// au retour du réseau.
+
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+
+import { isTransient, profileApi, type Profile } from '@/services/api'
+import { localIsoTimestamp, openUserDb, type UserDb } from '@/services/sync'
+
+const CACHE_KEY = 'profile'
+
+interface CachedProfile {
+  profile: Profile
+  /** Modifié sur l'appareil, pas encore confirmé par le serveur. */
+  dirty: boolean
+}
+
+export type ProfileChanges = Partial<Omit<Profile, 'updatedAt'>>
+
+export const useProfileStore = defineStore('profile', () => {
+  const profile = ref<Profile | null>(null)
+  /** Une modification attend d'être envoyée au serveur. */
+  const dirty = ref(false)
+
+  let db: UserDb | null = null
+
+  async function writeCache(): Promise<void> {
+    if (!db || !profile.value) return
+    const cached: CachedProfile = { profile: profile.value, dirty: dirty.value }
+    // Copie sans proxy réactif : IndexedDB clone la valeur
+    await db.put('meta', JSON.parse(JSON.stringify(cached)), CACHE_KEY)
+  }
+
+  function handleOnline(): void {
+    if (dirty.value) void push()
+  }
+
+  /** Ouvre le profil du compte : le cache d'abord, puis le serveur s'il répond. */
+  async function open(userId: number): Promise<void> {
+    await close()
+    db = await openUserDb(userId)
+    const cached = (await db.get('meta', CACHE_KEY)) as CachedProfile | undefined
+    if (cached) {
+      profile.value = cached.profile
+      dirty.value = cached.dirty
+    }
+    window.addEventListener('online', handleOnline)
+    await refresh()
+  }
+
+  async function close(): Promise<void> {
+    window.removeEventListener('online', handleOnline)
+    db?.close()
+    db = null
+    profile.value = null
+    dirty.value = false
+  }
+
+  /** Relit le profil du serveur ; envoie d'abord une modification en attente. Silencieux hors ligne. */
+  async function refresh(): Promise<void> {
+    if (dirty.value) return push()
+    try {
+      const fetched = await profileApi.get()
+      // Modifié sur l'appareil pendant la lecture : la modification locale part d'abord
+      if (dirty.value) return push()
+      profile.value = fetched
+      await writeCache()
+    } catch (error) {
+      // Serveur injoignable ou indisponible : on garde le profil en cache
+      if (!isTransient(error)) throw error
+    }
+  }
+
+  /** Modifie le profil sur l'appareil tout de suite, puis l'envoie au serveur. */
+  async function save(changes: ProfileChanges): Promise<void> {
+    if (!profile.value) throw new Error('Profil pas encore chargé')
+    profile.value = { ...profile.value, ...changes, updatedAt: localIsoTimestamp() }
+    dirty.value = true
+    await writeCache()
+    await push()
+  }
+
+  /** Envoie le profil local ; la réponse du serveur fait foi (elle peut être plus récente). */
+  async function push(): Promise<void> {
+    const sent = profile.value
+    if (!sent) return
+    try {
+      const saved = await profileApi.put(sent)
+      // Une modification faite pendant l'envoi reste à envoyer : on ne l'écrase pas
+      if (profile.value?.updatedAt !== sent.updatedAt) return
+      profile.value = saved
+      dirty.value = false
+      await writeCache()
+    } catch (error) {
+      // Hors ligne ou serveur indisponible : on réessaiera au retour du réseau
+      if (!isTransient(error)) throw error
+    }
+  }
+
+  return { profile, dirty, open, close, refresh, save }
+})
