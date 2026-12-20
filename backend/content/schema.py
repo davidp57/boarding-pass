@@ -32,6 +32,13 @@ MissionType = Literal[
 # Types de mission qui peuvent viser un dialogue précis par `dialogueId`.
 DIALOGUE_MISSION_TYPES: frozenset[str] = frozenset({"dialogue_completed", "scene_played"})
 
+# Nombre de répliques de la roue de dialogue d'une quête (BIZ-016).
+QUEST_CHOICES = 3
+# Nombre de phrases d'une carte de mission canapé (BIZ-013).
+COUCH_CARD_SIZE = 5
+# Délai maximal avant un message de chat, en millisecondes.
+MAX_CHAT_DELAY_MS = 10_000
+
 
 # ── Contrôles de syntaxe des textes ──────────────────────────────────────────
 
@@ -128,6 +135,11 @@ FrenchText = Annotated[str, Field(min_length=1), AfterValidator(_check_agreement
 EnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_english)]
 GappedEnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_gaps)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+# Mot-clé d'une réponse libre, écrit sous sa forme normalisée : minuscules, sans ponctuation,
+# contractions dépliées (`let us go`), nombres en lettres.
+Keyword = Annotated[str, Field(pattern=r"^[a-z]+( [a-z]+)*$")]
+# Variantes d'un même mot-clé : une seule suffit (`["taxi", "cab"]`).
+KeywordGroup = Annotated[list[Keyword], Field(min_length=1)]
 
 
 # ── Modèle ───────────────────────────────────────────────────────────────────
@@ -199,10 +211,21 @@ class Line(_Model):
         default=None, description="Saut vers cette ligne au lieu de la suivante du tableau."
     )
     end: bool = Field(default=False, description="Le dialogue se termine après cette ligne.")
+    ending: FrenchText | None = Field(
+        default=None,
+        description="Quête : nom de la fin atteinte, sur chaque ligne qui termine la quête.",
+    )
 
 
 class Dialogue(_Model):
     id: Identifier
+    kind: Literal["scene", "quest"] = Field(
+        default="scene",
+        description=(
+            "`scene` : dialogue à trous ou scène jouée ; `quest` : dialogue de RPG,"
+            " roue de trois répliques et fins nommées."
+        ),
+    )
     title: FrenchText
     setting: FrenchText
     roles: list[Role] = Field(min_length=2)
@@ -229,6 +252,94 @@ class Mission(_Model):
     )
 
 
+class Sample(_Model):
+    """Réponse modèle : aide affichée, et phrase à dire avec « Je l'ai dit »."""
+
+    en: EnglishText
+    fr: FrenchText
+
+
+class ExpectedReply(_Model):
+    """Réponse libre de l'apprenant, acceptée par mots-clés plutôt que mot pour mot."""
+
+    keywords: list[KeywordGroup] = Field(
+        min_length=1,
+        description=(
+            "Groupes de mots-clés : la réponse est acceptée si elle contient une variante"
+            " de chaque groupe."
+        ),
+    )
+    sample: Sample
+
+
+class ChainStep(_Model):
+    id: Identifier
+    speaker: NonEmpty = Field(description="Personnage qui pose la question, nom affiché.")
+    en: EnglishText = Field(description="Question lue à voix haute.")
+    fr: FrenchText
+    reply: ExpectedReply
+
+
+class Chain(_Model):
+    """Chaîne question-réponse (BIZ-014) : les questions se suivent dans l'ordre."""
+
+    id: Identifier
+    title: FrenchText
+    setting: FrenchText
+    steps: list[ChainStep] = Field(min_length=1)
+
+
+class ChatPlayer(_Model):
+    id: Identifier
+    name: Annotated[str, Field(min_length=1, max_length=20)] = Field(
+        description="Pseudo fictif du coéquipier."
+    )
+
+
+class ChatMessage(_Model):
+    id: Identifier
+    player: Identifier = Field(description="Coéquipier qui envoie le message.")
+    en: EnglishText
+    fr: FrenchText
+    delay_ms: int = Field(
+        ge=0,
+        le=MAX_CHAT_DELAY_MS,
+        description="Attente avant ce message, après le message ou la réponse précédente.",
+    )
+    # Présente, le chat attend la réponse de l'apprenant après ce message. Sans description
+    # de champ : elle ferait générer un second type `ExpectedReply1` côté TypeScript.
+    reply: ExpectedReply | None = None
+
+
+class ChatScenario(_Model):
+    """Scénario de chat de jeu (BIZ-015) : les messages arrivent dans l'ordre du tableau."""
+
+    id: Identifier
+    title: FrenchText
+    setting: FrenchText
+    players: list[ChatPlayer] = Field(min_length=1)
+    messages: list[ChatMessage] = Field(min_length=1)
+
+
+class Slang(_Model):
+    """Jargon de jeu, avec sa forme longue : `gg` pour `good game`."""
+
+    id: Identifier
+    short: Annotated[str, Field(pattern=r"^[a-z]+$")]
+    long: EnglishText
+    fr: FrenchText
+    pron: NonEmpty = Field(description="Prononciation approchée de la forme courte.")
+
+
+class CouchMission(_Model):
+    """Mission canapé (BIZ-013) : la carte tire ses phrases dans `phrases`."""
+
+    activity: FrenchText = Field(description="Activité à deux pendant laquelle placer les phrases.")
+    phrases: list[Identifier] = Field(
+        min_length=COUCH_CARD_SIZE, description="Identifiants de mots du thème."
+    )
+
+
 class Theme(_Model):
     schema_version: Literal[1] = Field(description="Version du format ; voir SCHEMA_VERSION.")
     id: Identifier
@@ -240,6 +351,10 @@ class Theme(_Model):
     dialogues: list[Dialogue]
     challenge: list[ChallengeQuestion]
     missions: list[Mission]
+    chains: list[Chain] = Field(default_factory=list)
+    chats: list[ChatScenario] = Field(default_factory=list)
+    slang: list[Slang] = Field(default_factory=list)
+    couch_mission: CouchMission | None = None
 
     @model_validator(mode="after")
     def _check_rules(self) -> Theme:
@@ -304,6 +419,7 @@ def _successors(dialogue: Dialogue, index: dict[str, int], i: int) -> list[int]:
 
 def _dialogue_issues(dialogue: Dialogue, path: str) -> list[Issue]:
     issues: list[Issue] = []
+    quest = dialogue.kind == "quest"
 
     _duplicates([r.id for r in dialogue.roles], f"{path}.roles", issues)
     learners = [i for i, r in enumerate(dialogue.roles) if r.learner]
@@ -338,6 +454,17 @@ def _dialogue_issues(dialogue: Dialogue, path: str) -> list[Issue]:
                 issues.append(
                     (f"{line_path}.choices[{j}].next", f"ligne « {choice.next} » introuvable")
                 )
+        if quest and line.choices and len(line.choices) != QUEST_CHOICES:
+            issues.append(
+                (
+                    f"{line_path}.choices",
+                    f"la roue d'une quête porte {QUEST_CHOICES} répliques, pas {len(line.choices)}",
+                )
+            )
+        if line.ending is not None and not quest:
+            issues.append((f"{line_path}.ending", "ending ne sert qu'aux quêtes"))
+    if quest and not any(line.choices for line in dialogue.lines):
+        issues.append((f"{path}.lines", "une quête propose au moins une roue de choix"))
     if issues:
         # Le parcours suppose des références valides.
         return issues
@@ -365,12 +492,40 @@ def _dialogue_issues(dialogue: Dialogue, path: str) -> list[Issue]:
                 reaches_end.add(prev)
                 queue.append(prev)
     for i, line in enumerate(dialogue.lines):
+        line_path = f"{path}.lines[{i}]"
+        if quest and not successors[i] and line.ending is None:
+            issues.append((f"{line_path}.ending", "une fin de quête porte son nom dans ending"))
+        if successors[i] and line.ending is not None:
+            issues.append((f"{line_path}.ending", "ending ne va que sur une ligne qui termine"))
         if i not in reachable:
             issues.append((f"{path}.lines[{i}]", f"ligne « {line.id} » jamais atteinte"))
         elif i not in reaches_end:
             issues.append(
                 (f"{path}.lines[{i}]", f"ligne « {line.id} » prise dans une boucle sans fin")
             )
+    return issues
+
+
+def _chat_issues(chat: ChatScenario, path: str) -> list[Issue]:
+    issues: list[Issue] = []
+    _duplicates([p.id for p in chat.players], f"{path}.players", issues)
+    _duplicates([m.id for m in chat.messages], f"{path}.messages", issues)
+    players = {p.id for p in chat.players}
+    for i, player in enumerate(chat.players):
+        if player.id == LEARNER_ROLE_ID:
+            issues.append(
+                (
+                    f"{path}.players[{i}].id",
+                    f"« {LEARNER_ROLE_ID} » est l'apprenant, pas un coéquipier",
+                )
+            )
+    for i, message in enumerate(chat.messages):
+        if message.player not in players:
+            issues.append(
+                (f"{path}.messages[{i}].player", f"joueur « {message.player} » absent de players")
+            )
+    if not any(m.reply for m in chat.messages):
+        issues.append((f"{path}.messages", "un chat attend au moins une réponse"))
     return issues
 
 
@@ -392,4 +547,28 @@ def theme_issues(theme: Theme) -> list[Issue]:
             issues.append((path, f"une mission {mission.type} ne vise pas de dialogue"))
         elif mission.dialogue_id not in dialogue_ids:
             issues.append((path, f"dialogue « {mission.dialogue_id} » introuvable"))
+
+    _duplicates([c.id for c in theme.chains], "chains", issues)
+    for i, chain in enumerate(theme.chains):
+        _duplicates([s.id for s in chain.steps], f"chains[{i}].steps", issues)
+    _duplicates([c.id for c in theme.chats], "chats", issues)
+    for i, chat in enumerate(theme.chats):
+        issues.extend(_chat_issues(chat, f"chats[{i}]"))
+    _duplicates([s.id for s in theme.slang], "slang", issues)
+    seen_short: set[str] = set()
+    for i, slang in enumerate(theme.slang):
+        if slang.short in seen_short:
+            issues.append((f"slang[{i}].short", f"forme courte « {slang.short} » en double"))
+        seen_short.add(slang.short)
+
+    if theme.couch_mission is not None:
+        word_ids = {w.id for w in theme.words}
+        seen: set[str] = set()
+        for i, phrase in enumerate(theme.couch_mission.phrases):
+            phrase_path = f"couchMission.phrases[{i}]"
+            if phrase in seen:
+                issues.append((phrase_path, f"phrase « {phrase} » en double"))
+            elif phrase not in word_ids:
+                issues.append((phrase_path, f"mot « {phrase} » absent de words"))
+            seen.add(phrase)
     return issues
