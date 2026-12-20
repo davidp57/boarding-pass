@@ -49,6 +49,12 @@ const router = createRouter({
           meta: { title: 'Progrès' },
         },
         {
+          path: 'play/:themeId/:activity',
+          name: 'play',
+          component: () => import('@/views/PlayView.vue'),
+          meta: { title: 'Activité', fullscreen: true },
+        },
+        {
           path: 'reglages',
           name: 'settings',
           component: () => import('@/views/SettingsView.vue'),
