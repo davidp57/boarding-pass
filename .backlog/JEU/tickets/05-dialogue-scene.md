@@ -16,8 +16,12 @@ Files: `frontend/src/activities/GapDialogue.vue`, `frontend/src/activities/PlayS
   Fin : `scene_played`.
 - `scene.ts` : moteur de parcours d'un dialogue, qui gère les `choices` (embranchements) dès maintenant, même si les scènes du MVP sont linéaires.
 
+## Avancement
+
+Le moteur `frontend/src/core/scene.ts` est fait (lot JEU, PR de TEC-006/TEC-007) ; restent les deux composants.
+
 ## Acceptance criteria
 
 - [ ] Remplir puis vider un trou rend le mot à la banque.
 - [ ] Une scène se joue entièrement sans toucher l'écran entre deux répliques, hors bouton micro.
-- [ ] Le moteur parcourt un dialogue de test à embranchements (fixture de test).
+- [x] Le moteur parcourt un dialogue de test à embranchements (fixture de test).
