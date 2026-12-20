@@ -93,7 +93,7 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, missions du jour, récompenses à réclamer et la prochaine à venir.
-- Séance (`/session`) : écran d'attente tant que la séance de 10 minutes n'est pas construite ; il mène aux thèmes.
+- Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs filtré par niveau (celui du profil au départ) ; le statut met un thème à bord, la ligne ouvre sa page.
 - Page d'un thème : interrupteur « À bord », puis les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
   Les quêtes n'y figurent pas : elles relèvent des activités bonus.
