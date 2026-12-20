@@ -1,0 +1,57 @@
+// Routes de l'API, une fonction par route (voir docs/api.md).
+
+import type { GameEvent } from '@/core/events'
+
+import { request } from './client'
+import type { Account, EventsPage, Invitation, PostEventsResponse, Profile } from './types'
+
+export { ApiError, NetworkError, isTransient, setUnauthorizedHandler } from './client'
+export type * from './types'
+
+/** Taille maximale d'un lot accepté par `POST /events`. */
+export const MAX_EVENTS_PER_BATCH = 500
+
+export const authApi = {
+  login: (username: string, password: string) =>
+    request<Account>('/auth/login', {
+      method: 'POST',
+      body: { username, password },
+      allowUnauthorized: true,
+    }),
+  logout: () => request<null>('/auth/logout', { method: 'POST', allowUnauthorized: true }),
+  /** Compte de la session ; `ApiError` 401 sans session valide. */
+  me: () => request<Account>('/auth/me', { allowUnauthorized: true }),
+  register: (token: string, username: string, password: string) =>
+    request<Account>('/auth/register', {
+      method: 'POST',
+      body: { token, username, password },
+      allowUnauthorized: true,
+    }),
+  reset: (token: string, password: string) =>
+    request<Account>('/auth/reset', {
+      method: 'POST',
+      body: { token, password },
+      allowUnauthorized: true,
+    }),
+}
+
+export const adminApi = {
+  users: () => request<Account[]>('/admin/users'),
+  invite: (role: Account['role'] = 'learner') =>
+    request<Invitation>('/admin/invitations', { method: 'POST', body: { role } }),
+  resetLink: (userId: number) =>
+    request<Invitation>(`/admin/users/${userId}/reset-link`, { method: 'POST' }),
+}
+
+export const profileApi = {
+  get: () => request<Profile>('/profile'),
+  /** Le serveur renvoie le profil qui fait foi : le nôtre, ou un plus récent. */
+  put: (profile: Profile) => request<Profile>('/profile', { method: 'PUT', body: profile }),
+}
+
+export const eventsApi = {
+  post: (events: readonly GameEvent[]) =>
+    request<PostEventsResponse>('/events', { method: 'POST', body: { events } }),
+  list: (after: number, limit = MAX_EVENTS_PER_BATCH) =>
+    request<EventsPage>(`/events?after=${after}&limit=${limit}`),
+}
