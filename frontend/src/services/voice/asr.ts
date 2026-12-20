@@ -280,7 +280,10 @@ export async function listenAndScore<T extends { ok: boolean }>(
 }
 
 /** Écoute l'apprenant et compare ce qu'il a dit à `expected` (voir `listenAndScore`). */
-export function listenAndMatch(expected: string, options: ListenOptions = {}): Promise<MatchResult> {
+export function listenAndMatch(
+  expected: string,
+  options: ListenOptions = {},
+): Promise<MatchResult> {
   return listenAndScore(
     { key: expected, score: (alternatives) => matchUtterance(expected, alternatives) },
     options,

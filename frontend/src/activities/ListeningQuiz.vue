@@ -169,7 +169,13 @@ function optionState(option: string): string | undefined {
         {{ questions.length }} · {{ theme.title }}
       </p>
 
-      <section v-if="!reverse" :key="question.word.id" class="prompt" aria-label="Mot à écouter">
+      <section
+        v-if="!reverse"
+        :key="question.word.id"
+        :data-word="question.word.id"
+        class="prompt"
+        aria-label="Mot à écouter"
+      >
         <p class="prompt-tag">Écoute, puis choisis le sens</p>
         <div class="prompt-play">
           <SpeakButton :text="question.word.en" />
@@ -179,7 +185,13 @@ function optionState(option: string): string | undefined {
           {{ question.word.en }} <small>{{ question.word.pron }}</small>
         </p>
       </section>
-      <section v-else :key="question.word.id" class="prompt" aria-label="Mot à traduire">
+      <section
+        v-else
+        :key="question.word.id"
+        :data-word="question.word.id"
+        class="prompt"
+        aria-label="Mot à traduire"
+      >
         <p class="prompt-tag">Comment dit-on en anglais :</p>
         <p class="prompt-fr">{{ question.answer }}</p>
         <p v-if="answered" class="reveal" lang="en">
