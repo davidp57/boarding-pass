@@ -28,7 +28,8 @@ export interface RewardLike {
   xp: number
 }
 
-// TODO(TEC-002) : aligner sur le profil exposé par l'API une fois le front branché.
+// Le profil de l'API (`Profile`) convient tel quel, complété de l'`id` du compte : le store
+// `game` passe `{ ...profile, id: String(account.id) }`.
 export interface ProfileLike {
   id: string
   /** Fuseau IANA, par exemple `Europe/Paris`. */

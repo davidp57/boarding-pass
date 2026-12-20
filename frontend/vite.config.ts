@@ -31,9 +31,10 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0b3d91',
-        theme_color: '#0b3d91',
-        // Icônes provisoires, à remplacer par celles de la maquette
+        // Mandarine de la maquette : écran de lancement et barre du système
+        background_color: '#ff6a3d',
+        theme_color: '#ff6a3d',
+        // Générées par scripts/icons.mjs
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
