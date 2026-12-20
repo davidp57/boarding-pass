@@ -12,7 +12,7 @@ from tests.conftest import PASSWORD, MakeClient, add_user, login
 
 def _profile(**changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "displayName": "Lou",
+        "displayName": "Pilote",
         "timezone": "Asia/Seoul",
         "level": "beginner",
         "activeThemes": ["travel-airport-hotel", "kdramas"],
@@ -28,8 +28,8 @@ def _profile(**changes: Any) -> dict[str, Any]:
 
 
 async def test_profil_par_defaut(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     response = await api.get("/api/profile")
     assert response.status_code == 200
     data = response.json()
@@ -46,14 +46,14 @@ async def test_profil_cree_a_l_inscription(api: AsyncClient) -> None:
     token = (await api.post("/api/admin/invitations")).json()["token"]
     api.cookies.clear()
     await api.post(
-        "/api/auth/register", json={"token": token, "username": "bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "nouveau", "password": PASSWORD}
     )
     assert (await api.get("/api/profile")).json()["level"] == "beginner"
 
 
 async def test_put_puis_get(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     body = _profile()
     response = await api.put("/api/profile", json=body)
     assert response.status_code == 200
@@ -64,10 +64,10 @@ async def test_put_puis_get(api: AsyncClient) -> None:
 
 
 async def test_ecriture_plus_ancienne_ignoree(api: AsyncClient, make_client: MakeClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     async with await make_client() as tablet:
-        await login(tablet, "alice")
+        await login(tablet, "apprenant")
         before = utcnow() - timedelta(minutes=5)
         await api.put("/api/profile", json=_profile(displayName="Récent"))
         # La tablette, restée hors ligne, envoie une modification faite avant
@@ -79,8 +79,8 @@ async def test_ecriture_plus_ancienne_ignoree(api: AsyncClient, make_client: Mak
 
 
 async def test_horloge_en_avance_ramenee_a_l_heure_du_serveur(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     future = utcnow() + timedelta(days=365)
     await api.put("/api/profile", json=_profile(displayName="Futur", updatedAt=future.isoformat()))
     # Une écriture faite après, à l'heure juste, gagne quand même
@@ -89,8 +89,8 @@ async def test_horloge_en_avance_ramenee_a_l_heure_du_serveur(api: AsyncClient) 
 
 
 async def test_valeurs_invalides_422(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     invalid: list[dict[str, Any]] = [
         {"voice": "fr-FR"},
         {"gender": "x"},
@@ -109,15 +109,15 @@ async def test_valeurs_invalides_422(api: AsyncClient) -> None:
 
 
 async def test_profil_d_un_autre_jamais_visible(api: AsyncClient, make_client: MakeClient) -> None:
-    await add_user("alice")
-    await add_user("bob")
-    await login(api, "alice")
-    await api.put("/api/profile", json=_profile(displayName="Alice"))
+    await add_user("apprenant")
+    await add_user("nouveau")
+    await login(api, "apprenant")
+    await api.put("/api/profile", json=_profile(displayName="Apprenant A"))
     async with await make_client() as other:
-        await login(other, "bob")
+        await login(other, "nouveau")
         assert (await other.get("/api/profile")).json()["displayName"] == ""
-        await other.put("/api/profile", json=_profile(displayName="Bob"))
-    assert (await api.get("/api/profile")).json()["displayName"] == "Alice"
+        await other.put("/api/profile", json=_profile(displayName="Apprenant B"))
+    assert (await api.get("/api/profile")).json()["displayName"] == "Apprenant A"
 
 
 async def test_profil_sans_session_401(api: AsyncClient) -> None:

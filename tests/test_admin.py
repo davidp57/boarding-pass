@@ -15,8 +15,8 @@ ADMIN_ROUTES = [
 
 @pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
 async def test_routes_admin_refusent_un_learner(api: AsyncClient, method: str, path: str) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     assert (await api.request(method, path)).status_code == 403
 
 
@@ -27,11 +27,11 @@ async def test_routes_admin_sans_session_401(api: AsyncClient, method: str, path
 
 async def test_admin_liste_les_comptes(api: AsyncClient) -> None:
     await add_user("admin", UserRole.ADMIN)
-    await add_user("alice")
+    await add_user("apprenant")
     await login(api, "admin")
     response = await api.get("/api/admin/users")
     assert response.status_code == 200
-    assert [u["username"] for u in response.json()] == ["admin", "alice"]
+    assert [u["username"] for u in response.json()] == ["admin", "apprenant"]
     assert "passwordHash" not in response.json()[0]
 
 

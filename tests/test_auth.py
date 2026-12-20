@@ -31,10 +31,12 @@ def _forge(claims: dict[str, object], key: str | None = None) -> str:
 
 
 async def test_login_pose_un_cookie_httponly_secure_lax(api: AsyncClient) -> None:
-    await add_user("alice")
-    response = await api.post("/api/auth/login", json={"username": "Alice", "password": PASSWORD})
+    await add_user("apprenant")
+    response = await api.post(
+        "/api/auth/login", json={"username": "Apprenant", "password": PASSWORD}
+    )
     assert response.status_code == 200
-    assert response.json()["username"] == "alice"
+    assert response.json()["username"] == "apprenant"
     cookie = response.headers["set-cookie"].lower()
     assert f"{SESSION_COOKIE}=" in cookie
     assert "httponly" in cookie
@@ -47,8 +49,8 @@ async def test_login_pose_un_cookie_httponly_secure_lax(api: AsyncClient) -> Non
 
 
 async def test_mauvais_mot_de_passe_ou_compte_inconnu_401(api: AsyncClient) -> None:
-    await add_user("alice")
-    for username, password in (("alice", "mauvais-mot"), ("inconnu", PASSWORD)):
+    await add_user("apprenant")
+    for username, password in (("apprenant", "mauvais-mot"), ("inconnu", PASSWORD)):
         response = await api.post(
             "/api/auth/login", json={"username": username, "password": password}
         )
@@ -61,15 +63,15 @@ async def test_sans_cookie_401(api: AsyncClient) -> None:
 
 
 async def test_cookie_altere_401(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     token = api.cookies[SESSION_COOKIE]
     api.cookies.set(SESSION_COOKIE, token[:-2] + ("AA" if not token.endswith("AA") else "BB"))
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
 async def test_cookie_signe_avec_une_autre_cle_401(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     now = utcnow()
     claims = {
         "sub": str(user.id),
@@ -83,7 +85,7 @@ async def test_cookie_signe_avec_une_autre_cle_401(api: AsyncClient) -> None:
 
 
 async def test_session_expiree_401(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     now = utcnow()
     claims = {
         "sub": str(user.id),
@@ -97,7 +99,7 @@ async def test_session_expiree_401(api: AsyncClient) -> None:
 
 
 async def test_session_renouvelee_sous_60_jours(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     now = utcnow()
     claims = {
         "sub": str(user.id),
@@ -117,29 +119,31 @@ async def test_session_renouvelee_sous_60_jours(api: AsyncClient) -> None:
 
 
 async def test_session_recente_pas_renouvelee(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     response = await api.get("/api/auth/me")
     assert response.status_code == 200
     assert "set-cookie" not in response.headers
 
 
 async def test_logout_efface_le_cookie(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     response = await api.post("/api/auth/logout")
     assert response.status_code == 204
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
 async def test_trop_d_echecs_429_puis_bloque_meme_le_bon_mot_de_passe(api: AsyncClient) -> None:
-    await add_user("alice")
+    await add_user("apprenant")
     for _ in range(get_settings().login_max_failures_per_user):
         response = await api.post(
-            "/api/auth/login", json={"username": "alice", "password": "mauvais-mot"}
+            "/api/auth/login", json={"username": "apprenant", "password": "mauvais-mot"}
         )
         assert response.status_code == 401
-    response = await api.post("/api/auth/login", json={"username": "alice", "password": PASSWORD})
+    response = await api.post(
+        "/api/auth/login", json={"username": "apprenant", "password": PASSWORD}
+    )
     assert response.status_code == 429
     assert int(response.headers["retry-after"]) > 0
 
@@ -157,18 +161,18 @@ async def test_limite_par_ip_sur_plusieurs_comptes(api: AsyncClient) -> None:
 async def test_inscription_avec_invitation_valide(api: AsyncClient) -> None:
     token = await _invite(api)
     response = await api.post(
-        "/api/auth/register", json={"token": token, "username": "Bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "Nouveau", "password": PASSWORD}
     )
     assert response.status_code == 201
-    assert response.json()["username"] == "bob"
+    assert response.json()["username"] == "nouveau"
     assert response.json()["role"] == "learner"
-    assert (await api.get("/api/auth/me")).json()["username"] == "bob"
+    assert (await api.get("/api/auth/me")).json()["username"] == "nouveau"
 
 
 async def test_inscription_sans_invitation_valide_refusee(api: AsyncClient) -> None:
     response = await api.post(
         "/api/auth/register",
-        json={"token": "x" * 43, "username": "bob", "password": PASSWORD},
+        json={"token": "x" * 43, "username": "nouveau", "password": PASSWORD},
     )
     assert response.status_code == 400
 
@@ -176,11 +180,11 @@ async def test_inscription_sans_invitation_valide_refusee(api: AsyncClient) -> N
 async def test_invitation_ne_sert_qu_une_fois(api: AsyncClient) -> None:
     token = await _invite(api)
     first = await api.post(
-        "/api/auth/register", json={"token": token, "username": "bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "nouveau", "password": PASSWORD}
     )
     assert first.status_code == 201
     second = await api.post(
-        "/api/auth/register", json={"token": token, "username": "carol", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "troisieme", "password": PASSWORD}
     )
     assert second.status_code == 400
 
@@ -194,7 +198,7 @@ async def test_invitation_expiree_refusee(api: AsyncClient) -> None:
             .values(expires_at=utcnow() - timedelta(seconds=1))
         )
     response = await api.post(
-        "/api/auth/register", json={"token": token, "username": "bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "nouveau", "password": PASSWORD}
     )
     assert response.status_code == 400
 
@@ -206,7 +210,7 @@ async def test_identifiant_pris_ne_consomme_pas_l_invitation(api: AsyncClient) -
     )
     assert taken.status_code == 409
     ok = await api.post(
-        "/api/auth/register", json={"token": token, "username": "bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "nouveau", "password": PASSWORD}
     )
     assert ok.status_code == 201
 
@@ -214,7 +218,7 @@ async def test_identifiant_pris_ne_consomme_pas_l_invitation(api: AsyncClient) -
 async def test_invitation_admin_donne_le_role_admin(api: AsyncClient) -> None:
     token = await _invite(api, role="admin")
     response = await api.post(
-        "/api/auth/register", json={"token": token, "username": "bob", "password": PASSWORD}
+        "/api/auth/register", json={"token": token, "username": "nouveau", "password": PASSWORD}
     )
     assert response.json()["role"] == "admin"
 
@@ -223,7 +227,7 @@ async def test_mot_de_passe_trop_court_ou_trop_long_422(api: AsyncClient) -> Non
     token = await _invite(api)
     for password in ("court", "é" * 37):
         response = await api.post(
-            "/api/auth/register", json={"token": token, "username": "bob", "password": password}
+            "/api/auth/register", json={"token": token, "username": "nouveau", "password": password}
         )
         assert response.status_code == 422
 
@@ -253,9 +257,9 @@ async def _reset_token(client: AsyncClient, user_id: int) -> str:
 async def test_reinitialisation_change_le_mot_de_passe_et_coupe_les_sessions(
     api: AsyncClient, make_client: MakeClient
 ) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     async with await make_client() as phone:
-        await login(phone, "alice")
+        await login(phone, "apprenant")
         token = await _reset_token(api, user.id)
         response = await api.post(
             "/api/auth/reset", json={"token": token, "password": "nouveau-mot-de-passe"}
@@ -265,13 +269,13 @@ async def test_reinitialisation_change_le_mot_de_passe_et_coupe_les_sessions(
         # L'appareil connecté avec l'ancien mot de passe perd sa session
         assert (await phone.get("/api/auth/me")).status_code == 401
     api.cookies.clear()
-    old = await api.post("/api/auth/login", json={"username": "alice", "password": PASSWORD})
+    old = await api.post("/api/auth/login", json={"username": "apprenant", "password": PASSWORD})
     assert old.status_code == 401
-    await login(api, "alice", "nouveau-mot-de-passe")
+    await login(api, "apprenant", "nouveau-mot-de-passe")
 
 
 async def test_lien_de_reinitialisation_consomme_refuse(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     token = await _reset_token(api, user.id)
     body = {"token": token, "password": "nouveau-mot-de-passe"}
     assert (await api.post("/api/auth/reset", json=body)).status_code == 200
@@ -279,7 +283,7 @@ async def test_lien_de_reinitialisation_consomme_refuse(api: AsyncClient) -> Non
 
 
 async def test_lien_de_reinitialisation_expire_refuse(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     token = await _reset_token(api, user.id)
     async with get_session() as db:
         await db.execute(
@@ -294,7 +298,7 @@ async def test_lien_de_reinitialisation_expire_refuse(api: AsyncClient) -> None:
 
 
 async def test_nouveau_lien_remplace_l_ancien(api: AsyncClient) -> None:
-    user = await add_user("alice")
+    user = await add_user("apprenant")
     first = await _reset_token(api, user.id)
     await login(api, "admin")
     second = (await api.post(f"/api/admin/users/{user.id}/reset-link")).json()["token"]
@@ -307,8 +311,8 @@ async def test_nouveau_lien_remplace_l_ancien(api: AsyncClient) -> None:
 async def test_essais_simultanes_comptes_avant_la_verification(api: AsyncClient) -> None:
     import asyncio
 
-    await add_user("alice")
-    bad = {"username": "alice", "password": "mauvais-mot"}
+    await add_user("apprenant")
+    bad = {"username": "apprenant", "password": "mauvais-mot"}
     responses = await asyncio.gather(*(api.post("/api/auth/login", json=bad) for _ in range(12)))
     codes = sorted(r.status_code for r in responses)
     limit = get_settings().login_max_failures_per_user

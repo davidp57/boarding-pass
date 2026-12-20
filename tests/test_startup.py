@@ -40,13 +40,13 @@ async def test_premier_admin_cree_depuis_l_environnement(monkeypatch: pytest.Mon
 
 
 async def test_pas_de_premier_admin_si_un_compte_existe(monkeypatch: pytest.MonkeyPatch) -> None:
-    await add_user("alice")
+    await add_user("apprenant")
     settings = get_settings()
     monkeypatch.setattr(settings, "admin_username", "chef")
     monkeypatch.setattr(settings, "admin_password", "mot-de-passe-admin")
     await ensure_first_admin()
     async with get_session() as db:
-        assert [u.username for u in await db.scalars(select(User))] == ["alice"]
+        assert [u.username for u in await db.scalars(select(User))] == ["apprenant"]
 
 
 async def test_sans_variables_aucun_compte_cree() -> None:

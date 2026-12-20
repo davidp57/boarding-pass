@@ -26,8 +26,8 @@ async def _all(client: AsyncClient, after: int = 0) -> list[dict[str, Any]]:
 
 
 async def test_meme_lot_envoye_deux_fois_sans_doublon(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     batch = {"events": [_event(), _event("quiz_answered", ok=False)]}
     first = await api.post("/api/events", json=batch)
     second = await api.post("/api/events", json=batch)
@@ -41,8 +41,8 @@ async def test_meme_lot_envoye_deux_fois_sans_doublon(api: AsyncClient) -> None:
 
 
 async def test_id_double_dans_un_meme_lot(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     event = _event()
     response = await api.post("/api/events", json={"events": [event, event]})
     assert response.json()["accepted"] == [event["id"]]
@@ -52,10 +52,10 @@ async def test_id_double_dans_un_meme_lot(api: AsyncClient) -> None:
 async def test_deux_appareils_se_retrouvent_par_le_curseur(
     api: AsyncClient, make_client: MakeClient
 ) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     async with await make_client() as tablet:
-        await login(tablet, "alice")
+        await login(tablet, "apprenant")
         phone_event, tablet_event = _event(), _event("scene_played", sceneId="seoul")
         await api.post("/api/events", json={"events": [phone_event]})
         phone_cursor = (await api.get("/api/events")).json()["nextAfter"]
@@ -68,8 +68,8 @@ async def test_deux_appareils_se_retrouvent_par_le_curseur(
 
 
 async def test_pagination(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     sent = [_event() for _ in range(5)]
     await api.post("/api/events", json={"events": sent})
     seen: list[str] = []
@@ -86,8 +86,8 @@ async def test_pagination(api: AsyncClient) -> None:
 
 
 async def test_seq_strictement_croissant(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     for _ in range(3):
         await api.post("/api/events", json={"events": [_event(), _event()]})
     seqs = [e["seq"] for e in await _all(api)]
@@ -98,8 +98,8 @@ async def test_seq_strictement_croissant(api: AsyncClient) -> None:
 async def test_type_inconnu_et_payload_trop_gros_rejetes_sans_bloquer_le_lot(
     api: AsyncClient,
 ) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     good, unknown, big = _event(), _event("xp_granted"), _event(blob="x" * 5000)
     response = await api.post("/api/events", json={"events": [good, unknown, big]})
     assert response.status_code == 200
@@ -112,8 +112,8 @@ async def test_type_inconnu_et_payload_trop_gros_rejetes_sans_bloquer_le_lot(
 
 
 async def test_evenement_mal_forme_422(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     for change in (
         {"id": "pas-un-uuid"},
         {"ts": "2026-12-20T18:04:11"},
@@ -125,8 +125,8 @@ async def test_evenement_mal_forme_422(api: AsyncClient) -> None:
 
 
 async def test_lot_trop_gros_422(api: AsyncClient) -> None:
-    await add_user("alice")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     response = await api.post("/api/events", json={"events": [_event()] * (MAX_BATCH + 1)})
     assert response.status_code == 422
 
@@ -134,13 +134,13 @@ async def test_lot_trop_gros_422(api: AsyncClient) -> None:
 async def test_un_compte_ne_lit_jamais_les_evenements_d_un_autre(
     api: AsyncClient, make_client: MakeClient
 ) -> None:
-    await add_user("alice")
-    await add_user("bob")
-    await login(api, "alice")
+    await add_user("apprenant")
+    await add_user("nouveau")
+    await login(api, "apprenant")
     alice_event = _event()
     await api.post("/api/events", json={"events": [alice_event]})
     async with await make_client() as other:
-        await login(other, "bob")
+        await login(other, "nouveau")
         assert await _all(other) == []
         # Le même id envoyé par un autre compte est stocké pour lui, sans toucher au premier
         response = await other.post("/api/events", json={"events": [alice_event]})
