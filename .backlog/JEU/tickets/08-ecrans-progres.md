@@ -1,6 +1,6 @@
 # BIZ-007 — Accueil, Thèmes, Progrès et récompenses réelles
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/screens/`
 
@@ -13,5 +13,5 @@ Files: `frontend/src/screens/`
 
 ## Acceptance criteria
 
-- [ ] Après un rechargement ou sur un autre appareil, tout l'affichage est identique.
-- [ ] Une récompense passe à « débloquée » au moment où le seuil est franchi, avec une animation.
+- [x] Après un rechargement ou sur un autre appareil, tout l'affichage est identique.
+- [x] Une récompense passe à « débloquée » au moment où le seuil est franchi, avec une animation.
