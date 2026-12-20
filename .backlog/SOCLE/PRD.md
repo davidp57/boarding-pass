@@ -24,7 +24,7 @@ Avant les activités, il faut un socle : un rendu validé par l'apprenante, une 
 2. En tant qu'invitée, j'ouvre le lien, je choisis mon identifiant et mon mot de passe, et j'arrive dans l'app.
 3. En tant qu'apprenante, je ne retape pas mon mot de passe pendant 90 jours sur mon téléphone.
 4. En tant qu'apprenante, j'installe l'app sur l'écran d'accueil de mon téléphone et je l'ouvre hors ligne.
-5. En tant qu'apprenante, je choisis mes thèmes, mon niveau, ma voix et l'accord de mes titres.
+5. En tant qu'apprenante, je choisis mes thèmes, mon niveau, ma voix et mon genre (pour accorder les titres et les traductions).
 6. En tant que mainteneur, j'ajoute un thème en déposant un fichier JSON ; la CI refuse un fichier invalide.
 7. En tant que mainteneur, `docker compose up` sert l'app en production derrière mon reverse proxy.
 
