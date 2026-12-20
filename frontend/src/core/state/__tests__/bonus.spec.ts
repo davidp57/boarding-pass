@@ -108,6 +108,12 @@ describe('mission canapé', () => {
     expect(state([couch(['a', 'b', 'c', 'd', 'e', 'f', 'g'], at('2026-12-20'))]).xp.total).toBe(50)
   })
 
+  it('ignore ce qui n’est pas un identifiant, même pour un thème hors catalogue', () => {
+    const odd = ['a', 1, null] as unknown as string[]
+    expect(state([couch(odd, at('2026-12-20'))]).xp.total).toBe(10)
+    expect(state([couch(odd, at('2026-12-20'), 'retire')]).xp.total).toBe(10)
+  })
+
   it('n’est pas « faite aujourd’hui » quand elle date d’hier', () => {
     expect(state([couch(['a'], at('2026-12-19'))]).bonus.couchDoneToday).toEqual([])
   })
@@ -140,6 +146,16 @@ describe('chaîne, chat et quête', () => {
     // 19 : 25 + 10 ; 20 : 25 + 10 (run-end), win-end déjà connue.
     expect(s.xp).toEqual({ total: 70, today: 35 })
     expect(s.bonus.questEndings).toEqual({ [`${D4}/village-cellar`]: ['win-end', 'run-end'] })
+  })
+
+  it('une quête sans fin lisible ne découvre rien', () => {
+    const broken = ev('quest_completed', at('2026-12-20'), {
+      themeId: D4,
+      dialogueId: 'village-cellar',
+    } as unknown as PayloadByType['quest_completed'])
+    const s = state([broken])
+    expect(s.xp.total).toBe(25)
+    expect(s.bonus.questEndings).toEqual({})
   })
 
   it('une activité bonus compte pour la série', () => {

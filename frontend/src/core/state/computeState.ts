@@ -306,7 +306,7 @@ export function computeState(
         const theme = themes.get(themeId)
         const phrases = new Set(
           (Array.isArray(heard) ? heard : []).filter(
-            (id) => !theme || theme.words.some((w) => w.id === id),
+            (id) => typeof id === 'string' && (!theme || theme.words.some((w) => w.id === id)),
           ),
         )
         const count = Math.min(phrases.size, COUCH_CARD_SIZE)
@@ -327,6 +327,8 @@ export function computeState(
         const { themeId, dialogueId, endingId } = event.payload
         const key = `${themeId}/${dialogueId}`
         gain('quest_completed', key, day, XP.questCompleted)
+        // Payload d'un autre appareil, non vérifié par le serveur : sans fin lisible, pas de découverte.
+        if (typeof endingId !== 'string' || !endingId) break
         let endings = questEndings.get(key)
         if (!endings) questEndings.set(key, (endings = []))
         if (!endings.includes(endingId)) {
