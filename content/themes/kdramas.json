@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "kdramas",
+  "title": "K-dramas : émotions et relations",
+  "emoji": "📺",
+  "level": "beginner",
+  "tags": ["séries"],
+  "words": [
+    { "id": "i-miss-you", "kind": "phrase", "en": "I miss you", "fr": "tu me manques", "pron": "aï miss iou",
+      "example": { "en": "I miss you every day.", "fr": "Tu me manques tous les jours." } },
+    { "id": "are-you-okay", "kind": "phrase", "en": "are you okay?", "fr": "ça va ?", "pron": "âr iou o-kéï",
+      "example": { "en": "You look sad. Are you okay?", "fr": "Tu as l'air triste. Ça va ?" } },
+    { "id": "im-so-happy", "kind": "phrase", "en": "I'm so happy", "fr": "je suis tellement heureuse", "pron": "aïm so-ou hè-pi",
+      "example": { "en": "You're here! I'm so happy!", "fr": "Tu es là ! Je suis tellement heureuse !" } },
+    { "id": "dont-go", "kind": "phrase", "en": "don't go", "fr": "ne pars pas", "pron": "dônt go-ou",
+      "example": { "en": "Please, don't go.", "fr": "S'il te plaît, ne pars pas." } },
+    { "id": "its-not-your-fault", "kind": "phrase", "en": "it's not your fault", "fr": "ce n'est pas ta faute", "pron": "its nât iôr fâlt",
+      "example": { "en": "Don't cry. It's not your fault.", "fr": "Ne pleure pas. Ce n'est pas ta faute." } },
+    { "id": "lets-eat", "kind": "phrase", "en": "let's eat", "fr": "on mange", "pron": "lèts iit",
+      "example": { "en": "I'm hungry. Let's eat!", "fr": "J'ai faim. On mange !" } },
+    { "id": "boyfriend", "kind": "word", "en": "boyfriend", "fr": "petit ami, copain", "pron": "boï-frènd",
+      "example": { "en": "Is he your boyfriend?", "fr": "C'est ton copain ?" } },
+    { "id": "girlfriend", "kind": "word", "en": "girlfriend", "fr": "petite amie, copine", "pron": "gueurl-frènd",
+      "example": { "en": "His girlfriend is very nice.", "fr": "Sa copine est très gentille." } },
+    { "id": "family", "kind": "word", "en": "family", "fr": "famille", "pron": "fè-meu-li",
+      "example": { "en": "My family lives in Busan.", "fr": "Ma famille vit à Busan." } },
+    { "id": "friend", "kind": "word", "en": "friend", "fr": "ami·e", "pron": "frènd",
+      "example": { "en": "She is my best friend.", "fr": "C'est ma meilleure amie." } },
+    { "id": "angry", "kind": "word", "en": "angry", "fr": "en colère", "pron": "èn-gri",
+      "example": { "en": "Are you angry with me?", "fr": "Tu es en colère contre moi ?" } },
+    { "id": "sad", "kind": "word", "en": "sad", "fr": "triste", "pron": "sèd",
+      "example": { "en": "This ending is so sad.", "fr": "Cette fin est tellement triste." } },
+    { "id": "surprised", "kind": "word", "en": "surprised", "fr": "surpris·e", "pron": "seur-praïzd",
+      "example": { "en": "I'm surprised to see you here!", "fr": "Je suis surprise de te voir ici !" } },
+    { "id": "im-sorry", "kind": "phrase", "en": "I'm sorry", "fr": "je suis désolée", "pron": "aïm sâ-ri",
+      "example": { "en": "I'm sorry. I was wrong.", "fr": "Je suis désolée. J'avais tort." } },
+    { "id": "really", "kind": "word", "en": "really?", "fr": "c'est vrai ?", "pron": "rii-li",
+      "example": { "en": "Really? You're moving to Seoul?", "fr": "C'est vrai ? Tu t'installes à Séoul ?" } },
+    { "id": "i-love-you", "kind": "phrase", "en": "I love you", "fr": "je t'aime", "pron": "aï leuv iou",
+      "example": { "en": "I love you. I always did.", "fr": "Je t'aime. Je t'ai toujours aimé." } },
+    { "id": "wait", "kind": "word", "en": "wait!", "fr": "attends !", "pron": "wéït",
+      "example": { "en": "Wait! Don't close the door!", "fr": "Attends ! Ne ferme pas la porte !" } },
+    { "id": "its-okay", "kind": "phrase", "en": "it's okay", "fr": "ce n'est pas grave", "pron": "its o-kéï",
+      "example": { "en": "You're late? It's okay.", "fr": "Tu es en retard ? Ce n'est pas grave." } }
+  ],
+  "dialogues": [
+    {
+      "id": "seoul-cafe-reunion",
+      "title": "Retrouvailles au café",
+      "setting": "Un petit café de Séoul, un jour de pluie",
+      "roles": [
+        { "id": "friend", "name": "Old friend" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "l1", "role": "friend", "en": "[Wait]… is it you?", "fr": "Attends… c'est toi ?" },
+        { "id": "l2", "role": "you", "en": "Yes! I'm so [surprised]!", "fr": "Oui ! Je n'en reviens pas !" },
+        { "id": "l3", "role": "friend", "en": "Five years! [Are you okay]?", "fr": "Cinq ans ! Tu vas bien ?" },
+        { "id": "l4", "role": "you", "en": "Yes. And you? I [miss] our talks.", "fr": "Oui. Et toi ? Nos discussions me manquent." },
+        { "id": "l5", "role": "friend", "en": "Me too. [I'm sorry] I left so fast.", "fr": "Moi aussi. Je suis désolé d'être parti si vite." },
+        { "id": "l6", "role": "you", "en": "[It's okay]. [It's not your fault].", "fr": "Ce n'est pas grave. Ce n'est pas ta faute." },
+        { "id": "l7", "role": "friend", "en": "How is your [family]?", "fr": "Comment va ta famille ?" },
+        { "id": "l8", "role": "you", "en": "They're good. My sister has a [boyfriend] now!", "fr": "Ils vont bien. Ma sœur a un copain maintenant !" },
+        { "id": "l9", "role": "friend", "en": "[Really]? That's great news!", "fr": "C'est vrai ? Super nouvelle !" },
+        { "id": "l10", "role": "you", "en": "[I'm so happy] to see you again.", "fr": "Je suis tellement heureuse de te revoir." },
+        { "id": "l11", "role": "friend", "en": "Me too. Are you hungry?", "fr": "Moi aussi. Tu as faim ?" },
+        { "id": "l12", "role": "you", "en": "Yes! [Let's eat]!", "fr": "Oui ! On mange !" }
+      ]
+    }
+  ],
+  "challenge": [
+    { "en": "What is your favorite K-drama?", "fr": "Quel est ton K-drama préféré ?", "hints": ["My favorite K-drama is…", "I love…"] },
+    { "en": "Who is your favorite character?", "fr": "Qui est ton personnage préféré ?", "hints": ["My favorite character is…", "I like him because…"] },
+    { "en": "Is it a love story?", "fr": "C'est une histoire d'amour ?", "hints": ["Yes, it's a love story.", "No, it's about…"] },
+    { "en": "Did you cry?", "fr": "Tu as pleuré ?", "hints": ["Yes, I cried a lot.", "No, but I was sad."] },
+    { "en": "How did you feel at the end?", "fr": "Qu'est-ce que tu as ressenti à la fin ?", "hints": ["I was happy.", "I was surprised."] },
+    { "en": "Do you want to visit Seoul?", "fr": "Tu as envie de visiter Séoul ?", "hints": ["Yes, I want to see…", "Yes, I want to eat…"] }
+  ],
+  "missions": [
+    { "id": "kdramas-say-5-words", "label": "Dis 5 mots du thème K-dramas", "type": "words_said", "target": 5 },
+    { "id": "kdramas-cafe-reunion", "label": "Joue la scène des retrouvailles au café", "type": "scene_played", "target": 1, "dialogueId": "seoul-cafe-reunion" },
+    { "id": "kdramas-quiz", "label": "Termine un quiz d'écoute sur les émotions", "type": "quiz_completed", "target": 1 }
+  ]
+}
