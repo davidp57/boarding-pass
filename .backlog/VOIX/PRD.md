@@ -39,13 +39,13 @@ Le premier essai sur iPhone (Safari) a montré trois défauts.
   Voix `af_heart` pour l'accent américain, `bf_emma` pour l'accent britannique : les mieux notées de chaque accent par l'auteur du modèle.
   Piper reste le repli : plus léger, mais sa voix est plus plate, ce qui compte pour un modèle d'accent.
 - **Format** : MP3 mono, 24 kHz, 48 kbit/s.
-  C'est le seul format que tous les Safari iOS lisent sans condition ; Opus en WebM ne marche qu'à partir d'iOS 17.4 environ, et Opus en CAF demande un autre fichier pour les autres navigateurs.
+  C'est le seul format que tous les Safari iOS lisent sans condition ; Opus en WebM ne marche que depuis iOS 17.4 environ, et Opus en CAF demande un autre fichier pour les autres navigateurs.
   Opus serait 30 % plus léger : sur des phrases de deux secondes, l'écart ne pèse rien.
 - **Nom des fichiers** : empreinte du texte prononcé, de la voix et de la version du générateur.
   Un texte inchangé garde son fichier ; un texte modifié en reçoit un nouveau, et l'ancien est supprimé.
   Un index (`audio/index.json`) relie chaque texte affiché à son fichier, par accent : le front y trouve le fichier sans calcul ni attente.
 - **Où vivent les fichiers** : dans le dépôt, sous `frontend/public/audio/`.
-  Environ 700 fichiers et 6 Mo pour les quatre thèmes ; la génération complète prend quelques minutes sur un PC, et ne se refait que pour les textes modifiés.
+  702 fichiers et 7 Mo pour les quatre thèmes ; la génération complète prend 6 minutes sur un PC, et ne se refait que pour les textes modifiés.
   Les générer en CI ferait télécharger 300 Mo de modèle à chaque image, et un fichier validé à l'écoute pourrait changer sans qu'on le voie.
   La licence Apache 2.0 de Kokoro permet de redistribuer les fichiers.
 - **Correction de prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ match, say }`.

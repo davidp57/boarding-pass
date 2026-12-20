@@ -115,3 +115,45 @@ export class FakeRecognition {
     this.onend?.(new Event('end'))
   }
 }
+
+/** Double de `HTMLAudioElement` : ne joue rien, retient ce qu'on lui demande. */
+export class FakeAudio extends EventTarget {
+  static instances: FakeAudio[] = []
+  /** Rejet que le prochain `play()` renverra (lecture refusée par le navigateur). */
+  static nextPlayError: Error | null = null
+  src = ''
+  preload = ''
+  playbackRate = 1
+  defaultPlaybackRate = 1
+  preservesPitch = false
+  paused = true
+  plays: { src: string; rate: number }[] = []
+  constructor() {
+    super()
+    FakeAudio.instances.push(this)
+  }
+  play(): Promise<void> {
+    this.plays.push({ src: this.src, rate: this.playbackRate })
+    const error = FakeAudio.nextPlayError
+    FakeAudio.nextPlayError = null
+    if (error) return Promise.reject(error)
+    this.paused = false
+    return Promise.resolve()
+  }
+  pause() {
+    this.paused = true
+  }
+  /** Le fichier commence à jouer. */
+  start() {
+    this.dispatchEvent(new Event('playing'))
+  }
+  /** Le fichier a fini de jouer. */
+  end() {
+    this.paused = true
+    this.dispatchEvent(new Event('ended'))
+  }
+  /** Le fichier est introuvable ou illisible. */
+  fail() {
+    this.dispatchEvent(new Event('error'))
+  }
+}

@@ -54,7 +54,7 @@ Fonctions :
 
 ### `SpeakButton`
 
-Lit une phrase anglaise avec l'accent du profil.
+Lit une phrase anglaise avec l'accent du profil : le fichier audio généré s'il existe, sinon la synthèse du navigateur (voir [architecture.md](architecture.md#fichiers-audio)).
 
 | Prop | Défaut | Rôle |
 |---|---|---|
@@ -64,7 +64,7 @@ Lit une phrase anglaise avec l'accent du profil.
 | `label` | « Écouter » ou « Lentement » | Libellé visible |
 
 Événement `played` en fin de lecture.
-Un second appui arrête la lecture ; sans synthèse vocale, le bouton se désactive.
+Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le bouton se désactive.
 
 ### `MicButton`
 

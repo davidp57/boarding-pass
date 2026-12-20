@@ -9,7 +9,7 @@ Usage, depuis la racine du dépôt :
 Un fichier par texte et par accent, dans `frontend/public/audio/`, nommé par l'empreinte du
 texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou modifiés se
 génèrent, et les fichiers qui ne servent plus sont supprimés.
-`audio/index.json` relie chaque texte affiché à son fichier : le front le lit au démarrage.
+`content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque.
 
 Le modèle (Kokoro-82M, licence Apache 2.0) se télécharge au premier lancement dans
 `~/.cache/boarding-pass/kokoro` (environ 340 Mo), jamais dans le dépôt.
@@ -37,7 +37,8 @@ from backend.content.speech import (
 ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = ROOT / "content" / "themes"
 AUDIO_DIR = ROOT / "frontend" / "public" / "audio"
-INDEX_NAME = "index.json"
+# L'index entre dans le bundle du front (import dynamique) : précaché, donc lisible hors ligne
+INDEX_FILE = ROOT / "content" / "audio-index.json"
 
 MODEL_DIR = Path.home() / ".cache" / "boarding-pass" / "kokoro"
 _RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
@@ -92,6 +93,7 @@ def plan(items: Iterable[SpeechItem], audio_dir: Path) -> tuple[list[SpeechItem]
 def generate(
     themes: list[dict[str, Any]],
     audio_dir: Path,
+    index_file: Path,
     synthesize: Synthesizer,
     encode: Encoder,
     *,
@@ -113,7 +115,7 @@ def generate(
         orphan.unlink()
         log(f"supprimé : {orphan.name}")
     index = json.dumps(audio_index(items), ensure_ascii=False, indent=1) + "\n"
-    (audio_dir / INDEX_NAME).write_text(index, encoding="utf-8", newline="\n")
+    index_file.write_text(index, encoding="utf-8", newline="\n")
     return len(missing), len(orphans)
 
 
@@ -166,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--themes", type=Path, default=THEMES_DIR)
     parser.add_argument("--out", type=Path, default=AUDIO_DIR)
+    parser.add_argument("--index", type=Path, default=INDEX_FILE)
     parser.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     parser.add_argument(
         "--dry-run", action="store_true", help="dit ce qu'il ferait, sans rien écrire"
@@ -183,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {orphan.name}")
         return 0
     synthesize = kokoro_synthesizer(args.model_dir) if missing else _no_synthesis
-    created, removed = generate(themes, args.out, synthesize, mp3_encoder)
+    created, removed = generate(themes, args.out, args.index, synthesize, mp3_encoder)
     print(f"Fait : {created} créés, {removed} supprimés, index réécrit.")
     return 0
 

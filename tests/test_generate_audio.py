@@ -65,7 +65,7 @@ def fake_encode(samples: Any, rate: int) -> bytes:
 
 def _run(themes: list[dict[str, Any]], out: Path) -> tuple[FakeSynth, tuple[int, int]]:
     synth = FakeSynth()
-    result = gen.generate(themes, out, synth, fake_encode, log=lambda _: None)
+    result = gen.generate(themes, out, out / "index.json", synth, fake_encode, log=lambda _: None)
     return synth, result
 
 
@@ -159,6 +159,7 @@ def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[st
     themes.mkdir()
     (themes / "minimal.json").write_text(json.dumps(_theme()), encoding="utf-8")
     out = tmp_path / "audio"
-    assert gen.main(["--themes", str(themes), "--out", str(out), "--dry-run"]) == 0
+    args = ["--themes", str(themes), "--out", str(out), "--index", str(out / "i.json")]
+    assert gen.main([*args, "--dry-run"]) == 0
     assert not out.exists()
     assert "à générer" in capsys.readouterr().out

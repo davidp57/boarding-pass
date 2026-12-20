@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Bouton « Écouter » : lit `text` en anglais avec la voix du profil (américaine ou britannique).
+// Bouton « Écouter » : lit `text` en anglais avec l'accent du profil (américain ou britannique),
+// depuis le fichier audio généré s'il existe, sinon par la synthèse du navigateur.
 // Sans `speed`, il suit le réglage « voix lente » du profil ; `speed="slow"` force la lecture
 // lente (bouton « Lentement »). Un second appui pendant la lecture l'arrête.
 // Formes : `tile` (case de 72 px des actions d'une carte), `pill` (« Réécouter » sous une bulle).
@@ -7,6 +8,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { toast } from '@/components/ui/toasts'
+import { canSpeak } from '@/services/voice/state'
 import { speak, stopSpeaking, type SpeechSpeed } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
@@ -35,7 +37,7 @@ const effectiveSpeed = computed<SpeechSpeed>(
 )
 const text = computed(() => props.label ?? (props.speed === 'slow' ? 'Lentement' : 'Écouter'))
 const icon = computed(() => (props.speed === 'slow' ? 'slow' : 'speaker'))
-const available = computed(() => voice.value.ttsAvailable)
+const available = computed(() => canSpeak(voice.value))
 
 async function onClick(): Promise<void> {
   if (playing.value) {

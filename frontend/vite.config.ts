@@ -48,8 +48,22 @@ export default defineConfig({
         // Toute navigation hors ligne sert l'app ; jamais les routes de l'API
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],
-        // Aucune mise en cache à l'exécution : `/api/` passe toujours par le réseau
-        runtimeCaching: [],
+        // Les fichiers audio ne sont pas précachés : chacun entre dans le cache à sa première
+        // lecture (CacheFirst, leur nom change avec leur contenu). Les lectures partielles
+        // (`Range`) de Safari sont servies depuis le fichier entier en cache.
+        // `/api/` passe toujours par le réseau.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'audio',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 2000 },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),

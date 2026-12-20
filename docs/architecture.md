@@ -342,14 +342,24 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Nom** : empreinte SHA-256 du texte prononcé, de la voix et de la version du générateur (`GENERATOR_VERSION`).
   Un texte inchangé garde son fichier ; un texte modifié en reçoit un nouveau, et l'ancien est supprimé.
   Changer `GENERATOR_VERSION` refait tout.
-- **Index** : `frontend/public/audio/index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
-- **Où** : les fichiers sont commités sous `frontend/public/audio/` (environ 700 fichiers, 6 Mo pour quatre thèmes) ; Vite les copie dans `dist/audio/`.
+- **Index** : `content/audio-index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
+  Le front l'importe en différé : il part dans un morceau du bundle, précaché, donc lisible hors ligne et sans attente au moment de jouer.
+- **Où** : les fichiers sont commités sous `frontend/public/audio/` (702 fichiers, 7 Mo pour quatre thèmes, 6 minutes de génération sur un PC) ; Vite les copie dans `dist/audio/`.
   Les générer en CI ferait télécharger 300 Mo de modèle à chaque image, et un fichier validé à l'écoute pourrait changer sans qu'on le voie (mise à jour du modèle ou du phonémiseur).
   La licence Apache 2.0 permet de les redistribuer.
 - **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque, supprime les orphelins et réécrit l'index.
   `--dry-run` dit ce qu'il ferait.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.
   Après un changement de texte dans un thème, relancer le script et commiter `frontend/public/audio/` avec le thème.
+- **Lecture** : `speak()` (`services/voice/tts.ts`) joue le fichier du texte pour l'accent du profil (`services/voice/audio.ts`), sinon la synthèse du navigateur.
+  `play()` part dans le geste de l'apprenant, sans attente avant : c'est la contrainte d'iOS.
+  Un seul élément `<audio>` sert toutes les lectures ; iOS le débloque au premier geste, puis le laisse jouer les répliques qui s'enchaînent seules.
+  La vitesse lente règle `playbackRate` à 0,7, hauteur préservée (`preservesPitch`).
+  Un fichier illisible, ou qui ne démarre pas en 4 s, bascule sur la synthèse du navigateur.
+- **Cache** : les fichiers ne sont pas précachés.
+  Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
+  Le navigateur lit l'audio par requêtes partielles, que le cache ne garde pas : après la lecture, `speak()` redemande le fichier entier pour l'y ranger.
+  Le serveur les envoie avec un cache long (`immutable`) : leur nom change avec leur contenu.
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.

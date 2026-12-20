@@ -44,8 +44,10 @@ def _add_spa(app: FastAPI, frontend_dist: Path) -> None:
             response = FileResponse(str(file_path))
             if file_path.name in _NO_CACHE_FILES:
                 response.headers["Cache-Control"] = _NO_CACHE
-            elif file_path.is_relative_to(dist / "assets"):
-                # Fichiers à empreinte dans leur nom : cache long
+            elif file_path.is_relative_to(dist / "assets") or file_path.is_relative_to(
+                dist / "audio"
+            ):
+                # Fichiers à empreinte dans leur nom (bundle, audio des thèmes) : cache long
                 response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
             return response
         response = FileResponse(str(dist / "index.html"))

@@ -9,6 +9,8 @@ export interface VoiceState {
   asrAvailable: boolean
   /** Le navigateur fournit `speechSynthesis`. */
   ttsAvailable: boolean
+  /** L'index des fichiers audio générés est chargé : la lecture ne dépend plus du navigateur. */
+  audioFiles: boolean
   /** Micro refusé par l'apprenant ou par le navigateur ; reste vrai jusqu'au rechargement. */
   permissionDenied: boolean
   /** Aucun micro utilisable (absent ou occupé). */
@@ -32,6 +34,7 @@ function initialState(): VoiceState {
   return {
     asrAvailable: false,
     ttsAvailable: false,
+    audioFiles: false,
     permissionDenied: false,
     micUnavailable: false,
     networkError: false,
@@ -70,6 +73,15 @@ export function setAvailability(asr: boolean, tts: boolean): void {
   if (state.asrAvailable !== asr || state.ttsAvailable !== tts) {
     set({ asrAvailable: asr, ttsAvailable: tts })
   }
+}
+
+export function setAudioFiles(available: boolean): void {
+  if (state.audioFiles !== available) set({ audioFiles: available })
+}
+
+/** Lecture à voix haute possible : fichiers audio ou synthèse du navigateur. */
+export function canSpeak(s: Readonly<VoiceState> = state): boolean {
+  return s.audioFiles || s.ttsAvailable
 }
 
 /** Les échecs se comptent par phrase : une nouvelle phrase repart de zéro. */
