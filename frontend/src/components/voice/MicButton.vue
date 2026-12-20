@@ -4,33 +4,18 @@
 // `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // ou deux échecs d'affilée sur la phrase.
 // Événements : `result` (MatchResult, réussi ou non) et `said` (« Je l'ai dit », sans vérification).
-// Avec `scorer`, le bouton juge par ce juge (mots-clés, roue de choix) au lieu de comparer à
-// `expected`, et émet `scored` à la place de `result` ; `expected` reste la phrase de référence.
 // Le composant n'attribue aucune XP : c'est à l'activité d'enregistrer l'événement voulu.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import type { MatchResult } from '@/core/match'
-import {
-  ASR_MESSAGES,
-  AsrError,
-  listenAndMatch,
-  listenAndScore,
-  stopListening,
-  type Scorer,
-} from '@/services/voice/asr'
+import { ASR_MESSAGES, AsrError, listenAndMatch, stopListening } from '@/services/voice/asr'
 import { needsSelfAssessment, resetFailures } from '@/services/voice/state'
 
 import { useVoiceState } from './useVoiceState'
 
 export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error'
-
-/** Résultat d'un juge passé en `scorer` : `missing` alimente l'aide « Il manquait… ». */
-export interface ScoredResult {
-  ok: boolean
-  missing?: string[]
-}
 
 const props = withDefaults(
   defineProps<{
@@ -40,21 +25,14 @@ const props = withDefaults(
     idleHelp?: string
     /** Texte affiché sous « Parfait ! » ; par défaut, la phrase reconnue. */
     successHelp?: string
-    /** Juge propre à l'activité ; absent, le bouton compare à `expected`. */
-    scorer?: Scorer<ScoredResult>
   }>(),
   {
     idleHelp: 'Touche le micro, puis lis la phrase à voix haute, tranquillement.',
     successHelp: undefined,
-    scorer: undefined,
   },
 )
 
-const emit = defineEmits<{
-  result: [result: MatchResult]
-  scored: [result: ScoredResult]
-  said: []
-}>()
+const emit = defineEmits<{ result: [result: MatchResult]; said: [] }>()
 
 const voice = useVoiceState()
 const sounds = useSounds()
@@ -95,7 +73,7 @@ const help = computed(() => {
     case 'retry':
       return missing.value.length > 0
         ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
-        : (props.scorer?.retryMessage ?? 'Réessaie, un peu plus lentement.')
+        : 'Réessaie, un peu plus lentement.'
     case 'error':
       return errorMessage.value ?? ASR_MESSAGES.other
     default:
@@ -118,24 +96,19 @@ async function onMic(): Promise<void> {
   missing.value = []
   errorMessage.value = null
   try {
-    const options = {
-      onInterim: (text: string) => {
+    const result = await listenAndMatch(props.expected, {
+      onInterim: (text) => {
         if (mine === attempt) interim.value = text
       },
       onSpeechEnd: () => {
         if (mine === attempt) status.value = 'analyse'
       },
-    }
-    const scorer = props.scorer
-    const result = scorer
-      ? await listenAndScore(scorer, options)
-      : await listenAndMatch(props.expected, options)
+    })
     if (mine !== attempt) return
-    missing.value = result.missing ?? []
+    missing.value = result.missing
     status.value = result.ok ? 'ok' : 'retry'
     sounds.play(result.ok ? 'ok' : 'retry')
-    if (scorer) emit('scored', result)
-    else emit('result', result as MatchResult)
+    emit('result', result)
   } catch (error) {
     if (mine !== attempt) return
     if (error instanceof AsrError && error.code === 'aborted') {

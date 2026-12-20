@@ -27,26 +27,6 @@ afterEach(() => vi.unstubAllGlobals())
 describe('MicButton avec la reconnaissance vocale', () => {
   beforeEach(() => vi.stubGlobal('webkitSpeechRecognition', FakeRecognition))
 
-  it('juge avec le scorer passé, émet `scored` et affiche son message de reprise', async () => {
-    const pinia = createPinia()
-    setActivePinia(pinia)
-    const score = vi.fn((alternatives: string[]) => ({ ok: alternatives[0] === 'gg' }))
-    const wrapper = mount(MicButton, {
-      props: { expected: 'gg', scorer: { key: 'chat/gg', score, retryMessage: 'Dis gg.' } },
-      global: { plugins: [pinia] },
-    })
-    await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final('hello')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Dis gg.')
-    await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final('gg')
-    await flushPromises()
-    expect(score).toHaveBeenLastCalledWith(['gg'])
-    expect(wrapper.emitted('scored')?.map(([r]) => r.ok)).toEqual([false, true])
-    expect(wrapper.emitted('result')).toBeUndefined()
-  })
-
   it('écoute, analyse, puis annonce la réussite et émet le résultat', async () => {
     const wrapper = mountMic()
     expect(wrapper.text()).not.toContain("Je l'ai dit")
