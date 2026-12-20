@@ -40,15 +40,16 @@ La base n'en garde que l'empreinte SHA-256 ; c'est au front de construire le lie
 
 ```json
 { "displayName": "", "timezone": "Europe/Paris", "level": "beginner", "activeThemes": [],
-  "voice": "en-US", "slowSpeech": false, "gender": "neutre", "soundsEnabled": true,
-  "rewards": [{ "label": "Soirée resto", "xp": 1000 }], "updatedAt": "2026-12-20T17:04:11Z" }
+  "voice": "en-US", "slowSpeech": false, "genre": "neutre", "soundsEnabled": true,
+  "rewards": [{ "id": "resto", "label": "Soirée resto", "xp": 1000 }], "updatedAt": "2026-12-20T17:04:11Z" }
 ```
 
 `PUT /profile` reçoit le profil complet, avec `updatedAt` : l'heure, avec fuseau, à laquelle l'appareil l'a modifié.
 Le dernier qui écrit gagne : une modification plus ancienne que celle stockée est ignorée, et la réponse renvoie le profil qui fait foi.
 Un `updatedAt` dans le futur est ramené à l'heure du serveur.
+Chaque récompense porte un `id` choisi par le client, unique dans la liste : l'événement `reward_claimed` s'y réfère.
 
-Valeurs permises : `level` parmi `beginner`, `intermediate`, `advanced` ; `voice` parmi `en-US`, `en-GB` ; `gender` parmi `f`, `m`, `neutre` ; `timezone`, un fuseau IANA.
+Valeurs permises : `level` parmi `beginner`, `intermediate`, `advanced` ; `voice` parmi `en-US`, `en-GB` ; `genre` parmi `f`, `m`, `neutre` ; `timezone`, un fuseau IANA.
 
 ## Journal d'événements
 

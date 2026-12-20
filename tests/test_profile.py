@@ -18,9 +18,9 @@ def _profile(**changes: Any) -> dict[str, Any]:
         "activeThemes": ["travel-airport-hotel", "kdramas"],
         "voice": "en-GB",
         "slowSpeech": True,
-        "gender": "f",
+        "genre": "f",
         "soundsEnabled": False,
-        "rewards": [{"label": "Soirée resto", "xp": 1000}],
+        "rewards": [{"id": "resto", "label": "Soirée resto", "xp": 1000}],
         "updatedAt": utcnow().isoformat(),
     }
     body.update(changes)
@@ -34,7 +34,7 @@ async def test_profil_par_defaut(api: AsyncClient) -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["voice"] == "en-US"
-    assert data["gender"] == "neutre"
+    assert data["genre"] == "neutre"
     assert data["activeThemes"] == []
     assert data["rewards"] == []
     assert "updatedAt" in data
@@ -58,9 +58,9 @@ async def test_put_puis_get(api: AsyncClient) -> None:
     response = await api.put("/api/profile", json=body)
     assert response.status_code == 200
     data = (await api.get("/api/profile")).json()
-    for key in ("displayName", "timezone", "activeThemes", "voice", "slowSpeech", "gender"):
+    for key in ("displayName", "timezone", "activeThemes", "voice", "slowSpeech", "genre"):
         assert data[key] == body[key]
-    assert data["rewards"] == [{"label": "Soirée resto", "xp": 1000}]
+    assert data["rewards"] == [{"id": "resto", "label": "Soirée resto", "xp": 1000}]
 
 
 async def test_ecriture_plus_ancienne_ignoree(api: AsyncClient, make_client: MakeClient) -> None:
@@ -93,13 +93,15 @@ async def test_valeurs_invalides_422(api: AsyncClient) -> None:
     await login(api, "apprenant")
     invalid: list[dict[str, Any]] = [
         {"voice": "fr-FR"},
-        {"gender": "x"},
+        {"genre": "x"},
         {"timezone": "Mars/Olympus"},
         {"level": "expert"},
         {"activeThemes": ["Travel Hotel"]},
         {"activeThemes": ["kdramas", "kdramas"]},
-        {"rewards": [{"label": "", "xp": 10}]},
-        {"rewards": [{"label": "Resto", "xp": 0}]},
+        {"rewards": [{"id": "r1", "label": "", "xp": 10}]},
+        {"rewards": [{"id": "r1", "label": "Resto", "xp": 0}]},
+        {"rewards": [{"label": "Resto", "xp": 10}]},
+        {"rewards": [{"id": "r1", "label": "A", "xp": 10}, {"id": "r1", "label": "B", "xp": 20}]},
         {"updatedAt": "2026-12-20T18:00:00"},
         {"inconnu": True},
     ]

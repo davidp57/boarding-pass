@@ -23,12 +23,20 @@ def _unique(themes: list[str]) -> list[str]:
     return themes
 
 
+def _unique_ids(rewards: list["Reward"]) -> list["Reward"]:
+    if len({r.id for r in rewards}) != len(rewards):
+        raise ValueError("id de récompense en double")
+    return rewards
+
+
 ThemeId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
 
 
 class Reward(ApiModel):
     """Récompense réelle, débloquée quand l'XP atteint le seuil."""
 
+    # Créé par le client ; l'événement `reward_claimed` s'y réfère, même si le libellé change
+    id: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
     label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
     xp: int = Field(ge=1, le=1_000_000)
 
@@ -40,10 +48,11 @@ class ProfileData(ApiModel):
     active_themes: Annotated[list[ThemeId], Field(max_length=100), AfterValidator(_unique)] = []
     voice: Literal["en-US", "en-GB"] = "en-US"
     slow_speech: bool = False
-    # Accorde les titres et les traductions des thèmes
-    gender: Literal["f", "m", "neutre"] = "neutre"
+    # Accorde les titres et les traductions des thèmes ; `genre` en JSON, comme dans
+    # docs/architecture.md et la logique de jeu du front
+    gender: Literal["f", "m", "neutre"] = Field(default="neutre", alias="genre")
     sounds_enabled: bool = True
-    rewards: Annotated[list[Reward], Field(max_length=50)] = []
+    rewards: Annotated[list[Reward], Field(max_length=50), AfterValidator(_unique_ids)] = []
 
 
 class ProfileUpdate(ProfileData):

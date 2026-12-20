@@ -24,6 +24,6 @@ class Profile(Base):
     # Accorde les titres et les traductions : `f`, `m` ou `neutre`
     gender: Mapped[str] = mapped_column(String(8), default="neutre")
     sounds_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
-    # Récompenses réelles : [{"label": "...", "xp": 1000}]
+    # Récompenses réelles : [{"id": "...", "label": "...", "xp": 1000}]
     rewards: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
