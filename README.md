@@ -25,6 +25,26 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 
 Les choix et leurs raisons sont dans [docs/architecture.md](docs/architecture.md).
 
+## Navigateurs, voix et micro
+
+L'app utilise les voix et la reconnaissance vocale du navigateur : rien n'est installé à côté.
+Ce qu'on obtient dépend donc du navigateur.
+
+| Navigateur | Lecture à voix haute | Reconnaissance vocale |
+|---|---|---|
+| Chrome Android (cible principale) | Oui | Oui, avec du réseau |
+| Chrome ordinateur, Edge | Oui | Oui, avec du réseau |
+| Safari iOS | Oui | Présente depuis iOS 14.5, mais instable |
+| Firefox | Oui | Non |
+
+- **La reconnaissance de Chrome envoie l'audio aux serveurs de Google**, qui renvoient le texte reconnu.
+  Elle ne marche donc pas hors ligne, et la voix de l'apprenant quitte l'appareil le temps de l'écoute.
+- Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
+  Il apparaît aussi après deux essais ratés sur la même phrase.
+- Les voix disponibles varient d'un appareil à l'autre.
+  L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
+- Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
+
 ## État
 
 Projet en construction : le squelette (backend, frontend, image Docker, CI) est en place, les fonctionnalités arrivent lot par lot.

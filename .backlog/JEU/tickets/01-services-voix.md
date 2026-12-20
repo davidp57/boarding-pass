@@ -2,7 +2,7 @@
 
 Status: ⬜ ready
 Type: feature · P1
-Files: `frontend/src/services/tts.ts`, `frontend/src/services/asr.ts`, `frontend/src/components/SpeakButton.vue`, `frontend/src/components/MicButton.vue`, `README.md`
+Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/state.ts`, `frontend/src/components/SpeakButton.vue`, `frontend/src/components/MicButton.vue`, `README.md`
 
 ## What to build
 
@@ -17,3 +17,12 @@ Files: `frontend/src/services/tts.ts`, `frontend/src/services/asr.ts`, `frontend
 - [ ] Sur un navigateur sans reconnaissance, chaque activité reste faisable par « Je l'ai dit ».
 - [ ] Un micro refusé ne bloque jamais l'apprenante.
 - [ ] La voix suit le réglage du profil.
+
+## Notes
+
+- 2026-12-20 : la partie logique est faite, sans composant.
+  `tts.ts` (voix du réglage, repli sur toute voix anglaise, vitesse lente 0,7, attente de `voiceschanged` bornée à 1,5 s), `asr.ts` (`listen`, `listenAndMatch`, erreurs traduites en français, arrêt au silence, délai maximal de 10 s) et `state.ts` (état sans Vue : disponibilité, micro refusé ou absent, échecs d'affilée, `needsSelfAssessment()`) sont testés avec des doubles des API du navigateur.
+  La section du README sur les navigateurs est écrite.
+- Reste : `SpeakButton` et `MicButton`, qui attendent la validation de la maquette.
+  Ils s'abonnent à l'état par `subscribeVoiceState`, appellent `detectVoiceSupport()` au montage, et le ticket reste ⬜ jusque-là.
+- Les échecs se comptent par phrase : `listenAndMatch` repart de zéro quand la phrase attendue change ; `resetFailures()` sert à repartir de zéro sur une même phrase rejouée.
