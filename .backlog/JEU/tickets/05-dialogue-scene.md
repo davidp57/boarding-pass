@@ -1,6 +1,6 @@
 # BIZ-004 — Dialogue à trous et Joue la scène
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/activities/GapDialogue.vue`, `frontend/src/activities/PlayScene.vue`, `frontend/src/core/scene.ts`
 
@@ -18,10 +18,10 @@ Files: `frontend/src/activities/GapDialogue.vue`, `frontend/src/activities/PlayS
 
 ## Avancement
 
-Le moteur `frontend/src/core/scene.ts` est fait (lot JEU, PR de TEC-006/TEC-007) ; restent les deux composants.
+Le moteur `frontend/src/core/scene.ts` est fait (lot JEU, PR de TEC-006/TEC-007) ; les deux composants sont dans `frontend/src/activities/`, lancés par `/play/:themeId/gaps` et `/play/:themeId/scene`.
 
 ## Acceptance criteria
 
-- [ ] Remplir puis vider un trou rend le mot à la banque.
-- [ ] Une scène se joue entièrement sans toucher l'écran entre deux répliques, hors bouton micro.
+- [x] Remplir puis vider un trou rend le mot à la banque.
+- [x] Une scène se joue entièrement sans toucher l'écran entre deux répliques, hors bouton micro.
 - [x] Le moteur parcourt un dialogue de test à embranchements (fixture de test).

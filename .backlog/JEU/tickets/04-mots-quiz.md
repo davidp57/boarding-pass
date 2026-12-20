@@ -1,6 +1,6 @@
 # BIZ-003 — Activités Mots et Quiz d'écoute
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/activities/WordCards.vue`, `frontend/src/activities/ListeningQuiz.vue`
 
@@ -16,5 +16,5 @@ Files: `frontend/src/activities/WordCards.vue`, `frontend/src/activities/Listeni
 
 ## Acceptance criteria
 
-- [ ] Toutes les propositions du quiz sont distinctes et viennent du thème.
-- [ ] La variante inverse fonctionne aussi avec « Je l'ai dit ».
+- [x] Toutes les propositions du quiz sont distinctes et viennent du thème.
+- [x] La variante inverse fonctionne aussi avec « Je l'ai dit ».
