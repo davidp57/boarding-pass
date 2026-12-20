@@ -1,6 +1,6 @@
 # BIZ-001 — Maquette cliquable des écrans clés
 
-Status: ⬜ ready
+Status: 🧑 waiting-human — maquette publiée, en attente des retours du mainteneur et de l'apprenante
 Type: design · P1
 Files: `design/`
 
@@ -22,7 +22,7 @@ Les couleurs, typographies et espacements retenus deviennent les design tokens d
 
 ## Acceptance criteria
 
-- [ ] Les 5 écrans sont navigables sur un téléphone, en clair et en sombre.
-- [ ] Les animations clés (barre d'XP, tampon, retournement de carte) sont montrées, et coupées sous `prefers-reduced-motion`.
+- [x] Les 5 écrans sont navigables sur un téléphone, en clair et en sombre.
+- [x] Les animations clés (barre d'XP, tampon, retournement de carte) sont montrées, et coupées sous `prefers-reduced-motion`.
 - [ ] Le mainteneur et l'apprenante ont validé la direction (statut 🧑 tant que ce n'est pas fait).
-- [ ] Les tokens retenus sont listés dans `design/tokens.md`.
+- [x] Les tokens retenus sont listés dans `design/tokens.md`.
