@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import type { Dialogue } from '@/types/generated/theme'
+
 import {
   advance,
   checkDialogue,
@@ -10,16 +12,17 @@ import {
   startScene,
   type SceneState,
 } from '../scene'
-import type { Dialogue } from '@/types/generated/theme'
+
+const roles: Dialogue['roles'] = [
+  { id: 'receptionist', name: 'Receptionist' },
+  { id: 'you', learner: true },
+]
 
 const linear: Dialogue = {
   id: 'linear',
   title: 'Linéaire',
   setting: 'Réception',
-  roles: [
-    { id: 'receptionist', name: 'Receptionist' },
-    { id: 'you', learner: true },
-  ],
+  roles,
   lines: [
     { id: 'l1', role: 'receptionist', en: 'Hello!', fr: 'Bonjour !' },
     { id: 'l2', role: 'you', en: 'Hi!', fr: 'Salut !' },
@@ -27,56 +30,50 @@ const linear: Dialogue = {
   ],
 }
 
-// Dialogue à embranchements : l'apprenant choisit une chambre ou un café, puis les deux
-// branches se rejoignent en l5 ; un choix permet aussi de revenir en arrière.
+// Dialogue à embranchements : la réceptionniste pose une question, l'apprenant choisit une
+// chambre ou un café ; les deux branches se rejoignent en `bye`, et un choix permet de revenir.
 const branching: Dialogue = {
   id: 'branching',
   title: 'Embranchements',
   setting: 'Réception',
-  roles: [
-    { id: 'receptionist', name: 'Receptionist' },
-    { id: 'you', learner: true },
-  ],
+  roles,
   lines: [
-    { id: 'l1', role: 'receptionist', en: 'How can I help you?', fr: 'Je peux vous aider ?' },
     {
-      id: 'l2',
-      role: 'you',
-      en: '',
-      fr: '',
+      id: 'ask',
+      role: 'receptionist',
+      en: 'How can I help you?',
+      fr: 'Je peux vous aider ?',
       choices: [
         { en: 'I would like a room.', fr: 'Je voudrais une chambre.', next: 'room' },
         { en: 'A coffee, please.', fr: 'Un café, s’il vous plaît.', next: 'coffee' },
       ],
     },
     { id: 'room', role: 'receptionist', en: 'For how many nights?', fr: 'Pour combien de nuits ?' },
-    { id: 'room-answer', role: 'you', en: 'Three nights.', fr: 'Trois nuits.', next: 'l5' },
-    { id: 'coffee', role: 'receptionist', en: 'Here you are.', fr: 'Voici.' },
+    { id: 'room-answer', role: 'you', en: 'Three nights.', fr: 'Trois nuits.', next: 'bye' },
     {
-      id: 'coffee-answer',
-      role: 'you',
-      en: '',
-      fr: '',
+      id: 'coffee',
+      role: 'receptionist',
+      en: 'Here you are. Anything else?',
+      fr: 'Voici. Autre chose ?',
       choices: [
-        { en: 'Thank you!', fr: 'Merci !', next: 'l5' },
-        { en: 'Actually, a room.', fr: 'En fait, une chambre.', next: 'room' },
+        { en: 'No, thank you!', fr: 'Non, merci !', next: 'bye' },
+        { en: 'A room, actually.', fr: 'Une chambre, en fait.', next: 'room' },
       ],
     },
-    { id: 'l5', role: 'receptionist', en: 'Have a nice day!', fr: 'Bonne journée !' },
+    { id: 'bye', role: 'receptionist', en: 'Have a nice day!', fr: 'Bonne journée !' },
   ],
 }
 
-/** Joue un dialogue en donnant les choix dans l'ordre, et rend les lignes parcourues. */
+/** Joue un dialogue en donnant les choix dans l'ordre (0 par défaut), et rend les lignes parcourues. */
 function play(dialogue: Dialogue, choices: number[]): { lines: string[]; state: SceneState } {
   let state = startScene(dialogue)
   const pending = [...choices]
   const lines: string[] = []
-  while (!isFinished(state)) {
+  // Garde-fou : un dialogue qui boucle ne doit pas bloquer le test.
+  while (!isFinished(state) && lines.length < 100) {
     lines.push(state.lineId!)
-    state =
-      currentChoices(dialogue, state).length > 0
-        ? advance(dialogue, state, pending.shift())
-        : advance(dialogue, state)
+    const choice = currentChoices(dialogue, state).length > 0 ? (pending.shift() ?? 0) : undefined
+    state = advance(dialogue, state, choice)
   }
   return { lines, state }
 }
@@ -96,87 +93,129 @@ describe('moteur de scène', () => {
     expect(advance(linear, state)).toBe(state)
   })
 
+  it('s’arrête sur une ligne end au milieu de la liste', () => {
+    const early: Dialogue = {
+      ...linear,
+      lines: [
+        { id: 'l1', role: 'receptionist', en: 'Hello!', fr: 'Bonjour !' },
+        { id: 'l2', role: 'you', en: 'Is it closed?', fr: 'C’est fermé ?', end: true },
+        { id: 'l3', role: 'receptionist', en: 'Welcome.', fr: 'Bienvenue.' },
+      ],
+    }
+    const { lines, state } = play(early, [])
+    expect(lines).toEqual(['l1', 'l2'])
+    expect(state.lineId).toBeNull()
+  })
+
   it('parcourt chaque branche d’un dialogue à embranchements', () => {
-    expect(play(branching, [0]).lines).toEqual(['l1', 'l2', 'room', 'room-answer', 'l5'])
-    expect(play(branching, [1, 0]).lines).toEqual(['l1', 'l2', 'coffee', 'coffee-answer', 'l5'])
-    expect(play(branching, [1, 1]).lines).toEqual([
-      'l1',
-      'l2',
-      'coffee',
-      'coffee-answer',
-      'room',
-      'room-answer',
-      'l5',
-    ])
+    expect(play(branching, [0]).lines).toEqual(['ask', 'room', 'room-answer', 'bye'])
+    expect(play(branching, [1, 0]).lines).toEqual(['ask', 'coffee', 'bye'])
+    expect(play(branching, [1, 1]).lines).toEqual(['ask', 'coffee', 'room', 'room-answer', 'bye'])
+  })
+
+  it('la ligne à choix est dite par son rôle, le choix revient à l’apprenant', () => {
+    const atStart = startScene(branching)
+    expect(isLearnerTurn(branching, atStart)).toBe(false)
+    expect(currentChoices(branching, atStart).map((c) => c.next)).toEqual(['room', 'coffee'])
   })
 
   it('garde les choix faits dans le chemin', () => {
     const { state } = play(branching, [1, 0])
     expect(state.path).toEqual([
-      { lineId: 'l1' },
-      { lineId: 'l2', choice: 1 },
-      { lineId: 'coffee' },
-      { lineId: 'coffee-answer', choice: 0 },
-      { lineId: 'l5' },
+      { lineId: 'ask', choice: 1 },
+      { lineId: 'coffee', choice: 0 },
+      { lineId: 'bye' },
     ])
   })
 
   it('ne modifie jamais l’état reçu', () => {
     const start = startScene(branching)
-    const next = advance(branching, start)
-    expect(start).toEqual({ dialogueId: 'branching', lineId: 'l1', path: [] })
+    const next = advance(branching, start, 0)
+    expect(start).toEqual({ dialogueId: 'branching', lineId: 'ask', path: [] })
     expect(next).not.toBe(start)
   })
 
   it('exige un choix valide sur une ligne à embranchements', () => {
-    const atChoice = advance(branching, startScene(branching))
-    expect(currentChoices(branching, atChoice)).toHaveLength(2)
+    const atChoice = startScene(branching)
     expect(() => advance(branching, atChoice)).toThrow(/choix/)
     expect(() => advance(branching, atChoice, 2)).toThrow(/choix/)
   })
 
   it('rôle apprenant par défaut : you', () => {
-    const noFlag = {
-      ...linear,
-      roles: [{ id: 'receptionist', name: 'Receptionist' }, { id: 'you' }] as Dialogue['roles'],
-    }
+    const noFlag = { ...linear, roles: [roles[0], { id: 'you' }] as Dialogue['roles'] }
     expect(isLearnerTurn(noFlag, advance(noFlag, startScene(noFlag)))).toBe(true)
   })
+})
 
+describe('checkDialogue', () => {
   it('valide les dialogues de test', () => {
     expect(checkDialogue(linear)).toEqual([])
     expect(checkDialogue(branching)).toEqual([])
   })
 
-  it('signale les dialogues qui ne se parcourent pas', () => {
-    const broken: Dialogue = {
-      id: 'broken',
-      title: 'Cassé',
-      setting: 'Nulle part',
-      roles: [
-        { id: 'npc', name: 'Npc' },
-        { id: 'you', learner: true },
-      ],
+  it('accepte une fin au milieu et une boucle qui a une issue', () => {
+    const loop: Dialogue = {
+      ...linear,
       lines: [
         {
           id: 'a',
-          role: 'npc',
-          en: '',
-          fr: '',
+          role: 'receptionist',
+          en: 'Again?',
+          fr: 'Encore ?',
           choices: [
-            { en: '', fr: '', next: 'b' },
-            { en: '', fr: '', next: 'b' },
+            { en: 'Yes.', fr: 'Oui.', next: 'a' },
+            { en: 'No.', fr: 'Non.', next: 'b' },
           ],
         },
-        { id: 'b', role: 'ghost', en: '', fr: '', next: 'nowhere' },
+        { id: 'b', role: 'receptionist', en: 'Bye.', fr: 'Au revoir.', end: true },
+        { id: 'c', role: 'you', en: 'Hm.', fr: 'Hm.', next: 'a' },
+      ],
+    }
+    // c n'est jamais atteinte ; le reste est valide.
+    expect(checkDialogue(loop)).toEqual(['ligne c jamais atteinte'])
+  })
+
+  it('signale les enchaînements interdits', () => {
+    const broken: Dialogue = {
+      ...linear,
+      lines: [
+        {
+          id: 'a',
+          role: 'receptionist',
+          en: '',
+          fr: '',
+          end: true,
+          choices: [
+            { en: '', fr: '', next: 'b' },
+            { en: '', fr: '', next: 'nowhere' },
+          ],
+        },
+        { id: 'b', role: 'ghost', en: '', fr: '', next: 'a', end: true },
         { id: 'b', role: 'you', en: '', fr: '' },
       ],
     }
     expect(checkDialogue(broken)).toEqual([
       'ligne b en double',
-      "ligne a : choix hors du rôle de l'apprenant",
+      'ligne a : choices avec next ou end',
+      'ligne a : saut vers une ligne inconnue nowhere',
       'ligne b : rôle inconnu ghost',
-      'ligne b : saut vers une ligne inconnue nowhere',
+      'ligne b : next et end à la fois',
+    ])
+  })
+
+  it('signale une boucle sans issue', () => {
+    const trap: Dialogue = {
+      ...linear,
+      lines: [
+        { id: 'a', role: 'receptionist', en: '', fr: '', next: 'b' },
+        { id: 'b', role: 'you', en: '', fr: '', next: 'a' },
+        { id: 'c', role: 'receptionist', en: '', fr: '' },
+      ],
+    }
+    expect(checkDialogue(trap)).toEqual([
+      'ligne a ne mène à aucune fin',
+      'ligne b ne mène à aucune fin',
+      'ligne c jamais atteinte',
     ])
   })
 })
