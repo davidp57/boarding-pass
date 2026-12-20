@@ -75,10 +75,12 @@ Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`,
 | `expected` | Phrase anglaise attendue ; la changer remet le bouton au départ |
 | `idleHelp` | Aide affichée avant l'écoute |
 | `successHelp` | Texte sous « Parfait ! » |
+| `scorer` | Juge propre à l'activité (`Scorer` de `services/voice/asr.ts`) : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé de remise à zéro |
 
 Événements :
 
 - `result(MatchResult)` à chaque écoute comparée, réussie ou non (`result.ok`, `result.missing`).
+- `scored({ ok, missing? })` à la place de `result` quand `scorer` est passé : le juge a rangé son propre résultat, l'activité le relit.
 - `said` quand l'apprenant touche « Je l'ai dit ».
 
 « Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.
