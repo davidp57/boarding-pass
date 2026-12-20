@@ -118,6 +118,10 @@ async function next(): Promise<void> {
       </button>
     </div>
     <div v-else class="say">
+      <div class="replay">
+        <SpeakButton :text="word.en" variant="pill" />
+        <SpeakButton :text="word.en" speed="slow" variant="pill" />
+      </div>
       <MicButton
         :expected="word.en"
         :idle-help="`Touche le micro et dis « ${word.en} ».`"
@@ -285,6 +289,16 @@ async function next(): Promise<void> {
 .act-main:active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--tangerine-deep);
+}
+
+.replay {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.replay :deep(.speak) {
+  background: var(--sunk);
 }
 
 .say {

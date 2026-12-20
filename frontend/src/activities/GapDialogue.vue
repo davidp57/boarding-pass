@@ -5,12 +5,13 @@
 // Traduction masquée par défaut, affichable ligne par ligne.
 // Un dialogue juste produit `dialogue_completed` ; l'apprenant relit ensuite ses répliques à
 // voix haute, une par une, et l'activité se termine.
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
 import { learnerRole } from '@/core/scene'
+import { prefersReducedMotion } from '@/design/motion'
 import type { Dialogue, Line, Theme } from '@/types/generated/theme'
 
 import { useActivity, type ActivityResult } from './shared'
@@ -30,11 +31,6 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale, sounds } = useActivity()
 
-interface Token {
-  id: number
-  text: string
-}
-
 const learner = learnerRole(props.dialogue)
 const rolesById = new Map(props.dialogue.roles.map((role) => [role.id, role]))
 const lines = props.dialogue.lines
@@ -51,19 +47,23 @@ const gaps = view.flatMap(({ parts }) =>
   parts.flatMap((part) => (part.key === null ? [] : [{ key: part.key, text: part.text }])),
 )
 const gapRank = new Map(gaps.map((gap, n) => [gap.key, n]))
-const gapText = new Map(gaps.map((gap) => [gap.key, gap.text]))
-const tokens: Token[] = shuffled(
-  gaps.map((gap, id) => ({ id, text: gap.text })),
-  props.seed ?? freshSeed(),
-)
-const tokenById = new Map(tokens.map((token) => [token.id, token]))
+/** Banque : chaque texte de trou une fois, mélangé ; un compteur dit combien il en reste. */
+const bank = shuffled([...new Set(gaps.map((gap) => gap.text))], props.seed ?? freshSeed())
+const needed = new Map<string, number>()
+for (const gap of gaps) needed.set(gap.text, (needed.get(gap.text) ?? 0) + 1)
 
-const filled = reactive(new Map<string, number>())
+/** Texte posé dans chaque trou rempli. */
+const filled = reactive(new Map<string, string>())
 const verdict = reactive(new Map<string, 'ok' | 'bad'>())
 const translated = reactive(new Set<string>())
 const phase = ref<'gaps' | 'read'>('gaps')
 
-const used = computed(() => new Set(filled.values()))
+/** Exemplaires d'un mot encore dans la banque. */
+const remaining = computed(() => {
+  const left = new Map(needed)
+  for (const text of filled.values()) left.set(text, left.get(text)! - 1)
+  return left
+})
 const complete = computed(() => filled.size === gaps.length)
 const learnerLines = lines.filter((line) => line.role === learner)
 const readIndex = ref(0)
@@ -74,12 +74,19 @@ function speaker(line: Line): string {
   return line.role === learner ? 'Toi' : (rolesById.get(line.role)?.name ?? line.role)
 }
 
-function placeToken(token: Token): void {
+async function place(text: string): Promise<void> {
   const free = gaps.find((gap) => !filled.has(gap.key))
-  if (!free) return
+  if (!free || (remaining.value.get(text) ?? 0) <= 0) return
   sounds.play('tap')
-  filled.set(free.key, token.id)
+  filled.set(free.key, text)
   verdict.delete(free.key)
+  // Le prochain trou libre peut être caché sous la banque : on l'amène à l'écran
+  const next = gaps.find((gap) => !filled.has(gap.key))
+  if (!next) return
+  await nextTick()
+  document
+    .querySelector(`[data-gap="${next.key}"]`)
+    ?.scrollIntoView?.({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
 }
 
 function clearGap(key: string): void {
@@ -90,23 +97,17 @@ function clearGap(key: string): void {
 
 function gapLabel(key: string): string {
   const n = gapRank.get(key)!
-  const tokenId = filled.get(key)
-  if (tokenId === undefined) return `Trou ${n + 1}, vide`
+  const text = filled.get(key)
+  if (text === undefined) return `Trou ${n + 1}, vide`
   const state = verdict.get(key)
-  const text = tokenById.get(tokenId)!.text
   if (state === 'ok') return `Trou ${n + 1} : ${text}, juste`
   return `Trou ${n + 1} : ${text}${state === 'bad' ? ', faux' : ''}. Touche pour le vider.`
-}
-
-function gapFill(key: string): string {
-  const tokenId = filled.get(key)
-  return tokenId === undefined ? '' : tokenById.get(tokenId)!.text
 }
 
 async function check(): Promise<void> {
   let allOk = true
   for (const gap of gaps) {
-    const ok = tokenById.get(filled.get(gap.key)!)?.text === gapText.get(gap.key)
+    const ok = filled.get(gap.key) === gap.text
     verdict.set(gap.key, ok ? 'ok' : 'bad')
     allOk &&= ok
   }
@@ -161,11 +162,12 @@ emit('progress', 1, 2)
                 type="button"
                 class="gap"
                 :class="{ filled: filled.has(part.key) }"
+                :data-gap="part.key"
                 :data-state="verdict.get(part.key)"
                 :aria-label="gapLabel(part.key)"
                 @click="clearGap(part.key)"
               >
-                {{ gapFill(part.key) }}
+                {{ filled.get(part.key) ?? '' }}
               </button>
               <template v-else>{{ part.text }}</template>
             </template>
@@ -184,17 +186,16 @@ emit('progress', 1, 2)
 
       <div class="dock">
         <ul class="bank" aria-label="Banque de mots">
-          <li v-for="token in tokens" :key="token.id">
-            <button
-              type="button"
-              class="token"
-              :disabled="used.has(token.id)"
-              lang="en"
-              @click="placeToken(token)"
-            >
-              {{ token.text }}
-            </button>
-          </li>
+          <template v-for="text in bank" :key="text">
+            <li v-if="remaining.get(text)! > 0">
+              <button type="button" class="token" lang="en" @click="place(text)">
+                {{ text }}
+                <span v-if="remaining.get(text)! > 1" class="count"
+                  >×{{ remaining.get(text) }}</span
+                >
+              </button>
+            </li>
+          </template>
         </ul>
         <BpButton :disabled="!complete" @click="check">Vérifier</BpButton>
       </div>
@@ -249,6 +250,8 @@ emit('progress', 1, 2)
 
 .thread {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -364,6 +367,8 @@ emit('progress', 1, 2)
 
 .bank {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -389,10 +394,10 @@ emit('progress', 1, 2)
   box-shadow: none;
 }
 
-.token:disabled {
-  opacity: 0.3;
-  box-shadow: none;
-  border-style: dashed;
+.count {
+  margin-inline-start: 4px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .read {

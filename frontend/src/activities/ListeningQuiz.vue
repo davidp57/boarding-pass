@@ -19,7 +19,6 @@ import { OPTION_COUNT, QUIZ_IDS } from './constants'
 import { useActivity, type ActivityResult } from './shared'
 import { freshSeed, shuffled } from './text'
 
-
 const props = withDefaults(
   defineProps<{
     theme: Theme
@@ -236,6 +235,7 @@ function optionState(option: string): string | undefined {
       <div class="say">
         <MicButton
           :expected="finalWord.en"
+          :idle-help="`Touche le micro et dis « ${finalWord.en} ».`"
           @result="(result) => result.ok && complete()"
           @said="complete"
         />
@@ -329,6 +329,8 @@ function optionState(option: string): string | undefined {
 
 .options {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 10px;
 }

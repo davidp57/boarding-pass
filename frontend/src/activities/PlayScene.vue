@@ -28,7 +28,6 @@ import { AFTER_SUCCESS_MS } from './constants'
 import { useActivity, type ActivityResult } from './shared'
 import { plain, segments } from './text'
 
-
 const props = defineProps<{ theme: Theme; dialogue: Dialogue }>()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
@@ -120,7 +119,6 @@ async function play(mine: number): Promise<void> {
 
 function start(): void {
   phase.value = 'playing'
-  emit('progress', 1, total)
   void play(++run)
 }
 
@@ -163,6 +161,8 @@ async function end(): Promise<void> {
   finale()
   emit('done', { summary: `Scène « ${props.dialogue.title} » jouée` })
 }
+
+emit('progress', 1, total)
 
 onBeforeUnmount(() => {
   run += 1
@@ -273,6 +273,8 @@ onBeforeUnmount(() => {
 
 .thread {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -345,6 +347,8 @@ onBeforeUnmount(() => {
 
 .choices {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 10px;
 }

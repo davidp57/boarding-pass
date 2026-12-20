@@ -17,6 +17,8 @@ import {
 import BpButton from '@/components/ui/BpButton.vue'
 import FlapText from '@/components/ui/FlapText.vue'
 import IconButton from '@/components/ui/IconButton.vue'
+import PassportPage from '@/components/ui/PassportPage.vue'
+import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { getTheme } from '@/content/themes'
 import { useGameStore } from '@/stores/game'
@@ -44,6 +46,23 @@ const problem = computed(() => {
   if (!isActivityKind(kind.value)) return "Cette activité n'existe pas."
   if (needsDialogue(kind.value) && !dialogue.value) return "Ce dialogue n'existe pas dans le thème."
   return null
+})
+
+/** Tampon de fin : le nom de l'activité, le lieu, la date. */
+const STAMP_TITLES: Record<string, string> = {
+  words: 'Mots dits',
+  quiz: 'Quiz',
+  'quiz-reverse': 'Quiz',
+  gaps: 'Dialogue',
+  scene: 'Scène jouée',
+}
+const stampLines = computed(() => {
+  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  const place =
+    isActivityKind(kind.value) && needsDialogue(kind.value)
+      ? dialogue.value?.title
+      : theme.value?.title
+  return [place?.split(/[:·]/)[0]?.trim() ?? '', date].filter(Boolean)
 })
 
 const step = ref({ current: 1, total: 1 })
@@ -97,6 +116,10 @@ function replay(): void {
         </p>
       </div>
       <div class="body end-actions">
+        <PassportPage shake>
+          <PassportStamp :title="STAMP_TITLES[kind] ?? 'Bravo'" :lines="stampLines" slam />
+        </PassportPage>
+        <div class="spacer" />
         <BpButton @click="replay">Rejouer</BpButton>
         <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
       </div>
@@ -205,7 +228,10 @@ function replay(): void {
 }
 
 .end-actions {
-  justify-content: flex-end;
   padding-top: 24px;
+}
+
+.spacer {
+  flex: 1;
 }
 </style>
