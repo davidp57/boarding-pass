@@ -41,7 +41,15 @@
     { "id": "im-almost-dead", "kind": "phrase", "en": "I'm almost dead", "fr": "{je suis presque mort|je suis presque morte|je n'ai presque plus de vie}", "pron": "aïm âl-most dèd",
       "example": { "en": "Slow down, I'm almost dead!", "fr": "Doucement, {je suis presque mort|je suis presque morte|je n'ai presque plus de vie} !" } },
     { "id": "ready", "kind": "word", "en": "ready?", "fr": "{prêt|prête|prêt·e} ?", "pron": "rè-di",
-      "example": { "en": "Are you ready for the boss?", "fr": "Tu es {prêt|prête|prêt·e} pour le boss ?" } }
+      "example": { "en": "Are you ready for the boss?", "fr": "Tu es {prêt|prête|prêt·e} pour le boss ?" } },
+    { "id": "heal", "kind": "word", "en": "heal", "fr": "soin, soigner", "pron": "hiil",
+      "example": { "en": "Can you heal me?", "fr": "Tu peux me soigner ?" } },
+    { "id": "monster", "kind": "word", "en": "monster", "fr": "monstre", "pron": "monn-steur",
+      "example": { "en": "A big monster is coming!", "fr": "Un gros monstre arrive !" } },
+    { "id": "spider", "kind": "word", "en": "spider", "fr": "araignée", "pron": "spaï-deur",
+      "example": { "en": "I don't like spiders.", "fr": "Je n'aime pas les araignées." } },
+    { "id": "attack", "kind": "word", "en": "attack", "fr": "attaquer", "pron": "eu-tak",
+      "example": { "en": "I attack the boss!", "fr": "J'attaque le boss !" } }
   ],
   "dialogues": [
     {
@@ -66,6 +74,40 @@
         { "id": "l11", "role": "partner", "en": "Look at all this [loot]!", "fr": "Regarde tout ce loot !" },
         { "id": "l12", "role": "you", "en": "[Nice loot]! [gg]!", "fr": "Joli loot ! Bien joué !" }
       ]
+    },
+    {
+      "id": "village-cellar",
+      "kind": "quest",
+      "title": "La cave du village",
+      "setting": "Un village en ruine, devant une vieille maison",
+      "roles": [
+        { "id": "villager", "name": "Villager" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "hello", "role": "villager", "en": "Hey, you! A monster is in my cellar. Can you help me?", "fr": "Hé, toi ! Il y a un monstre dans ma cave. Tu peux m'aider ?", "choices": [
+            { "en": "Yes, I can help you.", "fr": "Oui, je peux t'aider.", "next": "key" },
+            { "en": "What monster?", "fr": "Quel monstre ?", "next": "what" },
+            { "en": "Sorry, I have no time.", "fr": "Pardon, je n'ai pas le temps.", "next": "busy-end" }
+          ] },
+        { "id": "what", "role": "villager", "en": "A big spider! It is slow, but it bites.", "fr": "Une grosse araignée ! Elle est lente, mais elle mord.", "choices": [
+            { "en": "OK, let's go!", "fr": "D'accord, on y va !", "next": "key" },
+            { "en": "I don't like spiders!", "fr": "Je n'aime pas les araignées !", "next": "spider-end" },
+            { "en": "Do you have a potion?", "fr": "Tu as une potion ?", "next": "potion" }
+          ] },
+        { "id": "potion", "role": "villager", "en": "Yes! Take this health potion.", "fr": "Oui ! Prends cette potion de soin." },
+        { "id": "key", "role": "villager", "en": "Thank you! Here is the key. Be careful!", "fr": "Merci ! Voici la clé. Fais attention !" },
+        { "id": "cellar", "role": "villager", "en": "Do you see the spider? What do you do?", "fr": "Tu vois l'araignée ? Qu'est-ce que tu fais ?", "choices": [
+            { "en": "I attack!", "fr": "J'attaque !", "next": "win-end" },
+            { "en": "Follow me, we fight together!", "fr": "Suis-moi, on se bat ensemble !", "next": "together-end" },
+            { "en": "I run away!", "fr": "Je m'enfuis !", "next": "run-end" }
+          ] },
+        { "id": "win-end", "role": "villager", "en": "You did it! Take this loot.", "fr": "Tu as réussi ! Prends ce loot.", "end": true, "ending": "Victoire ! Le villageois t'offre son meilleur loot." },
+        { "id": "together-end", "role": "villager", "en": "We did it together! Thank you, friend.", "fr": "On a réussi ensemble ! {Merci, mon ami|Merci, mon amie|Merci à toi} !", "end": true, "ending": "Vous videz la cave à deux, comme en coop." },
+        { "id": "run-end", "role": "villager", "en": "Hey! Come back!", "fr": "Hé ! Reviens !", "end": true, "ending": "Tu ressors de la cave en courant. L'araignée a gagné, cette fois." },
+        { "id": "busy-end", "role": "villager", "en": "Okay… Good luck on the road.", "fr": "D'accord… Bonne route.", "end": true, "ending": "Tu passes ton chemin. Le monstre attendra." },
+        { "id": "spider-end", "role": "villager", "en": "Me neither! Let's close the door.", "fr": "Moi non plus ! On ferme la porte.", "ending": "La cave reste fermée, et l'araignée avec." }
+      ]
     }
   ],
   "challenge": [
@@ -80,5 +122,35 @@
     { "id": "diablo-say-5-words", "label": "Dis 5 mots du thème Diablo 4", "type": "words_said", "target": 5 },
     { "id": "diablo-boss-fight", "label": "Joue la scène du boss en coop", "type": "scene_played", "target": 1, "dialogueId": "couch-coop-boss" },
     { "id": "diablo-challenge", "label": "Relève le défi à deux sur Diablo 4", "type": "challenge_completed", "target": 1 }
-  ]
+  ],
+  "chats": [
+    {
+      "id": "dungeon-run",
+      "title": "Le chat du groupe",
+      "setting": "Un donjon à trois, en ligne, avec deux coéquipiers",
+      "players": [ { "id": "moose", "name": "IronMoose" }, { "id": "lantern", "name": "SkyLantern" } ],
+      "messages": [
+        { "id": "hi", "player": "moose", "en": "hi all! everyone ready for the dungeon?", "fr": "Salut ! Tout le monde est prêt pour le donjon ?", "delayMs": 500, "reply": { "keywords": [["ready", "yes", "yeah", "let us go"]], "sample": { "en": "Yes, I'm ready! Let's go!", "fr": "Oui, je suis {prêt|prête|prêt·e} ! On y va !" } }},
+        { "id": "brb", "player": "lantern", "en": "brb", "fr": "je reviens tout de suite", "delayMs": 1500},
+        { "id": "afk", "player": "moose", "en": "Sky is afk. We wait?", "fr": "Sky est AFK (pas devant son clavier). On l'attend ?", "delayMs": 2000, "reply": { "keywords": [["wait", "yes", "ok", "okay", "sure"]], "sample": { "en": "Yes, we wait.", "fr": "Oui, on l'attend." } }},
+        { "id": "back", "player": "lantern", "en": "back! sorry", "fr": "Je suis là ! Pardon.", "delayMs": 4000},
+        { "id": "boss", "player": "moose", "en": "Boss incoming, ready?", "fr": "Le boss arrive, tout le monde est prêt ?", "delayMs": 1500, "reply": { "keywords": [["ready", "yes", "go"]], "sample": { "en": "Ready! Let's go!", "fr": "{Prêt|Prête|Prêt·e} ! On y va !" } }},
+        { "id": "heal", "player": "lantern", "en": "Need heal!", "fr": "Besoin de heal !", "delayMs": 2500, "reply": { "keywords": [["potion", "heal", "coming", "here"]], "sample": { "en": "Here, take a potion!", "fr": "Tiens, prends une potion !" } }},
+        { "id": "behind", "player": "moose", "en": "Watch out, behind you!", "fr": "Attention, derrière toi !", "delayMs": 2000, "reply": { "keywords": [["thanks", "thank you", "ok", "okay"]], "sample": { "en": "Thanks!", "fr": "Merci !" } }},
+        { "id": "gg", "player": "moose", "en": "Boss down! gg wp", "fr": "Le boss est mort ! gg wp", "delayMs": 3000, "reply": { "keywords": [["gg", "wp", "good game", "well played"]], "sample": { "en": "gg! Nice loot!", "fr": "Bien joué ! Joli loot !" } }},
+        { "id": "bye", "player": "lantern", "en": "gg all! I have to go, cya", "fr": "gg tout le monde ! Je dois y aller, à plus", "delayMs": 1500, "reply": { "keywords": [["bye", "goodbye", "cya", "see you", "see ya"]], "sample": { "en": "Bye! See you!", "fr": "Salut ! À plus !" } }}
+      ]
+    }
+  ],
+  "slang": [
+    { "id": "gg", "short": "gg", "long": "good game", "fr": "bien joué (bonne partie)", "pron": "dji-dji" },
+    { "id": "wp", "short": "wp", "long": "well played", "fr": "bien joué", "pron": "deu-beul-iou pi" },
+    { "id": "brb", "short": "brb", "long": "be right back", "fr": "je reviens tout de suite", "pron": "bi-ar-bi" },
+    { "id": "afk", "short": "afk", "long": "away from keyboard", "fr": "pas devant son clavier", "pron": "é-èf-ké" },
+    { "id": "cya", "short": "cya", "long": "see you", "fr": "à plus", "pron": "si-ya" }
+  ],
+  "couchMission": {
+    "activity": "Une partie en coop, à deux sur le canapé",
+    "phrases": ["wait-for-me", "i-need-a-potion", "watch-out", "follow-me", "nice-loot", "lets-go", "behind-you", "im-almost-dead", "help", "ready"]
+  }
 }

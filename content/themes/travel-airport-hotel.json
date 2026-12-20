@@ -41,7 +41,23 @@
     { "id": "how-much-is-it", "kind": "phrase", "en": "how much is it?", "fr": "combien ça coûte ?", "pron": "haou meutch iz-it",
       "example": { "en": "This bag is nice. How much is it?", "fr": "Ce sac est joli. Combien il coûte ?" } },
     { "id": "i-would-like", "kind": "phrase", "en": "I would like…", "fr": "je voudrais…", "pron": "aï woud laïk",
-      "example": { "en": "I would like a window seat, please.", "fr": "Je voudrais une place côté hublot, s'il vous plaît." } }
+      "example": { "en": "I would like a window seat, please.", "fr": "Je voudrais une place côté hublot, s'il vous plaît." } },
+    { "id": "taxi", "kind": "word", "en": "taxi", "fr": "taxi", "pron": "tak-si",
+      "example": { "en": "Where can I find a taxi?", "fr": "Où est-ce que je peux trouver un taxi ?" } },
+    { "id": "hotel", "kind": "word", "en": "hotel", "fr": "hôtel", "pron": "ho-ou-tèl",
+      "example": { "en": "My hotel is near the station.", "fr": "Mon hôtel est près de la gare." } },
+    { "id": "address", "kind": "word", "en": "address", "fr": "adresse", "pron": "a-drèss",
+      "example": { "en": "Here is the address of my hotel.", "fr": "Voici l'adresse de mon hôtel." } },
+    { "id": "first-time", "kind": "phrase", "en": "first time", "fr": "première fois", "pron": "feurst taïm",
+      "example": { "en": "It's my first time in Korea.", "fr": "C'est la première fois que je viens en Corée." } },
+    { "id": "here-you-go", "kind": "phrase", "en": "here you go", "fr": "tenez, voilà", "pron": "hir iou go-ou",
+      "example": { "en": "Here you go. Keep the change!", "fr": "Tenez. Gardez la monnaie !" } },
+    { "id": "floor", "kind": "word", "en": "floor", "fr": "étage", "pron": "flôr",
+      "example": { "en": "My room is on the fifth floor.", "fr": "Ma chambre est au cinquième étage." } },
+    { "id": "map", "kind": "word", "en": "map", "fr": "plan, carte", "pron": "map",
+      "example": { "en": "Can I have a map of the city?", "fr": "Je peux avoir un plan de la ville ?" } },
+    { "id": "subway", "kind": "word", "en": "subway", "fr": "métro", "pron": "seub-wéï",
+      "example": { "en": "Where is the subway, please?", "fr": "Où est le métro, s'il vous plaît ?" } }
   ],
   "dialogues": [
     {
@@ -66,6 +82,33 @@
         { "id": "l11", "role": "receptionist", "en": "Here is your [key]. Have a nice stay!", "fr": "Voici votre clé. Bon séjour !" },
         { "id": "l12", "role": "you", "en": "[Thank you] so much!", "fr": "Merci beaucoup !" }
       ]
+    },
+    {
+      "id": "room-not-ready",
+      "kind": "quest",
+      "title": "La chambre n'est pas prête",
+      "setting": "Réception de l'hôtel, à midi, avec ta valise",
+      "roles": [
+        { "id": "receptionist", "name": "Receptionist" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "start", "role": "receptionist", "en": "Welcome back! Sorry, your room is not ready yet.", "fr": "Rebonjour ! Désolée, votre chambre n'est pas encore prête.", "choices": [
+            { "en": "Can I leave my suitcase here?", "fr": "Je peux laisser ma valise ici ?", "next": "bags" },
+            { "en": "Can I have another room?", "fr": "Je peux avoir une autre chambre ?", "next": "other-room" },
+            { "en": "No problem, I can wait.", "fr": "Pas de problème, je peux attendre.", "next": "wait" }
+          ] },
+        { "id": "bags", "role": "receptionist", "en": "Of course! Do you want a map of the city?", "fr": "Bien sûr ! Vous voulez un plan de la ville ?", "choices": [
+            { "en": "Yes, please!", "fr": "Oui, s'il vous plaît !", "next": "map-end" },
+            { "en": "Where is the subway?", "fr": "Où est le métro ?", "next": "subway-end" },
+            { "en": "No, thank you. I have my phone.", "fr": "Non, merci. J'ai mon téléphone.", "next": "phone-end" }
+          ] },
+        { "id": "map-end", "role": "receptionist", "en": "Here you go. Have a nice day in Seoul!", "fr": "Tenez. Bonne journée à Séoul !", "end": true, "ending": "Tu pars visiter Séoul, un plan à la main." },
+        { "id": "subway-end", "role": "receptionist", "en": "It's on the left, two minutes from here.", "fr": "Il est sur la gauche, à deux minutes d'ici.", "end": true, "ending": "Direction le métro, sans ta valise." },
+        { "id": "phone-end", "role": "receptionist", "en": "Perfect! See you later.", "fr": "Parfait ! À tout à l'heure.", "end": true, "ending": "Tu pars à l'aventure, ton téléphone pour seul guide." },
+        { "id": "other-room", "role": "receptionist", "en": "Let me see… Yes! A room on the tenth floor, with a view.", "fr": "Voyons voir… Oui ! Une chambre au dixième étage, avec vue.", "end": true, "ending": "Une chambre avec vue sur toute la ville !" },
+        { "id": "wait", "role": "receptionist", "en": "Thank you! Do you want a coffee while you wait?", "fr": "Merci ! Vous voulez un café en attendant ?", "ending": "Un café offert, et ta chambre est prête une heure plus tard." }
+      ]
     }
   ],
   "challenge": [
@@ -80,5 +123,26 @@
     { "id": "travel-say-5-words", "label": "Dis 5 mots du thème Voyage", "type": "words_said", "target": 5 },
     { "id": "travel-check-in", "label": "Réussis le check-in à Séoul", "type": "dialogue_completed", "target": 1, "dialogueId": "seoul-check-in" },
     { "id": "travel-quiz", "label": "Termine un quiz d'écoute sur le voyage", "type": "quiz_completed", "target": 1 }
-  ]
+  ],
+  "chains": [
+    {
+      "id": "seoul-arrival",
+      "title": "De l'aéroport à l'hôtel",
+      "setting": "Arrivée à Séoul : immigration, taxi, puis réception de l'hôtel",
+      "steps": [
+        { "id": "first-time", "speaker": "Officer", "en": "Welcome to Korea! Is this your first time here?", "fr": "Bienvenue en Corée ! C'est la première fois que vous venez ?", "reply": { "keywords": [["yes", "no", "first time"]], "sample": { "en": "Yes, it's my first time.", "fr": "Oui, c'est la première fois." } }},
+        { "id": "how-long", "speaker": "Officer", "en": "How long will you stay?", "fr": "Combien de temps allez-vous rester ?", "reply": { "keywords": [["night", "nights", "day", "days", "week", "weeks", "month"]], "sample": { "en": "Ten days.", "fr": "Dix jours." } }},
+        { "id": "where-to", "speaker": "Taxi driver", "en": "Hello! Where do you want to go?", "fr": "Bonjour ! Vous allez où ?", "reply": { "keywords": [["hotel"]], "sample": { "en": "To my hotel, please.", "fr": "À mon hôtel, s'il vous plaît." } }},
+        { "id": "address", "speaker": "Taxi driver", "en": "Do you have the address?", "fr": "Vous avez l'adresse ?", "reply": { "keywords": [["yes", "address", "here"]], "sample": { "en": "Yes, here is the address.", "fr": "Oui, voici l'adresse." } }},
+        { "id": "pay", "speaker": "Taxi driver", "en": "Here we are! That's twenty thousand won.", "fr": "Nous y sommes ! Ça fait vingt mille wons.", "reply": { "keywords": [["here you go", "thank you", "thanks"]], "sample": { "en": "Here you go. Thank you!", "fr": "Tenez. Merci !" } }},
+        { "id": "reservation", "speaker": "Receptionist", "en": "Good evening! Do you have a reservation?", "fr": "Bonsoir ! Vous avez une réservation ?", "reply": { "keywords": [["yes", "reservation"]], "sample": { "en": "Yes, I have a reservation.", "fr": "Oui, j'ai une réservation." } }},
+        { "id": "passport", "speaker": "Receptionist", "en": "Can I see your passport, please?", "fr": "Je peux voir votre passeport, s'il vous plaît ?", "reply": { "keywords": [["passport", "here", "yes", "sure"]], "sample": { "en": "Sure, here is my passport.", "fr": "Bien sûr, voici mon passeport." } }},
+        { "id": "key", "speaker": "Receptionist", "en": "Here is your key. Your room is on the fifth floor.", "fr": "Voici votre clé. Votre chambre est au cinquième étage.", "reply": { "keywords": [["thank you", "thanks", "where"]], "sample": { "en": "Thank you! Where is the elevator?", "fr": "Merci ! Où est l'ascenseur ?" } }}
+      ]
+    }
+  ],
+  "couchMission": {
+    "activity": "Un repas au restaurant ou une balade, à deux",
+    "phrases": ["hello", "please", "thank-you", "excuse-me", "where-is", "how-much-is-it", "i-would-like", "here-you-go"]
+  }
 }
