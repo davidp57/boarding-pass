@@ -79,6 +79,26 @@ Types d'événements du MVP, centralisés dans `frontend/src/core/events.ts` :
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
 
+### Côté client
+
+La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/services/sync/) :
+
+- Chaque compte a sa base IndexedDB (`boarding-pass-user-<id>`) : deux personnes sur un même appareil ne mélangent pas leurs journaux.
+- Une action est écrite dans le journal local et dans la file d'envoi avant tout appel réseau.
+- La synchro part au démarrage, au retour du réseau, au retour au premier plan et toutes les minutes.
+- Elle envoie la file par lots de 500, puis récupère depuis le curseur `after` ce que les autres appareils ont envoyé.
+- Un événement ne quitte la file qu'une fois accepté par le serveur ; après un échec, la reprise attend 2 s, puis 4 s, 8 s… jusqu'à 5 min.
+- Un événement refusé par le serveur sort de la file et du journal local : il ne compterait sur aucun autre appareil.
+- Un lot mal formé (422) est renvoyé événement par événement : seul le fautif est écarté, la file ne se bloque pas.
+
+Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState`.
+Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
+Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
+
+Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
+Les routes `/api/` ne passent jamais par son cache.
+Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
+
 ## Schéma d'un thème
 
 Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) fait foi ; l'exemple montre la forme d'un fichier.

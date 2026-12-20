@@ -95,6 +95,15 @@ jobs:
           curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
           curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
 
+      - name: PWA — manifest et service worker servis, jamais en cache HTTP
+        run: |
+          curl -fsS http://localhost:8000/manifest.webmanifest | grep -q '"name":"Boarding Pass"'
+          curl -fsSI http://localhost:8000/manifest.webmanifest | grep -i "content-type: application/manifest+json"
+          curl -fsS http://localhost:8000/sw.js | grep -q "precacheAndRoute"
+          curl -fsSI http://localhost:8000/sw.js | grep -i "cache-control: no-store"
+          curl -fsS http://localhost:8000/ | grep -q 'rel="manifest"'
+          curl -fsSI http://localhost:8000/pwa-512x512.png | grep -i "content-type: image/png"
+
       - name: Le serveur ne tourne pas en root
         run: |
           docker exec bp sh -c 'grep "^Uid:" /proc/1/status'

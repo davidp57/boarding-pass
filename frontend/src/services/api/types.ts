@@ -1,0 +1,59 @@
+// Formes échangées avec l'API (voir docs/api.md), en camelCase comme le JSON.
+
+import type { Genre, RewardLike } from '@/core/state'
+
+export type Role = 'admin' | 'learner'
+
+export interface Account {
+  id: number
+  username: string
+  role: Role
+  createdAt: string
+}
+
+export type Level = 'beginner' | 'intermediate' | 'advanced'
+export type Voice = 'en-US' | 'en-GB'
+
+export interface Profile {
+  displayName: string
+  /** Fuseau IANA, par exemple `Europe/Paris`. */
+  timezone: string
+  level: Level
+  activeThemes: string[]
+  voice: Voice
+  slowSpeech: boolean
+  genre: Genre
+  soundsEnabled: boolean
+  rewards: RewardLike[]
+  /** Heure, avec fuseau, de la dernière modification ; le dernier qui écrit gagne. */
+  updatedAt: string
+}
+
+export interface Invitation {
+  token: string
+  expiresAt: string
+}
+
+/**
+ * Événement relu sur le serveur : celui envoyé par un appareil, plus son numéro d'arrivée.
+ * Le serveur ne contrôle que la forme ; `computeState` ignore ce qu'il ne reconnaît pas.
+ */
+export interface StoredEvent {
+  seq: number
+  id: string
+  ts: string
+  type: string
+  payload: Record<string, unknown>
+}
+
+export interface PostEventsResponse {
+  /** Événements présents sur le serveur, reçus maintenant ou avant. */
+  accepted: string[]
+  rejected: { id: string; reason: string }[]
+}
+
+export interface EventsPage {
+  events: StoredEvent[]
+  nextAfter: number
+  hasMore: boolean
+}

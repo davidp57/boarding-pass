@@ -1,0 +1,160 @@
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { Account, Profile } from '@/services/api'
+
+import { useAuthStore } from '../auth'
+import { useGameStore } from '../game'
+import { useProfileStore } from '../profile'
+
+const account: Account = { id: 3, username: 'pilot', role: 'learner', createdAt: '' }
+const serverProfile: Profile = {
+  displayName: 'Pilot',
+  timezone: 'Europe/Paris',
+  level: 'beginner',
+  activeThemes: [],
+  voice: 'en-US',
+  slowSpeech: false,
+  genre: 'neutre',
+  soundsEnabled: true,
+  rewards: [],
+  updatedAt: '1970-01-01T00:00:00Z',
+}
+
+/** Faux backend minimal : `/auth/me`, `/profile` (dernier qui écrit gagne), `/events`. */
+function backend() {
+  const state = { online: true, profile: { ...serverProfile }, session: true, puts: 0 }
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+  const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+    if (!state.online) throw new TypeError('Failed to fetch')
+    const path = url.replace('/api', '')
+    if (!state.session && path !== '/auth/login') return json(401, { detail: 'Non connecté' })
+    if (path === '/auth/me' || path === '/auth/login') return json(200, account)
+    if (path === '/auth/logout') return new Response(null, { status: 204 })
+    if (path === '/profile' && init.method === 'PUT') {
+      state.puts += 1
+      const sent = JSON.parse(init.body as string) as Profile
+      if (Date.parse(sent.updatedAt) >= Date.parse(state.profile.updatedAt)) state.profile = sent
+      return json(200, state.profile)
+    }
+    if (path === '/profile') return json(200, state.profile)
+    if (path.startsWith('/events?')) return json(200, { events: [], nextAfter: 0, hasMore: false })
+    if (path === '/events') return json(200, { accepted: [], rejected: [] })
+    return json(404, { detail: 'Not Found' })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return state
+}
+
+/** Stockage en mémoire : Node 25 masque celui de jsdom par le sien, inactif sans fichier. */
+function memoryStorage(): Storage {
+  const items = new Map<string, string>()
+  return {
+    get length() {
+      return items.size
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  }
+}
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory()
+  vi.stubGlobal('localStorage', memoryStorage())
+  setActivePinia(createPinia())
+})
+
+afterEach(async () => {
+  await useGameStore().close()
+  await useProfileStore().close()
+  vi.unstubAllGlobals()
+})
+
+describe('auth et profile stores', () => {
+  it('ouvre la session, le profil et le journal au démarrage', async () => {
+    backend()
+    const auth = useAuthStore()
+    await auth.init()
+    expect(auth.status).toBe('authenticated')
+    expect(useProfileStore().profile?.displayName).toBe('Pilot')
+    expect(useGameStore().state).not.toBeNull()
+  })
+
+  it('hors ligne, reprend la dernière session et le profil en cache', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    await useGameStore().close()
+    await useProfileStore().close()
+
+    setActivePinia(createPinia())
+    server.online = false
+    const auth = useAuthStore()
+    await auth.init()
+    expect(auth.status).toBe('authenticated')
+    expect(auth.account?.id).toBe(account.id)
+    expect(useProfileStore().profile?.displayName).toBe('Pilot')
+    expect(useGameStore().state).not.toBeNull()
+  })
+
+  it('une modification hors ligne part au retour du réseau', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    const profile = useProfileStore()
+
+    server.online = false
+    await profile.save({ slowSpeech: true })
+    expect(profile.profile?.slowSpeech).toBe(true)
+    expect(profile.dirty).toBe(true)
+
+    server.online = true
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(profile.dirty).toBe(false))
+    expect(server.profile.slowSpeech).toBe(true)
+  })
+
+  it('le serveur fait foi quand un autre appareil a écrit plus tard', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    const profile = useProfileStore()
+
+    server.online = false
+    await profile.save({ voice: 'en-GB' })
+    // Pendant ce temps, un autre appareil a écrit dans le futur proche
+    server.profile = { ...server.profile, voice: 'en-US', updatedAt: '2999-01-01T00:00:00Z' }
+    server.online = true
+    await profile.refresh()
+
+    expect(profile.dirty).toBe(false)
+    expect(profile.profile?.voice).toBe('en-US')
+  })
+
+  it('une session perdue (401) referme tout', async () => {
+    const server = backend()
+    const auth = useAuthStore()
+    await auth.init()
+    server.session = false
+    await auth.handleUnauthorized()
+    expect(auth.status).toBe('anonymous')
+    expect(auth.account).toBeNull()
+    expect(localStorage.getItem('bp.account')).toBeNull()
+    expect(useGameStore().state).toBeNull()
+
+    await auth.init()
+    expect(auth.status).toBe('anonymous')
+  })
+
+  it('la déconnexion efface la session de l’appareil', async () => {
+    backend()
+    const auth = useAuthStore()
+    await auth.init()
+    await auth.logout()
+    expect(auth.status).toBe('anonymous')
+    expect(useProfileStore().profile).toBeNull()
+  })
+})
