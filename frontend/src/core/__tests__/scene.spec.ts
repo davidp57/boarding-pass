@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { themes } from '@/content/themes'
 import type { Dialogue } from '@/types/generated/theme'
 
 import {
@@ -217,5 +218,28 @@ describe('checkDialogue', () => {
       'ligne b ne mène à aucune fin',
       'ligne c jamais atteinte',
     ])
+  })
+})
+
+describe('thèmes du dépôt', () => {
+  const dialogues = themes.flatMap((theme) =>
+    theme.dialogues.map((dialogue) => [theme.id, dialogue.id, dialogue] as const),
+  )
+
+  it('contient les quatre thèmes', () => {
+    expect(themes.map((t) => t.id)).toEqual([
+      'diablo4-coop',
+      'kdramas',
+      'sport-solo',
+      'travel-airport-hotel',
+    ])
+    expect(dialogues.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it.each(dialogues)('%s / %s se parcourt jusqu’à la fin', (_, __, dialogue) => {
+    expect(checkDialogue(dialogue)).toEqual([])
+    const { lines, state } = play(dialogue, [])
+    expect(isFinished(state)).toBe(true)
+    expect(lines.length).toBeGreaterThan(0)
   })
 })
