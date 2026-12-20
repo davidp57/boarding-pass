@@ -9,8 +9,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
-import type { MatchResult } from '@/core/match'
-import { ASR_MESSAGES, AsrError, listenAndMatch, stopListening } from '@/services/voice/asr'
+import { matchUtterance, type MatchResult } from '@/core/match'
+import { ASR_MESSAGES, AsrError, listenAndScore, stopListening } from '@/services/voice/asr'
 import { needsSelfAssessment, resetFailures } from '@/services/voice/state'
 
 import { useVoiceState } from './useVoiceState'
@@ -25,10 +25,19 @@ const props = withDefaults(
     idleHelp?: string
     /** Texte affiché sous « Parfait ! » ; par défaut, la phrase reconnue. */
     successHelp?: string
+    /**
+     * Juge autrement qu'en comparant à `expected` (réponse libre par mots-clés) ; `expected`
+     * sert alors de clé pour compter les échecs du repli « Je l'ai dit ».
+     */
+    judge?: (alternatives: string[]) => MatchResult
+    /** Montre le repli « Je l'ai dit » quand il est utile ; faux pour une mesure au micro seul. */
+    allowSaid?: boolean
   }>(),
   {
     idleHelp: 'Touche le micro, puis lis la phrase à voix haute, tranquillement.',
     successHelp: undefined,
+    judge: undefined,
+    allowSaid: true,
   },
 )
 
@@ -41,7 +50,7 @@ const interim = ref('')
 const missing = ref<string[]>([])
 const errorMessage = ref<string | null>(null)
 
-const showSaid = computed(() => needsSelfAssessment(voice.value))
+const showSaid = computed(() => props.allowSaid && needsSelfAssessment(voice.value))
 const asrAvailable = computed(() => voice.value.asrAvailable)
 const busy = computed(() => status.value === 'listen' || status.value === 'analyse')
 
@@ -96,14 +105,21 @@ async function onMic(): Promise<void> {
   missing.value = []
   errorMessage.value = null
   try {
-    const result = await listenAndMatch(props.expected, {
-      onInterim: (text) => {
-        if (mine === attempt) interim.value = text
+    const result = await listenAndScore(
+      {
+        key: props.expected,
+        score: (alternatives) =>
+          props.judge ? props.judge(alternatives) : matchUtterance(props.expected, alternatives),
       },
-      onSpeechEnd: () => {
-        if (mine === attempt) status.value = 'analyse'
+      {
+        onInterim: (text) => {
+          if (mine === attempt) interim.value = text
+        },
+        onSpeechEnd: () => {
+          if (mine === attempt) status.value = 'analyse'
+        },
       },
-    })
+    )
     if (mine !== attempt) return
     missing.value = result.missing
     status.value = result.ok ? 'ok' : 'retry'
