@@ -41,7 +41,7 @@ def test_four_real_themes() -> None:
     assert len(list(THEMES_DIR.glob("*.json"))) >= 4
 
 
-@pytest.mark.parametrize("name", ["minimal", "branching"])
+@pytest.mark.parametrize("name", ["minimal", "branching", "bonus"])
 def test_valid_fixtures(tmp_path: Path, name: str) -> None:
     assert validate_file(_write(tmp_path, _load(name))) == []
 
@@ -215,6 +215,167 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
         "words_said",
     ),
 ]
+
+
+def _quest(d: Data) -> Data:
+    quest: Data = d["dialogues"][0]
+    return quest
+
+
+def _two_choices(d: Data) -> None:
+    _quest(d)["lines"][0]["choices"].pop()
+
+
+def _quest_without_wheel(d: Data) -> None:
+    lines = _quest(d)["lines"]
+    del lines[0]["choices"]
+    lines[0]["next"] = "open"
+    del lines[2]
+
+
+def _ending_missing(d: Data) -> None:
+    del _quest(d)["lines"][2]["ending"]
+
+
+def _ending_on_scene(d: Data) -> None:
+    _quest(d)["kind"] = "scene"
+
+
+def _ending_not_terminal(d: Data) -> None:
+    del _quest(d)["lines"][1]["end"]
+
+
+def _chat_without_reply(d: Data) -> None:
+    for message in d["chats"][0]["messages"]:
+        del message["reply"]
+
+
+def _second_slang_gg(d: Data) -> None:
+    d["slang"].append({**d["slang"][0], "id": "gg-bis"})
+
+
+# (cas, mutation du thème bonus, chemin attendu, extrait du message)
+BONUS_CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
+    ("roue de deux répliques", _two_choices, "dialogues[0].lines[0].choices", "3 répliques"),
+    ("quête sans roue", _quest_without_wheel, "dialogues[0].lines", "roue de choix"),
+    ("fin de quête sans nom", _ending_missing, "dialogues[0].lines[2].ending", "porte son nom"),
+    ("ending hors quête", _ending_on_scene, "dialogues[0].lines[1].ending", "qu'aux quêtes"),
+    (
+        "ending sur une ligne qui continue",
+        _ending_not_terminal,
+        "dialogues[0].lines[1].ending",
+        "qui termine",
+    ),
+    ("kind inconnu", _set(["dialogues", 0, "kind"], "battle"), "dialogues[0].kind", "scene"),
+    (
+        "mot-clé non normalisé",
+        _set(["chains", 0, "steps", 0, "reply", "keywords", 0, 0], "Hotel!"),
+        "chains[0].steps[0].reply.keywords[0][0]",
+        "pattern",
+    ),
+    (
+        "groupe de mots-clés vide",
+        _set(["chains", 0, "steps", 0, "reply", "keywords", 0], []),
+        "chains[0].steps[0].reply.keywords[0]",
+        "at least 1",
+    ),
+    (
+        "réponse sans mot-clé",
+        _set(["chains", 0, "steps", 0, "reply", "keywords"], []),
+        "chains[0].steps[0].reply.keywords",
+        "at least 1",
+    ),
+    (
+        "chaîne sans question",
+        _set(["chains", 0, "steps"], []),
+        "chains[0].steps",
+        "at least 1",
+    ),
+    (
+        "id d'étape en double",
+        _set(["chains", 0, "steps", 1, "id"], "where"),
+        "chains[0].steps[1].id",
+        "en double",
+    ),
+    (
+        "joueur inconnu",
+        _set(["chats", 0, "messages", 1, "player"], "ghost"),
+        "chats[0].messages[1].player",
+        "absent de players",
+    ),
+    (
+        "joueur nommé you",
+        _set(["chats", 0, "players", 0, "id"], "you"),
+        "chats[0].players[0].id",
+        "apprenant",
+    ),
+    ("chat sans réponse", _chat_without_reply, "chats[0].messages", "au moins une réponse"),
+    (
+        "délai trop long",
+        _set(["chats", 0, "messages", 1, "delayMs"], 60_000),
+        "chats[0].messages[1].delayMs",
+        "less than or equal",
+    ),
+    (
+        "pseudo trop long",
+        _set(["chats", 0, "players", 0, "name"], "x" * 21),
+        "chats[0].players[0].name",
+        "at most 20",
+    ),
+    ("forme courte en double", _second_slang_gg, "slang[1].short", "en double"),
+    (
+        "forme courte avec espace",
+        _set(["slang", 0, "short"], "g g"),
+        "slang[0].short",
+        "pattern",
+    ),
+    (
+        "phrase canapé inconnue",
+        _set(["couchMission", "phrases", 4], "sword"),
+        "couchMission.phrases[4]",
+        "absent de words",
+    ),
+    (
+        "phrase canapé en double",
+        _set(["couchMission", "phrases", 4], "hello"),
+        "couchMission.phrases[4]",
+        "en double",
+    ),
+    (
+        "carte canapé trop courte",
+        _set(["couchMission", "phrases"], ["hello", "taxi"]),
+        "couchMission.phrases",
+        "at least 5",
+    ),
+]
+
+
+def _assert_problem(file: Path, path: str, excerpt: str) -> None:
+    problems = validate_file(file)
+    prefix = f"{file}: {path}: "
+    matching = [p for p in problems if p.startswith(prefix)]
+    assert matching, f"aucun problème sur {path} : {problems}"
+    assert any(excerpt in p for p in matching), matching
+
+
+@pytest.mark.parametrize(
+    ("mutate", "path", "excerpt"),
+    [case[1:] for case in BONUS_CASES],
+    ids=[case[0] for case in BONUS_CASES],
+)
+def test_invalid_bonus_content_names_file_and_field(
+    tmp_path: Path, mutate: Callable[[Data], None], path: str, excerpt: str
+) -> None:
+    data = _load("bonus")
+    mutate(data)
+    _assert_problem(_write(tmp_path, data), path, excerpt)
+
+
+def test_bonus_fields_are_optional() -> None:
+    """Un thème sans activité bonus reste valide en version 1 : pas de montée de version."""
+    data = _load("minimal")
+    for key in ("chains", "chats", "slang", "couchMission"):
+        assert key not in data
 
 
 @pytest.mark.parametrize(

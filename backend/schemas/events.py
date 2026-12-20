@@ -8,7 +8,8 @@ from pydantic import AfterValidator, Field
 
 from backend.schemas.base import ApiModel
 
-# Types d'événements du MVP (docs/architecture.md, section Journal d'événements)
+# Types d'événements (docs/architecture.md, section Journal d'événements) ;
+# la liste suit `EVENT_TYPES` de frontend/src/core/events.ts.
 EVENT_TYPES = frozenset(
     {
         "word_said",
@@ -20,6 +21,14 @@ EVENT_TYPES = frozenset(
         "challenge_completed",
         "session_completed",
         "reward_claimed",
+        # Activités bonus (lot BONUS)
+        "sprint_said",
+        "sprint_completed",
+        "shadowing_completed",
+        "couch_completed",
+        "chain_completed",
+        "chat_completed",
+        "quest_completed",
     }
 )
 MAX_PAYLOAD_BYTES = 4096

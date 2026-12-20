@@ -62,7 +62,7 @@ Chaque action de l'apprenant produit un événement :
 
 Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, genre) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
 
-Types d'événements du MVP, centralisés dans `frontend/src/core/events.ts` :
+Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serveur accepte la même liste (`backend/schemas/events.py`), et un test vérifie qu'elles restent identiques :
 
 | Type | Payload |
 |---|---|
@@ -75,6 +75,15 @@ Types d'événements du MVP, centralisés dans `frontend/src/core/events.ts` :
 | `challenge_completed` | `themeId` |
 | `session_completed` | aucun champ |
 | `reward_claimed` | `rewardId` |
+| `sprint_said` | `themeId`, `wordId`, `ms` (phrase la plus rapide, validée au micro) |
+| `sprint_completed` | `themeId` |
+| `shadowing_completed` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
+| `couch_completed` | `themeId`, `heard` (mots de la carte cochés par le partenaire) |
+| `chain_completed` | `themeId`, `chainId`, `selfAssessed?` |
+| `chat_completed` | `themeId`, `chatId`, `selfAssessed?` |
+| `quest_completed` | `themeId`, `dialogueId`, `endingId` (ligne de fin atteinte) |
+
+Les sept derniers viennent des activités bonus (lot BONUS).
 
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
@@ -161,6 +170,44 @@ Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) 
 - Chaque ligne doit être atteignable depuis la première et mener à une fin ; une boucle est permise si elle a une issue.
 - Le moteur de scène gère les embranchements dès le lot JEU ; les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
 
+### Activités bonus
+
+Ces champs sont facultatifs : un thème sans activité bonus les omet.
+Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste valide tel quel, et le front est construit avec son contenu.
+
+```json
+"chains": [ { "id": "seoul-arrival", "title": "De l'aéroport à l'hôtel", "setting": "Arrivée à Séoul",
+  "steps": [ { "id": "where-to", "speaker": "Taxi driver", "en": "Where do you want to go?", "fr": "Vous allez où ?",
+    "reply": { "keywords": [["hotel"]], "sample": { "en": "To my hotel, please.", "fr": "À mon hôtel, s'il vous plaît." } } } ] } ],
+"chats": [ { "id": "dungeon-run", "title": "Le chat du groupe", "setting": "Un donjon à trois",
+  "players": [ { "id": "moose", "name": "IronMoose" } ],
+  "messages": [ { "id": "gg", "player": "moose", "en": "Boss down! gg wp", "fr": "Le boss est mort ! gg wp", "delayMs": 3000,
+    "reply": { "keywords": [["gg", "good game"]], "sample": { "en": "gg! Nice loot!", "fr": "Bien joué ! Joli loot !" } } } ] } ],
+"slang": [ { "id": "gg", "short": "gg", "long": "good game", "fr": "bien joué", "pron": "dji-dji" } ],
+"couchMission": { "activity": "Une partie en coop, à deux sur le canapé", "phrases": ["wait-for-me", "lets-go", "help", "ready", "follow-me"] }
+```
+
+- **Réponse libre** (`reply`) : l'apprenant répond avec ses mots.
+  La réponse passe si elle contient une variante de chaque groupe de `keywords`.
+  Une variante s'écrit sous sa forme normalisée : minuscules, sans ponctuation, contractions dépliées (`let us go`), nombres en lettres.
+  Une variante de plusieurs mots se cherche d'un bloc, en mots entiers.
+  `sample` donne une réponse modèle : l'aide affichée, et la phrase à dire avec « Je l'ai dit ».
+- **Chaîne** (`chains`) : les questions se suivent dans l'ordre de `steps`.
+  `speaker` est le nom affiché du personnage qui pose la question.
+- **Chat de jeu** (`chats`) : les messages arrivent dans l'ordre du tableau.
+  `delayMs` (10 000 au plus) est l'attente avant le message, comptée depuis le message précédent ou la réponse de l'apprenant.
+  Un message à `reply` bloque la suite jusqu'à la réponse ; un chat attend au moins une réponse.
+  Chaque message cite un joueur de `players`, au pseudo fictif de 20 caractères au plus ; `you` reste réservé à l'apprenant.
+- **Jargon** (`slang`) : forme courte (`gg`, lettres minuscules, unique dans le thème), forme longue, traduction et prononciation de la forme courte.
+  Une variante de mot-clé égale à une forme courte accepte aussi la forme longue et les lettres épelées (`good game`, `g g`).
+- **Mission canapé** (`couchMission`) : `activity` décrit l'activité à deux ; `phrases` liste au moins 5 identifiants de mots du thème, sans doublon.
+  La carte en tire 5.
+- **Quête** : un dialogue à `"kind": "quest"` (`scene` par défaut).
+  Chaque roue de choix y porte exactement trois répliques, et la quête en a au moins une.
+  Chaque ligne qui termine la quête porte `ending`, le nom de la fin affiché à l'apprenant ; `ending` ne va que là, et seulement dans une quête.
+- Le schéma ne peut pas tout vérifier sans le comparateur de la voix.
+  `frontend/src/core/bonus/__tests__/content.spec.ts` rejoue donc le contenu réel : chaque réponse modèle passe ses propres mots-clés, chaque réplique d'une roue dite telle quelle est choisie sans doute, chaque branche de quête mène à une fin nommée.
+
 ### Missions
 
 - `type` vaut `words_said`, `quiz_completed`, `dialogue_completed`, `scene_played` ou `challenge_completed` : la mission compte les événements du même nom, jusqu'à `target`.
@@ -198,9 +245,26 @@ Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) 
 | Dialogue à trous juste | +20 | une fois par dialogue et par jour |
 | Scène jouée | +25 | une fois par scène et par jour |
 | Défi à deux | +30 | une fois par thème et par jour |
+| Série de phrases rapides terminée | +15 | une fois par thème et par jour |
+| Record de vitesse battu | +5 | une fois par phrase et par jour |
+| Shadowing réussi | +5 | une fois par phrase et par jour |
+| Phrase entendue en mission canapé | +10 | 5 phrases, une mission par thème et par jour |
+| Chaîne question-réponse terminée | +20 | une fois par chaîne et par jour |
+| Chat de jeu terminé | +20 | une fois par chat et par jour |
+| Quête terminée | +25 | une fois par quête et par jour |
+| Fin de quête découverte | +10 | une fois par fin, pour toujours |
 
 - Chaque gain a une clé `(type, id, jour)` ; une clé déjà comptée rapporte 0 XP.
   L'`id` est `themeId/wordId` pour un mot, `themeId/quizId/questionId` pour une réponse, `themeId/quizId` pour un quiz, `themeId/dialogueId` pour un dialogue ou une scène, `themeId` pour un défi.
+- Activités bonus :
+  - Un record de vitesse ne compte qu'un temps entre 300 ms et 60 s ; un premier temps établit le record sans rapporter d'XP.
+    L'activité est masquée sans reconnaissance vocale : `sprint_said` ne vient que d'une validation au micro.
+  - La mission canapé ne compte que son premier `couch_completed` du jour pour un thème.
+    Elle compte les mots différents du thème cochés, 5 au plus.
+  - `selfAssessed` est noté sur une chaîne ou un chat finis avec « Je l'ai dit », sans changer l'XP.
+  - Ces activités ne produisent ni `word_said` ni `scene_played` : elles ne font pas avancer les mots Leitner ni les missions de mots ou de scènes.
+    Elles comptent pour la série et pour la mission « Gagne N XP ».
+  - `GameState.bonus` donne le record de chaque phrase (`sprintRecords`), les fins découvertes de chaque quête (`questEndings`) et les thèmes dont la mission canapé a déjà compté aujourd'hui (`couchDoneToday`).
 - Un mot dit juste, au micro ou par « Je l'ai dit », rapporte ses 3 XP par `word_said` comme par `word_reviewed` : une révision réussie est un mot dit, sous la même clé.
   Le bonus des 5 mots compte les mots différents dits juste dans la journée.
 - Le jour se calcule dans le fuseau du profil.
@@ -249,6 +313,10 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   `can't`, `cannot` et `can not` donnent tous `can not`.
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
+- Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
+- Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
+  La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
+  Sinon, à partir de 40 %, l'interface propose les deux plus proches ; en dessous, l'apprenant redit sa réplique.
 
 ## Limites connues des navigateurs
 

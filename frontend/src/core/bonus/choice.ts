@@ -1,0 +1,47 @@
+// Départage à la voix des répliques d'une roue de dialogue (BIZ-016) : l'apprenant dit une des
+// trois répliques, le comparateur de `match.ts` donne un score à chacune.
+// Une réplique nettement en tête est choisie ; deux répliques trop proches, ou un score moyen,
+// laissent un doute : l'interface propose alors les deux plus proches, à toucher.
+
+import { MATCH_THRESHOLD, matchUtterance } from '../match'
+
+/** Sous ce score, aucune réplique ne ressemble à ce qui a été dit : il faut redire. */
+export const CHOICE_DOUBT_MIN = 0.4
+/** Écart minimal entre la meilleure réplique et la suivante pour choisir sans demander. */
+export const CHOICE_MARGIN = 0.2
+
+export type ChoicePick =
+  | { kind: 'picked'; index: number }
+  /** Les deux répliques les plus proches, la meilleure d'abord. */
+  | { kind: 'doubt'; candidates: [number, number] }
+  | { kind: 'none' }
+
+export interface ChoiceResult {
+  pick: ChoicePick
+  /** Score de chaque réplique, dans l'ordre de la roue. */
+  scores: number[]
+}
+
+export function pickChoice(
+  choices: readonly { en: string }[],
+  alternatives: readonly string[],
+): ChoiceResult {
+  const scores = choices.map((choice) => matchUtterance(choice.en, [...alternatives]).score)
+  // Classement par score décroissant ; à égalité, l'ordre de la roue.
+  const ranked = scores
+    .map((score, index) => ({ score, index }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+  const [best, second] = ranked
+  if (!best || best.score < CHOICE_DOUBT_MIN) return { pick: { kind: 'none' }, scores }
+  if (!second) {
+    return {
+      pick:
+        best.score >= MATCH_THRESHOLD ? { kind: 'picked', index: best.index } : { kind: 'none' },
+      scores,
+    }
+  }
+  if (best.score >= MATCH_THRESHOLD && best.score - second.score >= CHOICE_MARGIN) {
+    return { pick: { kind: 'picked', index: best.index }, scores }
+  }
+  return { pick: { kind: 'doubt', candidates: [best.index, second.index] }, scores }
+}
