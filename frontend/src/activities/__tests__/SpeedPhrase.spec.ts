@@ -144,4 +144,21 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
     expect(record).not.toHaveBeenCalled()
     expect(wrapper.emitted('done')).toHaveLength(1)
   })
+
+  it("un double clic sur « Terminer » ne finit la série qu'une fois", async () => {
+    const { wrapper, record } = mountSprint()
+    for (let n = 0; n < 4; n++) {
+      await go(wrapper)
+      await say(wrapper, series[n]!.en, 1500)
+      await buttons(wrapper, 'Phrase suivante')[0]!.trigger('click')
+    }
+    await go(wrapper)
+    await say(wrapper, series[4]!.en, 1500)
+    const end = buttons(wrapper, 'Terminer')[0]!
+    await end.trigger('click')
+    await end.trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('done')).toHaveLength(1)
+    expect(record.mock.calls.filter(([type]) => type === 'sprint_completed')).toHaveLength(1)
+  })
 })

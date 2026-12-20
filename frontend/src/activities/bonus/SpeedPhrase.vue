@@ -53,6 +53,7 @@ const recordKey = (wordId: string) => `${props.theme.id}/${wordId}`
 let before: number | undefined
 let startedAt = 0
 let timer: ReturnType<typeof setInterval> | undefined
+let finished = false
 
 const personalBest = computed(() => game.state?.bonus.sprintRecords[recordKey(word.value.id)]?.ms)
 const last = computed(() => index.value === total - 1)
@@ -102,6 +103,8 @@ async function next(): Promise<void> {
     emit('progress', index.value + 1, total)
     return
   }
+  if (finished) return
+  finished = true
   // Une série sans aucune phrase validée ne compte pas
   if (validated.value > 0) await record('sprint_completed', { themeId: props.theme.id })
   finale()
