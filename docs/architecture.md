@@ -98,6 +98,10 @@ Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle
 Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
 Les routes `/api/` ne passent jamais par son cache.
 Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
+Les réglages proposent « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
+
+Au démarrage, un serveur injoignable ou indisponible (5xx) rouvre la dernière session connue ; une réponse inattendue renvoie vers la connexion plutôt que de laisser l'app bloquée.
+Le design system, les boutons voix et les routes de la coquille sont décrits dans [design-system.md](design-system.md).
 
 ## Schéma d'un thème
 
