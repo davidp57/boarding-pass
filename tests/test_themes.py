@@ -90,9 +90,19 @@ def _choices_and_next(d: Data) -> None:
     ]
 
 
+def _useless_fix(d: Data) -> None:
+    d["speechFixes"] = [{"match": "spaceship", "say": "spayce ship"}]
+
+
 # (cas, mutation du thème minimal, chemin attendu, extrait du message)
 CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ("clé inconnue", _set(["colour"], "red"), "colour", "Extra inputs"),
+    (
+        "correction de prononciation qui ne sert à rien",
+        _useless_fix,
+        "speechFixes[0].match",
+        "ne figure dans aucun texte",
+    ),
     (
         "null au lieu d'omettre la clé",
         _set(["dialogues", 0, "roles", 0, "name"], None),
@@ -432,3 +442,10 @@ def test_json_schema_is_up_to_date() -> None:
     assert json.loads(SCHEMA_FILE.read_text(encoding="utf-8")) == expected, (
         "Schéma périmé : lancer `python scripts/export_theme_schema.py`"
     )
+
+
+def test_speech_fix_on_a_word_of_the_theme_is_valid(tmp_path: Path) -> None:
+    data = _load("minimal")
+    # Mot entier, casse ignorée : « Hello! » de l'exemple compte
+    data["speechFixes"] = [{"match": "HELLO", "say": "heh low"}]
+    assert validate_file(_write(tmp_path, data)) == []

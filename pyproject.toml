@@ -31,6 +31,12 @@ dev = [
     "ruff>=0.4",
     "mypy>=1.10",
 ]
+# Générateur audio (scripts/generate_audio.py) : Kokoro en ONNX, encodage MP3
+voice = [
+    "kokoro-onnx>=0.4",
+    "lameenc>=1.7",
+    "numpy>=2.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["backend"]

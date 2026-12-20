@@ -33,6 +33,7 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 | Schéma des thèmes | Modèle Pydantic, source unique ; JSON Schema exporté, puis types TypeScript générés | Pas de double définition Python/TypeScript |
 | Thèmes par utilisateur | Chaque profil active des thèmes du catalogue et choisit son niveau | Le catalogue sert à tous |
 | Voix | en-US ou en-GB au choix dans les réglages ; reconnaissance en `en-US` | La reconnaissance en-US accepte bien l'accent britannique |
+| Lecture à voix haute | Fichiers MP3 générés à l'avance par Kokoro, en local ; synthèse du navigateur en secours | Les voix des navigateurs prononcent certains mots de façon risible ; un modèle d'accent doit sonner juste |
 | Prononciation approchée | Écrite pour l'accent américain, une seule version | Doubler les transcriptions doublerait le travail de contenu |
 | Interface | Français seulement ; vue-i18n en place pour la suite | Public visé francophone |
 | Dépôt | Public, licence MIT | Aucune donnée personnelle dans le dépôt |
@@ -324,6 +325,34 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
   Sinon, à partir de 40 %, l'interface propose les deux plus proches ; en dessous, l'apprenant redit sa réplique.
+
+## Fichiers audio
+
+Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'avance par un modèle de voix libre qui tourne en local.
+
+- **Modèle** : Kokoro-82M (licence Apache 2.0, poids et voix), par `kokoro-onnx` : pas de PyTorch, un modèle ONNX de 310 Mo et un fichier de voix.
+  Voix `af_heart` pour `en-US`, `bf_emma` pour `en-GB` : les mieux notées de chaque accent par l'auteur du modèle.
+  Piper serait le repli : plus léger, mais sa voix est plus plate.
+- **Textes** : tout champ `en` ou `long`, et les listes `hints`, du JSON d'un thème (`backend/content/speech.py`).
+  La clé d'un texte est le texte lu : trous `[mot]` ouverts, espaces resserrés.
+  Un même texte dans deux thèmes n'a qu'un fichier.
+- **Format** : MP3 mono, 24 kHz, 48 kbit/s.
+  C'est le seul format que tous les Safari iOS lisent sans condition ; Opus en WebM n'y marche que depuis iOS 17.4 environ.
+  Opus serait 30 % plus léger : sur des phrases de deux secondes, l'écart ne pèse rien.
+- **Nom** : empreinte SHA-256 du texte prononcé, de la voix et de la version du générateur (`GENERATOR_VERSION`).
+  Un texte inchangé garde son fichier ; un texte modifié en reçoit un nouveau, et l'ancien est supprimé.
+  Changer `GENERATOR_VERSION` refait tout.
+- **Index** : `frontend/public/audio/index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
+- **Où** : les fichiers sont commités sous `frontend/public/audio/` (environ 700 fichiers, 6 Mo pour quatre thèmes) ; Vite les copie dans `dist/audio/`.
+  Les générer en CI ferait télécharger 300 Mo de modèle à chaque image, et un fichier validé à l'écoute pourrait changer sans qu'on le voie (mise à jour du modèle ou du phonémiseur).
+  La licence Apache 2.0 permet de les redistribuer.
+- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque, supprime les orphelins et réécrit l'index.
+  `--dry-run` dit ce qu'il ferait.
+  Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.
+  Après un changement de texte dans un thème, relancer le script et commiter `frontend/public/audio/` avec le thème.
+- **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
+  Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
+  Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
 
 ## Limites connues des navigateurs
 
