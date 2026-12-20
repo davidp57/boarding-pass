@@ -63,3 +63,9 @@ async def test_api_inconnue_ne_renvoie_pas_index(client: AsyncClient) -> None:
 async def test_traversee_de_dossier_refusee(client: AsyncClient) -> None:
     response = await client.get("/%2e%2e/%2e%2e/pyproject.toml")
     assert "boarding-pass" not in response.text
+
+
+async def test_head_sur_accueil_accepte(client: AsyncClient) -> None:
+    response = await client.head("/")
+    assert response.status_code == 200
+    assert "no-store" in response.headers["cache-control"]
