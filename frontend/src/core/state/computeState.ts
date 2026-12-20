@@ -206,12 +206,18 @@ export function computeState(
         if (event.type === 'word_said') {
           // Un mot entre en boîte 1 la première fois qu'il est dit juste.
           if (ok && !entry) leitner.set(key, { themeId, wordId, box: 1, last: day })
-        } else {
-          const box = ok ? Math.min((entry?.box ?? 0) + 1, ACQUIRED) : 1
+        } else if (!ok) {
+          leitner.set(key, { themeId, wordId, box: 1, last: day })
+        } else if (!entry || entry.last + delayOf(entry.box) <= day) {
+          // Une réussite ne fait monter que si le mot était dû : réviser deux fois le même
+          // jour ne saute pas de boîte.
+          const box = Math.min((entry?.box ?? 0) + 1, ACQUIRED)
           leitner.set(key, { themeId, wordId, box, last: day })
         }
-        if (isToday && (ok || event.type === 'word_reviewed')) {
-          todayEntries.push({ type: event.type, themeId, key })
+        if (isToday) {
+          // Un mot dit juste, en activité Mots ou en révision, compte pour « Dis N mots ».
+          if (ok) todayEntries.push({ type: 'word_spoken', themeId, key })
+          if (event.type === 'word_reviewed') todayEntries.push({ type: event.type, themeId, key })
         }
         break
       }
@@ -390,7 +396,7 @@ function missionProgress(
   } else {
     const type =
       mission.type === 'words_said'
-        ? 'word_said'
+        ? 'word_spoken'
         : mission.type === 'words_reviewed'
           ? 'word_reviewed'
           : mission.type

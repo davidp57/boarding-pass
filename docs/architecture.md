@@ -149,7 +149,7 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
   Les missions génériques sont dans `frontend/src/core/state/rules.ts`.
-  L'avancement ne compte que les événements du jour : mots différents dits juste (`words_said`), mots différents révisés (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
+  L'avancement ne compte que les événements du jour : mots différents dits juste, en activité Mots ou en révision (`words_said`), mots différents révisés, réussis ou non (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
   Une mission de thème ne compte que les événements de son thème, et de son dialogue si elle porte un `dialogueId`.
   Les missions ne rapportent pas d'XP.
 - Badges en tampons de passeport : premier mot, 10 mots, 50 mots, thème complet, quiz sans faute, check-in réussi, 3 jours, 7 jours, 30 jours, 500 XP, 1000 XP.
@@ -168,6 +168,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 
 - Un mot entre en boîte 1 la première fois qu'il est dit juste (`word_said`) ; seules les révisions (`word_reviewed`) le font ensuite changer de boîte.
 - Un échec sur un mot acquis le renvoie aussi en boîte 1.
+- Une réussite ne fait monter le mot que s'il était dû : réviser deux fois le même jour ne saute pas de boîte.
 - L'échéance est le jour de la dernière révision plus le délai de la boîte : un mot en boîte 1 est dû le jour même.
 - Les révisions dues ne portent que sur les thèmes actifs, les plus en retard d'abord.
 

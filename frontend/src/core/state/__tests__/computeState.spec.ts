@@ -260,6 +260,18 @@ describe('Leitner', () => {
     expect(state.words[`${TRAVEL}/w0`]).toMatchObject({ box: 1, due: '2026-12-05' })
   })
 
+  it('une réussite avant l’échéance ne fait pas monter le mot', () => {
+    const events = [
+      said('w0', day(1)),
+      reviewed('w0', day(1), true), // boîte 2, due le 2
+      reviewed('w0', day(1), true), // pas encore dû : reste en boîte 2
+      reviewed('w0', day(1), true),
+    ]
+    const state = computeState(events, profile, catalog, '2026-12-01')
+    expect(state.words[`${TRAVEL}/w0`]).toMatchObject({ box: 2, due: '2026-12-02' })
+    expect(state.xp.total).toBe(3)
+  })
+
   it('liste les révisions dues des thèmes actifs, les plus en retard d’abord', () => {
     const events = [
       said('w0', day(1)),
@@ -319,13 +331,13 @@ describe('missions du jour', () => {
   it('suit l’avancement du jour', () => {
     // Progression attendue de chaque mission possible, quel que soit le tirage du jour.
     const expected: Record<string, [number, boolean]> = {
-      'say-5-words': [3, false],
-      'say-10-words': [3, false],
-      'review-5-words': [1, false],
+      'say-5-words': [4, false],
+      'say-10-words': [4, false],
+      'review-5-words': [2, false],
       'finish-quiz': [0, false],
       'play-scene': [0, false],
-      'earn-50-xp': [3 * 3 + 20, false],
-      [`${TRAVEL}/travel-say-5-words`]: [3, false],
+      'earn-50-xp': [4 * 3 + 20, false],
+      [`${TRAVEL}/travel-say-5-words`]: [4, false],
       [`${TRAVEL}/travel-check-in`]: [1, true],
     }
     const seen = new Set<string>()
@@ -336,6 +348,7 @@ describe('missions du jour', () => {
         ...travelWords.slice(0, 3).map((w) => said(w.id, `${day}T10:00:00+01:00`)),
         said('w0', `${day}T10:05:00+01:00`), // même mot : compté une fois
         reviewed('w5', `${day}T10:10:00+01:00`, false), // une révision ratée compte comme révision
+        reviewed('w6', `${day}T10:15:00+01:00`, true), // une révision réussie est aussi un mot dit
         said('w3', `${yesterday}T10:00:00+01:00`), // hier : ne compte pas
         ev('dialogue_completed', `${day}T11:00:00+01:00`, {
           themeId: TRAVEL,
