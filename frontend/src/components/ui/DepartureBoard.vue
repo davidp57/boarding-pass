@@ -2,7 +2,7 @@
 // Tableau des départs : une ligne par thème, que l'on touche pour la mettre à bord ou la retirer.
 // Fond sombre identique dans les deux thèmes, lettres soleil qui basculent à l'apparition.
 // Usage : <DepartureBoard :rows="rows" @toggle="(id) => …" />
-// Avec `link`, la ligne ouvre une page (vol et destination) et seul le statut bascule « À bord ».
+// Avec `link`, toute la ligne ouvre une page (un « › » l'annonce) : plus de statut à basculer.
 import { onMounted, ref } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
@@ -15,7 +15,7 @@ withDefaults(
     title?: string
     /** Lettres qui basculent au montage. */
     animate?: boolean
-    /** Page ouverte par la ligne ; le statut devient alors le seul bouton de bascule. */
+    /** Page ouverte par la ligne ; le tableau ne sert alors plus à mettre un thème à bord. */
     link?: (row: DepartureRow) => RouteLocationRaw
   }>(),
   { title: 'Départs', animate: true, link: undefined },
@@ -50,30 +50,18 @@ function onToggle(row: DepartureRow): void {
       ><span class="clock">{{ time }}</span>
     </div>
     <div class="cols" aria-hidden="true">
-      <span>Vol</span><span>Destination</span><span class="right">Statut</span>
+      <span>Vol</span><span>Destination</span><span v-if="!link" class="right">Statut</span>
     </div>
     <ul class="rows">
       <li v-for="row in rows" :key="row.id">
-        <div v-if="link" class="dep dep--split" :class="{ 'dep--on': row.on }">
-          <RouterLink :to="link(row)" class="open">
-            <FlapText class="code" :text="row.code" :animate="animate && flapping" />
-            <span class="dest">
-              <FlapText class="city" :text="row.city" :animate="animate && flapping" />
-              <small>{{ row.sub }}</small>
-            </span>
-          </RouterLink>
-          <button
-            type="button"
-            class="status"
-            :class="row.soon ? 'st-wait' : row.on ? 'st-board' : 'st-on'"
-            :aria-pressed="row.on"
-            :aria-label="`${statusLabel(row)} : ${row.sub}`"
-            :disabled="row.soon"
-            @click="onToggle(row)"
-          >
-            {{ statusLabel(row) }}
-          </button>
-        </div>
+        <RouterLink v-if="link" :to="link(row)" class="dep dep--link">
+          <FlapText class="code" :text="row.code" :animate="animate && flapping" />
+          <span class="dest">
+            <FlapText class="city" :text="row.city" :animate="animate && flapping" />
+            <small>{{ row.sub }}</small>
+          </span>
+          <span class="go" aria-hidden="true">›</span>
+        </RouterLink>
         <button
           v-else
           type="button"
@@ -155,40 +143,22 @@ function onToggle(row: DepartureRow): void {
   text-align: left;
 }
 
-.dep[aria-pressed='true'],
-.dep--on {
+.dep[aria-pressed='true'] {
   background: rgba(255, 201, 60, 0.07);
   box-shadow: inset 4px 0 0 var(--sun);
 }
 
-.dep--split {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.open {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  min-height: var(--tap);
-  color: inherit;
+.dep--link {
   text-decoration: none;
 }
 
-button.status {
-  min-height: var(--tap);
-  min-width: 96px;
-  font: inherit;
+.go {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 17px;
-  background: transparent;
-  cursor: pointer;
-}
-
-button.status.st-board {
-  background: var(--sun);
-  border: 1px solid var(--sun);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--board-ink);
+  padding: 0 6px;
 }
 
 .code {

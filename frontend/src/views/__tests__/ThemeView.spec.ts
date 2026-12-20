@@ -42,15 +42,11 @@ describe('ThemeView', () => {
     expect(wrapper.text()).toContain('26 mots à dire, 2 déjà dits')
   })
 
-  it('met le thème à bord', async () => {
-    const { pinia, profileStore } = setupGame()
-    const save = vi.spyOn(profileStore, 'save').mockResolvedValue()
+  it('ne propose plus de mettre le thème à bord : c’est dans les réglages', () => {
+    const { pinia } = setupGame()
     const wrapper = mountScreen(ThemeView, pinia)
-
-    const toggle = wrapper.get('[role="switch"]')
-    expect(toggle.attributes('aria-checked')).toBe('false')
-    await toggle.trigger('click')
-    expect(save).toHaveBeenCalledWith({ activeThemes: [TRAVEL] })
+    expect(wrapper.find('[role="switch"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('À bord')
   })
 
   it('renvoie vers le catalogue quand le thème n’existe plus', () => {

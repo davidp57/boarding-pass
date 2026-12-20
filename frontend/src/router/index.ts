@@ -132,7 +132,8 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // Un lien vers une section (`#s-themes` des réglages) l'amène à l'écran ; sinon, haut de page
+  scrollBehavior: (to) => (to.hash ? { el: to.hash, top: 16 } : { top: 0 }),
 })
 
 /** Attend que `auth.init()` ait tranché (session, dernière session connue, ou aucune). */

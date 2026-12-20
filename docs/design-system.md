@@ -34,7 +34,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance |
 | `PassportPage` | `shake`, `label` | Page lignée qui reçoit les tampons ; `shake` la fait trembler à l'impact |
 | `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
-| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème ; avec `link(row)`, la ligne ouvre une page et seul le statut bascule « À bord » |
+| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème, que l'on touche pour la mettre à bord ; avec `link(row)`, toute la ligne ouvre une page (un « › » l'annonce) et rien ne bascule |
 | `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
 | `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
 | `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
@@ -90,12 +90,14 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 - Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
+- Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, missions du jour, récompenses à réclamer et la prochaine à venir.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
-- Thèmes : tableau des départs filtré par niveau (celui du profil au départ) ; le statut met un thème à bord, la ligne ouvre sa page.
-- Page d'un thème : interrupteur « À bord », puis les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
+- Thèmes : pour jouer. Tableau des départs de tout le catalogue, filtré par niveau (celui du profil au départ) ; toute la ligne ouvre la page du thème.
+  Mettre un thème à bord (thèmes des séances et des missions) se fait seulement dans les réglages (`#s-themes`).
+- Page d'un thème : les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
   Les quêtes n'y figurent pas : elles relèvent des activités bonus.
   Ces routes arrivent avec leurs propres lots (activités, Défi et Fiche) ; avant elles, le lien retombe sur l'accueil.
 - Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner, calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.

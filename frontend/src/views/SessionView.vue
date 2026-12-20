@@ -260,11 +260,11 @@ async function leave(): Promise<void> {
       <template v-else-if="preview.steps.length === 0">
         <h1>Choisis une destination</h1>
         <p class="lead">
-          Ta séance pioche dans tes thèmes actifs, et tu n’en as aucun. Choisis-en un pour
-          embarquer.
+          Ta séance pioche dans tes thèmes à bord, et tu n’en as aucun. Choisis-en un dans les
+          réglages pour embarquer.
         </p>
         <div class="actions">
-          <BpButton :to="{ name: 'themes' }">Choisir un thème</BpButton>
+          <BpButton :to="{ name: 'settings', hash: '#s-themes' }">Choisir mes thèmes</BpButton>
         </div>
       </template>
       <template v-else>

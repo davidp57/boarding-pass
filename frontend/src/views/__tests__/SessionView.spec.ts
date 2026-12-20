@@ -67,7 +67,7 @@ describe('SessionView', () => {
     const { wrapper } = setup([], [])
     expect(wrapper.get('h1').text()).toBe('Choisis une destination')
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(targets).toContainEqual({ name: 'themes' })
+    expect(targets).toContainEqual({ name: 'settings', hash: '#s-themes' })
   })
 
   it('montre le programme du jour, avec les révisions dues en tête', () => {

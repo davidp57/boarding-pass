@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Page d'un thème : le mettre à bord, puis accès direct à chaque activité.
+// Page d'un thème : accès direct à chaque activité. La mise à bord se fait dans les réglages.
 // Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous et la scène),
 // le Défi à deux sur `/challenge/:themeId`, la Fiche conversation sur `/themes/:themeId/sheet`.
 import { computed } from 'vue'
@@ -7,30 +7,17 @@ import { useRoute } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
 import { plural } from '@/components/progress/labels'
-import { BpIcon, IconButton, ScreenHeader, SwitchToggle, type IconName } from '@/components/ui'
+import { BpIcon, IconButton, ScreenHeader, type IconName } from '@/components/ui'
 import { getTheme } from '@/content/themes'
 import { useGameStore } from '@/stores/game'
-import { useProfileStore } from '@/stores/profile'
 
 const route = useRoute()
-const profileStore = useProfileStore()
 const game = useGameStore()
 
 const themeId = computed(() => String(route.params.themeId ?? ''))
 const theme = computed(() => getTheme(themeId.value))
 
 const LEVEL_LABELS = { beginner: 'Débutant', intermediate: 'Intermédiaire', advanced: 'Avancé' }
-
-const aboard = computed({
-  get: () => profileStore.profile?.activeThemes.includes(themeId.value) ?? false,
-  set: (on: boolean) => {
-    // Profil pas encore chargé : rien à enregistrer
-    if (!profileStore.profile) return
-    const current = profileStore.profile.activeThemes
-    const next = on ? [...current, themeId.value] : current.filter((id) => id !== themeId.value)
-    void profileStore.save({ activeThemes: next })
-  },
-})
 
 /** Mots du thème déjà dits juste au moins une fois (ils sont entrés dans les boîtes). */
 const wordsSaid = computed(() => {
@@ -111,11 +98,6 @@ const duo = computed<ActivityLink[]>(() => [
         <p class="title">{{ theme.title }}</p>
       </div>
     </div>
-    <SwitchToggle
-      v-model="aboard"
-      label="À bord"
-      hint="Tes séances et tes missions piochent dans les thèmes à bord"
-    />
 
     <section aria-labelledby="h-basics">
       <h2 id="h-basics">Activités</h2>

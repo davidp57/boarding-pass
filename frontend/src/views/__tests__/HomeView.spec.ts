@@ -143,6 +143,29 @@ describe('HomeView', () => {
     expect(wrapper.find('#h-rewards').exists()).toBe(false)
   })
 
+  it('Mes thèmes : chaque thème à bord mène à ses exercices', () => {
+    const { pinia } = setupGame({ activeThemes: [TRAVEL, 'retiré-du-catalogue'] })
+    const wrapper = mountScreen(HomeView, pinia)
+    const mine = wrapper.get('[aria-labelledby="h-mine"]')
+    expect(mine.findAll('.mine li')).toHaveLength(1)
+    expect(mine.text()).toContain('Voyage')
+    const targets = mine
+      .findAllComponents(RouterLinkStub)
+      .map((l: { props: (k: string) => unknown }) => l.props('to'))
+    expect(targets).toContainEqual({ name: 'theme', params: { themeId: TRAVEL } })
+  })
+
+  it('Mes thèmes : sans thème à bord, renvoie aux réglages', () => {
+    const { pinia } = setupGame()
+    const wrapper = mountScreen(HomeView, pinia)
+    const mine = wrapper.get('[aria-labelledby="h-mine"]')
+    expect(mine.find('.mine').exists()).toBe(false)
+    const targets = mine
+      .findAllComponents(RouterLinkStub)
+      .map((l: { props: (k: string) => unknown }) => l.props('to'))
+    expect(targets).toEqual([{ name: 'settings', hash: '#s-themes' }])
+  })
+
   it('mène à la séance et aux réglages', () => {
     const { pinia } = setupGame()
     const wrapper = mountScreen(HomeView, pinia)
