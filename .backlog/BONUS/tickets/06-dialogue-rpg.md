@@ -1,6 +1,6 @@
 # BIZ-016 — Dialogue de RPG
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 
 ## What to build
@@ -12,8 +12,8 @@ Une première quête courte dans le thème Diablo 4, une autre dans le thème Vo
 
 ## Acceptance criteria
 
-- [ ] Le micro départage les trois répliques ; en cas de doute, il propose les deux plus proches.
-- [ ] Chaque branche mène à une fin.
+- [x] Le micro départage les trois répliques ; en cas de doute, il propose les deux plus proches.
+- [x] Chaque branche mène à une fin.
 
 ## Avancement
 
@@ -24,3 +24,6 @@ Fondations faites (branche des fondations BONUS) :
 - Événement `quest_completed` (avec la fin atteinte) : +25 XP par quête et par jour, +10 XP par fin découverte ; `bonus.questEndings` garde les fins découvertes.
 
 Reste : la roue de dialogue à l'écran, branchée sur `scene.ts` et `pickChoice`.
+
+Écran fait (`frontend/src/activities/bonus/RpgQuest.vue`, route `/play/<thème>/quest?dialogue=<id>`) : boîte de dialogue du personnage, roue de trois répliques départagées au micro, les deux plus proches à toucher en cas de doute, roue à toucher avec « Je l'ai dit », fin nommée affichée avec le compte des fins découvertes.
+Non vérifié : vrai micro sur téléphone.

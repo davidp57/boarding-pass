@@ -6,6 +6,7 @@ export { default as GapDialogue } from './GapDialogue.vue'
 export { default as ListeningQuiz } from './ListeningQuiz.vue'
 export { default as PlayScene } from './PlayScene.vue'
 export { default as WordCards } from './WordCards.vue'
+export { CouchMission, GameChat, RpgQuest } from './bonus'
 export { QuestionChain, Shadowing, SpeedPhrase } from './bonus'
 export type { ActivityResult } from './shared'
 
@@ -16,9 +17,14 @@ export const ACTIVITY_KINDS = [
   'quiz-reverse',
   'gaps',
   'scene',
+  // Bonus de voix : phrase la plus rapide, shadowing, chaîne (`?chain=<id>`)
   'speed',
   'shadowing',
   'chain',
+  // Bonus côté jeu : mission canapé, chat de jeu (`?chat=<id>`), quête (`?dialogue=<id>`)
+  'couch',
+  'chat',
+  'quest',
 ] as const
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number]
 

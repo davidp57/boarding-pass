@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Page d'un thème : le mettre à bord, puis accès direct à chaque activité.
-// Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous et la scène),
+// Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous, la scène et
+// la quête, `?chat=` pour le chat de jeu),
 // le Défi à deux sur `/challenge/:themeId`, la Fiche conversation sur `/themes/:themeId/sheet`.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -77,6 +78,41 @@ const basics = computed<ActivityLink[]>(() => {
 
 // Les quêtes (dialogues à choix) relèvent des activités bonus : elles n'ont ni trous ni scène
 const dialogues = computed(() => (theme.value?.dialogues ?? []).filter((d) => d.kind !== 'quest'))
+
+/** Bonus côté jeu : mission canapé, chats et quêtes, seulement si le thème en a. */
+const games = computed<ActivityLink[]>(() => {
+  const t = theme.value
+  if (!t) return []
+  const id = encodeURIComponent(themeId.value)
+  const links: ActivityLink[] = []
+  if (t.couchMission) {
+    links.push({
+      to: `/play/${id}/couch`,
+      title: 'Mission canapé',
+      hint: '5 phrases à placer pendant une activité à deux',
+      icon: 'duo',
+    })
+  }
+  for (const chat of t.chats ?? []) {
+    links.push({
+      to: `/play/${id}/chat?chat=${encodeURIComponent(chat.id)}`,
+      title: `Chat de jeu : ${chat.title}`,
+      hint: 'Réponds au micro à tes coéquipiers',
+      icon: 'mic',
+    })
+  }
+  for (const quest of (t.dialogues ?? []).filter((d) => d.kind === 'quest')) {
+    const found = game.state?.bonus.questEndings[`${t.id}/${quest.id}`]?.length ?? 0
+    const total = quest.lines.filter((line) => line.ending).length
+    links.push({
+      to: play('quest', quest.id),
+      title: `Quête : ${quest.title}`,
+      hint: `${found}/${total} fins découvertes`,
+      icon: 'globe',
+    })
+  }
+  return links
+})
 
 const duo = computed<ActivityLink[]>(() => [
   {
@@ -183,6 +219,21 @@ const voiceBonus = computed<ActivityLink[]>(() => {
               <span class="sr-only">{{ dialogue.title }} : </span>Scène jouée
             </RouterLink>
           </div>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="games.length" aria-labelledby="h-games">
+      <h2 id="h-games">Côté jeu</h2>
+      <ul class="acts">
+        <li v-for="act in games" :key="act.to">
+          <RouterLink :to="act.to" class="act">
+            <BpIcon :name="act.icon" :size="26" />
+            <span class="txt"
+              ><strong>{{ act.title }}</strong
+              ><small>{{ act.hint }}</small></span
+            >
+          </RouterLink>
         </li>
       </ul>
     </section>

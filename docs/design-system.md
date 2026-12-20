@@ -75,10 +75,12 @@ Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`,
 | `expected` | Phrase anglaise attendue ; la changer remet le bouton au départ |
 | `idleHelp` | Aide affichée avant l'écoute |
 | `successHelp` | Texte sous « Parfait ! » |
+| `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
+| `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
 
 Événements :
 
-- `result(MatchResult)` à chaque écoute comparée, réussie ou non (`result.ok`, `result.missing`).
+- `result(MatchResult)` à chaque écoute comparée ou jugée par `judge`, réussie ou non (`result.ok`, `result.missing`).
 - `said` quand l'apprenant touche « Je l'ai dit ».
 
 « Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.

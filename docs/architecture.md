@@ -340,6 +340,8 @@ Chacune reçoit son thème (et son dialogue), émet `progress(étape, total)` po
 Chacune se termine par une production orale, et chaque texte français passe par `accorder` selon le genre du profil.
 
 - Route de lancement autonome : `/play/:themeId/:activity`, avec `activity` parmi `words`, `quiz`, `quiz-reverse`, `gaps`, `scene`, et `?dialogue=<id>` pour `gaps` et `scene` (par défaut, la première scène du thème ; une quête est refusée).
+  Les activités bonus côté jeu y passent aussi : `couch` (mission canapé), `chat` avec `?chat=<id>` (par défaut, le premier chat du thème) et `quest` avec `?dialogue=<id>` (par défaut, la première quête).
+  Un thème sans ce contenu affiche un refus ; la page du thème ne montre le lien que si le contenu existe.
   L'écran `PlayView` montre à la fin le bilan, l'XP gagnée (écart de `xp.total` entre le début et la fin) et un tampon.
 - **Mots** : un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
@@ -362,6 +364,21 @@ Chacune se termine par une production orale, et chaque texte français passe par
 - **Chaîne question-réponse** (`chain`, `?chain=<id>`, par défaut la première du thème) : l'app lit la question, l'apprenant répond librement ; les mots-clés décident (`core/bonus/chain.ts`).
   Après un échec la réponse modèle s'affiche ; « Je l'ai dit » avance sans vérifier.
   `chain_completed` part à la dernière réponse.
+
+Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des contenus dans [Activités bonus](#activités-bonus)) :
+
+- **Mission canapé** (`CouchMission`) : la carte du jour (`drawCouchCard`) se tire au lancement, puis l'apprenant dit chaque phrase une fois (micro ou « Je l'ai dit »).
+  Pendant l'activité à deux, la carte reste à l'écran et l'API Wake Lock garde l'écran allumé quand le navigateur la fournit ; le verrou est redemandé au retour au premier plan.
+  À la fin, le partenaire coche les phrases entendues : `couch_completed` avec les mots cochés, même si aucun.
+  Une mission déjà comptée aujourd'hui se rejoue, avec un avertissement : elle ne rapporte plus d'XP.
+- **Chat de jeu** (`GameChat`) : avant de rejoindre le groupe, le jargon du thème s'affiche avec sa forme longue.
+  Pendant le délai d'un message, « IronMoose écrit… » s'affiche ; le message arrive, l'app le lit, et le jargon y est souligné avec sa forme longue.
+  La réponse reconnue (mots-clés) s'affiche comme message de l'apprenant ; avec « Je l'ai dit », c'est la réponse modèle.
+  `chat_completed` à la fin, avec `selfAssessed` si une réponse est passée par « Je l'ai dit ».
+- **Quête** (`RpgQuest`) : le personnage parle dans une boîte de dialogue, puis la roue montre trois répliques.
+  Le micro départage (`pickChoice`) ; en cas de doute, seules les deux plus proches se touchent, ou l'apprenant redit.
+  Avec « Je l'ai dit », la roue se touche.
+  La fin atteinte s'affiche avec son nom, nouvelle ou déjà connue, et le compte des fins découvertes ; `quest_completed` porte la ligne de fin.
 
 ## Séance de 10 minutes
 
