@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Calendrier de série : cinq semaines, du lundi au dimanche, jusqu'à la semaine en cours.
-// Il montre la série en cours telle que `computeState` la compte : les jours joués et les jours
-// sauvés par un joker. Une série cassée laisse le calendrier vide jusqu'à la prochaine activité.
+// Il montre la série en cours telle que `computeState` la compte (jours joués, jours sauvés par
+// un joker), plus les jokers des séries passées. Les jours joués d'une série cassée n'y sont pas :
+// `GameState` ne les donne pas.
 import { computed } from 'vue'
 
 import type { GameState } from '@/core/state'

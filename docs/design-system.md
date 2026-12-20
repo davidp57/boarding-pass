@@ -97,8 +97,9 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 - Thèmes : tableau des départs filtré par niveau (celui du profil au départ) ; le statut met un thème à bord, la ligne ouvre sa page.
 - Page d'un thème : interrupteur « À bord », puis les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
   Les quêtes n'y figurent pas : elles relèvent des activités bonus.
+  Ces routes arrivent avec leurs propres lots (activités, Défi et Fiche) ; avant elles, le lien retombe sur l'accueil.
 - Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner, calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.
-- Une récompense qui passe son seuil s'anime une fois par appareil (tampon et confettis) sur l'accueil ou Progrès ; l'appareil retient celles déjà montrées dans `localStorage`.
+- Une récompense débloquée aujourd'hui s'anime une fois par appareil (tampon et confettis) sur l'accueil ou Progrès ; l'appareil retient celles déjà montrées dans `localStorage`.
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux : coquille vide, à remplir.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.

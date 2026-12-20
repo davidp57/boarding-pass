@@ -67,7 +67,7 @@ function onToggle(row: DepartureRow): void {
             class="status"
             :class="row.soon ? 'st-wait' : row.on ? 'st-board' : 'st-on'"
             :aria-pressed="row.on"
-            :aria-label="`${row.sub} : à bord`"
+            :aria-label="`${statusLabel(row)} : ${row.sub}`"
             :disabled="row.soon"
             @click="onToggle(row)"
           >
