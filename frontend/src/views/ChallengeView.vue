@@ -3,7 +3,7 @@
 // aides de réponse restent cachées jusqu'à ce que le partenaire les dévoile. « Réussi » passe à
 // la suivante, « Encore » remet la question en fin de file. À la fin, `challenge_completed`
 // s'enregistre une fois ; le jeu ne le compte qu'une fois par thème et par jour.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import {
@@ -31,7 +31,11 @@ const game = useGameStore()
 const profile = useProfileStore()
 const sounds = useSounds()
 
-const theme = computed(() => getTheme(String(route.params.themeId)))
+// Un thème sans question n'a pas de défi à jouer : même écran qu'un thème inconnu
+const theme = computed(() => {
+  const found = getTheme(String(route.params.themeId))
+  return found && found.challenge.length > 0 ? found : undefined
+})
 const round = ref<Round | null>(theme.value ? startRound(theme.value.challenge) : null)
 const revealed = ref(false)
 const saving = ref(false)
@@ -63,6 +67,9 @@ async function complete(): Promise<void> {
     saving.value = false
   }
 }
+
+// Même composant réutilisé pour un autre thème (changement de route) : nouvelle manche
+watch(theme, replay)
 
 function replay(): void {
   if (!theme.value) return
