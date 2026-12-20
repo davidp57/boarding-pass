@@ -1,0 +1,63 @@
+# Boarding Pass : consignes du dépôt
+
+Webapp d'apprentissage de l'anglais oral pour francophones débutants.
+Les décisions et leurs raisons sont dans [docs/architecture.md](docs/architecture.md) : le lire avant de toucher à la structure.
+Le backlog est dans `.backlog/` ([convention](docs/agents/issue-tracker.md)).
+
+## Organisation
+
+```
+backend/       FastAPI, SQLAlchemy async, Alembic (config.py, database.py, main.py)
+frontend/      Vue 3 + Vite + TypeScript (src/core = logique pure, src/services = voix, API)
+content/themes JSON, un fichier par thème
+design/        maquette cliquable
+tests/         tests du backend (pytest)
+```
+
+## Commandes
+
+Backend, depuis la racine, Python 3.13 :
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+.venv\Scripts\uvicorn backend.main:app --reload   # API sur :8000
+.venv\Scripts\pytest -q
+.venv\Scripts\ruff check backend tests; .venv\Scripts\ruff format backend tests
+.venv\Scripts\mypy backend tests
+.venv\Scripts\alembic revision --autogenerate -m "message"   # nouvelle migration
+```
+
+Frontend, depuis `frontend/` :
+
+```powershell
+npm ci
+npm run dev           # Vite sur :5173, /api est relayé vers :8000
+npm run test:unit
+npm run lint          # oxlint + eslint (corrige)
+npm run format        # prettier
+npm run type-check
+npm run build
+```
+
+Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajouter `ports: ["8000:8000"]` en local, le compose n'en publie pas).
+
+## Conventions
+
+- Code et identifiants en anglais, commentaires et doc en français.
+- Backend : ruff (100 colonnes), mypy strict, tests pytest en `asyncio_mode = auto`.
+  Les tables ne se créent que par migration Alembic, jamais dans le code.
+- Frontend : prettier (sans point-virgule, guillemets simples), composants maison (ni PrimeVue ni autre bibliothèque de composants).
+  La logique de jeu vit dans `src/core/`, pure et testée ; les composants n'y mettent aucune règle.
+- Commits atomiques en Conventional Commits (`feat`, `fix`, `chore`, `docs`, `test`).
+- Une branche et une PR par lot, vers `develop` ; `main` reçoit `develop` aux releases (l'image `latest` ne bouge que sur `main`).
+- Fins de ligne LF (voir `.gitattributes`).
+- Un changement de comportement ou d'interface met à jour la doc (`README.md`, `docs/`) dans le même commit.
+
+## Règles du dépôt public
+
+- Aucun secret commité : clés et jetons passent par des variables d'environnement, et `.env.example` en documente les noms.
+- Aucun prénom réel ni donnée personnelle dans le contenu, les tests, la doc ou les exemples.
+  Dans un dialogue, l'apprenant s'appelle `you`.
+- Les récompenses réelles sont des données de profil, jamais du contenu du dépôt.
+- Les fichiers `data/`, `*.db` et `.env` ne sont jamais commités.

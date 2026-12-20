@@ -1,0 +1,17 @@
+:root {
+  --bp-blue: #0b3d91;
+  --bp-sky: #e8f0ff;
+  --bp-ink: #12203a;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--bp-ink);
+}
+
+body {
+  margin: 0;
+  background: var(--bp-sky);
+}
