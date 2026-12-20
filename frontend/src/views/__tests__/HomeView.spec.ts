@@ -122,6 +122,18 @@ describe('HomeView', () => {
     expect(celebrate).not.toHaveBeenCalled()
   })
 
+  it('nouvel appareil : le journal arrive après le profil, rien ne rejoue', async () => {
+    // Le profil est là, le journal pas encore : aucune récompense n'est débloquée
+    const { pinia, game } = setupGame({ rewards: [{ id: 'cine', label: 'Ciné à deux', xp: 20 }] })
+    const wrapper = mountScreen(HomeView, pinia)
+    // Puis le journal des autres appareils : le seuil a été franchi le 15
+    game.events = ['hello', 'please', 'room', 'key', 'night'].map((w) => said('2026-12-15', w))
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.get('.reward.unlocked').classes()).not.toContain('fresh')
+    expect(celebrate).not.toHaveBeenCalled()
+  })
+
   it('une récompense réclamée quitte l’accueil', () => {
     const { pinia } = setupGame({ rewards: [{ id: 'cine', label: 'Ciné à deux', xp: 20 }] }, [
       ...['hello', 'please', 'room', 'key', 'night'].map((w) => said(TODAY, w)),

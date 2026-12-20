@@ -2,6 +2,8 @@
 // L'état « débloquée » vient du journal (`computeState`) ; ce module retient seulement, par
 // compte et sur l'appareil, les récompenses déjà montrées débloquées, pour n'animer qu'une fois.
 // Le seuil franchi pendant une activité s'anime au retour sur l'accueil ou sur Progrès.
+// Seule une récompense débloquée aujourd'hui s'anime : sur un nouvel appareil, le profil arrive
+// avant le journal, et celles des jours passés ne doivent pas toutes rejouer leur animation.
 
 import { ref, watch, type Ref } from 'vue'
 
@@ -27,10 +29,7 @@ function writeSeen(accountId: number, seen: Set<string>): void {
   }
 }
 
-/**
- * Suit les récompenses débloquées et renvoie celles qui viennent de l'être (à animer).
- * Au tout premier passage sur l'appareil, seules celles débloquées aujourd'hui s'animent.
- */
+/** Suit les récompenses débloquées et renvoie celles qui viennent de l'être (à animer). */
 export function useRewardReveal(
   rewards: Ref<readonly RewardState[] | undefined>,
   accountId: Ref<number | undefined>,
@@ -42,12 +41,9 @@ export function useRewardReveal(
     [rewards, accountId],
     ([list, id]) => {
       if (!list || id === undefined) return
-      const stored = readSeen(id)
-      const seen = stored ?? new Set<string>()
+      const seen = readSeen(id) ?? new Set<string>()
       const unlocked = list.filter((r) => r.unlockedOn !== null)
-      const news = unlocked.filter(
-        (r) => !seen.has(r.id) && (stored !== null || r.unlockedOn === today.value),
-      )
+      const news = unlocked.filter((r) => !seen.has(r.id) && r.unlockedOn === today.value)
       for (const reward of unlocked) seen.add(reward.id)
       // Une récompense retirée du profil sort de la liste, pour qu'elle s'anime si on la recrée
       for (const known of seen) if (!list.some((r) => r.id === known)) seen.delete(known)
