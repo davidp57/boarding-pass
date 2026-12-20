@@ -1,6 +1,6 @@
 # BIZ-015 — Chat de jeu
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 
 ## What to build
@@ -14,7 +14,7 @@ Les scénarios sont décrits dans le fichier de thème (Diablo 4 en premier).
 
 ## Acceptance criteria
 
-- [ ] Un scénario de chat se joue de bout en bout avec le micro, puis avec « Je l'ai dit ».
+- [x] Un scénario de chat se joue de bout en bout avec le micro, puis avec « Je l'ai dit ».
 
 ## Avancement
 
@@ -26,3 +26,7 @@ Fondations faites (branche des fondations BONUS) :
 - Événement `chat_completed`, +20 XP par chat et par jour.
 
 Reste : la fenêtre de chat, la lecture à voix haute et les minuteries.
+
+Écran fait (`frontend/src/activities/bonus/GameChat.vue`, route `/play/<thème>/chat?chat=<id>`) : fenêtre de chat qui défile en elle-même, « … écrit » pendant le délai, messages lus à voix haute, jargon souligné avec sa forme longue, réponse reconnue affichée comme message de l'apprenant.
+Tests : scénario joué au micro, puis avec « Je l'ai dit ».
+Non vérifié : vrai micro et vraie voix sur téléphone.

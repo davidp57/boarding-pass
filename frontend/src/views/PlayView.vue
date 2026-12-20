@@ -1,16 +1,23 @@
 <script setup lang="ts">
 // Lancement autonome d'une activité : `/play/:themeId/:activity`, avec `?dialogue=<id>` pour
-// `gaps` et `scene` (par défaut, la première scène du thème). Charge le thème, lance l'activité
+// `gaps` et `scene` (par défaut, la première scène du thème) et pour `quest` (par défaut, la
+// première quête), `?chat=<id>` pour `chat` (par défaut, le premier chat du thème). Charge le thème, lance l'activité
 // en plein écran et montre une petite fin : le bilan de l'activité et l'XP gagnée.
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
+  CouchMission,
+  GameChat,
   GapDialogue,
   isActivityKind,
   ListeningQuiz,
   needsDialogue,
   PlayScene,
+  RpgQuest,
+  QuestionChain,
+  Shadowing,
+  SpeedPhrase,
   WordCards,
   type ActivityResult,
 } from '@/activities'
@@ -22,6 +29,7 @@ import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { getTheme, themes } from '@/content/themes'
 import { computeState } from '@/core/state'
+import { isAsrAvailable } from '@/services/voice/asr'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
@@ -46,10 +54,40 @@ const dialogue = computed(() => {
   return found && (found.kind ?? 'scene') === 'scene' ? found : undefined
 })
 
+/** Quête à jouer : `?dialogue=<id>`, sinon la première quête du thème. */
+const quest = computed(() => {
+  const quests = (theme.value?.dialogues ?? []).filter((d) => d.kind === 'quest')
+  const wanted = route.query.dialogue
+  return typeof wanted === 'string' ? quests.find((d) => d.id === wanted) : quests[0]
+})
+
+/** Chat de jeu : `?chat=<id>`, sinon le premier chat du thème. */
+const chat = computed(() => {
+  const chats = theme.value?.chats ?? []
+  const wanted = route.query.chat
+  return typeof wanted === 'string' ? chats.find((c) => c.id === wanted) : chats[0]
+})
+
+// Chaîne question-réponse : `?chain=<id>`, par défaut la première du thème
+const chain = computed(() => {
+  const chains = theme.value?.chains ?? []
+  const wanted = route.query.chain
+  return typeof wanted === 'string' ? chains.find((c) => c.id === wanted) : chains[0]
+})
+
 const problem = computed(() => {
   if (!theme.value) return "Ce thème n'existe pas, ou plus."
   if (!isActivityKind(kind.value)) return "Cette activité n'existe pas."
   if (needsDialogue(kind.value) && !dialogue.value) return "Ce dialogue n'existe pas dans le thème."
+  if (kind.value === 'quest' && !quest.value) return "Cette quête n'existe pas dans le thème."
+  if (kind.value === 'chat' && !chat.value) return "Ce chat n'existe pas dans le thème."
+  if (kind.value === 'couch' && !theme.value.couchMission) {
+    return "Ce thème n'a pas de mission canapé."
+  }
+  if (kind.value === 'chain' && !chain.value) return "Cette chaîne n'existe pas dans le thème."
+  // Le chrono n'a pas de sens en auto-évaluation : sans reconnaissance vocale, l'activité est masquée
+  if (kind.value === 'speed' && !isAsrAvailable())
+    return "La phrase la plus rapide demande la reconnaissance vocale, que ce navigateur n'a pas."
   return null
 })
 
@@ -60,13 +98,23 @@ const STAMP_TITLES: Record<string, string> = {
   'quiz-reverse': 'Quiz',
   gaps: 'Dialogue',
   scene: 'Scène jouée',
+  couch: 'Mission canapé',
+  chat: 'Chat de jeu',
+  quest: 'Quête',
+  speed: 'Record',
+  shadowing: 'Shadowing',
+  chain: 'Chaîne',
 }
 const stampLines = computed(() => {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
   const place =
-    isActivityKind(kind.value) && needsDialogue(kind.value)
-      ? dialogue.value?.title
-      : theme.value?.title
+    kind.value === 'quest'
+      ? quest.value?.title
+      : kind.value === 'chat'
+        ? chat.value?.title
+        : isActivityKind(kind.value) && needsDialogue(kind.value)
+          ? dialogue.value?.title
+          : theme.value?.title
   return [place?.split(/[:·]/)[0]?.trim() ?? '', date].filter(Boolean)
 })
 
@@ -162,6 +210,51 @@ function replay(): void {
         :key="round"
         :theme="theme!"
         :dialogue="dialogue!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <CouchMission
+        v-else-if="kind === 'couch'"
+        :key="round"
+        :theme="theme!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <GameChat
+        v-else-if="kind === 'chat'"
+        :key="round"
+        :theme="theme!"
+        :chat="chat!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <RpgQuest
+        v-else-if="kind === 'quest'"
+        :key="round"
+        :theme="theme!"
+        :dialogue="quest!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <SpeedPhrase
+        v-else-if="kind === 'speed'"
+        :key="round"
+        :theme="theme!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <Shadowing
+        v-else-if="kind === 'shadowing'"
+        :key="round"
+        :theme="theme!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <QuestionChain
+        v-else-if="kind === 'chain'"
+        :key="round"
+        :theme="theme!"
+        :chain="chain!"
         @progress="onProgress"
         @done="onDone"
       />

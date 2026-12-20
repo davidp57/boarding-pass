@@ -32,8 +32,25 @@ describe('ThemeView', () => {
     expect(links).toContain(`/play/${TRAVEL}/scene?dialogue=seoul-check-in`)
     expect(links).toContain(`/challenge/${TRAVEL}`)
     expect(links).toContain(`/themes/${TRAVEL}/sheet`)
-    // Une quête n'a ni trous ni scène classique
-    expect(links.join(' ')).not.toContain('room-not-ready')
+    // Une quête n'a ni trous ni scène classique : elle ne se lance qu'en quête
+    expect(links.filter((l) => String(l).includes('room-not-ready'))).toEqual([
+      `/play/${TRAVEL}/quest?dialogue=room-not-ready`,
+    ])
+  })
+
+  it('lie les activités côté jeu que le thème contient, et seulement elles', () => {
+    const { pinia } = setupGame()
+    const wrapper = mountScreen(ThemeView, pinia)
+    const links = targets(wrapper)
+    expect(links).toContain(`/play/${TRAVEL}/couch`)
+    // Le thème Voyage n'a pas de chat de jeu
+    expect(links.join(' ')).not.toContain('/chat')
+    expect(wrapper.text()).toContain('0/5 fins découvertes')
+
+    route.params.themeId = 'diablo4-coop'
+    const diablo = targets(mountScreen(ThemeView, pinia))
+    expect(diablo).toContain('/play/diablo4-coop/chat?chat=dungeon-run')
+    expect(diablo).toContain('/play/diablo4-coop/quest?dialogue=village-cellar')
   })
 
   it('dit combien de mots du thème sont déjà dits', () => {
