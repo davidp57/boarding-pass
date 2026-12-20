@@ -1,0 +1,170 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import {
+  isTtsAvailable,
+  loadVoices,
+  pickVoice,
+  SLOW_RATE,
+  speak,
+  stopSpeaking,
+  TtsError,
+  VOICES_TIMEOUT_MS,
+} from '../tts'
+import { FakeSynthesis, FakeUtterance, voice } from './fakes'
+
+let synth: FakeSynthesis
+
+beforeEach(() => {
+  synth = new FakeSynthesis()
+  vi.stubGlobal('speechSynthesis', synth)
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
+
+const us = voice('en-US', 'Samantha')
+const gb = voice('en-GB', 'Daniel')
+const au = voice('en-AU', 'Karen')
+const fr = voice('fr-FR', 'Thomas', true)
+
+describe('pickVoice', () => {
+  it("prend la voix de l'accent demandé", () => {
+    expect(pickVoice([fr, us, gb], 'en-GB')).toBe(gb)
+    expect(pickVoice([fr, us, gb], 'en-US')).toBe(us)
+  })
+
+  it('lit les codes de langue Android (en_GB) et sans casse', () => {
+    const android = voice('en_gb', 'Android UK')
+    expect(pickVoice([us, android], 'en-GB')).toBe(android)
+  })
+
+  it("préfère la voix par défaut parmi celles de l'accent", () => {
+    const other = voice('en-GB', 'Arthur')
+    const preferred = voice('en-GB', 'Martha', true)
+    expect(pickVoice([other, preferred], 'en-GB')).toBe(preferred)
+  })
+
+  it("se replie sur n'importe quelle voix anglaise", () => {
+    expect(pickVoice([fr, au], 'en-GB')).toBe(au)
+    expect(pickVoice([fr, voice('en')], 'en-US')?.lang).toBe('en')
+  })
+
+  it("ne prend jamais une voix d'une autre langue", () => {
+    expect(pickVoice([fr], 'en-US')).toBeNull()
+    expect(pickVoice([], 'en-US')).toBeNull()
+  })
+})
+
+describe('loadVoices', () => {
+  it('rend tout de suite les voix déjà chargées', async () => {
+    synth.voices = [us]
+    expect(await loadVoices()).toEqual([us])
+  })
+
+  it('attend voiceschanged quand la liste est vide', async () => {
+    const pending = loadVoices()
+    synth.loadVoices([gb])
+    expect(await pending).toEqual([gb])
+  })
+
+  it("abandonne l'attente après le délai maximal", async () => {
+    vi.useFakeTimers()
+    const pending = loadVoices()
+    await vi.advanceTimersByTimeAsync(VOICES_TIMEOUT_MS)
+    expect(await pending).toEqual([])
+  })
+})
+
+describe('speak', () => {
+  it('lit avec la voix du réglage, à vitesse normale', async () => {
+    synth.voices = [us, gb]
+    const done = speak('Hello!', { accent: 'en-GB' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    const u = synth.spoken[0]!
+    expect(u.text).toBe('Hello!')
+    expect(u.voice).toBe(gb)
+    expect(u.lang).toBe('en-GB')
+    expect(u.rate).toBe(1)
+    synth.finish()
+    await expect(done).resolves.toBeUndefined()
+  })
+
+  it('lit plus lentement en vitesse lente', async () => {
+    synth.voices = [us]
+    const done = speak('Hello!', { accent: 'en-US', speed: 'slow' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    expect(synth.spoken[0]!.rate).toBe(SLOW_RATE)
+    synth.finish()
+    await done
+  })
+
+  it("garde la langue de l'accent quand aucune voix anglaise n'existe", async () => {
+    synth.voices = [fr]
+    const done = speak('Hello!', { accent: 'en-GB' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    expect(synth.spoken[0]!.voice).toBeNull()
+    expect(synth.spoken[0]!.lang).toBe('en-GB')
+    synth.finish()
+    await done
+  })
+
+  it('ne se résout pas avant la fin de la lecture', async () => {
+    synth.voices = [us]
+    let resolved = false
+    const done = speak('Hello!', { accent: 'en-US' }).then(() => (resolved = true))
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    await Promise.resolve()
+    expect(resolved).toBe(false)
+    synth.finish()
+    await done
+    expect(resolved).toBe(true)
+  })
+
+  it('coupe la lecture en cours, dont la promesse se résout', async () => {
+    synth.voices = [us]
+    const first = speak('One', { accent: 'en-US' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    const second = speak('Two', { accent: 'en-US' })
+    await expect(first).resolves.toBeUndefined()
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(2))
+    synth.finish()
+    await expect(second).resolves.toBeUndefined()
+  })
+
+  it('stopSpeaking arrête la lecture et résout sa promesse', async () => {
+    synth.voices = [us]
+    const done = speak('Hello!', { accent: 'en-US' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    stopSpeaking()
+    await expect(done).resolves.toBeUndefined()
+  })
+
+  it('ne lit pas une phrase remplacée pendant le chargement des voix', async () => {
+    const first = speak('One', { accent: 'en-US' })
+    const second = speak('Two', { accent: 'en-US' })
+    synth.loadVoices([us])
+    await first
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    expect(synth.spoken[0]!.text).toBe('Two')
+    synth.finish()
+    await second
+  })
+
+  it('rejette sur une vraie erreur de synthèse', async () => {
+    synth.voices = [us]
+    const done = speak('Hello!', { accent: 'en-US' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    synth.fail('synthesis-failed')
+    await expect(done).rejects.toBeInstanceOf(TtsError)
+  })
+
+  it("rejette avec un message français quand l'API manque", async () => {
+    vi.unstubAllGlobals()
+    vi.stubGlobal('speechSynthesis', undefined)
+    expect(isTtsAvailable()).toBe(false)
+    await expect(speak('Hello!', { accent: 'en-US' })).rejects.toThrow(/pas disponible/)
+  })
+})
