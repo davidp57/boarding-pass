@@ -9,11 +9,12 @@ références) sont vérifiées par `Theme` lui-même, après la validation des c
 from __future__ import annotations
 
 from collections import deque
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
-from pydantic_core import PydanticCustomError
+from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
+from pydantic_core import PydanticCustomError, core_schema
 
 SCHEMA_VERSION = 1
 
@@ -137,6 +138,20 @@ class _Model(BaseModel):
 
     model_config = ConfigDict(alias_generator=to_camel, extra="forbid", frozen=True)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_null(cls, data: Any) -> Any:
+        # Un champ facultatif s'omet : `null` n'existe pas dans le format (ni dans les types TS).
+        if isinstance(data, dict):
+            nulls = sorted(str(key) for key, value in data.items() if value is None)
+            if nulls:
+                raise PydanticCustomError(
+                    "null_value",
+                    "null interdit, omettre la clé : {keys}",
+                    {"keys": ", ".join(nulls)},
+                )
+        return data
+
 
 class Example(_Model):
     en: EnglishText
@@ -236,6 +251,31 @@ class Theme(_Model):
                 {"summary": "\n".join(f"{path} : {msg}" for path, msg in issues), "issues": issues},
             )
         return self
+
+
+class _ThemeJsonSchema(GenerateJsonSchema):
+    """JSON Schema pensé pour la génération des types TypeScript.
+
+    Sans titre par champ (sinon un alias `Id1`, `En2`… par propriété),
+    et sans `null` pour les champs facultatifs, qui s'omettent.
+    """
+
+    def field_title_should_be_set(self, schema: Any) -> bool:
+        return False
+
+    def nullable_schema(self, schema: core_schema.NullableSchema) -> JsonSchemaValue:
+        return self.generate_inner(schema["schema"])
+
+    def default_schema(self, schema: core_schema.WithDefaultSchema) -> JsonSchemaValue:
+        json_schema = super().default_schema(schema)
+        if json_schema.get("default") is None:
+            json_schema.pop("default", None)
+        return json_schema
+
+
+def theme_json_schema() -> dict[str, Any]:
+    """JSON Schema d'un thème, tel que l'exporte `scripts/export_theme_schema.py`."""
+    return Theme.model_json_schema(by_alias=True, schema_generator=_ThemeJsonSchema)
 
 
 # ── Règles de contenu ────────────────────────────────────────────────────────

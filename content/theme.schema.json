@@ -5,12 +5,10 @@
       "properties": {
         "en": {
           "minLength": 1,
-          "title": "En",
           "type": "string"
         },
         "fr": {
           "minLength": 1,
-          "title": "Fr",
           "type": "string"
         },
         "hints": {
@@ -18,7 +16,6 @@
             "minLength": 1,
             "type": "string"
           },
-          "title": "Hints",
           "type": "array"
         }
       },
@@ -35,18 +32,15 @@
       "properties": {
         "en": {
           "minLength": 1,
-          "title": "En",
           "type": "string"
         },
         "fr": {
           "minLength": 1,
-          "title": "Fr",
           "type": "string"
         },
         "next": {
           "description": "Identifiant de la ligne qui suit ce choix.",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Next",
           "type": "string"
         }
       },
@@ -63,17 +57,14 @@
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Id",
           "type": "string"
         },
         "title": {
           "minLength": 1,
-          "title": "Title",
           "type": "string"
         },
         "setting": {
           "minLength": 1,
-          "title": "Setting",
           "type": "string"
         },
         "roles": {
@@ -81,7 +72,6 @@
             "$ref": "#/$defs/Role"
           },
           "minItems": 2,
-          "title": "Roles",
           "type": "array"
         },
         "lines": {
@@ -89,7 +79,6 @@
             "$ref": "#/$defs/Line"
           },
           "minItems": 1,
-          "title": "Lines",
           "type": "array"
         }
       },
@@ -108,12 +97,10 @@
       "properties": {
         "en": {
           "minLength": 1,
-          "title": "En",
           "type": "string"
         },
         "fr": {
           "minLength": 1,
-          "title": "Fr",
           "type": "string"
         }
       },
@@ -129,60 +116,37 @@
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Id",
           "type": "string"
         },
         "role": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Role",
           "type": "string"
         },
         "en": {
           "description": "Texte anglais ; un trou se marque `[mot]`.",
           "minLength": 1,
-          "title": "En",
           "type": "string"
         },
         "fr": {
           "minLength": 1,
-          "title": "Fr",
           "type": "string"
         },
         "choices": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Choice"
-              },
-              "minItems": 2,
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
           "description": "Embranchement : après cette ligne, l'apprenant choisit une réplique.",
-          "title": "Choices"
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "minItems": 2,
+          "type": "array"
         },
         "next": {
-          "anyOf": [
-            {
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
           "description": "Saut vers cette ligne au lieu de la suivante du tableau.",
-          "title": "Next"
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
         },
         "end": {
           "default": false,
           "description": "Le dialogue se termine après cette ligne.",
-          "title": "End",
           "type": "boolean"
         }
       },
@@ -200,12 +164,10 @@
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Id",
           "type": "string"
         },
         "label": {
           "minLength": 1,
-          "title": "Label",
           "type": "string"
         },
         "type": {
@@ -216,27 +178,16 @@
             "scene_played",
             "challenge_completed"
           ],
-          "title": "Type",
           "type": "string"
         },
         "target": {
           "minimum": 1,
-          "title": "Target",
           "type": "integer"
         },
         "dialogueId": {
-          "anyOf": [
-            {
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
           "description": "Pour `dialogue_completed` et `scene_played` : le dialogue visé ; absent, n'importe quel dialogue du thème compte.",
-          "title": "Dialogueid"
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
         }
       },
       "required": [
@@ -253,26 +204,15 @@
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Id",
           "type": "string"
         },
         "name": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
           "description": "Nom affiché ; absent pour l'apprenant (prénom du profil).",
-          "title": "Name"
+          "minLength": 1,
+          "type": "string"
         },
         "learner": {
           "default": false,
-          "title": "Learner",
           "type": "boolean"
         }
       },
@@ -287,7 +227,6 @@
       "properties": {
         "id": {
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "title": "Id",
           "type": "string"
         },
         "kind": {
@@ -296,23 +235,19 @@
             "word",
             "phrase"
           ],
-          "title": "Kind",
           "type": "string"
         },
         "en": {
           "minLength": 1,
-          "title": "En",
           "type": "string"
         },
         "fr": {
           "minLength": 1,
-          "title": "Fr",
           "type": "string"
         },
         "pron": {
           "description": "Prononciation approchée, écrite pour l'accent américain.",
           "minLength": 1,
-          "title": "Pron",
           "type": "string"
         },
         "example": {
@@ -336,22 +271,18 @@
     "schemaVersion": {
       "const": 1,
       "description": "Version du format ; voir SCHEMA_VERSION.",
-      "title": "Schemaversion",
       "type": "integer"
     },
     "id": {
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "title": "Id",
       "type": "string"
     },
     "title": {
       "minLength": 1,
-      "title": "Title",
       "type": "string"
     },
     "emoji": {
       "minLength": 1,
-      "title": "Emoji",
       "type": "string"
     },
     "level": {
@@ -360,7 +291,6 @@
         "intermediate",
         "advanced"
       ],
-      "title": "Level",
       "type": "string"
     },
     "tags": {
@@ -369,7 +299,6 @@
         "minLength": 1,
         "type": "string"
       },
-      "title": "Tags",
       "type": "array"
     },
     "words": {
@@ -377,28 +306,24 @@
         "$ref": "#/$defs/Word"
       },
       "minItems": 1,
-      "title": "Words",
       "type": "array"
     },
     "dialogues": {
       "items": {
         "$ref": "#/$defs/Dialogue"
       },
-      "title": "Dialogues",
       "type": "array"
     },
     "challenge": {
       "items": {
         "$ref": "#/$defs/ChallengeQuestion"
       },
-      "title": "Challenge",
       "type": "array"
     },
     "missions": {
       "items": {
         "$ref": "#/$defs/Mission"
       },
-      "title": "Missions",
       "type": "array"
     }
   },

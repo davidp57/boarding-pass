@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from backend.content.schema import Theme
+from backend.content.schema import theme_json_schema
 from backend.content.validate import main, validate_file, validate_paths
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,6 +93,12 @@ def _choices_and_next(d: Data) -> None:
 # (cas, mutation du thème minimal, chemin attendu, extrait du message)
 CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ("clé inconnue", _set(["colour"], "red"), "colour", "Extra inputs"),
+    (
+        "null au lieu d'omettre la clé",
+        _set(["dialogues", 0, "roles", 0, "name"], None),
+        "dialogues[0].roles[0]",
+        "null interdit",
+    ),
     ("version inconnue", _set(["schemaVersion"], 2), "schemaVersion", "Input should be 1"),
     ("identifiant mal formé", _set(["words", 0, "id"], "Hello World"), "words[0].id", "pattern"),
     ("id de mot en double", _append_word_copy, "words[2].id", "en double"),
@@ -261,7 +267,7 @@ def test_empty_directory(tmp_path: Path) -> None:
 
 def test_json_schema_is_up_to_date() -> None:
     """Le JSON Schema commité, d'où sortent les types TypeScript, suit le modèle."""
-    expected = Theme.model_json_schema(by_alias=True)
+    expected = theme_json_schema()
     assert json.loads(SCHEMA_FILE.read_text(encoding="utf-8")) == expected, (
         "Schéma périmé : lancer `python scripts/export_theme_schema.py`"
     )

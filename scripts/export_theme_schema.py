@@ -10,13 +10,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backend.content.schema import Theme
+from backend.content.schema import theme_json_schema
 
 SCHEMA_FILE = Path(__file__).resolve().parent.parent / "content" / "theme.schema.json"
 
 
 def main() -> None:
-    schema = Theme.model_json_schema(by_alias=True)
+    schema = theme_json_schema()
     SCHEMA_FILE.write_text(
         json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
