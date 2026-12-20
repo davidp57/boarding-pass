@@ -72,4 +72,43 @@ describe('PlayView', () => {
     await flushPromises()
     expect(wrapper.get('.gain').text()).toContain('+3 XP')
   })
+
+  it.each([
+    ['/play/kdramas/couch', "Ce thème n'a pas de mission canapé."],
+    ['/play/travel-airport-hotel/chat', "Ce chat n'existe pas dans le thème."],
+    [
+      '/play/diablo4-coop/quest?dialogue=couch-coop-boss',
+      "Cette quête n'existe pas dans le thème.",
+    ],
+  ])('refuse %s quand le thème n’a pas ce contenu', async (path, message) => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/play/:themeId/:activity', name: 'play', component: PlayView }],
+    })
+    await router.push(path)
+    const wrapper = mount(PlayView, {
+      global: { plugins: [pinia, router], stubs: { RouterLink: true } },
+    })
+    expect(wrapper.text()).toContain(message)
+  })
+
+  it.each([
+    ['/play/diablo4-coop/couch', 'CouchMission'],
+    ['/play/diablo4-coop/chat', 'GameChat'],
+    ['/play/diablo4-coop/quest', 'RpgQuest'],
+  ])('lance %s', async (path, name) => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/play/:themeId/:activity', name: 'play', component: PlayView }],
+    })
+    await router.push(path)
+    const wrapper = mount(PlayView, {
+      global: { plugins: [pinia, router], stubs: { RouterLink: true, [name]: true } },
+    })
+    expect(wrapper.findComponent({ name }).exists()).toBe(true)
+  })
 })
