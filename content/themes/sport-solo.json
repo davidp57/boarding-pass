@@ -30,10 +30,10 @@
       "example": { "en": "Keep your balance on one foot.", "fr": "Garde l'équilibre sur un pied." } },
     { "id": "handstand", "kind": "word", "en": "handstand", "fr": "équilibre sur les mains, ATR", "pron": "hènd-stènd",
       "example": { "en": "I can do a handstand.", "fr": "Je sais faire l'équilibre sur les mains." } },
-    { "id": "tired", "kind": "word", "en": "tired", "fr": "fatigué·e", "pron": "taï-eurd",
-      "example": { "en": "I'm tired after boxing.", "fr": "Je suis fatiguée après la boxe." } },
-    { "id": "strong", "kind": "word", "en": "strong", "fr": "fort·e", "pron": "strông",
-      "example": { "en": "You are strong!", "fr": "Tu es forte !" } },
+    { "id": "tired", "kind": "word", "en": "tired", "fr": "{fatigué|fatiguée|fatigué·e}", "pron": "taï-eurd",
+      "example": { "en": "I'm tired after boxing.", "fr": "{Je suis fatigué après la boxe.|Je suis fatiguée après la boxe.|La boxe me fatigue.}" } },
+    { "id": "strong", "kind": "word", "en": "strong", "fr": "{fort|forte|fort·e}", "pron": "strông",
+      "example": { "en": "You are strong!", "fr": "{Tu es fort|Tu es forte|Tu as de la force} !" } },
     { "id": "im-sore", "kind": "phrase", "en": "I'm sore", "fr": "j'ai des courbatures", "pron": "aïm sôr",
       "example": { "en": "I'm sore today. My legs hurt.", "fr": "J'ai des courbatures aujourd'hui. J'ai mal aux jambes." } },
     { "id": "one-more", "kind": "phrase", "en": "one more!", "fr": "encore une !", "pron": "ouane môr",
@@ -53,15 +53,15 @@
         { "id": "you", "learner": true }
       ],
       "lines": [
-        { "id": "l1", "role": "coach", "en": "Hi! Ready for your [workout]?", "fr": "Salut ! Prête pour ta séance ?" },
-        { "id": "l2", "role": "you", "en": "Yes, but I'm a little [tired] today.", "fr": "Oui, mais je suis un peu fatiguée aujourd'hui." },
+        { "id": "l1", "role": "coach", "en": "Hi! Ready for your [workout]?", "fr": "Salut ! {Prêt pour ta séance ?|Prête pour ta séance ?|C'est parti pour ta séance ?}" },
+        { "id": "l2", "role": "you", "en": "Yes, but I'm a little [tired] today.", "fr": "Oui, mais {je suis un peu fatigué|je suis un peu fatiguée|je manque un peu d'énergie} aujourd'hui." },
         { "id": "l3", "role": "coach", "en": "No problem. First, [let's warm up].", "fr": "Pas de souci. D'abord, on s'échauffe." },
         { "id": "l4", "role": "you", "en": "Okay. Do we use [weights] today?", "fr": "D'accord. On prend des poids aujourd'hui ?" },
         { "id": "l5", "role": "coach", "en": "Yes. Three [sets] of squats.", "fr": "Oui. Trois séries de squats." },
         { "id": "l6", "role": "you", "en": "[How many reps]?", "fr": "Combien de répétitions ?" },
         { "id": "l7", "role": "coach", "en": "Twelve [reps]. Keep your back straight.", "fr": "Douze répétitions. Garde le dos droit." },
         { "id": "l8", "role": "you", "en": "This is hard! [I'm sore] from yesterday.", "fr": "C'est dur ! J'ai des courbatures d'hier." },
-        { "id": "l9", "role": "coach", "en": "You're [strong]. Come on, [one more]!", "fr": "Tu es forte. Allez, encore une !" },
+        { "id": "l9", "role": "coach", "en": "You're [strong]. Come on, [one more]!", "fr": "{Tu es fort|Tu es forte|Tu as de la force}. Allez, encore une !" },
         { "id": "l10", "role": "you", "en": "Done! Can I [stretch] now?", "fr": "Fini ! Je peux m'étirer maintenant ?" },
         { "id": "l11", "role": "coach", "en": "Yes. Great job today!", "fr": "Oui. Super séance aujourd'hui !" }
       ]
