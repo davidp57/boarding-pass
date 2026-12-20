@@ -126,7 +126,9 @@ withDefaults(
 
 .pass-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Colonnes à la taille du contenu : un titre long (« Voyageuse ») tient sur 375 px */
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 10px;
   margin: 0;
   padding: 14px 16px;

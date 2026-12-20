@@ -60,6 +60,12 @@ const router = createRouter({
           component: () => import('@/views/AdminView.vue'),
           meta: { title: 'Comptes', admin: true },
         },
+        {
+          path: 'vitrine',
+          name: 'showcase',
+          component: () => import('@/views/ShowcaseView.vue'),
+          meta: { title: 'Vitrine du design system', admin: true },
+        },
       ],
     },
     {

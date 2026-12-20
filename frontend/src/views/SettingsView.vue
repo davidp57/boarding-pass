@@ -247,6 +247,9 @@ async function logout(): Promise<void> {
       <BpButton v-if="auth.isAdmin" variant="ghost" block :to="{ name: 'admin' }">
         Gérer les comptes
       </BpButton>
+      <BpButton v-if="auth.isAdmin" variant="ghost" block :to="{ name: 'showcase' }">
+        Vitrine du design system
+      </BpButton>
       <BpButton variant="ghost" block :loading="leaving" @click="logout">Me déconnecter</BpButton>
       <p class="hint version">
         Connecté en tant que {{ auth.account?.username }}. Version {{ version }}.
