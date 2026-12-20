@@ -20,3 +20,4 @@ Files: `frontend/src/core/session.ts`, `frontend/src/core/answers.ts`, `frontend
 
 - Les règles de jeu restées dans les composants passent dans `core/` : réponse orale juste (`spokenAnswerOk`), propositions du quiz (`quizQuestions`), jours joués de la série (`GameState.streak.activeDays`, lus par `StreakCalendar`).
 - Un double appui sur « Suivant » sautait une question, un mot ou une réplique, et pouvait faire sauter une étape de la séance : corrigé dans les activités et dans la séance.
+- Jouer et activer sont séparés, après un premier essai sur téléphone : l'onglet Thèmes ne sert qu'à jouer (toute la ligne ouvre le thème, avec « › »), l'activation se fait seulement dans Réglages, et l'accueil montre « Mes thèmes » sous le bouton de séance.
