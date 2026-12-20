@@ -10,6 +10,9 @@ import { E2E_ADMIN } from '../playwright.config'
 /** Répliques de l'apprenant dans `seoul-check-in`. */
 const LEARNER_LINES = 6
 
+// Aucun son pendant les tests : Chromium muet, en plus des voix retirées ci-dessous
+test.use({ launchOptions: { args: ['--mute-audio'] } })
+
 test('joue la scène du check-in avec le repli « Je l’ai dit »', async ({
   page,
   playwright,
@@ -17,13 +20,13 @@ test('joue la scène du check-in avec le repli « Je l’ai dit »', async ({
 }) => {
   test.setTimeout(120_000)
 
-  // Navigateur sans reconnaissance ni synthèse vocales : le cas du repli
+  // Navigateur sans reconnaissance ni synthèse vocales : le cas du repli, et pas un son
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>
-    delete w.SpeechRecognition
-    delete w.webkitSpeechRecognition
-    w.SpeechRecognition = undefined
-    w.webkitSpeechRecognition = undefined
+    for (const api of ['SpeechRecognition', 'webkitSpeechRecognition', 'speechSynthesis']) {
+      delete w[api]
+      Object.defineProperty(window, api, { value: undefined, configurable: true })
+    }
   })
 
   const admin = await playwright.request.newContext({ baseURL })
