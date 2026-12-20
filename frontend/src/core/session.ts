@@ -1,0 +1,250 @@
+// Séance de 10 minutes : composée à partir de l'état du jeu, du catalogue et du profil.
+// Dans l'ordre : révisions dues (8 au plus), 3 à 5 mots nouveaux d'un thème actif, un quiz
+// d'écoute, un dialogue à trous ou une scène, puis une production orale finale (le quiz inverse :
+// l'apprenant voit le français et dit l'anglais). Chaque étape a une durée estimée ; le total ne
+// dépasse pas 10 minutes. Pur : ni Vue ni navigateur.
+
+import type { Dialogue, Line, Theme, Word } from '@/types/generated/theme'
+
+import { drawSeeded } from './bonus/shuffle'
+import type { GameState, ProfileLike } from './state'
+
+/** Révisions dues prises dans une séance, au plus. */
+export const MAX_REVIEWS = 8
+/** Mots nouveaux d'une séance : 3 au moins (si le thème en a), 5 au plus. */
+export const MIN_NEW_WORDS = 3
+export const MAX_NEW_WORDS = 5
+/** Questions du quiz d'écoute. */
+export const MIN_QUIZ = 4
+export const MAX_QUIZ = 5
+/** Mots à dire dans la production orale finale. */
+export const FINAL_WORDS = 3
+/** Durée d'une séance, au plus, en secondes. */
+export const SESSION_SECONDS = 600
+
+/** Durées estimées, en secondes (écouter, retourner la carte, dire, passer au suivant). */
+export const DURATION = {
+  reviewWord: 20,
+  newWord: 45,
+  quizQuestion: 15,
+  /** Le mot à dire qui clôt le quiz d'écoute. */
+  quizFinal: 20,
+  finalWord: 20,
+  dialogue: 150,
+} as const
+
+/** Ce que la séance lit d'un thème. Un `Theme` complet convient. */
+export type SessionTheme = Pick<Theme, 'id'> & {
+  words: readonly Pick<Word, 'id'>[]
+  dialogues: readonly (Pick<Dialogue, 'id' | 'kind'> & { lines: readonly Pick<Line, 'en'>[] })[]
+}
+
+export type SessionStep =
+  | { kind: 'review'; themeId: string; wordIds: string[]; seconds: number }
+  | { kind: 'words'; themeId: string; wordIds: string[]; seconds: number }
+  | { kind: 'quiz'; themeId: string; wordIds: string[]; seconds: number }
+  | { kind: 'gaps' | 'scene'; themeId: string; dialogueId: string; seconds: number }
+  | { kind: 'final'; themeId: string; wordIds: string[]; seconds: number }
+
+export type SessionStepKind = SessionStep['kind']
+
+export interface SessionPlan {
+  /** Thème des nouveautés, du quiz, du dialogue et de la fin ; `null` sans thème actif. */
+  themeId: string | null
+  /** Le thème n'a plus de mot jamais dit : la séance fait réviser ses mots les plus anciens. */
+  exhausted: boolean
+  steps: SessionStep[]
+  /** Durée estimée de la séance, en secondes. */
+  seconds: number
+}
+
+export interface SessionOptions {
+  /** Graine des tirages (thème, dialogue, trous ou scène) ; par défaut profil + jour. */
+  seed?: string
+}
+
+/**
+ * Compose la séance du jour. Sans thème actif, elle est vide (`themeId` à `null`).
+ * Sans révision due, elle commence par les mots nouveaux ; quand le thème n'a plus de mot neuf,
+ * elle reprend ses mots vus il y a le plus longtemps.
+ */
+export function buildSession(
+  state: Pick<GameState, 'dueReviews' | 'words'>,
+  catalog: readonly SessionTheme[],
+  profile: Pick<ProfileLike, 'id' | 'activeThemes'>,
+  today: string,
+  options: SessionOptions = {},
+): SessionPlan {
+  const seed = options.seed ?? `${profile.id}/${today}`
+  const byId = new Map(catalog.map((theme) => [theme.id, theme]))
+  const active = profile.activeThemes.flatMap((id) => byId.get(id) ?? [])
+  if (active.length === 0) return { themeId: null, exhausted: false, steps: [], seconds: 0 }
+
+  const seen = (theme: SessionTheme, wordId: string) => `${theme.id}/${wordId}` in state.words
+  const unseen = (theme: SessionTheme) => theme.words.filter((w) => !seen(theme, w.id))
+
+  // Thème des nouveautés : un thème actif qui a encore des mots neufs, tiré au sort
+  const fresh = active.filter((theme) => unseen(theme).length > 0)
+  const theme = drawSeeded(fresh.length > 0 ? fresh : active, 1, `${seed}/theme`)[0]!
+  const exhausted = fresh.length === 0
+
+  let reviews = state.dueReviews.slice(0, MAX_REVIEWS)
+  let newWords = unseen(theme)
+    .slice(0, MAX_NEW_WORDS)
+    .map((w) => w.id)
+
+  const reviewed = (wordId: string) =>
+    reviews.some((r) => r.themeId === theme.id && r.wordId === wordId)
+  // Mots déjà vus du thème, du plus ancien au plus récent : de quoi compléter le quiz
+  const practice = theme.words
+    .map((w) => w.id)
+    .filter((id) => seen(theme, id))
+    .sort((a, b) => {
+      const la = state.words[`${theme.id}/${a}`]!.lastSeen
+      const lb = state.words[`${theme.id}/${b}`]!.lastSeen
+      return la < lb ? -1 : la > lb ? 1 : 0
+    })
+
+  const dialogue = pickDialogue(theme, seed)
+
+  const compose = (): SessionStep[] => {
+    const steps: SessionStep[] = []
+    // Révisions : une étape par thème, dans l'ordre des plus en retard
+    const reviewThemes = [...new Set(reviews.map((r) => r.themeId))]
+    for (const themeId of reviewThemes) {
+      const wordIds = reviews.filter((r) => r.themeId === themeId).map((r) => r.wordId)
+      steps.push({
+        kind: 'review',
+        themeId,
+        wordIds,
+        seconds: wordIds.length * DURATION.reviewWord,
+      })
+    }
+    if (newWords.length > 0)
+      steps.push({
+        kind: 'words',
+        themeId: theme.id,
+        wordIds: newWords,
+        seconds: newWords.length * DURATION.newWord,
+      })
+
+    const pool = [...new Set([...newWords, ...practice.filter((id) => !reviewed(id)), ...practice])]
+    const quizWords = pool.slice(0, Math.max(MIN_QUIZ, Math.min(MAX_QUIZ, newWords.length)))
+    if (quizWords.length > 0)
+      steps.push({
+        kind: 'quiz',
+        themeId: theme.id,
+        wordIds: quizWords,
+        seconds: quizWords.length * DURATION.quizQuestion + DURATION.quizFinal,
+      })
+
+    if (dialogue)
+      steps.push({
+        kind: dialogue.kind,
+        themeId: theme.id,
+        dialogueId: dialogue.id,
+        seconds: DURATION.dialogue,
+      })
+
+    const finalWords = drawSeeded(
+      newWords.length > 0 ? newWords : quizWords,
+      FINAL_WORDS,
+      `${seed}/final`,
+    )
+    if (finalWords.length > 0)
+      steps.push({
+        kind: 'final',
+        themeId: theme.id,
+        wordIds: finalWords,
+        seconds: finalWords.length * DURATION.finalWord,
+      })
+    return steps
+  }
+
+  // Dix minutes au plus : on retire des mots nouveaux (jusqu'à 3), puis des révisions
+  let steps = compose()
+  while (total(steps) > SESSION_SECONDS) {
+    if (newWords.length > MIN_NEW_WORDS) newWords = newWords.slice(0, -1)
+    else if (reviews.length > 0) reviews = reviews.slice(0, -1)
+    else break
+    steps = compose()
+  }
+  return { themeId: theme.id, exhausted, steps, seconds: total(steps) }
+}
+
+function total(steps: readonly SessionStep[]): number {
+  return steps.reduce((sum, step) => sum + step.seconds, 0)
+}
+
+/** Dialogue de la séance : une scène du thème (pas une quête), en trous ou jouée. */
+function pickDialogue(
+  theme: SessionTheme,
+  seed: string,
+): { id: string; kind: 'gaps' | 'scene' } | null {
+  const scenes = theme.dialogues.filter((d) => (d.kind ?? 'scene') === 'scene')
+  const dialogue = drawSeeded(scenes, 1, `${seed}/dialogue`)[0]
+  if (!dialogue) return null
+  const hasGaps = dialogue.lines.some((line) => /\[[^\]]+\]/.test(line.en))
+  const modes = hasGaps ? (['gaps', 'scene'] as const) : (['scene'] as const)
+  return { id: dialogue.id, kind: drawSeeded(modes, 1, `${seed}/mode`)[0]! }
+}
+
+/** Mission avancée pendant la séance. */
+export interface AdvancedMission {
+  id: string
+  label: string
+  progress: number
+  target: number
+  done: boolean
+  /** La mission vient d'être remplie. */
+  justDone: boolean
+}
+
+/** Bilan d'une séance : l'écart entre l'état d'avant et l'état d'après. */
+export interface SessionReport {
+  xpGained: number
+  levelBefore: GameState['level']
+  level: GameState['level']
+  levelUp: boolean
+  /** Tampons obtenus pendant la séance. */
+  newBadges: GameState['badges']
+  streak: GameState['streak']
+  /** Missions qui ont avancé, dans l'ordre du jour. */
+  missions: AdvancedMission[]
+  missionsDone: number
+  missionsTotal: number
+}
+
+/** Compare l'état d'avant la séance à celui d'après : XP, niveau, tampons, missions. */
+export function sessionReport(
+  before: Pick<GameState, 'xp' | 'level' | 'badges' | 'missions'>,
+  after: Pick<GameState, 'xp' | 'level' | 'badges' | 'missions' | 'streak'>,
+): SessionReport {
+  const had = new Set(before.badges.map((b) => b.id))
+  const previous = new Map(before.missions.map((m) => [m.id, m]))
+  const missions = after.missions.flatMap((mission) => {
+    const old = previous.get(mission.id)
+    if (old && old.progress >= mission.progress) return []
+    return [
+      {
+        id: mission.id,
+        label: mission.label,
+        progress: mission.progress,
+        target: mission.target,
+        done: mission.done,
+        justDone: mission.done && !(old?.done ?? false),
+      },
+    ]
+  })
+  return {
+    xpGained: Math.max(0, after.xp.total - before.xp.total),
+    levelBefore: before.level,
+    level: after.level,
+    levelUp: after.level.number > before.level.number,
+    newBadges: after.badges.filter((b) => !had.has(b.id)),
+    streak: after.streak,
+    missions,
+    missionsDone: after.missions.filter((m) => m.done).length,
+    missionsTotal: after.missions.length,
+  }
+}

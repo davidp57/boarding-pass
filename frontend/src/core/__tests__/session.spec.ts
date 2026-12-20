@@ -1,0 +1,238 @@
+import { describe, expect, it } from 'vitest'
+
+import { themes } from '@/content/themes'
+
+import {
+  buildSession,
+  SESSION_SECONDS,
+  sessionReport,
+  type SessionPlan,
+  type SessionTheme,
+} from '../session'
+import type { GameState, WordProgress } from '../state'
+
+const TODAY = '2026-12-20'
+const profile = { id: 'profil-test', activeThemes: ['travel'] }
+
+function theme(id: string, words: number, gaps = true): SessionTheme {
+  return {
+    id,
+    words: Array.from({ length: words }, (_, i) => ({ id: `${id}-w${i}` })),
+    dialogues: [
+      { id: `${id}-quest`, kind: 'quest', lines: [{ en: 'Go [north]' }] },
+      { id: `${id}-scene`, lines: [{ en: gaps ? 'A [room], please' : 'A room, please' }] },
+    ],
+  }
+}
+
+const catalog = [theme('travel', 12), theme('sport', 6)]
+
+function progress(themeId: string, wordId: string, lastSeen = '2026-12-10'): WordProgress {
+  return { themeId, wordId, box: 1, lastSeen, due: lastSeen }
+}
+
+/** État minimal : les mots déjà vus, et ceux qui sont dus. */
+function state(seen: WordProgress[] = [], due: WordProgress[] = []) {
+  return {
+    words: Object.fromEntries(seen.map((w) => [`${w.themeId}/${w.wordId}`, w])),
+    dueReviews: due,
+  }
+}
+
+const kinds = (plan: SessionPlan) => plan.steps.map((s) => s.kind)
+const step = <K extends SessionPlan['steps'][number]['kind']>(plan: SessionPlan, kind: K) =>
+  plan.steps.find((s) => s.kind === kind) as Extract<SessionPlan['steps'][number], { kind: K }>
+
+describe('buildSession', () => {
+  it('enchaîne révisions, mots nouveaux, quiz, dialogue et production orale', () => {
+    const seen = [progress('travel', 'travel-w0'), progress('travel', 'travel-w1')]
+    const plan = buildSession(state(seen, seen), catalog, profile, TODAY)
+
+    expect(plan.themeId).toBe('travel')
+    expect(kinds(plan)).toEqual([
+      'review',
+      'words',
+      'quiz',
+      expect.stringMatching(/gaps|scene/),
+      'final',
+    ])
+    expect(step(plan, 'review').wordIds).toEqual(['travel-w0', 'travel-w1'])
+    // Les mots nouveaux suivent l'ordre du thème, sans les mots déjà vus
+    expect(step(plan, 'words').wordIds).toEqual([
+      'travel-w2',
+      'travel-w3',
+      'travel-w4',
+      'travel-w5',
+      'travel-w6',
+    ])
+    expect(step(plan, 'quiz').wordIds).toEqual(step(plan, 'words').wordIds)
+    expect(step(plan, 'final').wordIds).toHaveLength(3)
+    for (const id of step(plan, 'final').wordIds) expect(step(plan, 'words').wordIds).toContain(id)
+    expect(plan.seconds).toBe(plan.steps.reduce((sum, s) => sum + s.seconds, 0))
+    expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
+  })
+
+  it('compose une séance de nouveautés sans révision due', () => {
+    const plan = buildSession(state(), catalog, profile, TODAY)
+    expect(kinds(plan)[0]).toBe('words')
+    expect(kinds(plan)).not.toContain('review')
+    expect(step(plan, 'words').wordIds).toHaveLength(5)
+  })
+
+  it('prend 8 révisions au plus, une étape par thème, dans l’ordre des plus en retard', () => {
+    const due = [
+      ...Array.from({ length: 6 }, (_, i) => progress('travel', `travel-w${i}`)),
+      ...Array.from({ length: 4 }, (_, i) => progress('sport', `sport-w${i}`)),
+    ]
+    const plan = buildSession(state(due, due), catalog, profile, TODAY)
+    const reviews = plan.steps.filter((s) => s.kind === 'review')
+    expect(reviews.map((s) => s.themeId)).toEqual(['travel', 'sport'])
+    expect(reviews.flatMap((s) => s.wordIds)).toHaveLength(8)
+  })
+
+  it('tient dans les 10 minutes en retirant des mots nouveaux, jamais sous 3', () => {
+    const due = Array.from({ length: 8 }, (_, i) => progress('sport', `sport-w${i % 6}-${i}`))
+    const plan = buildSession(state([], due), catalog, profile, TODAY)
+    expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
+    expect(step(plan, 'words').wordIds).toHaveLength(3)
+    expect(plan.steps.filter((s) => s.kind === 'review').flatMap((s) => s.wordIds)).toHaveLength(8)
+  })
+
+  it('reste vide sans thème actif, ou quand les thèmes actifs ont quitté le catalogue', () => {
+    expect(buildSession(state(), catalog, { ...profile, activeThemes: [] }, TODAY)).toEqual({
+      themeId: null,
+      exhausted: false,
+      steps: [],
+      seconds: 0,
+    })
+    expect(
+      buildSession(state(), catalog, { ...profile, activeThemes: ['retiré'] }, TODAY).steps,
+    ).toEqual([])
+  })
+
+  it('fait réviser les mots les plus anciens d’un thème épuisé', () => {
+    const sport = catalog[1]!
+    const seen = sport.words.map((w, i) => progress('sport', w.id, `2026-12-1${9 - i}`))
+    const plan = buildSession(state(seen), catalog, { ...profile, activeThemes: ['sport'] }, TODAY)
+    expect(plan.exhausted).toBe(true)
+    expect(kinds(plan)).not.toContain('words')
+    // Du plus ancien au plus récent : w5 a été vu le 14, w0 le 19
+    expect(step(plan, 'quiz').wordIds).toEqual(['sport-w5', 'sport-w4', 'sport-w3', 'sport-w2'])
+    expect(step(plan, 'final').wordIds).toHaveLength(3)
+  })
+
+  it('préfère un thème actif qui a encore des mots neufs', () => {
+    const sport = catalog[1]!
+    const seen = sport.words.map((w) => progress('sport', w.id))
+    for (let n = 0; n < 10; n++) {
+      const plan = buildSession(
+        state(seen),
+        catalog,
+        { ...profile, activeThemes: ['sport', 'travel'] },
+        TODAY,
+        { seed: `essai-${n}` },
+      )
+      expect(plan.themeId).toBe('travel')
+    }
+  })
+
+  it('choisit une scène, jamais une quête, et la joue si elle n’a pas de trous', () => {
+    const plain = theme('plain', 8, false)
+    for (let n = 0; n < 10; n++) {
+      const plan = buildSession(state(), [plain], { ...profile, activeThemes: ['plain'] }, TODAY, {
+        seed: `essai-${n}`,
+      })
+      expect(step(plan, 'scene')).toMatchObject({ dialogueId: 'plain-scene' })
+    }
+  })
+
+  it('alterne trous et scène selon la graine, et garde le même tirage pour une graine', () => {
+    const modes = new Set(
+      Array.from(
+        { length: 20 },
+        (_, n) => kinds(buildSession(state(), catalog, profile, TODAY, { seed: `s${n}` }))[2],
+      ),
+    )
+    expect(modes).toEqual(new Set(['gaps', 'scene']))
+    expect(buildSession(state(), catalog, profile, TODAY)).toEqual(
+      buildSession(state(), catalog, profile, TODAY),
+    )
+  })
+
+  it('tient dans les 10 minutes sur chaque thème du catalogue', () => {
+    for (const real of themes) {
+      const due = real.words.slice(0, 8).map((w) => progress(real.id, w.id))
+      const plan = buildSession(
+        state(due, due),
+        themes,
+        { id: 'p', activeThemes: [real.id] },
+        TODAY,
+      )
+      expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
+      expect(kinds(plan)).toEqual(['review', 'words', 'quiz', expect.any(String), 'final'])
+    }
+  })
+})
+
+describe('sessionReport', () => {
+  const level = (number: number, xpInLevel: number) => ({
+    number,
+    title: 'Voyageur·se',
+    xpInLevel,
+    xpPerLevel: 100,
+  })
+  const mission = (id: string, progress: number, target: number) => ({
+    id,
+    label: id,
+    type: 'words_said',
+    target,
+    progress,
+    done: progress >= target,
+  })
+  const streak: GameState['streak'] = {
+    current: 4,
+    activeToday: true,
+    jokerAvailable: true,
+    jokerDays: [],
+    activeDays: [],
+  }
+
+  it('donne l’XP gagnée, le passage de niveau, les tampons et les missions avancées', () => {
+    const before = {
+      xp: { total: 180, today: 0 },
+      level: level(2, 80),
+      badges: [{ id: 'first-word' as const, on: '2026-12-01' }],
+      missions: [mission('a', 0, 5), mission('b', 2, 3), mission('c', 1, 1)],
+    }
+    const after = {
+      xp: { total: 255, today: 75 },
+      level: level(3, 55),
+      badges: [...before.badges, { id: 'words-10' as const, on: TODAY }],
+      missions: [mission('a', 3, 5), mission('b', 3, 3), mission('c', 1, 1)],
+      streak,
+    }
+    const report = sessionReport(before, after)
+    expect(report.xpGained).toBe(75)
+    expect(report.levelUp).toBe(true)
+    expect(report.newBadges).toEqual([{ id: 'words-10', on: TODAY }])
+    expect(report.missions.map((m) => [m.id, m.progress, m.justDone])).toEqual([
+      ['a', 3, false],
+      ['b', 3, true],
+    ])
+    expect(report.missionsDone).toBe(2)
+    expect(report.missionsTotal).toBe(3)
+    expect(report.streak).toBe(streak)
+  })
+
+  it('ne compte rien quand la séance n’a rien rapporté', () => {
+    const same = {
+      xp: { total: 40, today: 40 },
+      level: level(1, 40),
+      badges: [],
+      missions: [mission('a', 2, 5)],
+      streak,
+    }
+    const report = sessionReport(same, same)
+    expect(report).toMatchObject({ xpGained: 0, levelUp: false, newBadges: [], missions: [] })
+  })
+})
