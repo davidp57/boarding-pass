@@ -17,7 +17,7 @@ export const BADGE_LABELS: Record<BadgeId, BadgeLabel> = {
   'words-50': { stamp: '50 mots', how: 'Dis 50 mots différents' },
   'theme-complete': { stamp: 'Thème complet', how: 'Dis tous les mots d’un thème' },
   'quiz-perfect': { stamp: 'Sans faute', how: 'Termine un quiz sans erreur' },
-  'check-in': { stamp: 'Check-in', how: 'Réussis le check-in à Séoul' },
+  'check-in': { stamp: 'Check\u2011in', how: 'Réussis le check-in à Séoul' },
   'streak-3': { stamp: '3 jours', how: 'Tiens une série de 3 jours' },
   'streak-7': { stamp: '7 jours', how: 'Tiens une série de 7 jours' },
   'streak-30': { stamp: '30 jours', how: 'Tiens une série de 30 jours' },

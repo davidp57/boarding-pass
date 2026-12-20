@@ -31,7 +31,7 @@ describe('HomeView', () => {
     const wrapper = mountScreen(HomeView, pinia)
 
     expect(wrapper.get('h1').text()).toBe('Hello, you')
-    expect(wrapper.text()).toContain("Prêt·e pour l'embarquement ?")
+    expect(wrapper.text()).toContain("Prêt·e pour l'embarquement\u00a0?")
     expect(fields(wrapper)).toEqual({ 'Passager·e': 'you', Niveau: '1', Titre: 'Touriste' })
     expect(wrapper.text()).toContain('0 XP')
     expect(wrapper.text()).toContain('encore 100 XP pour Voyageur·se')
@@ -46,10 +46,13 @@ describe('HomeView', () => {
   })
 
   it('accorde la carte au profil et vise le premier thème à bord', () => {
-    const { pinia } = setupGame({ genre: 'f', activeThemes: [TRAVEL] }, ['hello', 'please', 'thank-you', 'room', 'key'].map((w) => said(TODAY, w)))
+    const { pinia } = setupGame(
+      { genre: 'f', activeThemes: [TRAVEL] },
+      ['hello', 'please', 'thank-you', 'room', 'key'].map((w) => said(TODAY, w)),
+    )
     const wrapper = mountScreen(HomeView, pinia)
 
-    expect(wrapper.text()).toContain("Prête pour l'embarquement ?")
+    expect(wrapper.text()).toContain("Prête pour l'embarquement\u00a0?")
     expect(fields(wrapper)['Passagère']).toBe('you')
     expect(wrapper.text()).toContain('VOY')
     // 5 mots (15 XP) et le bonus des 5 mots (10 XP)

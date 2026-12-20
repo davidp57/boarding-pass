@@ -32,7 +32,9 @@ const profile = computed(() => profileStore.profile)
 const genre = computed(() => profile.value?.genre ?? 'neutre')
 const state = computed(() => game.state)
 const name = computed(() => profile.value?.displayName || auth.account?.username || '')
-const ready = computed(() => accorder("{Prêt|Prête|Prêt·e} pour l'embarquement ?", genre.value))
+const ready = computed(() =>
+  accorder("{Prêt|Prête|Prêt·e} pour l'embarquement\u00a0?", genre.value),
+)
 
 /** Premier thème à bord : il donne le vol et la destination de la carte. */
 const mainTheme = computed(() =>
