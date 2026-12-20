@@ -6,7 +6,6 @@ build-backend = "hatchling.build"
 name = "boarding-pass"
 version = "0.1.0"
 description = "Webapp d'apprentissage de l'anglais oral pour francophones débutants."
-readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.13"
 dependencies = [
