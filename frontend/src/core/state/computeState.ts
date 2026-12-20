@@ -2,6 +2,8 @@
 // Fonction pure et déterministe : même journal, même profil, même catalogue, même jour → même état,
 // quel que soit l'ordre d'arrivée des événements.
 
+import { COUCH_CARD_SIZE } from '../bonus/couch'
+import { isSprintTime } from '../bonus/sprint'
 import { isEventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
 import type { Catalog, GameMission, ProfileLike } from './catalog'
@@ -53,6 +55,22 @@ export interface RewardState {
   claimedOn: string | null
 }
 
+export interface SprintRecord {
+  /** Meilleur temps, en millisecondes. */
+  ms: number
+  /** Jour où ce temps a été fait. */
+  on: string
+}
+
+export interface BonusState {
+  /** Record de la phrase la plus rapide, clé `themeId/wordId`. */
+  sprintRecords: Record<string, SprintRecord>
+  /** Fins découvertes par quête, clé `themeId/dialogueId`, dans l'ordre de découverte. */
+  questEndings: Record<string, string[]>
+  /** Thèmes dont la mission canapé a déjà compté aujourd'hui. */
+  couchDoneToday: string[]
+}
+
 export interface GameState {
   today: string
   xp: { total: number; today: number }
@@ -74,6 +92,7 @@ export interface GameState {
   /** Tampons obtenus, dans l'ordre d'obtention. */
   badges: { id: BadgeId; on: string }[]
   rewards: RewardState[]
+  bonus: BonusState
 }
 
 interface TimedEvent {
@@ -145,6 +164,9 @@ export function computeState(
   const todayEntries: TodayEntry[] = []
   const badges = new Map<BadgeId, number>()
   const claims = new Map<string, number>()
+  const sprintRecords = new Map<string, { ms: number; day: number }>()
+  const questEndings = new Map<string, string[]>()
+  const couchDays = new Map<string, Set<number>>()
 
   const award = (badge: BadgeId, day: number) => {
     if (!badges.has(badge)) badges.set(badge, day)
@@ -256,6 +278,64 @@ export function computeState(
         if (!claims.has(rewardId)) claims.set(rewardId, day)
         break
       }
+      case 'sprint_said': {
+        const { themeId, wordId, ms } = event.payload
+        // Une mesure pas crédible ne compte pas : ni record, ni XP.
+        if (!isSprintTime(ms)) break
+        const key = `${themeId}/${wordId}`
+        const record = sprintRecords.get(key)
+        if (record && ms < record.ms) gain('sprint_record', key, day, XP.sprintRecord)
+        if (!record || ms < record.ms) sprintRecords.set(key, { ms, day })
+        break
+      }
+      case 'sprint_completed':
+        gain('sprint_completed', event.payload.themeId, day, XP.sprintCompleted)
+        break
+      case 'shadowing_completed': {
+        const { themeId, wordId, ok } = event.payload
+        if (ok) gain('shadowing', `${themeId}/${wordId}`, day, XP.shadowing)
+        break
+      }
+      case 'couch_completed': {
+        const { themeId, heard } = event.payload
+        let days = couchDays.get(themeId)
+        if (!days) couchDays.set(themeId, (days = new Set()))
+        // La mission ne compte qu'une fois par jour et par thème : la première de la journée.
+        if (days.has(day)) break
+        days.add(day)
+        const theme = themes.get(themeId)
+        const phrases = new Set(
+          (Array.isArray(heard) ? heard : []).filter(
+            (id) => !theme || theme.words.some((w) => w.id === id),
+          ),
+        )
+        const count = Math.min(phrases.size, COUCH_CARD_SIZE)
+        if (count > 0) gain('couch_completed', themeId, day, count * XP.couchPhrase)
+        break
+      }
+      case 'chain_completed': {
+        const { themeId, chainId } = event.payload
+        gain('chain_completed', `${themeId}/${chainId}`, day, XP.chainCompleted)
+        break
+      }
+      case 'chat_completed': {
+        const { themeId, chatId } = event.payload
+        gain('chat_completed', `${themeId}/${chatId}`, day, XP.chatCompleted)
+        break
+      }
+      case 'quest_completed': {
+        const { themeId, dialogueId, endingId } = event.payload
+        const key = `${themeId}/${dialogueId}`
+        gain('quest_completed', key, day, XP.questCompleted)
+        let endings = questEndings.get(key)
+        if (!endings) questEndings.set(key, (endings = []))
+        if (!endings.includes(endingId)) {
+          // Une fin découverte pour la première fois rapporte un bonus, une seule fois.
+          endings.push(endingId)
+          gain('quest_ending', `${key}/${endingId}`, day, XP.questEnding)
+        }
+        break
+      }
       case 'session_completed':
         break
     }
@@ -322,6 +402,16 @@ export function computeState(
         claimedOn: claimedOn === undefined ? null : fromEpochDay(claimedOn),
       }
     }),
+    bonus: {
+      sprintRecords: Object.fromEntries(
+        [...sprintRecords].map(([key, { ms, day }]) => [key, { ms, on: fromEpochDay(day) }]),
+      ),
+      questEndings: Object.fromEntries(questEndings),
+      couchDoneToday: [...couchDays]
+        .filter(([, days]) => days.has(todayEpoch))
+        .map(([themeId]) => themeId)
+        .sort(),
+    },
   }
 }
 

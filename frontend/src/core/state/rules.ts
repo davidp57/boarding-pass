@@ -11,6 +11,15 @@ export const XP = {
   dialogueCompleted: 20,
   scenePlayed: 25,
   challengeCompleted: 30,
+  // Activités bonus
+  sprintCompleted: 15,
+  sprintRecord: 5,
+  shadowing: 5,
+  couchPhrase: 10,
+  chainCompleted: 20,
+  chatCompleted: 20,
+  questCompleted: 25,
+  questEnding: 10,
 } as const
 
 export const WORDS_BONUS_COUNT = 5

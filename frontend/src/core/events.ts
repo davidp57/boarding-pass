@@ -12,6 +12,14 @@ export const EVENT_TYPES = [
   'challenge_completed',
   'session_completed',
   'reward_claimed',
+  // Activités bonus (lot BONUS)
+  'sprint_said',
+  'sprint_completed',
+  'shadowing_completed',
+  'couch_completed',
+  'chain_completed',
+  'chat_completed',
+  'quest_completed',
 ] as const
 
 export type EventType = (typeof EVENT_TYPES)[number]
@@ -60,6 +68,53 @@ export interface RewardClaimedPayload {
   rewardId: string
 }
 
+/** Phrase la plus rapide : une phrase validée au micro, jamais par « Je l'ai dit ». */
+export interface SprintSaidPayload {
+  themeId: string
+  wordId: string
+  /** Temps entre le signal de départ et la validation du micro. */
+  ms: number
+}
+
+export interface SprintCompletedPayload {
+  themeId: string
+}
+
+/** Shadowing : le passage final, dit seul. */
+export interface ShadowingCompletedPayload {
+  themeId: string
+  wordId: string
+  ok: boolean
+  selfAssessed?: boolean
+}
+
+/** Mission canapé : les phrases de la carte que le partenaire a entendues. */
+export interface CouchCompletedPayload {
+  themeId: string
+  /** Identifiants de mots cochés par le partenaire. */
+  heard: string[]
+}
+
+export interface ChainCompletedPayload {
+  themeId: string
+  chainId: string
+  /** Au moins une réponse passée par « Je l'ai dit ». */
+  selfAssessed?: boolean
+}
+
+export interface ChatCompletedPayload {
+  themeId: string
+  chatId: string
+  selfAssessed?: boolean
+}
+
+export interface QuestCompletedPayload {
+  themeId: string
+  dialogueId: string
+  /** Ligne de fin atteinte. */
+  endingId: string
+}
+
 export interface PayloadByType {
   word_said: WordSaidPayload
   word_reviewed: WordReviewedPayload
@@ -70,6 +125,13 @@ export interface PayloadByType {
   challenge_completed: ChallengeCompletedPayload
   session_completed: SessionCompletedPayload
   reward_claimed: RewardClaimedPayload
+  sprint_said: SprintSaidPayload
+  sprint_completed: SprintCompletedPayload
+  shadowing_completed: ShadowingCompletedPayload
+  couch_completed: CouchCompletedPayload
+  chain_completed: ChainCompletedPayload
+  chat_completed: ChatCompletedPayload
+  quest_completed: QuestCompletedPayload
 }
 
 interface EventOf<T extends EventType> {
