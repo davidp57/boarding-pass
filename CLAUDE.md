@@ -53,6 +53,8 @@ Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajoute
 - Une branche et une PR par lot, vers `develop` ; `main` reçoit `develop` aux releases (l'image `latest` ne bouge que sur `main`).
 - Fins de ligne LF (voir `.gitattributes`).
 - Un changement de comportement ou d'interface met à jour la doc (`README.md`, `docs/`) dans le même commit.
+- Les vérifications dans un navigateur se font **sans aucun son** : sons de l'app désactivés dans le profil de test, `speechSynthesis.speak` remplacé par un double muet.
+  Le mainteneur travaille à côté et entend tout ce que joue la machine.
 
 ## Règles du dépôt public
 
