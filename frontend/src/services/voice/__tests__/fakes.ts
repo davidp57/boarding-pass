@@ -1,0 +1,117 @@
+// Doubles de test des API vocales du navigateur (jsdom n'en fournit aucune).
+
+export function voice(lang: string, name = lang, isDefault = false): SpeechSynthesisVoice {
+  return { lang, name, default: isDefault, localService: true, voiceURI: name }
+}
+
+export class FakeUtterance {
+  lang = ''
+  voice: SpeechSynthesisVoice | null = null
+  rate = 1
+  onend: (() => void) | null = null
+  onerror: ((event: { error: string }) => void) | null = null
+  constructor(readonly text: string) {}
+}
+
+export class FakeSynthesis extends EventTarget {
+  voices: SpeechSynthesisVoice[] = []
+  spoken: FakeUtterance[] = []
+  cancels = 0
+  private pending: FakeUtterance[] = []
+
+  getVoices() {
+    return this.voices
+  }
+  speak(utterance: FakeUtterance) {
+    this.spoken.push(utterance)
+    this.pending.push(utterance)
+  }
+  cancel() {
+    this.cancels++
+    const interrupted = this.pending
+    this.pending = []
+    for (const u of interrupted) u.onerror?.({ error: 'interrupted' })
+  }
+  /** Le navigateur finit de lire l'énoncé le plus ancien. */
+  finish() {
+    this.pending.shift()?.onend?.()
+  }
+  fail(error: string) {
+    this.pending.shift()?.onerror?.({ error })
+  }
+  /** Le navigateur a fini de charger ses voix. */
+  loadVoices(voices: SpeechSynthesisVoice[]) {
+    this.voices = voices
+    this.dispatchEvent(new Event('voiceschanged'))
+  }
+}
+
+type Handler<E> = ((event: E) => void) | null
+
+export interface FakeResultEvent {
+  resultIndex: number
+  results: { isFinal: boolean; length: number; [i: number]: { transcript: string } }[]
+}
+
+export class FakeRecognition {
+  static instances: FakeRecognition[] = []
+  lang = ''
+  continuous = true
+  interimResults = false
+  maxAlternatives = 1
+  started = false
+  stopped = false
+  aborted = false
+  onresult: Handler<FakeResultEvent> = null
+  onerror: Handler<{ error: string }> = null
+  onend: Handler<Event> = null
+  onspeechend: Handler<Event> = null
+  onaudiostart: Handler<Event> = null
+
+  constructor() {
+    FakeRecognition.instances.push(this)
+  }
+  static get last(): FakeRecognition {
+    return FakeRecognition.instances[FakeRecognition.instances.length - 1]!
+  }
+  start() {
+    this.started = true
+  }
+  stop() {
+    this.stopped = true
+  }
+  abort() {
+    this.aborted = true
+    this.onerror?.({ error: 'aborted' })
+    this.onend?.(new Event('end'))
+  }
+
+  /** Le micro commence à capter (après l'autorisation, au premier usage). */
+  audioStart() {
+    this.onaudiostart?.(new Event('audiostart'))
+  }
+  /** Résultat provisoire (affiché pendant que l'on parle). */
+  interim(transcript: string) {
+    this.onresult?.({
+      resultIndex: 0,
+      results: [{ isFinal: false, length: 1, 0: { transcript } }],
+    })
+  }
+  /** Résultat final avec ses alternatives, puis fin de session. */
+  final(...alternatives: string[]) {
+    const result: FakeResultEvent['results'][number] = {
+      isFinal: true,
+      length: alternatives.length,
+    }
+    alternatives.forEach((transcript, i) => (result[i] = { transcript }))
+    this.onresult?.({ resultIndex: 0, results: [result] })
+    this.onend?.(new Event('end'))
+  }
+  error(code: string) {
+    this.onerror?.({ error: code })
+    this.onend?.(new Event('end'))
+  }
+  end() {
+    this.onend?.(new Event('end'))
+  }
+}
