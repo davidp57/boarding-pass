@@ -188,6 +188,7 @@ button.status {
 
 button.status.st-board {
   background: var(--sun);
+  border: 1px solid var(--sun);
 }
 
 .code {
