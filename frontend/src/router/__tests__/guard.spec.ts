@@ -63,6 +63,8 @@ describe('redirectTarget', () => {
     expect(at('/progres')).toBe('/progres')
     expect(at('//evil.example')).toBe('/')
     expect(at('https://evil.example')).toBe('/')
+    expect(at('/\\evil.example')).toBe('/')
+    expect(at('/themes?x=1#y')).toBe('/themes?x=1#y')
     expect(at(undefined)).toBe('/')
   })
 })

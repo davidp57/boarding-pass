@@ -116,9 +116,14 @@ function authSettled(auth: ReturnType<typeof useAuthStore>): Promise<void> {
 /** Où aller après une connexion : la page demandée, si c'est bien une page de l'app. */
 export function redirectTarget(route: RouteLocationNormalized): string {
   const redirect = route.query.redirect
-  return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
-    ? redirect
-    : '/'
+  if (typeof redirect !== 'string' || !redirect.startsWith('/')) return '/'
+  // Le navigateur lit `/\x` comme `//x` (autre site) : on résout l'adresse et on compare l'origine
+  try {
+    const url = new URL(redirect, window.location.origin)
+    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : '/'
+  } catch {
+    return '/'
+  }
 }
 
 router.beforeEach(async (to) => {

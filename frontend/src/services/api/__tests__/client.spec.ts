@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   ApiError,
+  ME_TIMEOUT_MS,
   NetworkError,
   authApi,
   isTransient,
@@ -75,6 +76,24 @@ describe('client API', () => {
     respond(401)
     await expect(authApi.me()).rejects.toMatchObject({ status: 401 })
     expect(handler).not.toHaveBeenCalled()
+  })
+
+  it('« qui suis-je ? » abandonne un serveur muet : NetworkError, donc reprise hors ligne', async () => {
+    vi.useFakeTimers()
+    // Un fetch qui ne répond jamais, sauf à être abandonné par son signal
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) =>
+            init.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
+          ),
+      ),
+    )
+    const pending = authApi.me().catch((error: unknown) => error)
+    await vi.advanceTimersByTimeAsync(ME_TIMEOUT_MS)
+    expect(await pending).toBeInstanceOf(NetworkError)
+    vi.useRealTimers()
   })
 
   it('accepte une réponse sans corps', async () => {

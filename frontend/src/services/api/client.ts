@@ -64,6 +64,11 @@ export interface RequestOptions {
    * mauvais mot de passe, « qui suis-je ? » sans session.
    */
   allowUnauthorized?: boolean
+  /**
+   * Délai au-delà duquel la requête est abandonnée (`NetworkError`). Sans délai, un réseau qui
+   * ne répond pas laisse `fetch` attendre le délai du système, souvent plus d'une minute.
+   */
+  timeoutMs?: number
 }
 
 const API_BASE = '/api'
@@ -91,6 +96,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     credentials: 'include',
     headers: { Accept: 'application/json' },
   }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  if (options.timeoutMs !== undefined) {
+    const controller = new AbortController()
+    timer = setTimeout(() => controller.abort(), options.timeoutMs)
+    init.signal = controller.signal
+  }
   if (options.body !== undefined) {
     init.headers = { ...init.headers, 'Content-Type': 'application/json' }
     init.body = JSON.stringify(options.body)
@@ -101,6 +112,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     response = await fetch(`${API_BASE}${path}`, init)
   } catch (error) {
     throw new NetworkError(error)
+  } finally {
+    clearTimeout(timer)
   }
 
   let body: unknown
