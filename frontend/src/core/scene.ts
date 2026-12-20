@@ -3,7 +3,7 @@
 // linéaires. Une ligne de l'apprenant peut proposer des `choices`, qui mènent chacun à une ligne.
 // L'état est une valeur immuable : chaque pas rend un nouvel état.
 
-import type { ChoiceLike, DialogueLike, LineLike } from './state/catalog'
+import type { Choice, Dialogue, Line } from '@/types/generated/theme'
 
 /** Rôle de l'apprenant quand aucun rôle n'est marqué `learner`. */
 export const LEARNER_ROLE = 'you'
@@ -22,21 +22,21 @@ export interface SceneState {
   path: SceneStep[]
 }
 
-function lineById(dialogue: DialogueLike, id: string): LineLike {
+function lineById(dialogue: Dialogue, id: string): Line {
   const line = dialogue.lines.find((l) => l.id === id)
   if (!line) throw new Error(`Dialogue ${dialogue.id} : ligne inconnue ${id}`)
   return line
 }
 
-export function learnerRole(dialogue: DialogueLike): string {
+export function learnerRole(dialogue: Dialogue): string {
   return dialogue.roles.find((role) => role.learner)?.id ?? LEARNER_ROLE
 }
 
-export function startScene(dialogue: DialogueLike): SceneState {
+export function startScene(dialogue: Dialogue): SceneState {
   return { dialogueId: dialogue.id, lineId: dialogue.lines[0]?.id ?? null, path: [] }
 }
 
-export function currentLine(dialogue: DialogueLike, state: SceneState): LineLike | null {
+export function currentLine(dialogue: Dialogue, state: SceneState): Line | null {
   return state.lineId === null ? null : lineById(dialogue, state.lineId)
 }
 
@@ -45,12 +45,12 @@ export function isFinished(state: SceneState): boolean {
 }
 
 /** La ligne en cours est une réplique de l'apprenant (à dire, ou à choisir). */
-export function isLearnerTurn(dialogue: DialogueLike, state: SceneState): boolean {
+export function isLearnerTurn(dialogue: Dialogue, state: SceneState): boolean {
   return currentLine(dialogue, state)?.role === learnerRole(dialogue)
 }
 
 /** Choix proposés sur la ligne en cours ; vide si la ligne n'embranche pas. */
-export function currentChoices(dialogue: DialogueLike, state: SceneState): ChoiceLike[] {
+export function currentChoices(dialogue: Dialogue, state: SceneState): Choice[] {
   return currentLine(dialogue, state)?.choices ?? []
 }
 
@@ -58,7 +58,7 @@ export function currentChoices(dialogue: DialogueLike, state: SceneState): Choic
  * Passe à la ligne suivante. Sur une ligne à `choices`, `choice` (index du choix) est obligatoire.
  * Sur une scène finie, rend l'état tel quel.
  */
-export function advance(dialogue: DialogueLike, state: SceneState, choice?: number): SceneState {
+export function advance(dialogue: Dialogue, state: SceneState, choice?: number): SceneState {
   const line = currentLine(dialogue, state)
   if (!line) return state
   const choices = line.choices ?? []
@@ -83,7 +83,7 @@ export function advance(dialogue: DialogueLike, state: SceneState, choice?: numb
  * Vérifie qu'un dialogue se parcourt : ids uniques, rôles connus, sauts vers des lignes existantes,
  * choix seulement sur les lignes de l'apprenant. Rend la liste des erreurs, vide si tout va bien.
  */
-export function checkDialogue(dialogue: DialogueLike): string[] {
+export function checkDialogue(dialogue: Dialogue): string[] {
   const errors: string[] = []
   const ids = new Set<string>()
   const roles = new Set(dialogue.roles.map((role) => role.id))

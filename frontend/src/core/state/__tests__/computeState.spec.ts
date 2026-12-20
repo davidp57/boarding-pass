@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { themes } from '@/content/themes'
+
 import type { EventType, GameEvent, PayloadByType } from '../../events'
-import type { CatalogLike, ProfileLike } from '../catalog'
+import type { Catalog, ProfileLike } from '../catalog'
 import { computeState, drawMissions, levelTitle } from '../computeState'
 import { seededRandom } from '../random'
 
@@ -14,33 +16,29 @@ function ev<T extends EventType>(type: T, ts: string, payload: PayloadByType[T])
 const TRAVEL = 'travel-airport-hotel'
 const travelWords = Array.from({ length: 12 }, (_, i) => ({ id: `w${i}` }))
 
-const catalog: CatalogLike = {
-  themes: [
-    {
-      id: TRAVEL,
-      words: travelWords,
-      dialogues: [],
-      missions: [
-        { id: 'travel-say-5-words', label: 'Dis 5 mots du thème', type: 'words_said', target: 5 },
-        {
-          id: 'travel-check-in',
-          label: 'Réussis le check-in',
-          type: 'dialogue_completed',
-          target: 1,
-          dialogueId: 'seoul-check-in',
-        },
-      ],
-    },
-    {
-      id: 'sport',
-      words: [{ id: 'run' }, { id: 'jump' }],
-      dialogues: [],
-      missions: [
-        { id: 'sport-defi', label: 'Relève le défi', type: 'challenge_completed', target: 1 },
-      ],
-    },
-  ],
-}
+const catalog: Catalog = [
+  {
+    id: TRAVEL,
+    words: travelWords,
+    missions: [
+      { id: 'travel-say-5-words', label: 'Dis 5 mots du thème', type: 'words_said', target: 5 },
+      {
+        id: 'travel-check-in',
+        label: 'Réussis le check-in',
+        type: 'dialogue_completed',
+        target: 1,
+        dialogueId: 'seoul-check-in',
+      },
+    ],
+  },
+  {
+    id: 'sport',
+    words: [{ id: 'run' }, { id: 'jump' }],
+    missions: [
+      { id: 'sport-defi', label: 'Relève le défi', type: 'challenge_completed', target: 1 },
+    ],
+  },
+]
 
 const profile: ProfileLike = {
   id: 'profil-test',
@@ -367,6 +365,17 @@ describe('missions du jour', () => {
       }
     }
     expect(seen.size).toBe(Object.keys(expected).length)
+  })
+})
+
+describe('catalogue réel', () => {
+  it('accepte les thèmes du dépôt tels que le loader les rend', () => {
+    const everything = { ...profile, activeThemes: themes.map((t) => t.id) }
+    const events = [said('hello', '2026-12-20T10:00:00+01:00')]
+    const state = computeState(events, everything, themes, '2026-12-20')
+    expect(state.xp.total).toBe(3)
+    expect(state.dueReviews.map((w) => w.wordId)).toEqual(['hello'])
+    expect(state.missions.length).toBeGreaterThanOrEqual(3)
   })
 })
 

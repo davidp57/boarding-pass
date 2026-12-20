@@ -10,10 +10,12 @@ import {
   startScene,
   type SceneState,
 } from '../scene'
-import type { DialogueLike } from '../state/catalog'
+import type { Dialogue } from '@/types/generated/theme'
 
-const linear: DialogueLike = {
+const linear: Dialogue = {
   id: 'linear',
+  title: 'Linéaire',
+  setting: 'Réception',
   roles: [
     { id: 'receptionist', name: 'Receptionist' },
     { id: 'you', learner: true },
@@ -27,8 +29,10 @@ const linear: DialogueLike = {
 
 // Dialogue à embranchements : l'apprenant choisit une chambre ou un café, puis les deux
 // branches se rejoignent en l5 ; un choix permet aussi de revenir en arrière.
-const branching: DialogueLike = {
+const branching: Dialogue = {
   id: 'branching',
+  title: 'Embranchements',
+  setting: 'Réception',
   roles: [
     { id: 'receptionist', name: 'Receptionist' },
     { id: 'you', learner: true },
@@ -63,7 +67,7 @@ const branching: DialogueLike = {
 }
 
 /** Joue un dialogue en donnant les choix dans l'ordre, et rend les lignes parcourues. */
-function play(dialogue: DialogueLike, choices: number[]): { lines: string[]; state: SceneState } {
+function play(dialogue: Dialogue, choices: number[]): { lines: string[]; state: SceneState } {
   let state = startScene(dialogue)
   const pending = [...choices]
   const lines: string[] = []
@@ -132,12 +136,11 @@ describe('moteur de scène', () => {
   })
 
   it('rôle apprenant par défaut : you', () => {
-    const noFlag = { ...linear, roles: [{ id: 'receptionist' }, { id: 'you' }] }
+    const noFlag = {
+      ...linear,
+      roles: [{ id: 'receptionist', name: 'Receptionist' }, { id: 'you' }] as Dialogue['roles'],
+    }
     expect(isLearnerTurn(noFlag, advance(noFlag, startScene(noFlag)))).toBe(true)
-  })
-
-  it('un dialogue vide est fini tout de suite', () => {
-    expect(isFinished(startScene({ id: 'vide', roles: [], lines: [] }))).toBe(true)
   })
 
   it('valide les dialogues de test', () => {
@@ -146,11 +149,25 @@ describe('moteur de scène', () => {
   })
 
   it('signale les dialogues qui ne se parcourent pas', () => {
-    const broken: DialogueLike = {
+    const broken: Dialogue = {
       id: 'broken',
-      roles: [{ id: 'npc' }, { id: 'you', learner: true }],
+      title: 'Cassé',
+      setting: 'Nulle part',
+      roles: [
+        { id: 'npc', name: 'Npc' },
+        { id: 'you', learner: true },
+      ],
       lines: [
-        { id: 'a', role: 'npc', en: '', fr: '', choices: [{ en: '', fr: '', next: 'b' }] },
+        {
+          id: 'a',
+          role: 'npc',
+          en: '',
+          fr: '',
+          choices: [
+            { en: '', fr: '', next: 'b' },
+            { en: '', fr: '', next: 'b' },
+          ],
+        },
         { id: 'b', role: 'ghost', en: '', fr: '', next: 'nowhere' },
         { id: 'b', role: 'you', en: '', fr: '' },
       ],

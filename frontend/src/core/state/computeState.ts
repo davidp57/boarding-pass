@@ -4,7 +4,7 @@
 
 import { isEventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
-import type { CatalogLike, MissionLike, ProfileLike } from './catalog'
+import type { Catalog, GameMission, ProfileLike } from './catalog'
 import { epochDayResolver, fromEpochDay, isoWeekIndex, toEpochDay } from './day'
 import { seededRandom } from './random'
 import {
@@ -127,12 +127,12 @@ function delayOf(box: number): number {
 export function computeState(
   events: readonly GameEvent[],
   profile: ProfileLike,
-  catalog: CatalogLike,
+  catalog: Catalog,
   today: string,
 ): GameState {
   const todayEpoch = toEpochDay(today)
   const epochDayOf = epochDayResolver(profile.timezone)
-  const themes = new Map(catalog.themes.map((theme) => [theme.id, theme]))
+  const themes = new Map(catalog.map((theme) => [theme.id, theme]))
 
   let xpTotal = 0
   let xpToday = 0
@@ -360,18 +360,18 @@ function computeStreak(
   }
 }
 
-type DrawnMission = MissionLike & { themeId?: string; key: string }
+type DrawnMission = GameMission & { themeId?: string; key: string }
 
 /** Tire 3 à 5 missions du jour, de façon déterministe (graine = profil + jour). */
 export function drawMissions(
   profile: ProfileLike,
-  catalog: CatalogLike,
+  catalog: Catalog,
   today: string,
 ): DrawnMission[] {
   const activeThemes = [...new Set(profile.activeThemes)].sort()
   const pool: DrawnMission[] = GENERIC_MISSIONS.map((mission) => ({ ...mission, key: mission.id }))
   for (const themeId of activeThemes) {
-    const theme = catalog.themes.find((t) => t.id === themeId)
+    const theme = catalog.find((t) => t.id === themeId)
     for (const mission of theme?.missions ?? []) {
       pool.push({ ...mission, themeId, key: `${themeId}/${mission.id}` })
     }

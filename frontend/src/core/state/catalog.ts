@@ -1,62 +1,24 @@
-// Ce que `computeState` et le moteur de scène lisent du catalogue et du profil.
-//
-// TODO(TEC-003) : remplacer ces interfaces minimales par les types TypeScript générés depuis le
-// schéma Pydantic des thèmes, une fois TEC-003 mergé dans `develop`. Les types générés devraient
-// s'y substituer sans changement d'appel : ils portent au moins ces champs.
+// Ce que `computeState` lit du catalogue et du profil.
+// Les types de thème viennent du schéma (`@/types/generated/theme`, générés depuis le modèle
+// Pydantic) ; `computeState` n'en exige que les champs qu'il lit, pour garder des tests courts.
+// Le catalogue réel se passe tel quel : `computeState(events, profile, themes, today)`, avec
+// `themes` de `@/content/themes`.
+
+import type { Mission, Theme, Word } from '@/types/generated/theme'
 
 import type { Genre } from './accorder'
 
-export interface WordLike {
-  id: string
-}
+/** Partie d'un thème que lit `computeState`. Un `Theme` complet convient. */
+export type CatalogTheme = Pick<Theme, 'id' | 'missions'> & { words: readonly Pick<Word, 'id'>[] }
 
-export interface ChoiceLike {
-  en: string
-  fr: string
-  /** Id de la ligne où reprend le dialogue après ce choix. */
-  next: string
-}
+export type Catalog = readonly CatalogTheme[]
 
-export interface LineLike {
-  id: string
-  role: string
-  en: string
-  fr: string
-  /** Embranchements proposés à l'apprenant ; la ligne est alors forcément la sienne. */
-  choices?: ChoiceLike[]
-  /** Saut vers une autre ligne ; sans `next`, le dialogue suit l'ordre de `lines`. */
-  next?: string
-}
-
-export interface RoleLike {
-  id: string
-  name?: string
-  learner?: boolean
-}
-
-export interface DialogueLike {
-  id: string
-  roles: RoleLike[]
-  lines: LineLike[]
-}
-
-export interface MissionLike {
-  id: string
-  label: string
-  type: string
-  target: number
-  dialogueId?: string
-}
-
-export interface ThemeLike {
-  id: string
-  words: WordLike[]
-  dialogues: DialogueLike[]
-  missions: MissionLike[]
-}
-
-export interface CatalogLike {
-  themes: ThemeLike[]
+/**
+ * Mission tirée au jour : celles des thèmes, plus les génériques du jeu, qui comptent aussi les
+ * révisions (`words_reviewed`) et l'XP du jour (`xp_earned`).
+ */
+export type GameMission = Omit<Mission, 'type'> & {
+  type: Mission['type'] | 'words_reviewed' | 'xp_earned'
 }
 
 /** Récompense réelle fixée dans le profil (« soirée resto à 1000 XP »). */

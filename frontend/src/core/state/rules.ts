@@ -1,7 +1,7 @@
 // Valeurs des règles de jeu (voir docs/architecture.md, « Gamification » et « Répétition espacée »).
 // Changer une valeur ici recalcule tout l'historique : l'état sort du journal.
 
-import type { MissionLike } from './catalog'
+import type { GameMission } from './catalog'
 
 export const XP = {
   wordSaid: 3,
@@ -36,7 +36,7 @@ export const MISSIONS_MIN = 3
 export const MISSIONS_MAX = 5
 
 /** Missions proposées quels que soient les thèmes actifs. */
-export const GENERIC_MISSIONS: MissionLike[] = [
+export const GENERIC_MISSIONS: GameMission[] = [
   { id: 'say-5-words', label: 'Dis 5 mots', type: 'words_said', target: 5 },
   { id: 'say-10-words', label: 'Dis 10 mots', type: 'words_said', target: 10 },
   { id: 'review-5-words', label: 'Révise 5 mots', type: 'words_reviewed', target: 5 },
