@@ -1,0 +1,181 @@
+<script setup lang="ts">
+// Tableau des départs : une ligne par thème, que l'on touche pour la mettre à bord ou la retirer.
+// Fond sombre identique dans les deux thèmes, lettres soleil qui basculent à l'apparition.
+// Usage : <DepartureBoard :rows="rows" @toggle="(id) => …" />
+import { onMounted, ref } from 'vue'
+
+import FlapText from './FlapText.vue'
+import type { DepartureRow } from './types'
+
+withDefaults(
+  defineProps<{
+    rows: DepartureRow[]
+    title?: string
+    /** Lettres qui basculent au montage. */
+    animate?: boolean
+  }>(),
+  { title: 'Départs', animate: true },
+)
+
+const emit = defineEmits<{ toggle: [id: string] }>()
+
+function clock(): string {
+  return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+}
+
+const time = ref(clock())
+// L'animation ne joue qu'à l'arrivée, pas à chaque bascule d'une ligne
+const flapping = ref(false)
+onMounted(() => (flapping.value = true))
+
+function statusLabel(row: DepartureRow): string {
+  if (row.soon) return 'Bientôt'
+  return row.on ? 'À bord' : 'Disponible'
+}
+
+function onToggle(row: DepartureRow): void {
+  flapping.value = false
+  emit('toggle', row.id)
+}
+</script>
+
+<template>
+  <div class="board">
+    <div class="board-head">
+      <span>{{ title }}</span
+      ><span class="clock">{{ time }}</span>
+    </div>
+    <div class="cols" aria-hidden="true">
+      <span>Vol</span><span>Destination</span><span class="right">Statut</span>
+    </div>
+    <ul class="rows">
+      <li v-for="row in rows" :key="row.id">
+        <button
+          type="button"
+          class="dep"
+          :aria-pressed="row.on"
+          :disabled="row.soon"
+          @click="onToggle(row)"
+        >
+          <FlapText class="code" :text="row.code" :animate="animate && flapping" />
+          <span class="dest">
+            <FlapText class="city" :text="row.city" :animate="animate && flapping" />
+            <small>{{ row.sub }}</small>
+          </span>
+          <span class="status" :class="row.soon ? 'st-wait' : row.on ? 'st-board' : 'st-on'">{{
+            statusLabel(row)
+          }}</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.board {
+  background: var(--board);
+  border-radius: var(--r-m);
+  padding: 12px;
+  color: var(--board-ink);
+}
+
+.board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--board-text);
+  padding: 2px 4px 10px;
+  font-weight: 700;
+}
+
+.clock {
+  font-family: var(--f-display);
+  font-size: 24px;
+  color: var(--board-ink);
+}
+
+.cols,
+.dep {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.cols {
+  color: var(--board-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 6px 6px;
+}
+
+.right {
+  text-align: right;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dep {
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 6px;
+  border: 0;
+  border-top: 1px solid var(--board-line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.dep[aria-pressed='true'] {
+  background: rgba(255, 201, 60, 0.07);
+  box-shadow: inset 4px 0 0 var(--sun);
+}
+
+.code {
+  font-size: 20px;
+}
+
+.dest {
+  display: flex;
+  flex-direction: column;
+}
+
+.city {
+  font-size: 22px;
+  color: var(--board-text);
+}
+
+.dest small {
+  color: var(--board-muted);
+  font-size: 13px;
+}
+
+.status {
+  justify-self: end;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 17px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.st-board {
+  background: var(--sun);
+  color: var(--on-bright);
+}
+
+.st-on {
+  color: #3cc7c4;
+  border: 1px solid #3cc7c4;
+}
+
+.st-wait {
+  color: var(--board-muted);
+  border: 1px solid #4a3f66;
+}
+</style>
