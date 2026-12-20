@@ -1,6 +1,6 @@
 # Lot JEU — Activités, gamification et séance de 10 minutes
 
-Status: ⬜ ready
+Status: 🧑 waiting-human
 Branch: feature/jeu → develop
 
 ## Problem Statement
@@ -48,8 +48,10 @@ Toute la logique de jeu est en TypeScript pur dans `frontend/src/core/`, sans d�
 
 ## Critères d'acceptation du MVP
 
-- Sur Chrome Android, une séance de 10 minutes se fait de bout en bout, en parlant à chaque étape.
-- Le micro valide une phrase correctement dite ; le repli « Je l'ai dit » fonctionne sans micro.
-- XP, niveau, série, missions et badges se mettent à jour et survivent à un rechargement.
-- Ajouter un thème = ajouter un fichier de contenu valide.
-- `docker compose up` sert l'app en production.
+- [ ] Sur Chrome Android, une séance de 10 minutes se fait de bout en bout, en parlant à chaque étape.
+  Vérifié en émulation Pixel 7 (Playwright, reconnaissance simulée) ; reste à faire sur un vrai téléphone.
+- [ ] Le micro valide une phrase correctement dite ; le repli « Je l'ai dit » fonctionne sans micro.
+  Le repli est vérifié de bout en bout (Playwright) et le comparateur par ses tests ; reste le vrai micro sur téléphone.
+- [x] XP, niveau, série, missions et badges se mettent à jour et survivent à un rechargement.
+- [x] Ajouter un thème = ajouter un fichier de contenu valide.
+- [x] `docker compose up` sert l'app en production (image démarrée et interrogée par la CI, job `docker-smoke`).
