@@ -125,3 +125,14 @@ async def test_profil_d_un_autre_jamais_visible(api: AsyncClient, make_client: M
 async def test_profil_sans_session_401(api: AsyncClient) -> None:
     assert (await api.get("/api/profile")).status_code == 401
     assert (await api.put("/api/profile", json=_profile())).status_code == 401
+
+
+async def test_premier_put_gagne_meme_avec_une_horloge_en_retard(api: AsyncClient) -> None:
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    await api.get("/api/profile")
+    late = utcnow() - timedelta(minutes=2)
+    response = await api.put(
+        "/api/profile", json=_profile(displayName="Onboarding", updatedAt=late.isoformat())
+    )
+    assert response.json()["displayName"] == "Onboarding"

@@ -317,3 +317,23 @@ async def test_essais_simultanes_comptes_avant_la_verification(api: AsyncClient)
     codes = sorted(r.status_code for r in responses)
     limit = get_settings().login_max_failures_per_user
     assert codes == [401] * limit + [429] * (12 - limit)
+
+
+async def test_mot_de_passe_de_plus_de_72_octets_401(api: AsyncClient) -> None:
+    await add_user("apprenant")
+    for username in ("apprenant", "inconnu"):
+        response = await api.post(
+            "/api/auth/login", json={"username": username, "password": "a" * 100}
+        )
+        assert response.status_code == 401
+
+
+def test_essais_refuses_ne_font_pas_grossir_le_limiteur() -> None:
+    from backend.services.rate_limit import LoginLimiter
+
+    limiter = LoginLimiter()
+    for i in range(get_settings().login_max_failures_per_ip):
+        assert limiter.acquire("1.2.3.4", f"compte{i}") == 0
+    for i in range(1000):
+        assert limiter.acquire("1.2.3.4", f"autre{i}") > 0
+    assert len(limiter._by_pair) == get_settings().login_max_failures_per_ip

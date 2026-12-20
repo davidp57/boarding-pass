@@ -31,7 +31,11 @@ def _hash_password_sync(password: str) -> str:
 
 
 def _verify_password_sync(password: str, password_hash: str) -> bool:
-    return bcrypt.checkpw(password.encode(), password_hash.encode())
+    encoded = password.encode()
+    # bcrypt 5 lève une exception au-delà de 72 octets ; aucun mot de passe stocké n'en fait plus
+    if len(encoded) > 72:
+        return False
+    return bcrypt.checkpw(encoded, password_hash.encode())
 
 
 async def hash_password(password: str) -> str:

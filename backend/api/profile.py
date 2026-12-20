@@ -1,6 +1,9 @@
 """Profil de l'apprenant connecté."""
 
+from typing import Any
+
 from fastapi import APIRouter
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.deps import CurrentUser, DbSession
@@ -42,12 +45,16 @@ async def put_profile(body: ProfileUpdate, user: CurrentUser, db: DbSession) -> 
     """
     profile = await _get_or_create(db, user)
     updated_at = min(body.updated_at, utcnow())
-    if updated_at > profile.updated_at:
-        for name in ProfileData.model_fields:
-            value = getattr(body, name)
-            if name == "rewards":
-                value = [reward.model_dump() for reward in body.rewards]
-            setattr(profile, name, value)
-        profile.updated_at = updated_at
+    values: dict[str, Any] = {name: getattr(body, name) for name in ProfileData.model_fields}
+    values["rewards"] = [reward.model_dump() for reward in body.rewards]
+    # Comparaison faite par SQLite dans l'écriture même : de deux PUT simultanés, le plus
+    # ancien ne peut pas écraser le plus récent
+    await db.execute(
+        update(Profile)
+        .where(Profile.user_id == user.id, Profile.updated_at < updated_at)
+        .values(**values, updated_at=updated_at)
+        .execution_options(synchronize_session=False)
+    )
     await db.commit()
+    await db.refresh(profile)
     return _read(profile)

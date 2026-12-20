@@ -36,13 +36,16 @@ class LoginLimiter:
         settings = get_settings()
         span = settings.login_window_minutes * 60
         now = time.monotonic()
-        pair = self._by_pair.setdefault((ip, username), _Window())
-        by_ip = self._by_ip.setdefault(ip, _Window())
+        # Lecture seule avant le contrôle : un essai refusé ne crée aucune entrée
+        pair = self._by_pair.get((ip, username))
+        by_ip = self._by_ip.get(ip)
         wait = 0.0
         for window, limit in (
             (pair, settings.login_max_failures_per_user),
             (by_ip, settings.login_max_failures_per_ip),
         ):
+            if window is None:
+                continue
             self._prune(window, now, span)
             if len(window.hits) >= limit:
                 # On attend que le plus ancien essai retenu sorte de la fenêtre
@@ -50,8 +53,8 @@ class LoginLimiter:
                 wait = max(wait, oldest_kept + span - now)
         if wait > 0:
             return int(wait) + 1
-        pair.hits.append(now)
-        by_ip.hits.append(now)
+        self._by_pair.setdefault((ip, username), _Window()).hits.append(now)
+        self._by_ip.setdefault(ip, _Window()).hits.append(now)
         self._collect(now)
         return 0
 

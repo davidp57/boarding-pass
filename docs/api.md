@@ -47,6 +47,7 @@ La base n'en garde que l'empreinte SHA-256 ; c'est au front de construire le lie
 `PUT /profile` reçoit le profil complet, avec `updatedAt` : l'heure, avec fuseau, à laquelle l'appareil l'a modifié.
 Le dernier qui écrit gagne : une modification plus ancienne que celle stockée est ignorée, et la réponse renvoie le profil qui fait foi.
 Un `updatedAt` dans le futur est ramené à l'heure du serveur.
+Un profil jamais modifié porte `updatedAt` au 1970-01-01 : la première modification d'un appareil l'emporte toujours, même si son horloge retarde.
 Chaque récompense porte un `id` choisi par le client, unique dans la liste : l'événement `reward_claimed` s'y réfère.
 
 Valeurs permises : `level` parmi `beginner`, `intermediate`, `advanced` ; `voice` parmi `en-US`, `en-GB` ; `genre` parmi `f`, `m`, `neutre` ; `timezone`, un fuseau IANA.

@@ -33,7 +33,7 @@ async def post_events(body: EventsBatch, user: CurrentUser, db: DbSession) -> Ev
     rows: dict[str, dict[str, object]] = {}
     rejected: list[RejectedEvent] = []
     for event in body.events:
-        event_id = str(event.id)
+        event_id = event.id
         if event.type not in EVENT_TYPES:
             rejected.append(RejectedEvent(id=event_id, reason="type inconnu"))
         elif _payload_size(event.payload) > MAX_PAYLOAD_BYTES:

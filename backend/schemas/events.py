@@ -27,6 +27,14 @@ MAX_BATCH = 500
 MAX_PAGE = 500
 
 
+def _uuid(value: str) -> str:
+    try:
+        UUID(value)
+    except ValueError:
+        raise ValueError("id doit être un UUID") from None
+    return value
+
+
 def _aware_iso(ts: str) -> str:
     try:
         parsed = datetime.fromisoformat(ts)
@@ -38,7 +46,8 @@ def _aware_iso(ts: str) -> str:
 
 
 class EventIn(ApiModel):
-    id: UUID
+    # Gardé tel quel (pas normalisé) : le client retrouve ses ids dans `accepted`
+    id: Annotated[str, Field(max_length=36), AfterValidator(_uuid)]
     # Gardé tel quel : le jour de l'événement se calcule côté client, dans son fuseau
     ts: Annotated[str, Field(max_length=40), AfterValidator(_aware_iso)]
     # Type et taille du payload se vérifient événement par événement (voir `rejected`)

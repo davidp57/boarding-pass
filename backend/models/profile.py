@@ -1,12 +1,16 @@
 """Profil de l'apprenant : un par compte, en dernier qui écrit gagne."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import JSON, Boolean, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database import Base, UTCDateTime, utcnow
+from backend.database import Base, UTCDateTime
+
+# `updated_at` d'un profil jamais modifié : toute modification d'un appareil l'emporte,
+# même avec une horloge en retard sur le serveur
+NEVER_UPDATED = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 class Profile(Base):
@@ -26,4 +30,4 @@ class Profile(Base):
     sounds_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     # Récompenses réelles : [{"id": "...", "label": "...", "xp": 1000}]
     rewards: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=NEVER_UPDATED)

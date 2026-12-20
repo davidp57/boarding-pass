@@ -152,3 +152,12 @@ async def test_un_compte_ne_lit_jamais_les_evenements_d_un_autre(
 async def test_journal_sans_session_401(api: AsyncClient) -> None:
     assert (await api.get("/api/events")).status_code == 401
     assert (await api.post("/api/events", json={"events": []})).status_code == 401
+
+
+async def test_id_en_majuscules_renvoye_tel_quel(api: AsyncClient) -> None:
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    event = {**_event(), "id": str(uuid4()).upper()}
+    response = await api.post("/api/events", json={"events": [event]})
+    assert response.json()["accepted"] == [event["id"]]
+    assert (await _all(api))[0]["id"] == event["id"]
