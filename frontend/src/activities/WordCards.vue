@@ -9,6 +9,7 @@ import { computed, nextTick, ref } from 'vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
+import { spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
 import type { Theme, Word } from '@/types/generated/theme'
 
@@ -36,9 +37,10 @@ const word = computed(() => list.value[index.value]!)
 const flipped = ref(false)
 const speaking = ref(false)
 const said = ref(false)
-// Un échec au micro sur le mot en cours : en révision, le mot n'est pas su
-let failed = false
+// Échecs au micro sur le mot en cours : en révision, un échec et le mot n'est pas su
+let failures = 0
 let saidCount = 0
+let ended = false
 
 const kicker = computed(() => {
   const label = props.review ? 'Révision' : props.words ? 'Mot' : 'Mot nouveau'
@@ -55,17 +57,22 @@ async function success(selfAssessed: boolean): Promise<void> {
   cheer()
   const payload = { themeId: props.theme.id, wordId: word.value.id }
   const extra = selfAssessed ? { selfAssessed: true } : {}
-  if (props.review) await record('word_reviewed', { ...payload, ok: !failed, ...extra })
+  if (props.review)
+    await record('word_reviewed', { ...payload, ok: spokenAnswerOk(failures), ...extra })
   else await record('word_said', { ...payload, ok: true, ...extra })
 }
 
 function onResult(result: MatchResult): void {
   if (result.ok) void success(false)
-  else failed = true
+  else failures += 1
 }
 
 async function next(): Promise<void> {
+  // Le bouton qui s'efface reste cliquable pendant sa transition : un double appui ne doit ni
+  // sauter un mot ni terminer deux fois
+  if (!said.value || ended) return
   if (last.value) {
+    ended = true
     finale()
     emit('done', { summary: saidCount > 1 ? `${saidCount} mots dits` : `${saidCount} mot dit` })
     return
@@ -74,7 +81,7 @@ async function next(): Promise<void> {
   flipped.value = false
   speaking.value = false
   said.value = false
-  failed = false
+  failures = 0
   emit('progress', index.value + 1, list.value.length)
   await nextTick()
   document.querySelector<HTMLElement>('.flip')?.focus()

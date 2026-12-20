@@ -83,6 +83,8 @@ export interface GameState {
     jokerAvailable: boolean
     /** Jours manqués sauvés par un joker, du plus ancien au plus récent. */
     jokerDays: string[]
+    /** Jours joués, séries cassées comprises, du plus ancien au plus récent (jusqu'à aujourd'hui). */
+    activeDays: string[]
   }
   /** Progression Leitner par mot, clé `themeId/wordId`. */
   words: Record<string, WordProgress>
@@ -449,6 +451,10 @@ function computeStreak(
     activeToday: activeDays.has(todayEpoch),
     jokerAvailable: !jokerWeeks.has(isoWeekIndex(todayEpoch)),
     jokerDays: jokerDays.map(fromEpochDay),
+    activeDays: [...activeDays]
+      .filter((d) => d <= todayEpoch)
+      .sort((a, b) => a - b)
+      .map(fromEpochDay),
   }
 }
 

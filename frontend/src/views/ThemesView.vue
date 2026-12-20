@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Thèmes : le tableau des départs du catalogue, filtré par niveau d'anglais (celui du profil au
-// départ). Le statut d'une ligne met le thème à bord ou l'en retire ; la ligne ouvre sa page.
+// Thèmes : jouer. Le tableau des départs de tout le catalogue, filtré par niveau d'anglais (celui
+// du profil au départ) ; chaque ligne ouvre la page du thème et ses exercices.
+// Mettre un thème à bord (pour les séances) se fait dans les réglages, pas ici.
 import { computed, ref, watch } from 'vue'
 
 import { themeDepartures } from '@/components/themes/departures'
-import { plural } from '@/components/progress/labels'
 import {
   DepartureBoard,
   IconButton,
@@ -17,7 +17,6 @@ import type { Level } from '@/services/api'
 import { useProfileStore } from '@/stores/profile'
 
 const profileStore = useProfileStore()
-const active = computed(() => profileStore.profile?.activeThemes ?? [])
 
 const LEVELS: { value: Level; label: string }[] = [
   { value: 'beginner', label: 'Débutant' },
@@ -40,19 +39,10 @@ function pick(value: Level): void {
 }
 
 const shown = computed(() => themes.filter((theme) => theme.level === level.value))
-const rows = computed(() => themeDepartures(shown.value, active.value))
-const chosen = computed(() => active.value.filter((id) => themes.some((t) => t.id === id)).length)
+const rows = computed(() => themeDepartures(shown.value, []))
 
 function link(row: DepartureRow) {
   return { name: 'theme', params: { themeId: row.id } }
-}
-
-function toggle(id: string): void {
-  if (!profileStore.profile) return
-  const next = active.value.includes(id)
-    ? active.value.filter((themeId) => themeId !== id)
-    : [...active.value, id]
-  void profileStore.save({ activeThemes: next })
 }
 </script>
 
@@ -64,8 +54,8 @@ function toggle(id: string): void {
   </ScreenHeader>
   <div class="body">
     <p class="legend">
-      Choisis les thèmes de tes séances : touche « Disponible » pour mettre un thème à bord. Touche
-      une destination pour voir ses activités.
+      Touche une destination pour jouer ses exercices. Les thèmes de tes séances se choisissent dans
+      les <RouterLink :to="{ name: 'settings', hash: '#s-themes' }">réglages</RouterLink>.
     </p>
     <SegmentedControl
       :model-value="level"
@@ -73,16 +63,10 @@ function toggle(id: string): void {
       label="Niveau des thèmes"
       :options="LEVELS"
     />
-    <DepartureBoard v-if="rows.length" :rows="rows" :link="link" @toggle="toggle" />
+    <DepartureBoard v-if="rows.length" :rows="rows" :link="link" />
     <p v-else class="empty">
       Aucun thème à ce niveau pour l’instant. Les thèmes débutants t’attendent.
     </p>
-    <div class="chosen">
-      <strong>{{
-        chosen ? `${plural(chosen, 'destination')} à bord` : 'Aucune destination à bord'
-      }}</strong>
-      <p>Tes séances piochent les mots nouveaux dans ces thèmes.</p>
-    </div>
   </div>
 </template>
 
@@ -99,22 +83,5 @@ function toggle(id: string): void {
   margin: 0;
   font-size: 14px;
   color: var(--muted);
-}
-
-.chosen {
-  border-radius: var(--r-m);
-  background: var(--sunk);
-  padding: 14px 16px;
-}
-
-.chosen strong {
-  font-family: var(--f-display);
-  font-size: 22px;
-}
-
-.chosen p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
 }
 </style>

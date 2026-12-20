@@ -128,6 +128,24 @@ describe('ListeningQuiz : variante inverse', () => {
     expect(wrapper.emitted('done')).toHaveLength(1)
   })
 
+  it('un double appui sur « Suivant » ne saute pas de question', async () => {
+    withoutRecognition()
+    const { wrapper, record } = mountActivity(ListeningQuiz, {
+      theme: THEME,
+      count: 2,
+      seed: 'r',
+      reverse: true,
+    })
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    const next = buttons(wrapper, 'Suivant')[0]!
+    await next.trigger('click')
+    await next.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 sur 2')
+    expect(recorded(record).map(([type]) => type)).toEqual(['quiz_answered'])
+  })
+
   it('au micro, une réponse ratée avant la bonne compte comme fausse', async () => {
     withRecognition()
     const { wrapper, record } = mountActivity(ListeningQuiz, {

@@ -1,33 +1,37 @@
 <script setup lang="ts">
 // Quiz d'écoute (BIZ-003). L'app lit un mot du thème ; l'apprenant choisit son sens parmi
-// quatre propositions distinctes, toutes tirées du thème. Pour finir, il dit à voix haute un
+// quatre propositions distinctes, toutes tirées du thème (`quizQuestions`, dans `core/answers`). Pour finir, il dit à voix haute un
 // mot du quiz (le premier raté, sinon le dernier).
 // Variante inverse (`reverse`) : il voit le français et dit l'anglais au micro ; la réponse est
-// juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable.
+// juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable
+// (`spokenAnswerOk`).
 // Chaque réponse produit `quiz_answered`, la fin `quiz_completed` (`correct`, `total`).
 import { computed, onMounted, ref } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
+import { quizQuestions, spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Theme, Word } from '@/types/generated/theme'
 
-import { OPTION_COUNT, QUIZ_IDS } from './constants'
+import { QUIZ_IDS } from './constants'
 import { useActivity, type ActivityResult } from './shared'
-import { freshSeed, shuffled } from './text'
+import { freshSeed } from './text'
 
 const props = withDefaults(
   defineProps<{
     theme: Theme
     reverse?: boolean
+    /** Mots interrogés (séance) ; par défaut, `count` mots tirés du thème. */
+    words?: Word[]
     count?: number
     /** Graine du tirage (tests) ; par défaut, un tirage neuf. */
     seed?: string
   }>(),
-  { reverse: false, count: 5, seed: undefined },
+  { reverse: false, words: undefined, count: 5, seed: undefined },
 )
 
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
@@ -35,29 +39,13 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 const { fr, record, cheer, finale, sounds } = useActivity()
 const profile = useProfileStore()
 
-interface Question {
-  word: Word
-  /** Sens proposés, déjà accordés, dont celui du mot. */
-  options: string[]
-  answer: string
-}
-
-/** Quatre sens différents une fois accordés : le bon, et trois autres mots du thème. */
-function buildQuestions(seed: string): Question[] {
-  const words = shuffled(props.theme.words, seed).slice(0, props.count)
-  return words.map((word, n) => {
-    const answer = fr(word.fr)
-    const options = [answer]
-    for (const other of shuffled(props.theme.words, `${seed}/${n}`)) {
-      if (options.length === OPTION_COUNT) break
-      const meaning = fr(other.fr)
-      if (!options.includes(meaning)) options.push(meaning)
-    }
-    return { word, options: shuffled(options, `${seed}/${n}/order`), answer }
-  })
-}
-
-const questions = buildQuestions(props.seed ?? freshSeed())
+const questions = quizQuestions({
+  pool: props.theme.words,
+  words: props.words,
+  count: props.count,
+  seed: props.seed ?? freshSeed(),
+  translate: fr,
+})
 const quizId = props.reverse ? QUIZ_IDS.reverse : QUIZ_IDS.listening
 const index = ref(0)
 const question = computed(() => questions[index.value]!)
@@ -65,7 +53,8 @@ const picked = ref<string | null>(null)
 const answered = ref(false)
 const correct = ref(0)
 const missed: Word[] = []
-let failed = false
+// Échecs au micro sur la question en cours (variante inverse)
+let failures = 0
 const phase = ref<'quiz' | 'final'>('quiz')
 const finalWord = computed(() => missed[0] ?? questions[questions.length - 1]!.word)
 const finished = ref(false)
@@ -113,12 +102,12 @@ function choose(option: string): void {
 
 function onResult(result: MatchResult): void {
   if (answered.value) return
-  if (result.ok) void answer(!failed)
-  else failed = true
+  if (result.ok) void answer(spokenAnswerOk(failures))
+  else failures += 1
 }
 
 function onSaid(): void {
-  if (!answered.value) void answer(!failed)
+  if (!answered.value) void answer(spokenAnswerOk(failures))
 }
 
 async function complete(): Promise<void> {
@@ -137,6 +126,8 @@ async function complete(): Promise<void> {
 }
 
 function next(): void {
+  // Le bouton qui s'efface reste cliquable pendant sa transition : pas de question sautée
+  if (!answered.value || phase.value !== 'quiz') return
   if (last.value) {
     if (props.reverse) void complete()
     else {
@@ -148,7 +139,7 @@ function next(): void {
   index.value += 1
   picked.value = null
   answered.value = false
-  failed = false
+  failures = 0
   emit('progress', index.value + 1, total)
   if (!props.reverse) say(question.value.word)
 }

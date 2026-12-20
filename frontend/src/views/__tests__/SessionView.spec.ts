@@ -1,33 +1,177 @@
-import { RouterLinkStub } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, RouterLinkStub } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { GapDialogue, ListeningQuiz, PlayScene, WordCards } from '@/activities'
+import type { EventType, GameEvent, PayloadByType } from '@/core/events'
 
 import SessionView from '../SessionView.vue'
-import { event, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
+import { memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
 
+const push = vi.fn()
+vi.mock('vue-router', async (original) => ({
+  ...(await original<typeof import('vue-router')>()),
+  useRouter: () => ({ push }),
+}))
+
+// Le service worker n'existe pas sous Node : pas de nouvelle version à installer
+vi.mock('@/services/pwa/register', async () => {
+  const { ref } = await import('vue')
+  return { updateAvailable: ref(false), applyUpdate: vi.fn() }
+})
+
+beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()))
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllGlobals()
+  push.mockReset()
   document.body.innerHTML = ''
 })
 
-describe('SessionView', () => {
-  it('annonce la séance et renvoie vers les thèmes ou l’accueil', () => {
-    const { pinia } = setupGame()
-    const wrapper = mountScreen(SessionView, pinia)
+/**
+ * Prépare une séance : `game.record` écrit dans le journal en mémoire, une seconde après
+ * l'événement précédent, comme le ferait le vrai journal.
+ */
+function setup(events: object[] = [], activeThemes = [TRAVEL]) {
+  const fixture = setupGame({ activeThemes }, events)
+  // Une heure après les événements du fixture (datés à midi)
+  let clock = Date.parse(`${TODAY}T13:00:00+01:00`)
+  vi.setSystemTime(clock)
+  let n = 0
+  fixture.game.record = vi.fn(async <T extends EventType>(type: T, payload: PayloadByType[T]) => {
+    clock += 1000
+    vi.setSystemTime(clock)
+    n += 1
+    const id = `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+    const ts = new Date(clock).toISOString()
+    fixture.game.events = [...fixture.game.events, { id, ts, type, payload } as GameEvent]
+  }) as typeof fixture.game.record
+  const tick = () => {
+    clock += 1000
+    vi.setSystemTime(clock)
+  }
+  const wrapper = mountScreen(SessionView, fixture.pinia)
+  return { ...fixture, wrapper, tick }
+}
 
-    expect(wrapper.get('h1').text()).toBe('Ta séance se prépare')
-    expect(wrapper.findAll('.plan li')).toHaveLength(5)
+const ACTIVITIES = [WordCards, ListeningQuiz, GapDialogue, PlayScene]
+
+/** Termine l'activité affichée, comme si l'apprenant allait au bout. */
+async function finishStep(wrapper: ReturnType<typeof setup>['wrapper'], summary: string) {
+  const activity = ACTIVITIES.map((c) => wrapper.findComponent(c)).find((c) => c.exists())!
+  activity.vm.$emit('done', { summary })
+  await flushPromises()
+}
+
+describe('SessionView', () => {
+  it('sans thème actif, invite à en choisir un', () => {
+    const { wrapper } = setup([], [])
+    expect(wrapper.get('h1').text()).toBe('Choisis une destination')
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(targets).toContainEqual({ name: 'themes' })
-    expect(targets).toContainEqual({ name: 'home' })
+    expect(targets).toContainEqual({ name: 'settings', hash: '#s-themes' })
   })
 
-  it('compte les révisions dues', () => {
-    const { pinia } = setupGame({ activeThemes: [TRAVEL] }, [
-      said('2026-12-18', 'hello'),
-      event('2026-12-19', 'word_reviewed', { themeId: TRAVEL, wordId: 'please', ok: false }),
-      said(TODAY, 'room'),
-    ])
-    const wrapper = mountScreen(SessionView, pinia)
-    expect(wrapper.text()).toMatch(/\d+ à revoir aujourd’hui/)
+  it('montre le programme du jour, avec les révisions dues en tête', () => {
+    const { wrapper } = setup([said('2026-12-18', 'hello'), said('2026-12-19', 'passport')])
+    expect(wrapper.get('h1').text()).toMatch(/^Ta séance de \d+ min$/)
+    const steps = wrapper.findAll('.plan li .what').map((li) => li.text())
+    expect(steps[0]).toBe('Révisions')
+    expect(steps.slice(1, 3)).toEqual(['Mots nouveaux', 'Quiz d’écoute'])
+    expect(steps[steps.length - 1]).toBe('Dis-le en anglais')
+  })
+
+  it('enchaîne les étapes sous la barre de vol, puis montre le bilan', async () => {
+    const { wrapper, game } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    expect(wrapper.find('[aria-label="Progression de la séance"]').exists()).toBe(true)
+    const total = wrapper.findAll('.notch').length
+    expect(total).toBe(4)
+
+    // Mots nouveaux : un mot dit rapporte 3 XP
+    expect(wrapper.findComponent(WordCards).props('review')).toBe(false)
+    await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await finishStep(wrapper, '1 mot dit')
+    expect(wrapper.get('.flight').attributes('aria-valuetext')).toBe(
+      'Étape 2 sur 4 : Quiz d’écoute',
+    )
+    await finishStep(wrapper, 'Quiz')
+    await finishStep(wrapper, 'Dialogue')
+    // La production orale finale est le quiz inverse
+    expect(wrapper.findComponent(ListeningQuiz).props('reverse')).toBe(true)
+    await finishStep(wrapper, 'Fin')
+
+    expect(game.events.map((e) => e.type)).toContain('session_completed')
+    expect(wrapper.get('h1').text()).toBe('Séance bouclée !')
+    expect(wrapper.get('.sr-only').text()).toBe('3 XP gagnés')
+    expect(wrapper.findAll('.lines li').map((li) => li.text())).toContain('1 mot dit+3')
+    // Premier mot : le tampon tombe
+    expect(wrapper.get('[role="img"][aria-label^="Tampon"]').attributes('aria-label')).toContain(
+      '1er mot',
+    )
+  })
+
+  it('une fin annoncée deux fois par la même activité ne saute pas d’étape', async () => {
+    const { wrapper } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    const words = wrapper.findComponent(WordCards)
+    words.vm.$emit('done', { summary: 'Mots' })
+    words.vm.$emit('done', { summary: 'Mots' })
+    await flushPromises()
+    expect(wrapper.get('.flight').attributes('aria-valuetext')).toBe(
+      'Étape 2 sur 4 : Quiz d’écoute',
+    )
+  })
+
+  it('quitter en cours de route garde les gains et montre le bilan, sans session_completed', async () => {
+    const { wrapper, game } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('h1').text()).toBe('Séance interrompue')
+    expect(wrapper.get('.sr-only').text()).toBe('3 XP gagnés')
+    expect(wrapper.findAll('.lines li').map((li) => li.text())).toContain(
+      'Mots nouveaux, en cours+3',
+    )
+    expect(game.events.map((e) => e.type)).not.toContain('session_completed')
+    expect(game.events.filter((e) => e.type === 'word_said')).toHaveLength(1)
+  })
+
+  it('quitter pendant la deuxième étape répartit l’XP entre l’étape faite et celle en cours', async () => {
+    const { wrapper, game } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await finishStep(wrapper, '1 mot dit')
+    await game.record('quiz_answered', {
+      themeId: TRAVEL,
+      quizId: 'listening',
+      questionId: 'hello',
+      ok: true,
+    })
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+
+    const steps = wrapper.get('[aria-labelledby="steps-title"]').findAll('li')
+    expect(steps.map((li) => li.text())).toEqual(['1 mot dit+3', 'Quiz d’écoute, en cours+5'])
+  })
+
+  it('quitter après une révision sans XP montre quand même le bilan', async () => {
+    // Mot déjà dit aujourd'hui : la révision ne rapporte rien de plus
+    const { wrapper, game } = setup([said(TODAY, 'hello')])
+    await wrapper.get('.actions button').trigger('click')
+    await game.record('word_reviewed', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Séance interrompue')
+    expect(wrapper.get('.sr-only').text()).toBe('0 XP gagnés')
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('quitter avant toute action ramène à l’accueil', async () => {
+    const { wrapper } = setup()
+    await wrapper.get('.actions button').trigger('click')
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+    expect(push).toHaveBeenCalledWith({ name: 'home' })
   })
 })

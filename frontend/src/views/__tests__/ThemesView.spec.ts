@@ -6,30 +6,30 @@ import { themes } from '@/content/themes'
 import ThemesView from '../ThemesView.vue'
 import { mountScreen, setupGame, TRAVEL } from './gameFixture'
 
-/** Bouton de statut d'un thème : son nom commence par le statut affiché. */
-function status(wrapper: ReturnType<typeof mountScreen>, title: string) {
-  return wrapper
-    .findAll('button.status')
-    .find((b) => b.attributes('aria-label')?.endsWith(`: ${title}`))!
-}
-
 afterEach(() => {
   vi.useRealTimers()
   document.body.innerHTML = ''
 })
 
 describe('ThemesView', () => {
-  it('montre les thèmes du niveau du profil, à bord ou disponibles', () => {
+  it('montre tous les thèmes du niveau du profil, sans rien à basculer', () => {
     const { pinia } = setupGame({ activeThemes: [TRAVEL] })
     const wrapper = mountScreen(ThemesView, pinia)
 
     const beginner = themes.filter((t) => t.level === 'beginner')
     expect(wrapper.findAll('.rows li')).toHaveLength(beginner.length)
-    const travel = status(wrapper, themes.find((t) => t.id === TRAVEL)!.title)
-    expect(travel.attributes('aria-pressed')).toBe('true')
-    expect(travel.attributes('aria-label')).toMatch(/^À bord : /)
-    expect(travel.text()).toBe('À bord')
-    expect(wrapper.text()).toContain('1 destination à bord')
+    // Jouer seulement : ni statut ni interrupteur, chaque ligne annonce son lien
+    expect(wrapper.find('button.status').exists()).toBe(false)
+    expect(wrapper.find('[aria-pressed]:not(.seg button)').exists()).toBe(false)
+    expect(wrapper.findAll('.rows .go')).toHaveLength(beginner.length)
+    expect(wrapper.text()).not.toContain('à bord')
+  })
+
+  it('renvoie aux réglages pour choisir les thèmes des séances', () => {
+    const { pinia } = setupGame()
+    const wrapper = mountScreen(ThemesView, pinia)
+    const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
+    expect(targets).toContainEqual({ name: 'settings', hash: '#s-themes' })
   })
 
   it('filtre par niveau, et le dit quand aucun thème ne correspond', async () => {
@@ -41,20 +41,6 @@ describe('ThemesView', () => {
     const count = themes.filter((t) => t.level === 'advanced').length
     expect(wrapper.findAll('.rows li')).toHaveLength(count)
     expect(wrapper.text().includes('Aucun thème à ce niveau')).toBe(count === 0)
-  })
-
-  it('met un thème à bord et l’en retire par son statut', async () => {
-    const { pinia, profileStore } = setupGame({ activeThemes: [TRAVEL] })
-    const save = vi.spyOn(profileStore, 'save').mockResolvedValue()
-    const wrapper = mountScreen(ThemesView, pinia)
-    const other = themes.find((t) => t.level === 'beginner' && t.id !== TRAVEL)!
-
-    await status(wrapper, other.title).trigger('click')
-    expect(save).toHaveBeenLastCalledWith({ activeThemes: [TRAVEL, other.id] })
-
-    const travel = themes.find((t) => t.id === TRAVEL)!
-    await status(wrapper, travel.title).trigger('click')
-    expect(save).toHaveBeenLastCalledWith({ activeThemes: [] })
   })
 
   it('prend le niveau du profil chargé après le montage, sans écraser un choix', async () => {
@@ -75,15 +61,6 @@ describe('ThemesView', () => {
     profileStore.profile = { ...loaded, level: 'beginner' }
     await wrapper.vm.$nextTick()
     expect(pressed()).toBe('Avancé')
-  })
-
-  it('ne bascule rien tant que le profil n’est pas chargé', async () => {
-    const { pinia, profileStore } = setupGame()
-    const save = vi.spyOn(profileStore, 'save').mockResolvedValue()
-    profileStore.profile = null
-    const wrapper = mountScreen(ThemesView, pinia)
-    await wrapper.get('button.status').trigger('click')
-    expect(save).not.toHaveBeenCalled()
   })
 
   it('une ligne ouvre la page du thème', () => {

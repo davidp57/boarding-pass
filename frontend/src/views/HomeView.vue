@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Accueil : en-tête mandarine (salut, série), carte d'embarquement qui le chevauche (niveau,
-// titre, XP, joker), lancement de la séance, missions du jour, récompenses à portée.
+// titre, XP, joker), lancement de la séance, mes thèmes (accès direct à leurs exercices),
+// missions du jour, récompenses à portée.
 // Tout vient de `useGameStore().state` : l'écran n'a aucune règle de jeu.
 import { computed, toRef } from 'vue'
 
@@ -24,6 +25,9 @@ import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
+/** Section des réglages où l'on met un thème à bord. */
+const SETTINGS_THEMES = { name: 'settings', hash: '#s-themes' }
+
 const profileStore = useProfileStore()
 const auth = useAuthStore()
 const game = useGameStore()
@@ -34,6 +38,11 @@ const state = computed(() => game.state)
 const name = computed(() => profile.value?.displayName || auth.account?.username || '')
 const ready = computed(() =>
   accorder("{Prêt|Prête|Prêt·e} pour l'embarquement\u00a0?", genre.value),
+)
+
+/** Thèmes à bord encore au catalogue, dans l'ordre du profil. */
+const myThemes = computed(() =>
+  (profile.value?.activeThemes ?? []).map(getTheme).filter((theme) => theme !== undefined),
 )
 
 /** Premier thème à bord : il donne le vol et la destination de la carte. */
@@ -128,6 +137,29 @@ async function claim(id: string): Promise<void> {
   <div class="body">
     <BpButton :to="{ name: 'session' }">Lancer une séance de 10 minutes</BpButton>
 
+    <section aria-labelledby="h-mine">
+      <div class="head">
+        <h2 id="h-mine">Mes thèmes</h2>
+        <RouterLink v-if="myThemes.length" class="more" :to="SETTINGS_THEMES">Changer</RouterLink>
+      </div>
+      <ul v-if="myThemes.length" class="mine">
+        <li v-for="theme in myThemes" :key="theme.id">
+          <RouterLink :to="{ name: 'theme', params: { themeId: theme.id } }" class="mine-link">
+            <span class="emoji" aria-hidden="true">{{ theme.emoji }}</span>
+            <span class="txt"
+              ><strong>{{ destination(theme.title) }}</strong
+              ><small>{{ theme.title }} · ses exercices</small></span
+            >
+            <span class="go" aria-hidden="true">›</span>
+          </RouterLink>
+        </li>
+      </ul>
+      <p v-else class="empty">
+        Aucun thème à bord : tes séances n’ont rien à piocher.
+        <RouterLink :to="SETTINGS_THEMES">Choisis tes thèmes dans les réglages</RouterLink>
+      </p>
+    </section>
+
     <section aria-labelledby="h-missions">
       <div class="head">
         <h2 id="h-missions">Missions du jour</h2>
@@ -136,7 +168,7 @@ async function claim(id: string): Promise<void> {
       <MissionList v-if="missions.length" :missions="missions" />
       <p v-else class="empty">
         Tes missions arrivent avec tes thèmes.
-        <RouterLink :to="{ name: 'themes' }">Choisis une destination</RouterLink>
+        <RouterLink :to="SETTINGS_THEMES">Choisis une destination</RouterLink>
       </p>
     </section>
 
@@ -265,5 +297,55 @@ h2 {
 .empty {
   margin: 0;
   color: var(--muted);
+}
+
+.mine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mine-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap-main);
+  padding: 10px 14px;
+  border-radius: var(--r-m);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mine-link .emoji {
+  font-size: 28px;
+}
+
+.mine-link .txt {
+  display: flex;
+  flex-direction: column;
+}
+
+.mine-link strong {
+  font-family: var(--f-display);
+  font-size: 22px;
+}
+
+.mine-link small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.go {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--tangerine-ink);
 }
 </style>

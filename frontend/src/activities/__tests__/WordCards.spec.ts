@@ -51,6 +51,26 @@ describe('WordCards avec le micro', () => {
     ])
   })
 
+  it('un double appui ne saute pas de mot et ne termine qu’une fois', async () => {
+    const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
+    for (const word of ['ready', 'key']) {
+      expect(wrapper.text()).toContain(word)
+      await buttons(wrapper, 'À toi')[0]!.trigger('click')
+      await wrapper.get('.mic').trigger('click')
+      FakeRecognition.last.final(word)
+      await flushPromises()
+      // Le bouton qui s'efface reçoit encore le second appui
+      const next = buttons(wrapper, word === 'key' ? 'Terminer' : 'Mot suivant')[0]!
+      await next.trigger('click')
+      await next.trigger('click')
+    }
+    expect(wrapper.emitted('done')).toHaveLength(1)
+    expect(wrapper.emitted('progress')).toEqual([
+      [1, 2],
+      [2, 2],
+    ])
+  })
+
   it("un échec n'enregistre rien ; en révision, le mot raté puis dit compte comme raté", async () => {
     const { wrapper, record } = mountActivity(WordCards, { theme: THEME, words, review: true })
     await buttons(wrapper, 'À toi')[0]!.trigger('click')

@@ -277,6 +277,7 @@ Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste vali
   Le titre s'accorde selon le réglage `genre` du profil : `f`, `m` ou `neutre`.
   Ce même réglage accorde les traductions des thèmes (voir [Schéma d'un thème](#schéma-dun-thème)).
 - Série : jours consécutifs avec au moins une activité terminée ; un joker par semaine ISO, consommé automatiquement sur un jour manqué.
+  `GameState.streak` donne aussi les jours joués (`activeDays`, séries cassées comprises) et les jours sauvés (`jokerDays`) : le calendrier de série les affiche tels quels.
   Tout événement du journal compte comme activité, sauf `reward_claimed` : l'activité Mots ne produit que des `word_said`.
   Un jour sauvé par un joker garde la série sans l'allonger.
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
@@ -336,7 +337,8 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 
 Les activités vivent dans `frontend/src/activities/` : `WordCards`, `ListeningQuiz` (et sa variante `reverse`), `GapDialogue`, `PlayScene`.
 Les activités bonus de voix sont dans `frontend/src/activities/bonus/` : `SpeedPhrase`, `Shadowing`, `QuestionChain`.
-Chacune reçoit son thème (et son dialogue), émet `progress(étape, total)` pour la barre d'étapes, et `done({ summary })` à la fin : une séance pourra les enchaîner.
+Chacune reçoit son thème (et son dialogue), émet `progress(étape, total)` pour la barre d'étapes, et `done({ summary })` à la fin : la séance les enchaîne.
+Leurs règles de réponse vivent dans `core/answers.ts` : `spokenAnswerOk` (réponse orale juste) et `quizQuestions` (tirage des propositions).
 Chacune se termine par une production orale, et chaque texte français passe par `accorder` selon le genre du profil.
 
 - Route de lancement autonome : `/play/:themeId/:activity`, avec `activity` parmi `words`, `quiz`, `quiz-reverse`, `gaps`, `scene`, et `?dialogue=<id>` pour `gaps` et `scene` (par défaut, la première scène du thème ; une quête est refusée).
@@ -345,7 +347,8 @@ Chacune se termine par une production orale, et chaque texte français passe par
   L'écran `PlayView` montre à la fin le bilan, l'XP gagnée (écart de `xp.total` entre le début et la fin) et un tampon.
 - **Mots** : un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
-- **Quiz d'écoute** : `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
+- **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
+  `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.
   Le quiz finit par un mot à dire au micro (le premier raté, sinon le dernier), puis `quiz_completed`.
   En variante inverse, une réponse est juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable.
@@ -382,12 +385,25 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
 
 ## Séance de 10 minutes
 
-Composée automatiquement, dans cet ordre :
+Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), dans cet ordre :
 
-1. Révisions dues (8 mots au plus).
-2. 3 à 5 mots nouveaux d'un thème actif.
-3. Un quiz d'écoute.
-4. Un dialogue à trous ou une scène jouée.
-5. Une production orale finale (répéter, répondre, jouer).
+1. Révisions dues (8 mots au plus), une étape par thème, les plus en retard d'abord.
+2. 3 à 5 mots nouveaux d'un thème actif, dans l'ordre du thème (moins s'il ne lui en reste pas 3).
+3. Un quiz d'écoute sur ces mots : 4 questions au moins, complétées par les mots vus il y a le plus longtemps, puis par d'autres mots neufs du thème.
+4. Un dialogue à trous ou une scène jouée : une scène du thème (jamais une quête), le mode tiré au sort ; une scène sans trou se joue.
+5. Une production orale finale : le quiz inverse sur 3 des mots nouveaux, ou des mots du quiz quand il n'y en a pas (l'apprenant voit le français et dit l'anglais).
 
-Elle se termine par un écran de bilan : XP gagnée, tampons, série, missions.
+- Le thème est tiré parmi les thèmes actifs qui ont encore des mots jamais dits.
+  Quand tous sont épuisés, la séance saute l'étape 2 et fait travailler les mots les plus anciens.
+  Sans thème actif, la séance est vide et l'écran invite à en choisir un.
+- Chaque étape a une durée estimée (révision 20 s par mot, mot nouveau 45 s, question 15 s plus 20 s pour le mot final du quiz, dialogue 150 s, production finale 20 s par mot).
+  Au-delà de 10 minutes, la séance retire des mots nouveaux (jusqu'à 3), puis des révisions.
+- Le tirage dépend d'une graine : l'écran en prend une neuve à chaque ouverture, pour varier le dialogue.
+- L'écran `/session` montre le programme, puis enchaîne les activités sous une barre de progression façon vol (départ, une encoche par étape, l'avion avance aussi dans l'étape).
+  Le programme est figé au départ : les révisions faites en route ne le recomposent pas.
+- Chaque activité enregistre ses événements : quitter en route ne perd rien.
+  La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil avant toute action.
+- Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après, calculés tous deux sur le jour du départ : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées.
+  `stepXp` donne l'XP de chaque étape, et celle de l'étape en cours quand la séance s'arrête avant la fin.
+  `session_completed` part quand toutes les étapes sont faites.
+- Quitter le bilan installe une nouvelle version de l'app si elle attend : c'est le moment calme prévu par le service worker.
