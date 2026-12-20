@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // La version vient de pyproject.toml : une seule source
 const pyproject = readFileSync(new URL('../pyproject.toml', import.meta.url), 'utf-8')
@@ -13,7 +14,45 @@ const contentDir = fileURLToPath(new URL('../content', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    VitePWA({
+      // Mise à jour sans couper l'apprenant : voir src/services/pwa/register.ts
+      registerType: 'prompt',
+      injectRegister: false,
+      // Les icônes sont déjà dans globPatterns : pas de doublon dans le précache
+      includeManifestIcons: false,
+      manifest: {
+        name: 'Boarding Pass',
+        short_name: 'Boarding Pass',
+        description: "L'anglais oral pour les francophones",
+        lang: 'fr',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b3d91',
+        theme_color: '#0b3d91',
+        // Icônes provisoires, à remplacer par celles de la maquette
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // L'app et les thèmes : les thèmes sont dans le bundle JS (import.meta.glob), donc précachés
+        // Le manifest est ajouté à part par le plugin
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Toute navigation hors ligne sert l'app ; jamais les routes de l'API
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        // Aucune mise en cache à l'exécution : `/api/` passe toujours par le réseau
+        runtimeCaching: [],
+        cleanupOutdatedCaches: true,
+      },
+    }),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
