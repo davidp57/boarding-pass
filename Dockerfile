@@ -1,0 +1,45 @@
+# ── Étape 1 : construire le front Vue ────────────────────────────────────────
+FROM node:22-alpine AS frontend-builder
+
+WORKDIR /build/frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+# vite.config.ts lit la version dans pyproject.toml
+COPY pyproject.toml ../
+COPY frontend/ ./
+RUN npm run build-only
+
+
+# ── Étape 2 : runtime Python ─────────────────────────────────────────────────
+FROM python:3.13-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# Utilisateur sans droits particuliers
+RUN addgroup --system boarding && adduser --system --ingroup boarding boarding
+
+WORKDIR /app
+
+# Dépendances d'abord : cette couche ne change pas quand seul le code bouge
+COPY pyproject.toml ./
+RUN mkdir -p backend && touch backend/__init__.py \
+    && pip install --no-cache-dir . \
+    && rm -rf backend
+
+COPY backend/ ./backend/
+COPY alembic.ini entrypoint.sh ./
+COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
+
+# Pas de `USER` : entrypoint.sh démarre en root pour fixer les droits de /app/data,
+# puis lance alembic et uvicorn sous `boarding` (setpriv, fourni par util-linux).
+RUN mkdir -p /app/data && chown -R boarding:boarding /app/data
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)" || exit 1
+
+ENTRYPOINT ["sh", "entrypoint.sh"]

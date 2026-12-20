@@ -27,8 +27,53 @@ Les choix et leurs raisons sont dans [docs/architecture.md](docs/architecture.md
 
 ## État
 
-Projet en cours de cadrage.
+Projet en construction : le squelette (backend, frontend, image Docker, CI) est en place, les fonctionnalités arrivent lot par lot.
 Le backlog est dans [.backlog/](.backlog/README.md), l'ordre des lots dans [docs/roadmap.md](docs/roadmap.md).
+Les consignes pour contribuer sont dans [CLAUDE.md](CLAUDE.md).
+
+## Lancer en local
+
+Prérequis : Python 3.13, Node 22.
+
+```bash
+# Backend (terminal 1)
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"      # sous Windows : .venv\Scripts\pip
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn backend.main:app --reload
+
+# Frontend (terminal 2)
+cd frontend
+npm ci
+npm run dev
+```
+
+Ouvrir <http://localhost:5173> : Vite relaie `/api` vers le backend sur le port 8000.
+Sans fichier `.env`, tout fonctionne en local avec les valeurs par défaut.
+
+## Déployer avec Docker
+
+L'image est publiée sur GHCR : `ghcr.io/davidp57/boarding-pass` (`latest` suit la branche `main`).
+
+1. Sur le serveur, créer un dossier avec `docker-compose.yml` et un fichier `.env` copié de [`.env.example`](.env.example).
+2. Renseigner `JWT_SECRET_KEY` (`python -c "import secrets; print(secrets.token_hex(32))"`).
+3. Lancer `docker compose up -d`. Les données (SQLite) vivent dans `./data`.
+
+Le conteneur n'ouvre aucun port sur l'extérieur : un reverse proxy fournit le HTTPS, indispensable au micro et au service worker.
+Si Caddy tourne aussi dans Docker, mettre les deux conteneurs sur un même réseau et écrire dans le `Caddyfile` :
+
+```caddyfile
+boarding.example.org {
+    encode zstd gzip
+    reverse_proxy boarding-pass:8000
+}
+```
+
+Si Caddy tourne directement sur l'hôte, publier le port en local seulement (`ports: ["127.0.0.1:8000:8000"]` dans le compose) et viser `reverse_proxy 127.0.0.1:8000`.
+Pour tester l'image sans proxy, ajouter `ports: ["8000:8000"]` et mettre `COOKIE_SECURE=false` dans `.env`.
+
+Le conteneur applique les migrations Alembic à chaque démarrage.
+Son état de santé se lit sur `GET /api/health`.
 
 ## Licence
 

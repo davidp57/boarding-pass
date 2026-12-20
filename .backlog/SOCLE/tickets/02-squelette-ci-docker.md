@@ -1,6 +1,6 @@
 # CHR-001 — Squelette du dépôt, CI et image Docker
 
-Status: ⬜ ready
+Status: ✅ done
 Type: chore · P1
 Files: `backend/`, `frontend/`, `pyproject.toml`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `.env.example`, `CLAUDE.md`
 
@@ -20,6 +20,6 @@ Reprendre l'organisation de Solde :
 
 ## Acceptance criteria
 
-- [ ] `docker compose up` sert la page d'accueil et `/api/health` répond 200.
-- [ ] La CI est verte sur un dépôt vide de fonctionnalités.
-- [ ] Aucun secret dans le dépôt ; `.env.example` liste les variables.
+- [x] `docker compose up` sert la page d'accueil et `/api/health` répond 200.
+- [x] La CI est verte sur un dépôt vide de fonctionnalités.
+- [x] Aucun secret dans le dépôt ; `.env.example` liste les variables.
