@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Calendrier de série : cinq semaines, du lundi au dimanche, jusqu'à la semaine en cours.
-// Il montre la série en cours telle que `computeState` la compte (jours joués, jours sauvés par
-// un joker), plus les jokers des séries passées. Les jours joués d'une série cassée n'y sont pas :
-// `GameState` ne les donne pas.
+// Il montre les jours joués (séries cassées comprises) et les jours sauvés par un joker, tels que
+// `computeState` les donne : aucune règle de série n'est recodée ici.
 import { computed } from 'vue'
 
 import type { GameState } from '@/core/state'
@@ -14,24 +13,12 @@ const props = defineProps<{ streak: GameState['streak']; today: string }>()
 const WEEKS = 5
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
-/** Jours de la série en cours : joués (`on`) ou sauvés par un joker (`joker`). */
-const run = computed(() => {
-  const marks = new Map<string, 'on' | 'joker'>()
-  const { current, activeToday, jokerDays } = props.streak
-  let day = activeToday ? props.today : addDays(props.today, -1)
-  let left = current
-  // On remonte depuis le dernier jour de la série ; les jokers s'intercalent sans compter
-  while (left > 0) {
-    if (jokerDays.includes(day)) marks.set(day, 'joker')
-    else {
-      marks.set(day, 'on')
-      left -= 1
-    }
-    day = addDays(day, -1)
-  }
-  // Les jokers d'une série passée restent visibles
-  for (const joker of jokerDays) if (!marks.has(joker)) marks.set(joker, 'joker')
-  return marks
+/** Jours joués (`on`) ou sauvés par un joker (`joker`). */
+const marks = computed(() => {
+  const result = new Map<string, 'on' | 'joker'>()
+  for (const day of props.streak.activeDays) result.set(day, 'on')
+  for (const day of props.streak.jokerDays) result.set(day, 'joker')
+  return result
 })
 
 const days = computed(() => {
@@ -42,7 +29,7 @@ const days = computed(() => {
     return {
       day,
       num: dayToDate(day).getUTCDate(),
-      mark: run.value.get(day) ?? null,
+      mark: marks.value.get(day) ?? null,
       today: day === props.today,
       future: day > props.today,
     }

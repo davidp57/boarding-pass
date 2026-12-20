@@ -74,14 +74,18 @@ describe('ProgressView', () => {
     expect(wrapper.text()).toContain('Joker de la semaine utilisé')
   })
 
-  it('série cassée : calendrier vide, invitation à relancer', () => {
+  it('série cassée : invitation à relancer, jours joués toujours marqués', () => {
     const { pinia } = setupGame({}, [said('2026-12-01', 'hello'), said('2026-12-02', 'please')])
     const wrapper = mountScreen(ProgressView, pinia)
 
     expect(wrapper.text()).toContain(
       'Pas de série en cours : une activité aujourd’hui en lance une.',
     )
-    expect(wrapper.find('.cell.on').exists()).toBe(false)
+    const played = wrapper.findAll('.cell.on').map((cell) => cell.attributes('aria-label'))
+    expect(played).toEqual([
+      expect.stringContaining('1 décembre'),
+      expect.stringContaining('2 décembre'),
+    ])
   })
 
   it('liste les records de vitesse et les fins de quête découvertes', () => {

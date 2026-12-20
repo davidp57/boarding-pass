@@ -163,7 +163,13 @@ describe('série et joker', () => {
   it('compte les jours consécutifs', () => {
     const events = ['2026-12-18', '2026-12-19', '2026-12-20'].map(activeOn)
     const { streak } = computeState(events, profile, catalog, '2026-12-20')
-    expect(streak).toEqual({ current: 3, activeToday: true, jokerAvailable: true, jokerDays: [] })
+    expect(streak).toEqual({
+      current: 3,
+      activeToday: true,
+      jokerAvailable: true,
+      jokerDays: [],
+      activeDays: ['2026-12-18', '2026-12-19', '2026-12-20'],
+    })
   })
 
   it("aujourd'hui sans activité ne casse pas la série", () => {
@@ -181,6 +187,7 @@ describe('série et joker', () => {
       activeToday: true,
       jokerAvailable: false,
       jokerDays: ['2026-12-17'],
+      activeDays: ['2026-12-15', '2026-12-16', '2026-12-18'],
     })
   })
 
@@ -189,6 +196,8 @@ describe('série et joker', () => {
     const { streak } = computeState(events, profile, catalog, '2026-12-19')
     expect(streak.current).toBe(2)
     expect(streak.jokerAvailable).toBe(false)
+    // Les jours joués de la série cassée restent connus
+    expect(streak.activeDays).toEqual(['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-19'])
   })
 
   it('deux jours manqués de part et d’autre d’un lundi utilisent deux jokers', () => {
@@ -201,7 +210,13 @@ describe('série et joker', () => {
 
   it('le joker ne sert pas avant la première activité', () => {
     const { streak } = computeState([activeOn('2026-12-17')], profile, catalog, '2026-12-17')
-    expect(streak).toEqual({ current: 1, activeToday: true, jokerAvailable: true, jokerDays: [] })
+    expect(streak).toEqual({
+      current: 1,
+      activeToday: true,
+      jokerAvailable: true,
+      jokerDays: [],
+      activeDays: ['2026-12-17'],
+    })
   })
 
   it("passe le changement d'heure", () => {
