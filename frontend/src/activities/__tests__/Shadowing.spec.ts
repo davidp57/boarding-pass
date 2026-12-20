@@ -106,6 +106,6 @@ describe('Shadowing', () => {
     expect(wrapper.get('[data-word]').attributes('data-word')).not.toBe(first)
     // La phrase suivante repart au passage lent
     expect(wrapper.find('.mic').exists()).toBe(false)
-    expect(wrapper.emitted('progress')!.at(-1)).toEqual([2, 2])
+    expect(wrapper.emitted('progress')!.slice(-1)[0]).toEqual([2, 2])
   })
 })
