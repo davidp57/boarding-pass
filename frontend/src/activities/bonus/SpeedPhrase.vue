@@ -1,0 +1,300 @@
+<script setup lang="ts">
+// Phrase la plus rapide (BIZ-011). Une série de 5 phrases du thème : l'apprenant touche « Go »,
+// la phrase s'affiche et le chrono part ; il la dit au micro, et le temps s'arrête quand le
+// micro la valide (un essai raté ne coupe pas le chrono). Le record de chaque phrase vient du
+// journal ; un record battu déclenche une petite fête. Le temps inclut le geste sur le micro et
+// l'analyse du navigateur : il compare une phrase à elle-même, pas à une règle absolue.
+// Sans reconnaissance vocale, l'activité n'a pas de sens (pas d'auto-évaluation) : l'hôte la masque.
+// Événements : `sprint_said` par phrase validée (temps crédible seulement), `sprint_completed`.
+import { computed, onBeforeUnmount, ref } from 'vue'
+
+import BpButton from '@/components/ui/BpButton.vue'
+import { MicButton } from '@/components/voice'
+import { beatsRecord, drawSprint, sprintTime } from '@/core/bonus'
+import type { MatchResult } from '@/core/match'
+import { useGameStore } from '@/stores/game'
+import type { Theme } from '@/types/generated/theme'
+
+import { useActivity, type ActivityResult } from '../shared'
+import { freshSeed } from '../text'
+import { CHRONO_TICK_MS, formatSeconds } from './constants'
+
+const props = defineProps<{
+  theme: Theme
+  /** Graine du tirage (tests) ; par défaut, un tirage neuf. */
+  seed?: string
+}>()
+
+const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
+
+const { record, cheer, finale, sounds } = useActivity()
+const game = useGameStore()
+
+const words = drawSprint(props.theme, props.seed ?? freshSeed()).flatMap((id) => {
+  const word = props.theme.words.find((w) => w.id === id)
+  return word ? [word] : []
+})
+const total = words.length
+
+type Phase = 'ready' | 'running' | 'done'
+const index = ref(0)
+const phase = ref<Phase>('ready')
+const elapsed = ref(0)
+const word = computed(() => words[index.value]!)
+/** Résultat de la phrase qui vient d'être dite. */
+const outcome = ref<{ ms: number | null; kind: 'record' | 'first' | 'slower' | 'invalid' } | null>(
+  null,
+)
+const validated = ref(0)
+const records = ref(0)
+
+const recordKey = (wordId: string) => `${props.theme.id}/${wordId}`
+/** Record de la phrase en cours, relevé avant son départ : le nouveau temps ne le masque pas. */
+let before: number | undefined
+let startedAt = 0
+let timer: ReturnType<typeof setInterval> | undefined
+
+const personalBest = computed(() => game.state?.bonus.sprintRecords[recordKey(word.value.id)]?.ms)
+const last = computed(() => index.value === total - 1)
+
+function stopTimer(): void {
+  clearInterval(timer)
+  timer = undefined
+}
+
+function go(): void {
+  before = personalBest.value
+  startedAt = Date.now()
+  elapsed.value = 0
+  outcome.value = null
+  phase.value = 'running'
+  timer = setInterval(() => (elapsed.value = Date.now() - startedAt), CHRONO_TICK_MS)
+}
+
+async function onResult(result: MatchResult): Promise<void> {
+  if (phase.value !== 'running' || !result.ok) return
+  stopTimer()
+  const ms = sprintTime(startedAt, Date.now())
+  phase.value = 'done'
+  if (ms === null) {
+    elapsed.value = Date.now() - startedAt
+    outcome.value = { ms, kind: 'invalid' }
+    return
+  }
+  elapsed.value = ms
+  validated.value += 1
+  const beaten = beatsRecord(before, ms)
+  const kind = beaten ? 'record' : before === undefined ? 'first' : 'slower'
+  outcome.value = { ms, kind }
+  if (beaten) {
+    records.value += 1
+    cheer()
+    sounds.play('xp')
+  }
+  await record('sprint_said', { themeId: props.theme.id, wordId: word.value.id, ms })
+}
+
+async function next(): Promise<void> {
+  if (!last.value) {
+    index.value += 1
+    phase.value = 'ready'
+    outcome.value = null
+    emit('progress', index.value + 1, total)
+    return
+  }
+  // Une série sans aucune phrase validée ne compte pas
+  if (validated.value > 0) await record('sprint_completed', { themeId: props.theme.id })
+  finale()
+  const said = validated.value
+  const recordsText =
+    records.value > 0
+      ? `, ${records.value} record${records.value > 1 ? 's' : ''} battu${records.value > 1 ? 's' : ''}`
+      : ''
+  emit('done', {
+    summary: `Phrase la plus rapide : ${said} phrase${said > 1 ? 's' : ''} sur ${total}${recordsText}`,
+  })
+}
+
+function skip(): void {
+  stopTimer()
+  outcome.value = null
+  phase.value = 'done'
+}
+
+emit('progress', 1, total)
+
+onBeforeUnmount(stopTimer)
+</script>
+
+<template>
+  <div class="sprint">
+    <p class="kicker">
+      Phrase la plus rapide · {{ index + 1 }} sur {{ total }} · {{ theme.title }}
+    </p>
+
+    <section class="card" :data-phase="phase" aria-label="Phrase à dire">
+      <template v-if="phase === 'ready'">
+        <p class="tag">Prêt ? La phrase s'affiche au top.</p>
+        <p class="big mask" aria-hidden="true">· · ·</p>
+        <p v-if="personalBest !== undefined" class="best">
+          Ton record : <b>{{ formatSeconds(personalBest) }}</b>
+        </p>
+        <p v-else class="best">Pas encore de record sur cette phrase.</p>
+      </template>
+      <template v-else>
+        <p class="tag">Dis-la le plus vite possible</p>
+        <p class="big" lang="en" :data-word="word.id">{{ word.en }}</p>
+        <p class="pron">{{ word.pron }}</p>
+        <p class="chrono" role="timer" :aria-label="`Chrono : ${formatSeconds(elapsed)}`">
+          {{ formatSeconds(elapsed) }}
+        </p>
+      </template>
+    </section>
+
+    <p v-if="phase === 'done' && outcome" class="verdict" :data-kind="outcome.kind" role="status">
+      <template v-if="outcome.kind === 'record'">
+        Nouveau record ! <small>Avant : {{ formatSeconds(before!) }}</small>
+      </template>
+      <template v-else-if="outcome.kind === 'first'">Premier temps établi.</template>
+      <template v-else-if="outcome.kind === 'slower'">
+        Ton record reste à {{ formatSeconds(before!) }}.
+      </template>
+      <template v-else>Temps non compté : trop long ou trop court.</template>
+    </p>
+
+    <div v-if="phase === 'running'" class="say">
+      <MicButton
+        :expected="word.en"
+        :allow-said="false"
+        idle-help="Touche le micro et dis la phrase, tout de suite."
+        @result="onResult"
+      />
+      <BpButton variant="ghost" @click="skip">Passer cette phrase</BpButton>
+    </div>
+
+    <div class="foot">
+      <BpButton v-if="phase === 'ready'" @click="go">Go !</BpButton>
+      <BpButton v-else-if="phase === 'done'" @click="next">
+        {{ last ? 'Terminer' : 'Phrase suivante' }}
+      </BpButton>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.sprint {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.kicker {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  padding: 20px;
+  background: var(--lagoon);
+  color: var(--on-lagoon);
+  box-shadow: var(--shadow-ticket);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 16px solid rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+
+.tag {
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.big {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(32px, 11vw, 48px);
+  line-height: 1.05;
+}
+
+.mask {
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+}
+
+.pron,
+.best {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.chrono {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sun);
+}
+
+.verdict {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.verdict small {
+  display: block;
+  font-family: var(--f-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.verdict[data-kind='record'] {
+  color: var(--ok-deep);
+  animation: pop var(--t-mid) var(--ease-bounce);
+}
+
+.verdict[data-kind='invalid'] {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.foot {
+  margin-top: auto;
+  min-height: var(--tap-main);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+  }
+}
+</style>

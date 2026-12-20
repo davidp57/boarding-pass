@@ -9,6 +9,8 @@ import { destination, flightNumber } from '@/components/themes/departures'
 import { plural } from '@/components/progress/labels'
 import { BpIcon, IconButton, ScreenHeader, SwitchToggle, type IconName } from '@/components/ui'
 import { getTheme } from '@/content/themes'
+import { SPRINT_SIZE } from '@/core/bonus'
+import { isAsrAvailable } from '@/services/voice/asr'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
@@ -90,6 +92,39 @@ const duo = computed<ActivityLink[]>(() => [
     icon: 'passport',
   },
 ])
+
+// Bonus de voix : la phrase la plus rapide demande la reconnaissance vocale (le chrono n'a pas de
+// sens en auto-évaluation) et assez de phrases pour une série ; une chaîne par chaîne du thème
+const voiceBonus = computed<ActivityLink[]>(() => {
+  const t = theme.value
+  if (!t) return []
+  const links: ActivityLink[] = []
+  if (isAsrAvailable() && t.words.length >= SPRINT_SIZE) {
+    links.push({
+      to: play('speed'),
+      title: 'Phrase la plus rapide',
+      hint: 'Dis-la vite, bats ton record',
+      icon: 'mic',
+    })
+  }
+  if (t.words.length > 0) {
+    links.push({
+      to: play('shadowing'),
+      title: 'Shadowing',
+      hint: 'Répète en même temps que la voix',
+      icon: 'speaker',
+    })
+  }
+  for (const chain of t.chains ?? []) {
+    links.push({
+      to: `${play('chain')}?chain=${encodeURIComponent(chain.id)}`,
+      title: chain.title,
+      hint: 'Réponds aux questions, à voix haute',
+      icon: 'duo',
+    })
+  }
+  return links
+})
 </script>
 
 <template>
@@ -148,6 +183,21 @@ const duo = computed<ActivityLink[]>(() => [
               <span class="sr-only">{{ dialogue.title }} : </span>Scène jouée
             </RouterLink>
           </div>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="voiceBonus.length" aria-labelledby="h-voice-bonus">
+      <h2 id="h-voice-bonus">Bonus de voix</h2>
+      <ul class="acts">
+        <li v-for="act in voiceBonus" :key="act.to">
+          <RouterLink :to="act.to" class="act">
+            <BpIcon :name="act.icon" :size="26" />
+            <span class="txt"
+              ><strong>{{ act.title }}</strong
+              ><small>{{ act.hint }}</small></span
+            >
+          </RouterLink>
         </li>
       </ul>
     </section>
