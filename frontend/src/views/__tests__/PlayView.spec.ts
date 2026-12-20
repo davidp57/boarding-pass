@@ -1,0 +1,75 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import type { GameEvent } from '@/core/events'
+import type { Account, Profile } from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
+import { useGameStore } from '@/stores/game'
+import { useProfileStore } from '@/stores/profile'
+
+import PlayView from '../PlayView.vue'
+
+vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
+vi.mock('@/components/ui/sounds', () => ({
+  useSounds: () => ({ play: vi.fn() }),
+  playSound: vi.fn(),
+}))
+
+// L'activité elle-même n'est pas jouée ici : un double émet `done` sur demande
+const FakeWords = defineComponent({
+  name: 'WordCards',
+  emits: ['done', 'progress'],
+  template: '<button class="finish" @click="$emit(\'done\', { summary: \'1 mot dit\' })" />',
+})
+
+const profile = {
+  displayName: 'you',
+  timezone: 'Europe/Paris',
+  genre: 'f',
+  activeThemes: ['travel-airport-hotel'],
+  rewards: [],
+} as unknown as Profile
+
+function event(id: string, ts: Date, wordId: string): GameEvent {
+  return {
+    id,
+    ts: ts.toISOString(),
+    type: 'word_said',
+    payload: { themeId: 'travel-airport-hotel', wordId, ok: true },
+  }
+}
+
+describe('PlayView', () => {
+  it("n'attribue pas à l'activité l'XP d'un journal chargé après l'ouverture de l'écran", async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().account = { id: 1, username: 'you', role: 'learner' } as Account
+    useProfileStore().profile = profile
+    const game = useGameStore()
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/play/:themeId/:activity', name: 'play', component: PlayView }],
+    })
+    await router.push('/play/travel-airport-hotel/words')
+    const wrapper = mount(PlayView, {
+      global: {
+        plugins: [pinia, router],
+        stubs: { WordCards: FakeWords, RouterLink: true },
+      },
+    })
+
+    // Le journal arrive après le montage : deux mots dits avant, un pendant l'activité
+    const before = new Date(Date.now() - 60_000)
+    game.events = [
+      event('a', before, 'hello'),
+      event('b', before, 'please'),
+      event('c', new Date(Date.now() + 1000), 'room'),
+    ]
+    await wrapper.get('.finish').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.gain').text()).toContain('+3 XP')
+  })
+})

@@ -105,6 +105,7 @@ function gapLabel(key: string): string {
 }
 
 async function check(): Promise<void> {
+  if (phase.value !== 'gaps') return
   let allOk = true
   for (const gap of gaps) {
     const ok = filled.get(gap.key) === gap.text
@@ -117,9 +118,10 @@ async function check(): Promise<void> {
   }
   sounds.play('ok')
   cheer()
-  await record('dialogue_completed', { themeId: props.theme.id, dialogueId: props.dialogue.id })
+  // Phase changée avant l'écriture : un second appui sur « Vérifier » n'enregistre rien
   phase.value = 'read'
   emit('progress', 2, 2)
+  await record('dialogue_completed', { themeId: props.theme.id, dialogueId: props.dialogue.id })
 }
 
 function onRead(result: MatchResult | null): void {

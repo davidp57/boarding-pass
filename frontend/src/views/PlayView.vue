@@ -20,11 +20,16 @@ import IconButton from '@/components/ui/IconButton.vue'
 import PassportPage from '@/components/ui/PassportPage.vue'
 import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
-import { getTheme } from '@/content/themes'
+import { getTheme, themes } from '@/content/themes'
+import { computeState } from '@/core/state'
+import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
+import { useProfileStore } from '@/stores/profile'
 
 const route = useRoute()
 const game = useGameStore()
+const auth = useAuthStore()
+const profileStore = useProfileStore()
 
 const themeId = computed(() => String(route.params.themeId))
 const kind = computed(() => String(route.params.activity))
@@ -69,8 +74,18 @@ const step = ref({ current: 1, total: 1 })
 const result = ref<ActivityResult | null>(null)
 // Rejouer remonte l'activité avec un tirage neuf
 const round = ref(0)
-let xpAtStart = game.state?.xp.total ?? null
+// Le journal peut finir de se charger après l'ouverture de l'écran (lien direct, rechargement) :
+// l'XP de départ se recalcule donc à la fin, sur les événements antérieurs au lancement
+let startedAt = Date.now()
 const gained = ref<number | null>(null)
+
+function xpBefore(instant: number): number | null {
+  const profile = profileStore.profile
+  const account = auth.account
+  if (!profile || !account || game.today === null) return null
+  const before = game.events.filter((event) => Date.parse(event.ts) < instant)
+  return computeState(before, { ...profile, id: String(account.id) }, themes, game.today).xp.total
+}
 
 function onProgress(current: number, total: number): void {
   step.value = { current, total }
@@ -78,14 +93,15 @@ function onProgress(current: number, total: number): void {
 
 function onDone(summary: ActivityResult): void {
   const xpNow = game.state?.xp.total
-  gained.value = xpAtStart === null || xpNow === undefined ? null : xpNow - xpAtStart
+  const xpThen = xpBefore(startedAt)
+  gained.value = xpNow === undefined || xpThen === null ? null : xpNow - xpThen
   result.value = summary
 }
 
 function replay(): void {
   result.value = null
   gained.value = null
-  xpAtStart = game.state?.xp.total ?? null
+  startedAt = Date.now()
   step.value = { current: 1, total: 1 }
   round.value += 1
 }
