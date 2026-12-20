@@ -71,7 +71,7 @@ export class FakeRecognition {
     FakeRecognition.instances.push(this)
   }
   static get last(): FakeRecognition {
-    return FakeRecognition.instances.at(-1)!
+    return FakeRecognition.instances[FakeRecognition.instances.length - 1]!
   }
   start() {
     this.started = true
@@ -94,7 +94,10 @@ export class FakeRecognition {
   }
   /** Résultat final avec ses alternatives, puis fin de session. */
   final(...alternatives: string[]) {
-    const result: FakeResultEvent['results'][number] = { isFinal: true, length: alternatives.length }
+    const result: FakeResultEvent['results'][number] = {
+      isFinal: true,
+      length: alternatives.length,
+    }
     alternatives.forEach((transcript, i) => (result[i] = { transcript }))
     this.onresult?.({ resultIndex: 0, results: [result] })
     this.onend?.(new Event('end'))

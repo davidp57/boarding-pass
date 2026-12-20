@@ -1,0 +1,109 @@
+// État des services voix, sans Vue : les composants s'y abonnent pour savoir quand
+// proposer le repli « Je l'ai dit » (voir docs/architecture.md, « Vérification vocale »).
+
+/** Nombre d'échecs d'affilée, sur une même phrase, après lequel le repli s'affiche. */
+export const MAX_FAILURES = 2
+
+export interface VoiceState {
+  /** Le navigateur fournit `SpeechRecognition` (ou `webkitSpeechRecognition`). */
+  asrAvailable: boolean
+  /** Le navigateur fournit `speechSynthesis`. */
+  ttsAvailable: boolean
+  /** Micro refusé par l'apprenant ou par le navigateur ; reste vrai jusqu'au rechargement. */
+  permissionDenied: boolean
+  /** Aucun micro utilisable (absent ou occupé). */
+  micUnavailable: boolean
+  /** Échecs d'affilée sur la phrase en cours (score trop bas, silence, réseau, délai). */
+  consecutiveFailures: number
+  /** Dernier message d'erreur, en français, à afficher sous le bouton micro. */
+  lastError: string | null
+}
+
+type Listener = (state: Readonly<VoiceState>) => void
+
+let state: VoiceState = initialState()
+// Phrase sur laquelle portent les échecs comptés.
+let failuresFor: string | null = null
+const listeners = new Set<Listener>()
+
+function initialState(): VoiceState {
+  return {
+    asrAvailable: false,
+    ttsAvailable: false,
+    permissionDenied: false,
+    micUnavailable: false,
+    consecutiveFailures: 0,
+    lastError: null,
+  }
+}
+
+function set(patch: Partial<VoiceState>): void {
+  state = { ...state, ...patch }
+  for (const listener of listeners) listener(state)
+}
+
+export function getVoiceState(): Readonly<VoiceState> {
+  return state
+}
+
+/** Appelle `listener` à chaque changement ; renvoie de quoi se désabonner. */
+export function subscribeVoiceState(listener: Listener): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, ou deux échecs. */
+export function needsSelfAssessment(s: Readonly<VoiceState> = state): boolean {
+  return (
+    !s.asrAvailable ||
+    s.permissionDenied ||
+    s.micUnavailable ||
+    s.consecutiveFailures >= MAX_FAILURES
+  )
+}
+
+export function setAvailability(asr: boolean, tts: boolean): void {
+  if (state.asrAvailable !== asr || state.ttsAvailable !== tts) {
+    set({ asrAvailable: asr, ttsAvailable: tts })
+  }
+}
+
+/** Les échecs se comptent par phrase : une nouvelle phrase repart de zéro. */
+function focus(expected: string): void {
+  if (failuresFor !== expected) {
+    failuresFor = expected
+    if (state.consecutiveFailures !== 0) set({ consecutiveFailures: 0 })
+  }
+}
+
+export function recordSuccess(expected: string): void {
+  failuresFor = expected
+  // Un micro occupé tout à l'heure peut s'être libéré.
+  set({ consecutiveFailures: 0, micUnavailable: false, lastError: null })
+}
+
+export function recordFailure(expected: string, message: string): void {
+  focus(expected)
+  set({ consecutiveFailures: state.consecutiveFailures + 1, lastError: message })
+}
+
+export function recordPermissionDenied(message: string): void {
+  set({ permissionDenied: true, lastError: message })
+}
+
+export function recordMicUnavailable(message: string): void {
+  set({ micUnavailable: true, lastError: message })
+}
+
+/** Remet le compteur à zéro, par exemple quand l'activité change. */
+export function resetFailures(): void {
+  failuresFor = null
+  set({ consecutiveFailures: 0, lastError: null })
+}
+
+/** Pour les tests : état de départ, sans abonnés. */
+export function resetVoiceState(): void {
+  state = initialState()
+  failuresFor = null
+  listeners.clear()
+}
