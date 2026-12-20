@@ -60,7 +60,7 @@ Chaque action de l'apprenant produit un événement :
 - Le serveur ne calcule rien de ce jeu : il stocke et redistribue.
 - Changer une règle d'XP recalcule tout l'historique, de façon déterministe.
 
-Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, accord des titres) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
+Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, genre) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
 
 Types d'événements du MVP : `word_said`, `word_reviewed`, `quiz_answered`, `quiz_completed`, `dialogue_completed`, `scene_played`, `challenge_completed`, `session_completed`, `reward_claimed`.
 
@@ -96,6 +96,13 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
 - Un trou se marque `[mot]` dans le texte anglais ; la banque de mots se déduit des trous.
 - Une ligne peut porter des `choices` (embranchements) : le moteur de scène les gère dès le lot JEU, les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
 - `schemaVersion` permet de faire évoluer le format sans casser les thèmes existants.
+- Un texte français qui s'accorde avec l'apprenant porte un groupe `{masculin|féminin|neutre}` : `"Je suis presque {mort|morte|mort·e} !"`, `"{Prêt|Prête|Prêt·e} ?"`.
+  Le groupe vaut pour tout texte français du thème : `fr` des mots et des exemples, lignes, questions, missions.
+  Les trois formes sont obligatoires, dans cet ordre ; une phrase sans accord n'a pas de groupe.
+  Pour le neutre, on préfère une tournure lisible à voix haute (`{Je suis tellement heureux|Je suis tellement heureuse|Je suis aux anges}`) ; à défaut, le point médian.
+  Seul l'apprenant est concerné : le rôle `you`, ou le « tu » qui s'adresse à lui ; les autres personnages ne s'accordent pas.
+  Le front remplace chaque groupe par la forme du `genre` du profil avec `accorder(texte, genre)`.
+  TEC-003 valide la syntaxe : accolades équilibrées, pas de groupe imbriqué, exactement trois formes non vides, aucun groupe dans les textes anglais.
 
 ## Gamification
 
@@ -112,7 +119,8 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
 - Chaque gain a une clé `(type, id, jour)` ; une clé déjà comptée rapporte 0 XP.
 - Le jour se calcule dans le fuseau du profil.
 - Un niveau tous les 100 XP : Touriste, Voyageur·se, Explorateur·rice, Aventurier·ère, Globe-trotteur·se, Ambassadeur·rice, puis Ambassadeur·rice 2, 3…
-  L'accord des titres est un réglage du profil (féminin, masculin ou neutre).
+  Le titre s'accorde selon le réglage `genre` du profil : `f`, `m` ou `neutre`.
+  Ce même réglage accorde les traductions des thèmes (voir [Schéma d'un thème](#schéma-dun-thème)).
 - Série : jours consécutifs avec au moins une activité terminée ; un joker par semaine ISO, consommé automatiquement sur un jour manqué.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
 - Badges en tampons de passeport : premier mot, 10 mots, 50 mots, thème complet, quiz sans faute, check-in réussi, 3 jours, 7 jours, 30 jours, 500 XP, 1000 XP.

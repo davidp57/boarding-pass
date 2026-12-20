@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "travel-airport-hotel",
+  "title": "Voyage : aéroport et hôtel",
+  "emoji": "🛫",
+  "level": "beginner",
+  "tags": ["voyage"],
+  "words": [
+    { "id": "hello", "kind": "word", "en": "hello", "fr": "bonjour", "pron": "hè-lo-ou",
+      "example": { "en": "Hello! I have a reservation.", "fr": "Bonjour ! J'ai une réservation." } },
+    { "id": "please", "kind": "word", "en": "please", "fr": "s'il vous plaît", "pron": "pliiz",
+      "example": { "en": "A coffee, please.", "fr": "Un café, s'il vous plaît." } },
+    { "id": "thank-you", "kind": "phrase", "en": "thank you", "fr": "merci", "pron": "thènk-iou",
+      "example": { "en": "Thank you for your help.", "fr": "Merci pour votre aide." } },
+    { "id": "excuse-me", "kind": "phrase", "en": "excuse me", "fr": "excusez-moi", "pron": "ix-kiouz-mi",
+      "example": { "en": "Excuse me, is this seat free?", "fr": "Excusez-moi, cette place est libre ?" } },
+    { "id": "passport", "kind": "word", "en": "passport", "fr": "passeport", "pron": "pass-pôrt",
+      "example": { "en": "Here is my passport.", "fr": "Voici mon passeport." } },
+    { "id": "ticket", "kind": "word", "en": "ticket", "fr": "billet", "pron": "ti-keut",
+      "example": { "en": "I have my ticket on my phone.", "fr": "J'ai mon billet sur mon téléphone." } },
+    { "id": "suitcase", "kind": "word", "en": "suitcase", "fr": "valise", "pron": "sout-kéïss",
+      "example": { "en": "My suitcase is very heavy.", "fr": "Ma valise est très lourde." } },
+    { "id": "flight", "kind": "word", "en": "flight", "fr": "vol (en avion)", "pron": "flaït",
+      "example": { "en": "My flight is at nine.", "fr": "Mon vol est à neuf heures." } },
+    { "id": "gate", "kind": "word", "en": "gate", "fr": "porte d'embarquement", "pron": "guéit",
+      "example": { "en": "Where is gate twelve?", "fr": "Où est la porte douze ?" } },
+    { "id": "reservation", "kind": "word", "en": "reservation", "fr": "réservation", "pron": "rè-zeur-véï-cheun",
+      "example": { "en": "I have a reservation for two nights.", "fr": "J'ai une réservation pour deux nuits." } },
+    { "id": "room", "kind": "word", "en": "room", "fr": "chambre", "pron": "roum",
+      "example": { "en": "My room is on the fifth floor.", "fr": "Ma chambre est au cinquième étage." } },
+    { "id": "key", "kind": "word", "en": "key", "fr": "clé", "pron": "ki",
+      "example": { "en": "Can I have my key, please?", "fr": "Je peux avoir ma clé, s'il vous plaît ?" } },
+    { "id": "night", "kind": "word", "en": "night", "fr": "nuit", "pron": "naït",
+      "example": { "en": "One night is fifty dollars.", "fr": "Une nuit coûte cinquante dollars." } },
+    { "id": "breakfast", "kind": "word", "en": "breakfast", "fr": "petit-déjeuner", "pron": "brèk-feust",
+      "example": { "en": "Is breakfast included?", "fr": "Le petit-déjeuner est compris ?" } },
+    { "id": "elevator", "kind": "word", "en": "elevator", "fr": "ascenseur", "pron": "è-leu-véï-deur",
+      "example": { "en": "The elevator is on the left.", "fr": "L'ascenseur est à gauche." } },
+    { "id": "where-is", "kind": "phrase", "en": "where is…?", "fr": "où est… ?", "pron": "wèr iz",
+      "example": { "en": "Where is the bathroom?", "fr": "Où sont les toilettes ?" } },
+    { "id": "how-much-is-it", "kind": "phrase", "en": "how much is it?", "fr": "combien ça coûte ?", "pron": "haou meutch iz-it",
+      "example": { "en": "This bag is nice. How much is it?", "fr": "Ce sac est joli. Combien il coûte ?" } },
+    { "id": "i-would-like", "kind": "phrase", "en": "I would like…", "fr": "je voudrais…", "pron": "aï woud laïk",
+      "example": { "en": "I would like a window seat, please.", "fr": "Je voudrais une place côté hublot, s'il vous plaît." } }
+  ],
+  "dialogues": [
+    {
+      "id": "seoul-check-in",
+      "title": "Check-in à Séoul",
+      "setting": "Réception d'un hôtel de Séoul",
+      "roles": [
+        { "id": "receptionist", "name": "Receptionist" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "l1", "role": "receptionist", "en": "[Hello]! Welcome to our hotel. Do you have a [reservation]?", "fr": "Bonjour ! Bienvenue dans notre hôtel. Vous avez une réservation ?" },
+        { "id": "l2", "role": "you", "en": "Yes, I have a [reservation] for three [nights].", "fr": "Oui, j'ai une réservation pour trois nuits." },
+        { "id": "l3", "role": "receptionist", "en": "Great. Can I see your [passport], [please]?", "fr": "Parfait. Je peux voir votre passeport, s'il vous plaît ?" },
+        { "id": "l4", "role": "you", "en": "Sure, here it is.", "fr": "Bien sûr, le voici." },
+        { "id": "l5", "role": "receptionist", "en": "[Thank you]. Your [room] is on the tenth floor.", "fr": "Merci. Votre chambre est au dixième étage." },
+        { "id": "l6", "role": "you", "en": "[Where is] the [elevator]?", "fr": "Où est l'ascenseur ?" },
+        { "id": "l7", "role": "receptionist", "en": "It's on your left, next to the café.", "fr": "Il est sur votre gauche, à côté du café." },
+        { "id": "l8", "role": "you", "en": "Is [breakfast] included?", "fr": "Le petit-déjeuner est compris ?" },
+        { "id": "l9", "role": "receptionist", "en": "Yes, [breakfast] is from seven to ten.", "fr": "Oui, le petit-déjeuner est servi de sept heures à dix heures." },
+        { "id": "l10", "role": "you", "en": "Perfect! Can I have the [key], [please]?", "fr": "Parfait ! Je peux avoir la clé, s'il vous plaît ?" },
+        { "id": "l11", "role": "receptionist", "en": "Here is your [key]. Have a nice stay!", "fr": "Voici votre clé. Bon séjour !" },
+        { "id": "l12", "role": "you", "en": "[Thank you] so much!", "fr": "Merci beaucoup !" }
+      ]
+    }
+  ],
+  "challenge": [
+    { "en": "Where do you want to travel?", "fr": "Où veux-tu voyager ?", "hints": ["I want to go to…", "I want to see…"] },
+    { "en": "Do you like airports?", "fr": "Tu aimes les aéroports ?", "hints": ["Yes, I like…", "No, I don't like…"] },
+    { "en": "What do you put in your suitcase?", "fr": "Qu'est-ce que tu mets dans ta valise ?", "hints": ["I put my…", "I always take…"] },
+    { "en": "Window seat or aisle seat?", "fr": "Côté hublot ou côté couloir ?", "hints": ["I like the window seat.", "I like the aisle seat."] },
+    { "en": "What do you eat for breakfast at a hotel?", "fr": "Qu'est-ce que tu manges au petit-déjeuner à l'hôtel ?", "hints": ["I eat…", "I drink…"] },
+    { "en": "What do you want to do in Seoul?", "fr": "Qu'est-ce que tu veux faire à Séoul ?", "hints": ["I want to eat…", "I want to visit…"] }
+  ],
+  "missions": [
+    { "id": "travel-say-5-words", "label": "Dis 5 mots du thème Voyage", "type": "words_said", "target": 5 },
+    { "id": "travel-check-in", "label": "Réussis le check-in à Séoul", "type": "dialogue_completed", "target": 1, "dialogueId": "seoul-check-in" },
+    { "id": "travel-quiz", "label": "Termine un quiz d'écoute sur le voyage", "type": "quiz_completed", "target": 1 }
+  ]
+}

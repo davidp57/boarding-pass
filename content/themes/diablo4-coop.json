@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "diablo4-coop",
+  "title": "Diablo 4 en coop",
+  "emoji": "🎮",
+  "level": "beginner",
+  "tags": ["jeu vidéo"],
+  "words": [
+    { "id": "health-potion", "kind": "word", "en": "health potion", "fr": "potion de soin", "pron": "hèlth pô-cheun",
+      "example": { "en": "I have five health potions.", "fr": "J'ai cinq potions de soin." } },
+    { "id": "loot", "kind": "word", "en": "loot", "fr": "loot, butin", "pron": "lout",
+      "example": { "en": "The loot is on the floor.", "fr": "Le loot est par terre." } },
+    { "id": "dungeon", "kind": "word", "en": "dungeon", "fr": "donjon", "pron": "deun-djeun",
+      "example": { "en": "This dungeon is very dark.", "fr": "Ce donjon est très sombre." } },
+    { "id": "boss", "kind": "word", "en": "boss", "fr": "boss", "pron": "bâss",
+      "example": { "en": "The boss is behind this door.", "fr": "Le boss est derrière cette porte." } },
+    { "id": "level-up", "kind": "phrase", "en": "level up", "fr": "monter de niveau", "pron": "lè-veul eup",
+      "example": { "en": "Yes! I level up!", "fr": "Oui ! Je monte de niveau !" } },
+    { "id": "skill", "kind": "word", "en": "skill", "fr": "compétence", "pron": "skil",
+      "example": { "en": "This skill is really strong.", "fr": "Cette compétence est vraiment puissante." } },
+    { "id": "quest", "kind": "word", "en": "quest", "fr": "quête", "pron": "kouèst",
+      "example": { "en": "Let's finish this quest.", "fr": "On finit cette quête." } },
+    { "id": "wait-for-me", "kind": "phrase", "en": "wait for me!", "fr": "attends-moi !", "pron": "wéït fôr mi",
+      "example": { "en": "Wait for me! I'm in my inventory.", "fr": "Attends-moi ! Je suis dans mon inventaire." } },
+    { "id": "i-need-a-potion", "kind": "phrase", "en": "I need a potion", "fr": "j'ai besoin d'une potion", "pron": "aï nid eu pô-cheun",
+      "example": { "en": "Help! I need a potion!", "fr": "À l'aide ! J'ai besoin d'une potion !" } },
+    { "id": "watch-out", "kind": "phrase", "en": "watch out!", "fr": "attention !", "pron": "wâtch aout",
+      "example": { "en": "Watch out! Big monster!", "fr": "Attention ! Gros monstre !" } },
+    { "id": "follow-me", "kind": "phrase", "en": "follow me", "fr": "suis-moi", "pron": "fâ-lo-ou mi",
+      "example": { "en": "Follow me, I know the way.", "fr": "Suis-moi, je connais le chemin." } },
+    { "id": "nice-loot", "kind": "phrase", "en": "nice loot!", "fr": "joli loot !", "pron": "naïss lout",
+      "example": { "en": "Nice loot! Is it a legendary?", "fr": "Joli loot ! C'est un légendaire ?" } },
+    { "id": "lets-go", "kind": "phrase", "en": "let's go", "fr": "on y va", "pron": "lèts go-ou",
+      "example": { "en": "Ready? Let's go!", "fr": "{Prêt ?|Prête ?|C'est bon pour toi ?} On y va !" } },
+    { "id": "gg", "kind": "phrase", "en": "gg", "fr": "bien joué (good game)", "pron": "dji-dji",
+      "example": { "en": "We won! gg!", "fr": "On a gagné ! Bien joué !" } },
+    { "id": "help", "kind": "word", "en": "help!", "fr": "à l'aide !", "pron": "hèlp",
+      "example": { "en": "Help! There are too many monsters!", "fr": "À l'aide ! Il y a trop de monstres !" } },
+    { "id": "behind-you", "kind": "phrase", "en": "behind you!", "fr": "derrière toi !", "pron": "bi-haïnd iou",
+      "example": { "en": "Watch out, behind you!", "fr": "Attention, derrière toi !" } },
+    { "id": "im-almost-dead", "kind": "phrase", "en": "I'm almost dead", "fr": "{je suis presque mort|je suis presque morte|je n'ai presque plus de vie}", "pron": "aïm âl-most dèd",
+      "example": { "en": "Slow down, I'm almost dead!", "fr": "Doucement, {je suis presque mort|je suis presque morte|je n'ai presque plus de vie} !" } },
+    { "id": "ready", "kind": "word", "en": "ready?", "fr": "{prêt|prête|prêt·e} ?", "pron": "rè-di",
+      "example": { "en": "Are you ready for the boss?", "fr": "Tu es {prêt|prête|prêt·e} pour le boss ?" } }
+  ],
+  "dialogues": [
+    {
+      "id": "couch-coop-boss",
+      "title": "Avant le boss",
+      "setting": "Sur le canapé, manette en main, devant la porte du boss",
+      "roles": [
+        { "id": "partner", "name": "Partner" },
+        { "id": "you", "learner": true }
+      ],
+      "lines": [
+        { "id": "l1", "role": "partner", "en": "Okay, the [boss] is behind this door.", "fr": "Bon, le boss est derrière cette porte." },
+        { "id": "l2", "role": "you", "en": "[Wait for me]! I'm in my inventory.", "fr": "Attends-moi ! Je suis dans mon inventaire." },
+        { "id": "l3", "role": "partner", "en": "How many [health potions] do you have?", "fr": "Tu as combien de potions de soin ?" },
+        { "id": "l4", "role": "you", "en": "Only two. [I need a potion].", "fr": "Seulement deux. J'ai besoin d'une potion." },
+        { "id": "l5", "role": "partner", "en": "Here, take one. Are you [ready]?", "fr": "Tiens, prends-en une. {Tu es prêt ?|Tu es prête ?|C'est bon pour toi ?}" },
+        { "id": "l6", "role": "you", "en": "Yes! [Let's go]!", "fr": "Oui ! On y va !" },
+        { "id": "l7", "role": "partner", "en": "[Watch out]! Fire on the floor!", "fr": "Attention ! Du feu par terre !" },
+        { "id": "l8", "role": "you", "en": "[I'm almost dead]! [Help]!", "fr": "{Je suis presque mort|Je suis presque morte|Je n'ai presque plus de vie} ! À l'aide !" },
+        { "id": "l9", "role": "partner", "en": "Use your [skill] now!", "fr": "Lance ta compétence maintenant !" },
+        { "id": "l10", "role": "you", "en": "Done! The [boss] is dead!", "fr": "C'est fait ! Le boss est mort !" },
+        { "id": "l11", "role": "partner", "en": "Look at all this [loot]!", "fr": "Regarde tout ce loot !" },
+        { "id": "l12", "role": "you", "en": "[Nice loot]! [gg]!", "fr": "Joli loot ! Bien joué !" }
+      ]
+    }
+  ],
+  "challenge": [
+    { "en": "What is your class?", "fr": "Quelle est ta classe ?", "hints": ["I play a…", "My class is…"] },
+    { "en": "What is your favorite skill?", "fr": "Quelle est ta compétence préférée ?", "hints": ["My favorite skill is…", "I like the…"] },
+    { "en": "Tell me about your build.", "fr": "Parle-moi de ton build.", "hints": ["My build uses…", "I do a lot of damage with…"] },
+    { "en": "What is your best loot?", "fr": "Quel est ton meilleur loot ?", "hints": ["My best loot is…", "I found a legendary…"] },
+    { "en": "What level are you?", "fr": "Tu es à quel niveau ?", "hints": ["I'm level…", "Almost level…"] },
+    { "en": "Do you like to play with me?", "fr": "Tu aimes jouer avec moi ?", "hints": ["Yes, because…", "Yes, but you are too fast!"] }
+  ],
+  "missions": [
+    { "id": "diablo-say-5-words", "label": "Dis 5 mots du thème Diablo 4", "type": "words_said", "target": 5 },
+    { "id": "diablo-boss-fight", "label": "Joue la scène du boss en coop", "type": "scene_played", "target": 1, "dialogueId": "couch-coop-boss" },
+    { "id": "diablo-challenge", "label": "Relève le défi à deux sur Diablo 4", "type": "challenge_completed", "target": 1 }
+  ]
+}
