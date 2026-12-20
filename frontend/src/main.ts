@@ -7,7 +7,7 @@ import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
 import { registerServiceWorker } from './services/pwa/register'
 import { useAuthStore } from './stores/auth'
-import './assets/main.css'
+import './design'
 
 const pinia = createPinia()
 createApp(App).use(pinia).use(router).use(i18n).mount('#app')

@@ -1,0 +1,84 @@
+/*
+ * Tokens du design system, repris de la maquette validée (design/tokens.md, BIZ-001).
+ * Chaque couleur a une valeur claire et une valeur sombre (`light-dark()`) : le thème suit le
+ * système, sauf si `data-theme` est posé sur <html>.
+ * Les composants n'emploient que ces variables, jamais une couleur en dur.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Couleurs */
+  --tangerine: light-dark(#ff6a3d, #ff7d55);
+  --tangerine-deep: light-dark(#c94a22, #b4452a);
+  --lagoon: light-dark(#0b7375, #3cc7c4);
+  --lagoon-bright: light-dark(#12a3a0, #7fe3df);
+  --on-lagoon: light-dark(#ffffff, #0c2a2a);
+  --sun: #ffc93c;
+  --sun-deep: #c9951a;
+  --visa: light-dark(#6a35cf, #b79bff);
+  --visa-head: light-dark(#6a35cf, #4b2a94);
+  --ok: light-dark(#11804a, #4ade95);
+  --ok-deep: light-dark(#0a5c35, #2a9e66);
+  --bad: light-dark(#c2262e, #ff8088);
+  --bad-deep: light-dark(#8e1a20, #c25058);
+  --bg: light-dark(#ffffff, #17112b);
+  --surface: light-dark(#ffffff, #241b3f);
+  --sunk: light-dark(#f3eefa, #1e1636);
+  --ink: light-dark(#1a1230, #f6f1ff);
+  --muted: light-dark(#5b5272, #bdb3d6);
+  --line: light-dark(#e4dcf0, #3a2f5c);
+  --on-bright: #1a1230;
+  --on-state: light-dark(#ffffff, #1a1230);
+  --board: #15101f;
+  --board-ink: #ffc93c;
+  --board-text: #f6f1ff;
+  --board-muted: #bdb3d6;
+  --board-line: #2e2640;
+  --me-bubble: light-dark(#ffe6dc, #3d2340);
+  --me-ink: light-dark(#a8380f, #ff9b7a);
+  --passport: light-dark(#efe6ff, #2c2150);
+  /* Fond hors de la colonne de l'app, sur grand écran */
+  --outside: light-dark(#2a1f4a, #0c0818);
+
+  /* Rayons */
+  --r-s: 10px;
+  --r-m: 18px;
+  --r-l: 28px;
+  --r-pill: 999px;
+
+  /* Ombres */
+  --shadow-ticket:
+    0 1px 0 var(--line), 0 18px 40px -18px light-dark(rgba(106, 53, 207, 0.35), rgba(0, 0, 0, 0.7));
+  --shadow-press: 0 5px 0 var(--tangerine-deep);
+  --shadow-inset-hole: inset 0 2px 3px light-dark(rgba(106, 53, 207, 0.15), rgba(0, 0, 0, 0.5));
+
+  /* Durées et courbes */
+  --t-fast: 160ms;
+  --t-mid: 420ms;
+  --t-slow: 1100ms;
+  --t-flip: 700ms;
+  --t-slam: 620ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Typographies */
+  --f-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --f-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Espacements et cibles */
+  --gutter: 18px;
+  --gap: 18px;
+  --gap-s: 10px;
+  --tap: 44px;
+  --tap-main: 56px;
+  --column: 420px;
+  --tabbar-h: 64px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
