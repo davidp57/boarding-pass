@@ -1,6 +1,6 @@
 # Lot SOCLE — L'app tourne, on se connecte, la synchro marche
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: feature/socle → develop
 
 ## Problem Statement
