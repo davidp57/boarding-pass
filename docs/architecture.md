@@ -81,7 +81,7 @@ Un événement au `ts` illisible ou au type inconnu est ignoré.
 
 ## Schéma d'un thème
 
-Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
+Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) fait foi ; l'exemple montre la forme d'un fichier.
 
 ```json
 {
@@ -108,11 +108,47 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
 }
 ```
 
-- Un trou se marque `[mot]` dans le texte anglais ; la banque de mots se déduit des trous.
-- Une ligne peut porter des `choices` (embranchements) : le moteur de scène les gère dès le lot JEU, les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
-  Forme lue par le moteur (`frontend/src/core/scene.ts`), à confirmer par TEC-003 : `"choices": [{ "en": "...", "fr": "...", "next": "<id de ligne>" }]`, seulement sur une ligne de l'apprenant.
-  Une ligne peut aussi porter `"next": "<id de ligne>"` pour sauter ailleurs, par exemple pour rejoindre la suite commune après une branche ; sans `next`, le dialogue suit l'ordre de `lines`.
-- `schemaVersion` permet de faire évoluer le format sans casser les thèmes existants.
+### Règles du format
+
+- `schemaVersion` vaut 1 ; il permet de faire évoluer le format sans casser les thèmes existants.
+- Les clés sont en camelCase ; une clé inconnue est refusée.
+  Un champ facultatif s'omet : `null` est refusé.
+- Les identifiants (`id` du thème, des mots, dialogues, rôles, lignes, missions) sont en kebab-case minuscule, uniques à leur niveau.
+  L'`id` du thème est le nom de son fichier.
+- `level` vaut `beginner`, `intermediate` ou `advanced`.
+- `tags` est une liste d'étiquettes libres, pour filtrer le catalogue.
+- `kind` vaut `word` (un mot seul) ou `phrase` (une expression de plusieurs mots).
+
+### Trous
+
+- Un trou se marque `[texte]`, seulement dans le `en` d'une réplique ou d'un choix.
+- Le texte du trou est celui de la phrase : pluriel, majuscule en début de phrase, expression entière (`[Where is]`).
+  Il ne recopie donc pas forcément un mot du thème : la banque de mots se déduit des trous, pas de `words`.
+- Un trou n'est ni vide, ni imbriqué, ni bordé d'espaces.
+
+### Rôles
+
+- Chaque dialogue déclare ses rôles ; chaque réplique cite un rôle déclaré.
+- Un seul rôle porte `learner: true` : il s'appelle `you` et n'a pas de `name`, le prénom affiché vient du profil.
+- Tout autre rôle a un `name`.
+
+### Enchaînement des répliques
+
+- Par défaut, une ligne mène à la suivante du tableau ; la dernière termine le dialogue.
+- `next` saute à la ligne nommée ; `end: true` termine le dialogue après la ligne.
+- `choices` (au moins deux) ouvre un embranchement : après la ligne, l'apprenant choisit une réplique et la dit, puis la scène reprend à son `next`.
+  Une ligne à `choices` ne porte ni `next` ni `end`.
+- Chaque ligne doit être atteignable depuis la première et mener à une fin ; une boucle est permise si elle a une issue.
+- Le moteur de scène gère les embranchements dès le lot JEU ; les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
+
+### Missions
+
+- `type` vaut `words_said`, `quiz_completed`, `dialogue_completed`, `scene_played` ou `challenge_completed` : la mission compte les événements du même nom, jusqu'à `target`.
+- `dialogueId` ne sert qu'à `dialogue_completed` et `scene_played`, et doit nommer un dialogue du thème.
+  Absent, n'importe quel dialogue du thème compte.
+- L'`id` d'une mission est unique dans son thème ; une mission se désigne par son thème et son `id`.
+  Préfixer l'`id` par le thème (`travel-quiz`) est permis, pas obligatoire.
+
 - Un texte français qui s'accorde avec l'apprenant porte un groupe `{masculin|féminin|neutre}` : `"Je suis presque {mort|morte|mort·e} !"`, `"{Prêt|Prête|Prêt·e} ?"`.
   Le groupe vaut pour tout texte français du thème : `fr` des mots et des exemples, lignes, questions, missions.
   Les trois formes sont obligatoires, dans cet ordre ; une phrase sans accord n'a pas de groupe.
@@ -120,6 +156,16 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
   Seul l'apprenant est concerné : le rôle `you`, ou le « tu » qui s'adresse à lui ; les autres personnages ne s'accordent pas.
   Le front remplace chaque groupe par la forme du `genre` du profil avec `accorder(texte, genre)`.
   TEC-003 valide la syntaxe : accolades équilibrées, pas de groupe imbriqué, exactement trois formes non vides, aucun groupe dans les textes anglais.
+
+### Validation et types
+
+- `python -m backend.content.validate content/themes/` valide chaque fichier ; la CI le lance.
+  Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: dialogues[0].lines[2].role: rôle « coach » absent de roles`.
+- `python scripts/export_theme_schema.py` exporte le JSON Schema dans `content/theme.schema.json`, commité.
+  Un test échoue tant que ce fichier ne suit pas le modèle : le relancer après toute modification du schéma.
+- `npm run gen:types` génère `frontend/src/types/generated/theme.ts` (non commité) depuis ce JSON Schema, avec `json-schema-to-typescript`.
+  Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
+- `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
 
 ## Gamification
 

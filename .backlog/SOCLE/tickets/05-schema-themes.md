@@ -1,6 +1,6 @@
 # TEC-003 — Schéma des thèmes et validation
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `backend/content/schema.py`, `scripts/export_theme_schema.py`, `frontend/src/types/`, `tests/test_themes.py`, `content/themes/`
 
@@ -14,6 +14,6 @@ Files: `backend/content/schema.py`, `scripts/export_theme_schema.py`, `frontend/
 
 ## Acceptance criteria
 
-- [ ] Un thème invalide fait échouer la CI avec un message qui nomme le fichier et le champ.
-- [ ] Ajouter un fichier valide le fait apparaître dans l'app sans changer de code.
-- [ ] Les types TypeScript sont générés, jamais écrits à la main.
+- [x] Un thème invalide fait échouer la CI avec un message qui nomme le fichier et le champ.
+- [x] Ajouter un fichier valide le fait apparaître dans l'app sans changer de code.
+- [x] Les types TypeScript sont générés, jamais écrits à la main.

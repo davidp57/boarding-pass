@@ -6,8 +6,10 @@ WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
-# vite.config.ts lit la version dans pyproject.toml
+# vite.config.ts lit la version dans pyproject.toml ; les thèmes et leur JSON Schema
+# (d'où sont générés les types TypeScript) vivent dans content/
 COPY pyproject.toml ../
+COPY content/ ../content/
 COPY frontend/ ./
 RUN npm run build-only
 
