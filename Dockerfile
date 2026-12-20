@@ -33,8 +33,9 @@ COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
+# Pas de `USER` : entrypoint.sh démarre en root pour fixer les droits de /app/data,
+# puis lance alembic et uvicorn sous `boarding` (setpriv, fourni par util-linux).
 RUN mkdir -p /app/data && chown -R boarding:boarding /app/data
-USER boarding
 
 EXPOSE 8000
 

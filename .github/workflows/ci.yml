@@ -96,6 +96,27 @@ jobs:
           curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
           curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
 
-      - name: Journal du conteneur (en cas d'échec)
+      - name: Le serveur ne tourne pas en root
+        run: |
+          docker exec bp sh -c 'grep "^Uid:" /proc/1/status'
+          ! docker exec bp sh -c 'grep -P "^Uid:\t0\t" /proc/1/status'
+
+      - name: Volume monté, dossier hôte créé par root
+        run: |
+          sudo mkdir /tmp/bp-data
+          docker run -d --name bp-vol -p 8001:8000 \
+            -v /tmp/bp-data:/app/data \
+            -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
+            boarding-pass:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8001/api/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8001/api/health
+          test -f /tmp/bp-data/boarding-pass.db
+
+      - name: Journal des conteneurs (en cas d'échec)
         if: failure()
-        run: docker logs bp
+        run: |
+          docker logs bp || true
+          docker logs bp-vol || true
