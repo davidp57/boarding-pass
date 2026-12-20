@@ -206,7 +206,8 @@ function exportProgress(): void {
         </li>
         <li v-for="quest in quests" :key="quest.key">
           <span
-            >{{ quest.title }}<small>{{ quest.found.join(', ') }}</small></span
+            >{{ quest.title
+            }}<small v-for="ending in quest.found" :key="ending">{{ ending }}</small></span
           >
           <b>{{ quest.found.length }}/{{ quest.total }} fins</b>
         </li>
@@ -322,6 +323,10 @@ h2 {
   padding: 8px 0;
   border-bottom: 1px dashed var(--line);
   font-weight: 600;
+}
+
+.lines li > span {
+  flex: 1;
 }
 
 .lines small {
