@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.middleware.base import RequestResponseEndpoint
 
-from backend.api import admin, auth
+from backend.api import admin, auth, events, profile
 from backend.config import get_settings
 from backend.database import init_db
 from backend.services.accounts import ensure_first_admin
@@ -91,7 +91,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    for module in (auth, admin):
+    for module in (auth, admin, profile, events):
         app.include_router(module.router, prefix="/api")
 
     dist = frontend_dist or FRONTEND_DIST
