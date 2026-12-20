@@ -11,6 +11,9 @@ import {
   ListeningQuiz,
   needsDialogue,
   PlayScene,
+  QuestionChain,
+  Shadowing,
+  SpeedPhrase,
   WordCards,
   type ActivityResult,
 } from '@/activities'
@@ -22,6 +25,7 @@ import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { getTheme, themes } from '@/content/themes'
 import { computeState } from '@/core/state'
+import { isAsrAvailable } from '@/services/voice/asr'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
@@ -46,10 +50,21 @@ const dialogue = computed(() => {
   return found && (found.kind ?? 'scene') === 'scene' ? found : undefined
 })
 
+// Chaîne question-réponse : `?chain=<id>`, par défaut la première du thème
+const chain = computed(() => {
+  const chains = theme.value?.chains ?? []
+  const wanted = route.query.chain
+  return typeof wanted === 'string' ? chains.find((c) => c.id === wanted) : chains[0]
+})
+
 const problem = computed(() => {
   if (!theme.value) return "Ce thème n'existe pas, ou plus."
   if (!isActivityKind(kind.value)) return "Cette activité n'existe pas."
   if (needsDialogue(kind.value) && !dialogue.value) return "Ce dialogue n'existe pas dans le thème."
+  if (kind.value === 'chain' && !chain.value) return "Cette chaîne n'existe pas dans le thème."
+  // Le chrono n'a pas de sens en auto-évaluation : sans reconnaissance vocale, l'activité est masquée
+  if (kind.value === 'speed' && !isAsrAvailable())
+    return "La phrase la plus rapide demande la reconnaissance vocale, que ce navigateur n'a pas."
   return null
 })
 
@@ -60,6 +75,9 @@ const STAMP_TITLES: Record<string, string> = {
   'quiz-reverse': 'Quiz',
   gaps: 'Dialogue',
   scene: 'Scène jouée',
+  speed: 'Record',
+  shadowing: 'Shadowing',
+  chain: 'Chaîne',
 }
 const stampLines = computed(() => {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
@@ -162,6 +180,28 @@ function replay(): void {
         :key="round"
         :theme="theme!"
         :dialogue="dialogue!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <SpeedPhrase
+        v-else-if="kind === 'speed'"
+        :key="round"
+        :theme="theme!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <Shadowing
+        v-else-if="kind === 'shadowing'"
+        :key="round"
+        :theme="theme!"
+        @progress="onProgress"
+        @done="onDone"
+      />
+      <QuestionChain
+        v-else-if="kind === 'chain'"
+        :key="round"
+        :theme="theme!"
+        :chain="chain!"
         @progress="onProgress"
         @done="onDone"
       />

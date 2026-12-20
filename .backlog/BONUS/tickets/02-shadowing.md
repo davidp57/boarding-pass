@@ -1,6 +1,6 @@
 # BIZ-012 — Shadowing
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P3
 
 ## What to build
@@ -10,7 +10,7 @@ Travaille le rythme et l'accent.
 
 ## Acceptance criteria
 
-- [ ] Les trois passages s'enchaînent sans toucher l'écran, hors bouton micro final.
+- [x] Les trois passages s'enchaînent sans toucher l'écran, hors bouton micro final.
 
 ## Avancement
 
@@ -18,4 +18,4 @@ Fondations faites (branche des fondations BONUS) :
 - `core/bonus/shadowing.ts` : passages `slow` → `normal` → `solo`, seul le dernier attend un geste.
 - Événement `shadowing_completed` (passage final), +5 XP par phrase réussie et par jour.
 
-Reste : l'écran, qui enchaîne la synthèse lente puis normale, puis le micro.
+Écran fait (`activities/bonus/ShadowingRound.vue`) : passages lent et normal enchaînés seuls, micro au dernier.

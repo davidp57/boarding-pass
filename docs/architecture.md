@@ -335,6 +335,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 ## Activités
 
 Les activités vivent dans `frontend/src/activities/` : `WordCards`, `ListeningQuiz` (et sa variante `reverse`), `GapDialogue`, `PlayScene`.
+Les activités bonus de voix sont dans `frontend/src/activities/bonus/` : `SpeedPhrase`, `Shadowing`, `QuestionChain`.
 Chacune reçoit son thème (et son dialogue), émet `progress(étape, total)` pour la barre d'étapes, et `done({ summary })` à la fin : une séance pourra les enchaîner.
 Chacune se termine par une production orale, et chaque texte français passe par `accorder` selon le genre du profil.
 
@@ -350,6 +351,17 @@ Chacune se termine par une production orale, et chaque texte français passe par
   `dialogue_completed` part quand tout est juste, puis l'apprenant relit ses répliques au micro.
 - **Joue la scène** : l'app lit l'autre rôle (sans synthèse vocale, elle laisse le temps de lire) et enchaîne seule ; seul le micro demande un geste, sauf sur un embranchement où l'apprenant touche la réplique choisie.
   `scene_played` part à la fin du parcours.
+- **Phrase la plus rapide** (`speed`) : série de 5 phrases ; « Go ! » affiche la phrase et lance le chrono, qui s'arrête quand le micro valide la phrase (un essai raté ne l'arrête pas).
+  Le temps comprend donc le geste sur le micro et l'analyse du navigateur : il compare une phrase à elle-même.
+  `sprint_said` ne part que d'une validation au micro, sans « Je l'ai dit », et seulement pour un temps crédible ; `sprint_completed` part à la fin d'une série qui compte au moins une phrase validée.
+  Sans reconnaissance vocale, `/play/:themeId/speed` refuse de se lancer et la page du thème n'en montre pas le lien.
+- **Shadowing** (`shadowing`) : 3 phrases (des expressions d'abord).
+  Pour chacune, l'app la lit lentement puis normalement, sans geste ; seul le passage final demande le micro (ou « Je l'ai dit », noté `selfAssessed`).
+  `shadowing_completed` part à chaque phrase ; « Passer cette phrase » l'enregistre avec `ok: false`.
+  Sans synthèse vocale, les deux premiers passages sont sautés, la phrase reste à l'écran.
+- **Chaîne question-réponse** (`chain`, `?chain=<id>`, par défaut la première du thème) : l'app lit la question, l'apprenant répond librement ; les mots-clés décident (`core/bonus/chain.ts`).
+  Après un échec la réponse modèle s'affiche ; « Je l'ai dit » avance sans vérifier.
+  `chain_completed` part à la dernière réponse.
 
 ## Séance de 10 minutes
 
