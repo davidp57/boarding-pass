@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Page d'un thème : le mettre à bord, puis accès direct à chaque activité.
-// Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous et la scène),
+// Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous, la scène et
+// la quête, `?chat=` pour le chat de jeu),
 // le Défi à deux sur `/challenge/:themeId`, la Fiche conversation sur `/themes/:themeId/sheet`.
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'

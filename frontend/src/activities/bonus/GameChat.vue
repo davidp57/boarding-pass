@@ -70,6 +70,8 @@ const scorer = computed<Scorer<ScoredResult> | undefined>(() => {
   return {
     key: `${props.chat.id}/${current.message.id}`,
     score: (alternatives) => {
+      // Une écoute relancée pendant la pause qui suit une réponse acceptée : plus rien à juger
+      if (answered.value) return { ok: true }
       const { state: next, result } = replyToChat(props.chat, state.value, alternatives, slang)
       pending = result.ok ? next : null
       return { ok: result.ok }
