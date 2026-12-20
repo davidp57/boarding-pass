@@ -217,12 +217,11 @@ function showSummary(): void {
   phase.value = 'summary'
 }
 
-/** Quitter : en vol, le bilan de ce qui est déjà gagné ; sinon, l'accueil. */
+/** Quitter : en vol, le bilan de ce qui est déjà fait ; avant toute action, l'accueil. */
 function quit(): void {
   if (phase.value === 'flight') {
-    const before = stateAt(marks[0]!)?.xp.total ?? 0
-    const now = stateAt(instant())?.xp.total ?? 0
-    if (results.length > 0 || now > before) {
+    const acted = game.events.some((event) => Date.parse(event.ts) >= marks[0]!)
+    if (results.length > 0 || acted) {
       showSummary()
       return
     }

@@ -373,7 +373,7 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 - L'écran `/session` montre le programme, puis enchaîne les activités sous une barre de progression façon vol (départ, une encoche par étape, l'avion avance aussi dans l'étape).
   Le programme est figé au départ : les révisions faites en route ne le recomposent pas.
 - Chaque activité enregistre ses événements : quitter en route ne perd rien.
-  La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil si rien n'a été gagné.
+  La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil avant toute action.
 - Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées, XP de chaque étape.
   `session_completed` part quand toutes les étapes sont faites.
 - Quitter le bilan installe une nouvelle version de l'app si elle attend : c'est le moment calme prévu par le service worker.

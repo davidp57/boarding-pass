@@ -33,7 +33,9 @@ afterEach(() => {
  */
 function setup(events: object[] = [], activeThemes = [TRAVEL]) {
   const fixture = setupGame({ activeThemes }, events)
-  let clock = Date.parse(`${TODAY}T12:00:00+01:00`)
+  // Une heure après les événements du fixture (datés à midi)
+  let clock = Date.parse(`${TODAY}T13:00:00+01:00`)
+  vi.setSystemTime(clock)
   let n = 0
   fixture.game.record = vi.fn(async <T extends EventType>(type: T, payload: PayloadByType[T]) => {
     clock += 1000
@@ -135,7 +137,19 @@ describe('SessionView', () => {
     expect(game.events.filter((e) => e.type === 'word_said')).toHaveLength(1)
   })
 
-  it('quitter avant tout gain ramène à l’accueil', async () => {
+  it('quitter après une révision sans XP montre quand même le bilan', async () => {
+    // Mot déjà dit aujourd'hui : la révision ne rapporte rien de plus
+    const { wrapper, game } = setup([said(TODAY, 'hello')])
+    await wrapper.get('.actions button').trigger('click')
+    await game.record('word_reviewed', { themeId: TRAVEL, wordId: 'hello', ok: true })
+    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Séance interrompue')
+    expect(wrapper.get('.sr-only').text()).toBe('0 XP gagnés')
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('quitter avant toute action ramène à l’accueil', async () => {
     const { wrapper } = setup()
     await wrapper.get('.actions button').trigger('click')
     await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
