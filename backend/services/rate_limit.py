@@ -2,7 +2,8 @@
 
 Deux compteurs sur une fenêtre glissante : par couple (adresse IP, identifiant), pour
 freiner qui devine le mot de passe d'un compte, et par adresse IP, pour freiner qui
-essaie beaucoup de comptes. Une connexion réussie efface le compteur du couple.
+essaie beaucoup de comptes. Chaque essai est compté dès son arrivée ; une connexion
+réussie efface le compteur du couple et rend son essai à l'adresse IP.
 """
 
 import time
@@ -26,34 +27,40 @@ class LoginLimiter:
         while window.hits and window.hits[0] <= now - span:
             window.hits.popleft()
 
-    def retry_after(self, ip: str, username: str) -> int:
-        """Secondes à attendre avant un nouvel essai ; 0 si l'essai est permis."""
+    def acquire(self, ip: str, username: str) -> int:
+        """Réserve un essai et renvoie 0, ou renvoie les secondes à attendre (rien réservé).
+
+        Vérifier et compter se font d'un bloc, sans `await` : des requêtes simultanées ne
+        passent pas toutes avant que le premier échec soit compté.
+        """
         settings = get_settings()
         span = settings.login_window_minutes * 60
         now = time.monotonic()
+        pair = self._by_pair.setdefault((ip, username), _Window())
+        by_ip = self._by_ip.setdefault(ip, _Window())
         wait = 0.0
-        checks = (
-            (self._by_pair.get((ip, username)), settings.login_max_failures_per_user),
-            (self._by_ip.get(ip), settings.login_max_failures_per_ip),
-        )
-        for window, limit in checks:
-            if window is None:
-                continue
+        for window, limit in (
+            (pair, settings.login_max_failures_per_user),
+            (by_ip, settings.login_max_failures_per_ip),
+        ):
             self._prune(window, now, span)
             if len(window.hits) >= limit:
-                # On attend que le plus ancien échec retenu sorte de la fenêtre
+                # On attend que le plus ancien essai retenu sorte de la fenêtre
                 oldest_kept = window.hits[len(window.hits) - limit]
                 wait = max(wait, oldest_kept + span - now)
-        return max(1, int(wait) + 1) if wait > 0 else 0
-
-    def record_failure(self, ip: str, username: str) -> None:
-        now = time.monotonic()
-        self._by_pair.setdefault((ip, username), _Window()).hits.append(now)
-        self._by_ip.setdefault(ip, _Window()).hits.append(now)
+        if wait > 0:
+            return int(wait) + 1
+        pair.hits.append(now)
+        by_ip.hits.append(now)
         self._collect(now)
+        return 0
 
-    def record_success(self, ip: str, username: str) -> None:
+    def release_success(self, ip: str, username: str) -> None:
+        """Connexion réussie : efface le compteur du couple et rend l'essai à l'adresse IP."""
         self._by_pair.pop((ip, username), None)
+        by_ip = self._by_ip.get(ip)
+        if by_ip and by_ip.hits:
+            by_ip.hits.pop()
 
     def _collect(self, now: float) -> None:
         """Oublie les fenêtres vides, pour que la mémoire ne grossisse pas indéfiniment."""

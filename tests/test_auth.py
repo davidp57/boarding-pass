@@ -302,3 +302,14 @@ async def test_nouveau_lien_remplace_l_ancien(api: AsyncClient) -> None:
     body = {"password": "nouveau-mot-de-passe"}
     assert (await api.post("/api/auth/reset", json={**body, "token": first})).status_code == 400
     assert (await api.post("/api/auth/reset", json={**body, "token": second})).status_code == 200
+
+
+async def test_essais_simultanes_comptes_avant_la_verification(api: AsyncClient) -> None:
+    import asyncio
+
+    await add_user("alice")
+    bad = {"username": "alice", "password": "mauvais-mot"}
+    responses = await asyncio.gather(*(api.post("/api/auth/login", json=bad) for _ in range(12)))
+    codes = sorted(r.status_code for r in responses)
+    limit = get_settings().login_max_failures_per_user
+    assert codes == [401] * limit + [429] * (12 - limit)

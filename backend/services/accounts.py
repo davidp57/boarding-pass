@@ -44,7 +44,12 @@ async def ensure_first_admin() -> None:
                 username = TypeAdapter(Username).validate_python(settings.admin_username)
                 password = TypeAdapter(NewPassword).validate_python(settings.admin_password)
             except ValidationError as exc:
-                raise RuntimeError(f"ADMIN_USERNAME ou ADMIN_PASSWORD invalide : {exc}") from exc
+                # Sans la valeur reçue ni l'exception d'origine : le mot de passe resterait
+                # dans les journaux de démarrage
+                reasons = "; ".join(str(e["msg"]) for e in exc.errors(include_input=False))
+                raise RuntimeError(
+                    f"ADMIN_USERNAME ou ADMIN_PASSWORD invalide : {reasons}"
+                ) from None
             await create_user(db, username, password, UserRole.ADMIN)
             logger.info("Premier admin créé : %s", username)
     except OperationalError as exc:

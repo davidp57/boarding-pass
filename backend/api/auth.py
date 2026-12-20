@@ -35,7 +35,7 @@ async def login(
     body: LoginRequest, request: Request, response: Response, db: DbSession
 ) -> UserRead:
     ip = _client_ip(request)
-    wait = login_limiter.retry_after(ip, body.username)
+    wait = login_limiter.acquire(ip, body.username)
     if wait:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -49,18 +49,19 @@ async def login(
     else:
         ok = await verify_password(body.password, user.password_hash)
     if user is None or not ok:
-        login_limiter.record_failure(ip, body.username)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="identifiant ou mot de passe incorrect",
         )
-    login_limiter.record_success(ip, body.username)
+    login_limiter.release_success(ip, body.username)
     set_session_cookie(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(response: Response) -> None:
+    """Efface le cookie de cet appareil. Les autres appareils restent connectés : couper toutes
+    les sessions d'un compte passe par un lien de réinitialisation."""
     clear_session_cookie(response)
 
 
