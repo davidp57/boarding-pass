@@ -9,6 +9,7 @@
     "build": "run-s type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "test:e2e": "npm run build-only && playwright test",
     "build-only": "npm run gen:types && vite build",
     "type-check": "npm run gen:types && vue-tsc --build",
     "lint": "run-s lint:*",
