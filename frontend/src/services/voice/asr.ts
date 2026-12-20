@@ -112,15 +112,20 @@ function toCode(error: string): AsrErrorCode {
 export interface ListenOptions {
   /** Reçoit le texte provisoire pendant que l'apprenant parle. */
   onInterim?: (text: string) => void
+  /** L'apprenant s'est tu : l'écoute s'arrête et le navigateur analyse (état « analyse »). */
+  onSpeechEnd?: () => void
   timeoutMs?: number
 }
 
 // Une seule écoute à la fois : la suivante interrompt la précédente.
 let active: Recognition | null = null
+// Interrompt l'écoute en cours et conclut sa promesse sans attendre `end`.
+let cancelActive: (() => void) | null = null
 
 /** Interrompt l'écoute en cours ; sa promesse est rejetée avec le code `aborted`. */
 export function stopListening(): void {
-  active?.abort()
+  if (cancelActive) cancelActive()
+  else active?.abort()
 }
 
 /**
@@ -152,7 +157,10 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       if (settled) return
       settled = true
       clearTimeout(timer)
-      if (active === recognition) active = null
+      if (active === recognition) {
+        active = null
+        cancelActive = null
+      }
       if (alternatives && alternatives.length > 0) resolve(alternatives)
       else if (lastInterim && (failure === null || failure.code === 'timeout')) {
         resolve([lastInterim])
@@ -166,6 +174,14 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       settle()
     }
     let timer = setTimeout(expire, START_TIMEOUT_MS)
+    // Arrêt voulu par l'apprenant : certains navigateurs n'émettent plus `end` après `abort`,
+    // on conclut donc tout de suite, sans noter le texte provisoire ni compter d'échec.
+    cancelActive = () => {
+      failure = new AsrError('aborted')
+      lastInterim = ''
+      recognition.abort()
+      settle()
+    }
     recognition.onaudiostart = () => {
       clearTimeout(timer)
       timer = setTimeout(expire, options.timeoutMs ?? LISTEN_TIMEOUT_MS)
@@ -191,7 +207,10 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       // Le délai maximal a déjà posé sa raison ; l'`aborted` qui suit n'en est que l'écho.
       failure ??= new AsrError(toCode(event.error))
     }
-    recognition.onspeechend = () => recognition.stop()
+    recognition.onspeechend = () => {
+      options.onSpeechEnd?.()
+      recognition.stop()
+    }
     recognition.onend = settle
 
     try {

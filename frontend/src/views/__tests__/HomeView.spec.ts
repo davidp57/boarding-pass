@@ -1,35 +1,34 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mount, RouterLinkStub } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { describe, expect, it } from 'vitest'
 
-import { i18n } from '@/i18n'
+import type { Profile } from '@/services/api'
+import { useProfileStore } from '@/stores/profile'
+
 import HomeView from '../HomeView.vue'
 
-function mountHome() {
-  return mount(HomeView, { global: { plugins: [createPinia(), i18n] } })
+function mountHome(profile: Partial<Profile> | null) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useProfileStore().profile = profile as Profile | null
+  return mount(HomeView, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
 }
 
 describe('HomeView', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('affiche le titre et la version', () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
-    const wrapper = mountHome()
-    expect(wrapper.text()).toContain('Boarding Pass')
-    expect(wrapper.text()).toContain('Version')
+  it('salue l’apprenant par son prénom, avec l’accord du profil', () => {
+    const wrapper = mountHome({ displayName: 'you', genre: 'f' })
+    expect(wrapper.get('h1').text()).toBe('Hello, you')
+    expect(wrapper.text()).toContain("Prête pour l'embarquement ?")
   })
 
-  it('indique que le serveur est en ligne quand /api/health répond', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
-    const wrapper = mountHome()
-    await flushPromises()
-    expect(wrapper.get('[data-testid="status"]').text()).toContain('en ligne')
+  it('accorde au neutre sans profil chargé', () => {
+    const wrapper = mountHome(null)
+    expect(wrapper.get('h1').text()).toBe('Hello')
+    expect(wrapper.text()).toContain("Prêt·e pour l'embarquement ?")
   })
 
-  it('indique que le serveur est injoignable sur erreur réseau', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('réseau')))
-    const wrapper = mountHome()
-    await flushPromises()
-    expect(wrapper.get('[data-testid="status"]').text()).toContain('injoignable')
+  it('mène aux réglages', () => {
+    const wrapper = mountHome({ displayName: 'you', genre: 'm' })
+    expect(wrapper.getComponent(RouterLinkStub).props('to')).toEqual({ name: 'settings' })
   })
 })

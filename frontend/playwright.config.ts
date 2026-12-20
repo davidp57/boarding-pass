@@ -1,0 +1,51 @@
+// Tests de bout en bout : le vrai backend (base SQLite jetable) sert le front construit,
+// comme en production. Lancer avec `npm run test:e2e` (construit le front d'abord).
+//
+// Python : `E2E_PYTHON` s'il est défini, sinon le `.venv` du dépôt, sinon `python`.
+
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+import { defineConfig, devices } from '@playwright/test'
+
+const root = resolve(import.meta.dirname, '..')
+const venvPython =
+  process.platform === 'win32'
+    ? join(root, '.venv', 'Scripts', 'python.exe')
+    : join(root, '.venv', 'bin', 'python')
+const python = process.env.E2E_PYTHON ?? (existsSync(venvPython) ? venvPython : 'python')
+
+const PORT = 8123
+const database = join(tmpdir(), `boarding-pass-e2e-${process.pid}.db`).replaceAll('\\', '/')
+
+/** Compte admin de test, créé au démarrage par le serveur (base vide). */
+export const E2E_ADMIN = { username: 'e2e-admin', password: 'e2e-admin-password' }
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`,
+    trace: 'retain-on-failure',
+    serviceWorkers: 'block',
+  },
+  projects: [{ name: 'mobile', use: { ...devices['Pixel 7'] } }],
+  webServer: {
+    command: `"${python}" -m alembic upgrade head && "${python}" -m uvicorn backend.main:app --port ${PORT}`,
+    cwd: root,
+    url: `http://127.0.0.1:${PORT}/api/health`,
+    reuseExistingServer: false,
+    timeout: 60_000,
+    env: {
+      DATABASE_URL: `sqlite+aiosqlite:///${database}`,
+      JWT_SECRET_KEY: 'e2e-secret-e2e-secret-e2e-secret-e2e',
+      ADMIN_USERNAME: E2E_ADMIN.username,
+      ADMIN_PASSWORD: E2E_ADMIN.password,
+      COOKIE_SECURE: 'false',
+    },
+  },
+})

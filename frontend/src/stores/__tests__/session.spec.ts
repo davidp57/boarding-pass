@@ -102,6 +102,27 @@ describe('auth et profile stores', () => {
     expect(useGameStore().state).not.toBeNull()
   })
 
+  it('serveur indisponible (503) : reprend aussi la dernière session', async () => {
+    backend()
+    await useAuthStore().init()
+    await useGameStore().close()
+    await useProfileStore().close()
+
+    setActivePinia(createPinia())
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 503 })))
+    const auth = useAuthStore()
+    await auth.init()
+    expect(auth.status).toBe('authenticated')
+    expect(auth.account?.id).toBe(account.id)
+  })
+
+  it('réponse inattendue au démarrage : demande la connexion au lieu de rester bloquée', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 403 })))
+    const auth = useAuthStore()
+    await expect(auth.init()).rejects.toThrow('HTTP 403')
+    expect(auth.status).toBe('anonymous')
+  })
+
   it('une modification hors ligne part au retour du réseau', async () => {
     const server = backend()
     await useAuthStore().init()

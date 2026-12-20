@@ -73,6 +73,11 @@ Ouvrir <http://localhost:5173> : Vite relaie `/api` vers le backend sur le port 
 En local, `DEBUG=true` dispense de `JWT_SECRET_KEY` (clé éphémère : les sessions tombent à chaque redémarrage).
 Le premier compte admin se crée au démarrage depuis `ADMIN_USERNAME` et `ADMIN_PASSWORD`, tant que la base n'a aucun compte.
 L'API est décrite dans [docs/api.md](docs/api.md).
+Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
+
+Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e` dans `frontend/`.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue le parcours invitation, inscription, accueil.
+La première fois : `npx playwright install chromium`.
 
 ## Déployer avec Docker
 

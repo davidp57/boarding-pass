@@ -1,0 +1,48 @@
+<script setup lang="ts" generic="T extends string">
+// Choix exclusif en pastilles (genre, voix, niveau). Un groupe de boutons à bascule :
+// le choix courant porte `aria-pressed`, bordure visa comme dans la maquette.
+// Usage : <SegmentedControl v-model="voice" label="Voix" :options="[{ value: 'en-US', label: 'Américaine' }]" />
+
+import type { SegmentOption } from './types'
+
+defineProps<{ label: string; options: SegmentOption<T>[] }>()
+const model = defineModel<T>({ required: true })
+</script>
+
+<template>
+  <div class="seg" role="group" :aria-label="label">
+    <button
+      v-for="option in options"
+      :key="option.value"
+      type="button"
+      :aria-pressed="model === option.value"
+      @click="model = option.value"
+    >
+      {{ option.label }}
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.seg {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg button {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--line);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.seg button[aria-pressed='true'] {
+  border-color: var(--visa);
+  color: var(--visa);
+  background: color-mix(in srgb, var(--visa) 10%, transparent);
+}
+</style>

@@ -1,10 +1,148 @@
-import { createRouter, createWebHistory } from 'vue-router'
+// Routes de l'app. Les écrans du jeu vivent dans la coquille (`AppLayout` : navigation basse,
+// indicateur hors ligne) et demandent une session ; connexion, inscription et réinitialisation
+// sont publiques. `main.ts` renvoie vers la route `login` quand une session se perd (401).
 
-import HomeView from '@/views/HomeView.vue'
+import { watch } from 'vue'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
+
+import AppLayout from '@/layouts/AppLayout.vue'
+import AuthLayout from '@/layouts/AuthLayout.vue'
+import { useAuthStore } from '@/stores/auth'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Écran accessible sans session. */
+    public?: boolean
+    /** Écran réservé au rôle admin. */
+    admin?: boolean
+    /** Écran plein cadre (séance, activité) : la navigation basse se cache. */
+    fullscreen?: boolean
+    /** Titre de l'onglet du navigateur. */
+    title?: string
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: [{ path: '/', name: 'home', component: HomeView }],
+  routes: [
+    {
+      path: '/',
+      component: AppLayout,
+      children: [
+        { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
+        {
+          path: 'themes',
+          name: 'themes',
+          component: () => import('@/views/ThemesView.vue'),
+          meta: { title: 'Thèmes' },
+        },
+        {
+          path: 'defi',
+          name: 'duo',
+          component: () => import('@/views/DuoView.vue'),
+          meta: { title: 'Défi à deux' },
+        },
+        {
+          path: 'progres',
+          name: 'progress',
+          component: () => import('@/views/ProgressView.vue'),
+          meta: { title: 'Progrès' },
+        },
+        {
+          path: 'reglages',
+          name: 'settings',
+          component: () => import('@/views/SettingsView.vue'),
+          meta: { title: 'Réglages' },
+        },
+        {
+          path: 'admin',
+          name: 'admin',
+          component: () => import('@/views/AdminView.vue'),
+          meta: { title: 'Comptes', admin: true },
+        },
+        {
+          path: 'vitrine',
+          name: 'showcase',
+          component: () => import('@/views/ShowcaseView.vue'),
+          meta: { title: 'Vitrine du design system', admin: true },
+        },
+      ],
+    },
+    {
+      path: '/',
+      component: AuthLayout,
+      meta: { public: true },
+      children: [
+        {
+          path: 'connexion',
+          name: 'login',
+          component: () => import('@/views/auth/LoginView.vue'),
+          meta: { title: 'Connexion' },
+        },
+        {
+          path: 'invitation/:token',
+          name: 'register',
+          component: () => import('@/views/auth/RegisterView.vue'),
+          meta: { title: 'Inscription' },
+        },
+        {
+          path: 'reinitialisation/:token',
+          name: 'reset',
+          component: () => import('@/views/auth/ResetView.vue'),
+          meta: { title: 'Nouveau mot de passe' },
+        },
+      ],
+    },
+    { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+/** Attend que `auth.init()` ait tranché (session, dernière session connue, ou aucune). */
+function authSettled(auth: ReturnType<typeof useAuthStore>): Promise<void> {
+  if (auth.status !== 'unknown') return Promise.resolve()
+  return new Promise((resolve) => {
+    const stop = watch(
+      () => auth.status,
+      (status) => {
+        if (status === 'unknown') return
+        stop()
+        resolve()
+      },
+    )
+  })
+}
+
+/** Où aller après une connexion : la page demandée, si c'est bien une page de l'app. */
+export function redirectTarget(route: RouteLocationNormalized): string {
+  const redirect = route.query.redirect
+  if (typeof redirect !== 'string' || !redirect.startsWith('/')) return '/'
+  // Le navigateur lit `/\x` comme `//x` (autre site) : on résout l'adresse et on compare l'origine
+  try {
+    const url = new URL(redirect, window.location.origin)
+    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : '/'
+  } catch {
+    return '/'
+  }
+}
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  await authSettled(auth)
+  const signedIn = auth.status === 'authenticated'
+  if (to.meta.public) {
+    // Déjà connecté : la page de connexion n'a plus d'objet
+    if (signedIn && to.name === 'login') return redirectTarget(to)
+    return true
+  }
+  if (!signedIn)
+    return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  if (to.meta.admin && !auth.isAdmin) return { name: 'home' }
+  return true
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} · Boarding Pass` : 'Boarding Pass'
 })
 
 export default router

@@ -11,6 +11,9 @@ htmlcov/
 # Node
 node_modules/
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
 frontend/src/types/generated/
 
 # Données locales

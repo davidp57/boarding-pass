@@ -97,6 +97,18 @@ describe('listen', () => {
     })
   })
 
+  it("prévient quand l'apprenant s'est tu, avant le résultat", async () => {
+    const onSpeechEnd = vi.fn()
+    await withRecognition(
+      () => listen({ onSpeechEnd }),
+      (r) => {
+        r.onspeechend?.(new Event('speechend'))
+        expect(onSpeechEnd).toHaveBeenCalledOnce()
+        r.final('hello')
+      },
+    )
+  })
+
   it("rejette avec « unavailable » quand l'API manque", async () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     await expect(listen()).rejects.toMatchObject({ code: 'unavailable' })
@@ -206,6 +218,21 @@ describe('listen', () => {
     const pending = listen().catch((e) => e)
     stopListening()
     expect((await pending).code).toBe('aborted')
+  })
+
+  it("stopListening conclut même quand le navigateur n'émet pas de fin", async () => {
+    vi.useFakeTimers()
+    const pending = listen({ onInterim: () => {} })
+    const recognition = FakeRecognition.last
+    recognition.abort = () => {
+      recognition.aborted = true
+    }
+    recognition.audioStart()
+    recognition.interim('I have')
+    stopListening()
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
+    // Le délai maximal ne relance rien après coup
+    vi.advanceTimersByTime(LISTEN_TIMEOUT_MS * 2)
   })
 
   it('rejette si le navigateur refuse de démarrer', async () => {

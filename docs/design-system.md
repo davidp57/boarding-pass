@@ -1,0 +1,101 @@
+# Design system et coquille du front
+
+Ce document dit ce que les écrans et les activités trouvent tout prêt dans `frontend/src/`.
+La direction visuelle vient de la maquette validée : [design/index.html](../design/index.html) et [design/tokens.md](../design/tokens.md).
+Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin sur `/vitrine` (lien en bas des réglages).
+
+## Règles
+
+- Un composant n'emploie que les variables de [`design/tokens.css`](../frontend/src/design/tokens.css), jamais une couleur en dur.
+  Les couleurs suivent le thème du système (`light-dark()`) ; `data-theme="light"` ou `"dark"` sur `<html>` le force.
+- Le texte posé sur la mandarine ou le soleil est `--on-bright` (sombre), jamais blanc.
+  Pour du texte mandarine sur fond clair, prendre `--tangerine-ink` : la mandarine vive n'y tient pas le contraste AA.
+- Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
+- Cible tactile : 44 px au moins (`--tap`), bouton principal à 56 px (`--tap-main`), micro à 104 px.
+- Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
+- Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
+- Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
+- La logique de jeu reste dans `src/core/` ; un composant n'attribue jamais d'XP lui-même, il émet un événement et l'écran l'enregistre (`useGameStore().record`).
+
+## Composants (`@/components/ui`)
+
+Tous s'importent depuis `@/components/ui` (ou leur fichier).
+
+| Composant | Props principales | Usage |
+|---|---|---|
+| `BpButton` | `variant` (`primary`, `sun`, `ghost`, `link`), `to`, `type`, `loading`, `disabled`, `block` | Bouton épais qui s'enfonce ; avec `to`, lien du routeur au même rendu |
+| `IconButton` | `icon`, `label` (obligatoire), `to` | Bouton rond de 44 px : retour, quitter, réglages |
+| `BpIcon` | `name`, `size` | Icônes au trait de la maquette (`home`, `globe`, `duo`, `passport`, `gear`, `speaker`, `slow`, `mic`, `check`, `retry`, `close`, `back`, `flame`, `plane`, `offline`, `hotel`) |
+| `BpCard` | `tone` (`surface`, `sunk`, `outline`), `as` | Carte, zone en retrait (missions), case bordée (stats) |
+| `ScreenHeader` | `title`, `back`, `backLabel`, slot `actions`, slot par défaut | Barre du haut ; sans titre, le slot accueille la barre d'étapes |
+| `BoardingPass` | `flight`, `from`, `to` (`{ code, name }`), `fields` (`{ label, value }[]`), `overlap`, slot du pied | Carte d'embarquement de l'accueil ; `overlap` la fait chevaucher l'en-tête mandarine |
+| `XpBar` | `value`, `max`, `min`, `label`, `valueText`, `animateIn`, `size` | Barre d'XP en dégradé lagon, remplie depuis zéro au montage |
+| `StreakBadge` | `days` | Pastille de série, flamme soleil |
+| `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance |
+| `PassportPage` | `shake`, `label` | Page lignée qui reçoit les tampons ; `shake` la fait trembler à l'impact |
+| `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
+| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate` ; événement `toggle(id)` | Tableau des départs, une ligne par thème |
+| `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
+| `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
+| `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
+| `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label }[]`) | Choix exclusif en pastilles |
+| `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
+| `ToastHost` | — | Déjà monté dans `App.vue` |
+
+Fonctions :
+
+- `toast(text, { tone, duration })` : message court ; `tone` vaut `info`, `ok`, `bad` ou `xp`. Trois au plus à l'écran. Quand une feuille est ouverte, les toasts s'affichent dedans : sinon la feuille modale les cacherait.
+- `celebrate('small' | 'big')` : confettis aux couleurs de la maquette (`canvas-confetti`), rien sous « animations réduites ».
+- `useSounds().play(name)` : son court (`tap`, `ok`, `retry`, `xp`, `stamp`), synthétisé, coupé quand le profil désactive les sons.
+  Le premier son doit partir d'un geste de l'apprenant.
+- `themeDepartures(themes, activeIds)` (`@/components/themes/departures`) : thèmes du catalogue en lignes du tableau des départs.
+
+## Voix (`@/components/voice`)
+
+### `SpeakButton`
+
+Lit une phrase anglaise avec l'accent du profil.
+
+| Prop | Défaut | Rôle |
+|---|---|---|
+| `text` | — | Phrase anglaise |
+| `speed` | réglage du profil | `slow` force la lecture lente (bouton « Lentement ») |
+| `variant` | `tile` | `tile` : case de 72 px des actions ; `pill` : « Réécouter » sous une bulle |
+| `label` | « Écouter » ou « Lentement » | Libellé visible |
+
+Événement `played` en fin de lecture.
+Un second appui arrête la lecture ; sans synthèse vocale, le bouton se désactive.
+
+### `MicButton`
+
+Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry` et `error`.
+
+| Prop | Rôle |
+|---|---|
+| `expected` | Phrase anglaise attendue ; la changer remet le bouton au départ |
+| `idleHelp` | Aide affichée avant l'écoute |
+| `successHelp` | Texte sous « Parfait ! » |
+
+Événements :
+
+- `result(MatchResult)` à chaque écoute comparée, réussie ou non (`result.ok`, `result.missing`).
+- `said` quand l'apprenant touche « Je l'ai dit ».
+
+« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.
+L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
+`ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
+
+## Coquille
+
+- Routes : `home` (`/`), `themes`, `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
+- `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
+- `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
+  Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
+- Les écrans Accueil, Thèmes, Défi à deux et Progrès sont des coquilles vides, à remplir.
+- Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
+  Chaque changement s'enregistre tout de suite par `useProfileStore().save`.
+
+## Icônes de l'app
+
+`frontend/scripts/icons.mjs` dessine le billet d'embarquement des icônes et génère `favicon.svg` et les PNG de `public/` (`node scripts/icons.mjs`, depuis `frontend/`).

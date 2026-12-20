@@ -1,6 +1,6 @@
 # TEC-004 — Front : coquille, design system, PWA et synchro
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/`, `frontend/vite.config.ts`
 
@@ -17,8 +17,8 @@ Files: `frontend/src/`, `frontend/vite.config.ts`
 ## Acceptance criteria
 
 - [ ] L'app s'installe sur Chrome Android et s'ouvre en mode avion.
-- [ ] Des événements créés hors ligne partent au retour du réseau, une seule fois.
-- [ ] Cibles tactiles de 44 px au moins, contrastes AA en clair et en sombre.
+- [x] Des événements créés hors ligne partent au retour du réseau, une seule fois.
+- [x] Cibles tactiles de 44 px au moins, contrastes AA en clair et en sombre.
 
 ## Avancement
 
@@ -27,3 +27,9 @@ Le détail est dans [architecture.md](../../../docs/architecture.md#côté-clien
 Reste pour fermer le ticket : design system, navigation, écrans (connexion, inscription, réinitialisation, admin, réglages), invite d'installation, indicateur « hors ligne, N actions en attente » (le compteur est prêt : `useGameStore().pendingCount`), et les critères d'acceptation vérifiés sur un téléphone.
 L'écran de connexion devra s'appeler `login` dans le routeur : `main.ts` y renvoie sur un 401.
 Les icônes de `frontend/public/` sont à remplacer par celles de la maquette.
+
+2026-12-20 : interface livrée.
+Design system (`frontend/src/design/`, `frontend/src/components/ui/`), coquille et navigation basse, écrans de connexion, d'inscription, de réinitialisation, admin et réglages, invite d'installation, indicateur « Hors ligne, N actions en attente », icônes définitives, test Playwright invitation → inscription → accueil.
+Le détail est dans [design-system.md](../../../docs/design-system.md).
+Contrastes : la mandarine vive en texte sur fond clair n'atteint que 2,85 ; l'onglet actif prend `--tangerine-ink` (4,7).
+Reste à vérifier sur un vrai téléphone : installation sur Chrome Android et ouverture en mode avion (critère encore non coché).

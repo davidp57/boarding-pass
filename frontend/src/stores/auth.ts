@@ -6,7 +6,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
-import { ApiError, NetworkError, authApi, type Account } from '@/services/api'
+import { ApiError, authApi, isTransient, type Account } from '@/services/api'
 
 import { useGameStore } from './game'
 import { useProfileStore } from './profile'
@@ -60,12 +60,16 @@ export const useAuthStore = defineStore('auth', () => {
     await Promise.all([useProfileStore().close(), useGameStore().close()])
   }
 
-  /** Au démarrage : demande au serveur qui est connecté ; hors ligne, reprend la dernière session. */
+  /**
+   * Au démarrage : demande au serveur qui est connecté ; hors ligne ou serveur indisponible,
+   * reprend la dernière session.
+   */
   async function init(): Promise<void> {
     try {
       await startSession(await authApi.me())
     } catch (error) {
-      if (error instanceof NetworkError) {
+      // Serveur injoignable ou indisponible : l'app s'ouvre sur la dernière session connue
+      if (isTransient(error)) {
         const cached = readCachedAccount()
         if (cached) await startSession(cached)
         else status.value = 'anonymous'
@@ -75,6 +79,8 @@ export const useAuthStore = defineStore('auth', () => {
         await endSession()
         return
       }
+      // Réponse inattendue : on demande la connexion plutôt que de rester sur « inconnu »
+      status.value = 'anonymous'
       throw error
     }
   }

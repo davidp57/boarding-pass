@@ -11,6 +11,9 @@ export type * from './types'
 /** Taille maximale d'un lot accepté par `POST /events`. */
 export const MAX_EVENTS_PER_BATCH = 500
 
+/** Attente maximale de `/auth/me` au démarrage. */
+export const ME_TIMEOUT_MS = 8000
+
 export const authApi = {
   login: (username: string, password: string) =>
     request<Account>('/auth/login', {
@@ -19,8 +22,11 @@ export const authApi = {
       allowUnauthorized: true,
     }),
   logout: () => request<null>('/auth/logout', { method: 'POST', allowUnauthorized: true }),
-  /** Compte de la session ; `ApiError` 401 sans session valide. */
-  me: () => request<Account>('/auth/me', { allowUnauthorized: true }),
+  /**
+   * Compte de la session ; `ApiError` 401 sans session valide. Appelé au démarrage, avant le
+   * premier écran : passé `ME_TIMEOUT_MS`, l'app s'ouvre sur la dernière session connue.
+   */
+  me: () => request<Account>('/auth/me', { allowUnauthorized: true, timeoutMs: ME_TIMEOUT_MS }),
   register: (token: string, username: string, password: string) =>
     request<Account>('/auth/register', {
       method: 'POST',

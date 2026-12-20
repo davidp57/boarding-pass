@@ -9,6 +9,7 @@
     "build": "run-s type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "test:e2e": "npm run build-only && playwright test",
     "build-only": "npm run gen:types && vite build",
     "type-check": "npm run gen:types && vue-tsc --build",
     "lint": "run-s lint:*",
@@ -18,6 +19,9 @@
     "format:check": "prettier --check --experimental-cli src/"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
+    "canvas-confetti": "^1.9.4",
     "idb": "^8.0.4",
     "pinia": "^3.0.4",
     "vue": "^3.5.31",
@@ -26,7 +30,9 @@
     "workbox-window": "^7.4.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tsconfig/node24": "^24.0.4",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/jsdom": "^28.0.1",
     "@types/node": "^24.12.0",
     "@vitejs/plugin-vue": "^6.0.5",

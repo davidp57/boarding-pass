@@ -1,8 +1,8 @@
 # TEC-005 — Services voix
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
-Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/state.ts`, `frontend/src/components/SpeakButton.vue`, `frontend/src/components/MicButton.vue`, `README.md`
+Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/state.ts`, `frontend/src/components/voice/SpeakButton.vue`, `frontend/src/components/voice/MicButton.vue`, `README.md`
 
 ## What to build
 
@@ -14,9 +14,9 @@ Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts
 
 ## Acceptance criteria
 
-- [ ] Sur un navigateur sans reconnaissance, chaque activité reste faisable par « Je l'ai dit ».
-- [ ] Un micro refusé ne bloque jamais l'apprenante.
-- [ ] La voix suit le réglage du profil.
+- [x] Sur un navigateur sans reconnaissance, chaque activité reste faisable par « Je l'ai dit ».
+- [x] Un micro refusé ne bloque jamais l'apprenante.
+- [x] La voix suit le réglage du profil.
 
 ## Notes
 
@@ -26,3 +26,7 @@ Files: `frontend/src/services/voice/tts.ts`, `frontend/src/services/voice/asr.ts
 - Reste : `SpeakButton` et `MicButton`, qui attendent la validation de la maquette.
   Ils s'abonnent à l'état par `subscribeVoiceState`, appellent `detectVoiceSupport()` au montage, et le ticket reste ⬜ jusque-là.
 - Les échecs se comptent par phrase : `listenAndMatch` repart de zéro quand la phrase attendue change ; `resetFailures()` sert à repartir de zéro sur une même phrase rejouée.
+- 2026-12-20 : `SpeakButton` et `MicButton` livrés dans `frontend/src/components/voice/` (props et événements dans [design-system.md](../../../docs/design-system.md#voix-componentsvoice)).
+  `MicButton` passe par écoute, analyse, réussi, à refaire ; « Je l'ai dit » suit `needsSelfAssessment()`.
+  `listen` accepte `onSpeechEnd` pour l'état « analyse ».
+  Les critères sont couverts par des tests de composant avec des doubles du navigateur ; un essai sur un vrai téléphone reste à faire.
