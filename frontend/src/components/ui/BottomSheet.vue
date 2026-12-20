@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Feuille du bas, modale. Repose sur <dialog> : le navigateur garde le focus dedans, ferme sur
-// Échap et rend le focus à l'élément d'origine. Un appui sur le voile la ferme aussi.
+// Échap et rend le focus à l'élément d'origine. Un appui sur le voile la ferme aussi, à condition
+// d'y avoir commencé : une sélection de texte qui déborde sur le voile ne ferme rien.
 // Usage : <BottomSheet v-model:open="ouverte" title="Choisir une voix">…</BottomSheet>
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
 import IconButton from './IconButton.vue'
+import { addToastLayer, removeToastLayer } from './toasts'
 
 defineProps<{ title: string }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -18,10 +20,12 @@ function sync(value: boolean): void {
   if (value && !el.open) {
     if (typeof el.showModal === 'function') el.showModal()
     else el.setAttribute('open', '')
+    addToastLayer(el)
   } else if (!value && el.open) {
     if (typeof el.close === 'function') el.close()
     else el.removeAttribute('open')
   }
+  if (!value) removeToastLayer(el)
 }
 
 watch(open, (value) => void nextTick(() => sync(value)))
@@ -29,17 +33,33 @@ onMounted(() => sync(open.value))
 onBeforeUnmount(() => sync(false))
 
 function onClose(): void {
+  if (dialog.value) removeToastLayer(dialog.value)
   open.value = false
 }
 
-// Un clic dont la cible est la boîte elle-même tombe sur le voile (hors du contenu)
+// Un appui dont la cible est la boîte elle-même tombe sur le voile (hors du contenu).
+// On exige que l'appui commence et finisse là.
+let pressedOnBackdrop = false
+
+function onPointerDown(event: PointerEvent): void {
+  pressedOnBackdrop = event.target === dialog.value
+}
+
 function onClick(event: MouseEvent): void {
-  if (event.target === dialog.value) open.value = false
+  if (pressedOnBackdrop && event.target === dialog.value) open.value = false
+  pressedOnBackdrop = false
 }
 </script>
 
 <template>
-  <dialog ref="dialog" class="sheet" :aria-labelledby="titleId" @close="onClose" @click="onClick">
+  <dialog
+    ref="dialog"
+    class="sheet"
+    :aria-labelledby="titleId"
+    @close="onClose"
+    @pointerdown="onPointerDown"
+    @click="onClick"
+  >
     <div class="sheet-in">
       <div class="grip" aria-hidden="true" />
       <header class="sheet-head">

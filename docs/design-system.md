@@ -36,7 +36,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
 | `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate` ; événement `toggle(id)` | Tableau des départs, une ligne par thème |
 | `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
-| `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) |
+| `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
 | `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
 | `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label }[]`) | Choix exclusif en pastilles |
 | `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
@@ -44,7 +44,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 
 Fonctions :
 
-- `toast(text, { tone, duration })` : message court ; `tone` vaut `info`, `ok`, `bad` ou `xp`. Trois au plus à l'écran.
+- `toast(text, { tone, duration })` : message court ; `tone` vaut `info`, `ok`, `bad` ou `xp`. Trois au plus à l'écran. Quand une feuille est ouverte, les toasts s'affichent dedans : sinon la feuille modale les cacherait.
 - `celebrate('small' | 'big')` : confettis aux couleurs de la maquette (`canvas-confetti`), rien sous « animations réduites ».
 - `useSounds().play(name)` : son court (`tap`, `ok`, `retry`, `xp`, `stamp`), synthétisé, coupé quand le profil désactive les sons.
   Le premier son doit partir d'un geste de l'apprenant.

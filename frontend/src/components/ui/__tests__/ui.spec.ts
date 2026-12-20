@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { destination, flightNumber, themeDepartures } from '@/components/themes/departures'
@@ -7,7 +7,7 @@ import BottomSheet from '../BottomSheet.vue'
 import DepartureBoard from '../DepartureBoard.vue'
 import FlapText from '../FlapText.vue'
 import XpBar from '../XpBar.vue'
-import { dismissToast, toast, toasts } from '../toasts'
+import { dismissToast, toast, toastLayer, toasts } from '../toasts'
 
 afterEach(() => {
   for (const t of toasts.value) dismissToast(t.id)
@@ -102,5 +102,46 @@ describe('BottomSheet', () => {
     expect(sheet.get('h2').text()).toBe('Choisir')
     await sheet.get('button[aria-label="Fermer"]').trigger('click')
     expect(sheet.props('open')).toBe(false)
+  })
+
+  function mountOpen() {
+    const sheet = mount(BottomSheet, {
+      attachTo: document.body,
+      props: {
+        title: 'Lien',
+        open: true,
+        'onUpdate:open': (value: boolean) => sheet.setProps({ open: value }),
+      },
+      slots: { default: '<p class="body">contenu</p>' },
+    })
+    return sheet
+  }
+
+  it('se ferme sur un appui commencé et fini sur le voile', async () => {
+    const sheet = mountOpen()
+    await flushPromises()
+    await sheet.get('dialog').trigger('pointerdown')
+    await sheet.get('dialog').trigger('click')
+    expect(sheet.props('open')).toBe(false)
+    sheet.unmount()
+  })
+
+  it('reste ouverte quand une sélection commencée dans le contenu finit sur le voile', async () => {
+    const sheet = mountOpen()
+    await flushPromises()
+    await sheet.get('.body').trigger('pointerdown')
+    await sheet.get('dialog').trigger('click')
+    expect(sheet.props('open')).toBe(true)
+    sheet.unmount()
+  })
+
+  it('accueille les toasts tant qu’elle est ouverte', async () => {
+    const sheet = mountOpen()
+    await flushPromises()
+    expect(toastLayer()).toBe(sheet.get('dialog').element)
+    await sheet.setProps({ open: false })
+    await flushPromises()
+    expect(toastLayer()).toBe('body')
+    sheet.unmount()
   })
 })

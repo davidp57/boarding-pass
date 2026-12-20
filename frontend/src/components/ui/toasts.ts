@@ -23,6 +23,24 @@ const DEFAULT_DURATION = 3500
 
 export const toasts = shallowRef<readonly Toast[]>([])
 
+// Une feuille modale (<dialog>.showModal) passe au-dessus de toute la page et rend le reste inerte :
+// un toast resté dans <body> y serait caché et muet. Chaque feuille ouverte s'inscrit ici, et
+// <ToastHost> se déplace dans la dernière ouverte.
+const layers = shallowRef<readonly HTMLElement[]>([])
+
+/** Conteneur où afficher les toasts : la dernière feuille modale ouverte, sinon `body`. */
+export function toastLayer(): HTMLElement | 'body' {
+  return layers.value[layers.value.length - 1] ?? 'body'
+}
+
+export function addToastLayer(el: HTMLElement): void {
+  layers.value = [...layers.value.filter((l) => l !== el), el]
+}
+
+export function removeToastLayer(el: HTMLElement): void {
+  layers.value = layers.value.filter((l) => l !== el)
+}
+
 let nextId = 1
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 

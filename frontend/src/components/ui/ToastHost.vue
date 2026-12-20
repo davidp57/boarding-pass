@@ -1,26 +1,28 @@
 <script setup lang="ts">
 // Zone des toasts, annoncée poliment aux lecteurs d'écran. Un appui ferme un toast.
 import BpIcon from './BpIcon.vue'
-import { dismissToast, toasts } from './toasts'
+import { dismissToast, toastLayer, toasts } from './toasts'
 </script>
 
 <template>
-  <div class="toasts" role="status" aria-live="polite">
-    <TransitionGroup name="toast">
-      <button
-        v-for="item in toasts"
-        :key="item.id"
-        type="button"
-        class="toast"
-        :class="`toast--${item.tone}`"
-        @click="dismissToast(item.id)"
-      >
-        <BpIcon v-if="item.tone === 'ok'" name="check" :size="20" />
-        <BpIcon v-else-if="item.tone === 'xp'" name="flame" :size="20" />
-        <span>{{ item.text }}</span>
-      </button>
-    </TransitionGroup>
-  </div>
+  <Teleport :to="toastLayer()">
+    <div class="toasts" role="status" aria-live="polite">
+      <TransitionGroup name="toast">
+        <button
+          v-for="item in toasts"
+          :key="item.id"
+          type="button"
+          class="toast"
+          :class="`toast--${item.tone}`"
+          @click="dismissToast(item.id)"
+        >
+          <BpIcon v-if="item.tone === 'ok'" name="check" :size="20" />
+          <BpIcon v-else-if="item.tone === 'xp'" name="flame" :size="20" />
+          <span>{{ item.text }}</span>
+        </button>
+      </TransitionGroup>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
