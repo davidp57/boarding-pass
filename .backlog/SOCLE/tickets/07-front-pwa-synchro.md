@@ -19,3 +19,11 @@ Files: `frontend/src/`, `frontend/vite.config.ts`
 - [ ] L'app s'installe sur Chrome Android et s'ouvre en mode avion.
 - [ ] Des événements créés hors ligne partent au retour du réseau, une seule fois.
 - [ ] Cibles tactiles de 44 px au moins, contrastes AA en clair et en sombre.
+
+## Avancement
+
+2026-12-20 : partie non visuelle livrée (client API, stores `auth`, `profile`, `game`, file d'événements IndexedDB, PWA avec `vite-plugin-pwa` et icônes provisoires).
+Le détail est dans [architecture.md](../../../docs/architecture.md#côté-client).
+Reste pour fermer le ticket : design system, navigation, écrans (connexion, inscription, réinitialisation, admin, réglages), invite d'installation, indicateur « hors ligne, N actions en attente » (le compteur est prêt : `useGameStore().pendingCount`), et les critères d'acceptation vérifiés sur un téléphone.
+L'écran de connexion devra s'appeler `login` dans le routeur : `main.ts` y renvoie sur un 401.
+Les icônes de `frontend/public/` sont à remplacer par celles de la maquette.
