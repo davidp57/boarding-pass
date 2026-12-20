@@ -95,7 +95,7 @@
             { "en": "I don't like spiders!", "fr": "Je n'aime pas les araignées !", "next": "spider-end" },
             { "en": "Do you have a potion?", "fr": "Tu as une potion ?", "next": "potion" }
           ] },
-        { "id": "potion", "role": "villager", "en": "Yes! Take this health potion.", "fr": "Oui ! Prends cette potion de soin." },
+        { "id": "potion", "role": "villager", "en": "Yes, take this health potion! And here is the key. Be careful!", "fr": "Oui, prends cette potion de soin ! Et voici la clé. Fais attention !", "next": "cellar" },
         { "id": "key", "role": "villager", "en": "Thank you! Here is the key. Be careful!", "fr": "Merci ! Voici la clé. Fais attention !" },
         { "id": "cellar", "role": "villager", "en": "Do you see the spider? What do you do?", "fr": "Tu vois l'araignée ? Qu'est-ce que tu fais ?", "choices": [
             { "en": "I attack!", "fr": "J'attaque !", "next": "win-end" },
@@ -132,9 +132,9 @@
       "messages": [
         { "id": "hi", "player": "moose", "en": "hi all! everyone ready for the dungeon?", "fr": "Salut ! Tout le monde est prêt pour le donjon ?", "delayMs": 500, "reply": { "keywords": [["ready", "yes", "yeah", "let us go"]], "sample": { "en": "Yes, I'm ready! Let's go!", "fr": "Oui, je suis {prêt|prête|prêt·e} ! On y va !" } }},
         { "id": "brb", "player": "lantern", "en": "brb", "fr": "je reviens tout de suite", "delayMs": 1500},
-        { "id": "afk", "player": "moose", "en": "Sky is afk. We wait?", "fr": "Sky est AFK (pas devant son clavier). On l'attend ?", "delayMs": 2000, "reply": { "keywords": [["wait", "yes", "ok", "okay", "sure"]], "sample": { "en": "Yes, we wait.", "fr": "Oui, on l'attend." } }},
+        { "id": "afk", "player": "moose", "en": "Sky is afk. We wait?", "fr": "Sky est AFK (pas devant son clavier). On l'attend ?", "delayMs": 2000, "reply": { "keywords": [["wait", "yes", "yeah", "ok", "okay", "sure"]], "sample": { "en": "Yes, we wait.", "fr": "Oui, on l'attend." } }},
         { "id": "back", "player": "lantern", "en": "back! sorry", "fr": "Je suis là ! Pardon.", "delayMs": 4000},
-        { "id": "boss", "player": "moose", "en": "Boss incoming, ready?", "fr": "Le boss arrive, tout le monde est prêt ?", "delayMs": 1500, "reply": { "keywords": [["ready", "yes", "go"]], "sample": { "en": "Ready! Let's go!", "fr": "{Prêt|Prête|Prêt·e} ! On y va !" } }},
+        { "id": "boss", "player": "moose", "en": "Boss incoming, ready?", "fr": "Le boss arrive, tout le monde est prêt ?", "delayMs": 1500, "reply": { "keywords": [["ready", "yes", "yeah", "go"]], "sample": { "en": "Ready! Let's go!", "fr": "{Prêt|Prête|Prêt·e} ! On y va !" } }},
         { "id": "heal", "player": "lantern", "en": "Need heal!", "fr": "Besoin de heal !", "delayMs": 2500, "reply": { "keywords": [["potion", "heal", "coming", "here"]], "sample": { "en": "Here, take a potion!", "fr": "Tiens, prends une potion !" } }},
         { "id": "behind", "player": "moose", "en": "Watch out, behind you!", "fr": "Attention, derrière toi !", "delayMs": 2000, "reply": { "keywords": [["thanks", "thank you", "ok", "okay"]], "sample": { "en": "Thanks!", "fr": "Merci !" } }},
         { "id": "gg", "player": "moose", "en": "Boss down! gg wp", "fr": "Le boss est mort ! gg wp", "delayMs": 3000, "reply": { "keywords": [["gg", "wp", "good game", "well played"]], "sample": { "en": "gg! Nice loot!", "fr": "Bien joué ! Joli loot !" } }},
