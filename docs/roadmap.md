@@ -1,0 +1,11 @@
+# Roadmap
+
+L'ordre des lots.
+Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.md).
+
+1. **SOCLE** : l'app tourne en production, on se connecte, les thèmes s'affichent, la synchro marche. Commence par la maquette.
+2. **JEU** : les activités, la gamification et la séance de 10 minutes. Fin du MVP.
+3. **CONTENU** : thèmes Sport, Diablo 4 et K-dramas.
+4. **BONUS** : six activités orales supplémentaires.
+
+CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.

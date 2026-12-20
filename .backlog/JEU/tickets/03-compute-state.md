@@ -1,0 +1,28 @@
+# TEC-007 — Calcul de l'état depuis le journal
+
+Status: ⬜ ready
+Type: feature · P1
+Files: `frontend/src/core/state/`, tests associés
+
+## What to build
+
+`computeState(events, profile, catalog, today): GameState`, fonction pure et déterministe, qui rend :
+
+- XP totale et du jour, avec la règle anti-farming par clé `(type, id, jour)` ;
+- niveau, titre accordé selon le profil, progression dans le niveau ;
+- série et jokers (un par semaine ISO, consommé automatiquement) ;
+- boîtes Leitner par mot et liste des révisions dues ;
+- missions du jour (tirage déterministe, graine profil + jour) et leur avancement ;
+- badges obtenus avec leur date ;
+- récompenses réelles débloquées et réclamées.
+
+Le jour se calcule dans le fuseau du profil.
+Toutes les règles et valeurs sont dans [docs/architecture.md](../../../docs/architecture.md#gamification).
+Un store Pinia expose l'état et le recalcule quand le journal change.
+
+## Acceptance criteria
+
+- [ ] Rejouer le même mot dix fois le même jour rapporte 3 XP une seule fois.
+- [ ] Un jour manqué consomme le joker de la semaine ; un deuxième jour manqué la même semaine casse la série.
+- [ ] Le même journal donne toujours le même état, quel que soit l'ordre d'arrivée des événements.
+- [ ] Recalculer 10 000 événements prend moins de 100 ms sur un téléphone moyen.

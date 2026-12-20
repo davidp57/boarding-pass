@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/src/types/generated/
+
+# Données locales
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+
+# Éditeurs
+.vscode/
+.idea/
+.DS_Store
