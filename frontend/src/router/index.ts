@@ -37,6 +37,18 @@ const router = createRouter({
           meta: { title: 'Thèmes' },
         },
         {
+          path: 'themes/:themeId',
+          name: 'theme',
+          component: () => import('@/views/ThemeView.vue'),
+          meta: { title: 'Thème' },
+        },
+        {
+          path: 'session',
+          name: 'session',
+          component: () => import('@/views/SessionView.vue'),
+          meta: { title: 'Séance', fullscreen: true },
+        },
+        {
           path: 'defi',
           name: 'duo',
           component: () => import('@/views/DuoView.vue'),
