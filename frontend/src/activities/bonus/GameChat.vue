@@ -80,8 +80,9 @@ const scorer = computed<Scorer<ScoredResult> | undefined>(() => {
 
 async function scrollDown(): Promise<void> {
   await nextTick()
-  const last = log.value?.lastElementChild
-  last?.scrollIntoView?.({ block: 'end', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  // La fenêtre défile en elle-même : la page ne bouge pas
+  const el = log.value
+  el?.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
 }
 
 /** Joue le chat jusqu'à la prochaine réponse attendue, ou jusqu'à la fin. */
@@ -272,6 +273,7 @@ onBeforeUnmount(() => {
   background: var(--board);
   color: var(--board-text);
   border-radius: var(--r-m);
+  border: 2px solid var(--board-line);
   padding: 14px 16px 16px;
 }
 
@@ -319,8 +321,13 @@ onBeforeUnmount(() => {
   margin-top: auto;
 }
 
-/* La fenêtre de chat garde le noir du jeu, en clair comme en sombre */
+/* La fenêtre de chat garde le noir du jeu, en clair comme en sombre ; elle occupe la hauteur
+   libre de l'écran et défile en elle-même, comme en jeu, au-dessus de la zone de réponse */
 .window {
+  flex: 1 1 0;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
   background: var(--board);
   color: var(--board-text);
   border-radius: var(--r-m);
@@ -372,7 +379,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 220px;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .line {
@@ -491,11 +500,7 @@ abbr {
 }
 
 .reply {
-  margin-top: auto;
-  position: sticky;
-  bottom: 0;
   padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(transparent, var(--bg) 18px);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -505,7 +510,6 @@ abbr {
   color: var(--muted);
   font-weight: 600;
   font-size: 15px;
-  padding-top: 14px;
 }
 
 .sample {

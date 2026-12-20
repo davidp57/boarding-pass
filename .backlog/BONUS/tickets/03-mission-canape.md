@@ -1,6 +1,6 @@
 # BIZ-013 — Mission canapé
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 
 ## What to build
@@ -11,8 +11,8 @@ L'apprenante les révise une fois à voix haute.
 
 ## Acceptance criteria
 
-- [ ] La carte reste consultable pendant toute l'activité, écran allumé.
-- [ ] La mission ne compte qu'une fois par jour et par thème.
+- [x] La carte reste consultable pendant toute l'activité, écran allumé.
+- [x] La mission ne compte qu'une fois par jour et par thème.
 
 ## Avancement
 
@@ -23,3 +23,7 @@ Fondations faites (branche des fondations BONUS) :
 - `computeState` : `bonus.couchDoneToday` liste les thèmes déjà comptés aujourd'hui.
 
 Reste : l'écran de la carte (écran allumé, par exemple par l'API Wake Lock), la révision à voix haute et le cochage par le partenaire.
+
+Écran fait (`frontend/src/activities/bonus/CouchMission.vue`, route `/play/<thème>/couch`) : carte du jour dite une fois au micro ou par « Je l'ai dit », gardée à l'écran avec l'API Wake Lock pendant l'activité, puis cochée par le partenaire.
+Une mission déjà comptée aujourd'hui se rejoue, avec un avertissement.
+Non vérifié : le verrou d'écran sur un vrai téléphone.
