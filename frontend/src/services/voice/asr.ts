@@ -224,16 +224,30 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
 }
 
 /**
- * Écoute l'apprenant, compare ce qu'il a dit à `expected` et met à jour l'état :
- * un score suffisant remet les échecs à zéro, un score trop bas ou une erreur en ajoute un,
+ * Juge des alternatives reconnues. `key` identifie la phrase à dire : les échecs du repli
+ * « Je l'ai dit » se comptent par clé, et une nouvelle clé repart de zéro.
+ */
+export interface Scorer<T extends { ok: boolean }> {
+  key: string
+  score(alternatives: string[]): T
+  /** Message affiché après un score trop bas. */
+  retryMessage?: string
+}
+
+export const RETRY_MESSAGE = 'Presque ! Réécoute la phrase et réessaie.'
+
+/**
+ * Écoute l'apprenant, juge ses alternatives avec `scorer` et met à jour l'état :
+ * un résultat `ok` remet les échecs à zéro, un résultat raté ou une erreur en ajoute un,
  * un micro refusé ou absent, ou une erreur réseau, active le repli tout de suite.
  * Une écoute interrompue ne compte pas.
- * Rejette avec une `AsrError` quand rien n'a pu être comparé.
+ * Rejette avec une `AsrError` quand rien n'a pu être jugé.
+ * Sert à toute activité qui juge autrement qu'en comparant à une phrase (mots-clés, roue de choix).
  */
-export async function listenAndMatch(
-  expected: string,
+export async function listenAndScore<T extends { ok: boolean }>(
+  scorer: Scorer<T>,
   options: ListenOptions = {},
-): Promise<MatchResult> {
+): Promise<T> {
   let alternatives: string[]
   try {
     alternatives = await listen(options)
@@ -255,12 +269,20 @@ export async function listenAndMatch(
       case 'aborted':
         break
       default:
-        recordFailure(expected, asrError.message)
+        recordFailure(scorer.key, asrError.message)
     }
     throw asrError
   }
-  const result = matchUtterance(expected, alternatives)
-  if (result.ok) recordSuccess(expected)
-  else recordFailure(expected, 'Presque ! Réécoute la phrase et réessaie.')
+  const result = scorer.score(alternatives)
+  if (result.ok) recordSuccess(scorer.key)
+  else recordFailure(scorer.key, scorer.retryMessage ?? RETRY_MESSAGE)
   return result
+}
+
+/** Écoute l'apprenant et compare ce qu'il a dit à `expected` (voir `listenAndScore`). */
+export function listenAndMatch(expected: string, options: ListenOptions = {}): Promise<MatchResult> {
+  return listenAndScore(
+    { key: expected, score: (alternatives) => matchUtterance(expected, alternatives) },
+    options,
+  )
 }

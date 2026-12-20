@@ -7,6 +7,7 @@ import {
   isAsrAvailable,
   listen,
   listenAndMatch,
+  listenAndScore,
   LISTEN_TIMEOUT_MS,
   MAX_ALTERNATIVES,
   START_TIMEOUT_MS,
@@ -351,5 +352,50 @@ describe('listenAndMatch', () => {
     await expect(listenAndMatch(expected)).rejects.toMatchObject({ code: 'unavailable' })
     expect(getVoiceState().asrAvailable).toBe(false)
     expect(needsSelfAssessment()).toBe(true)
+  })
+})
+
+describe('listenAndScore', () => {
+  // Juge qui accepte toute réponse contenant « coffee »
+  const scorer = {
+    key: 'coffee-question',
+    score: (alternatives: string[]) => ({ ok: alternatives.some((a) => a.includes('coffee')) }),
+    retryMessage: 'Parle de café.',
+  }
+
+  it('rend le résultat du juge, sur toutes les alternatives', async () => {
+    const result = await withRecognition(
+      () => listenAndScore(scorer),
+      (r) => r.final('a toffee', 'a coffee'),
+    )
+    expect(result).toEqual({ ok: true })
+    expect(getVoiceState().consecutiveFailures).toBe(0)
+  })
+
+  it("compte les échecs par clé, et propose « Je l'ai dit » après deux échecs", async () => {
+    await withRecognition(
+      () => listenAndScore(scorer),
+      (r) => r.final('tea'),
+    )
+    expect(getVoiceState()).toMatchObject({ consecutiveFailures: 1, lastError: 'Parle de café.' })
+    await withRecognition(
+      () => listenAndScore(scorer),
+      (r) => r.error('no-speech'),
+    ).catch(() => {})
+    expect(needsSelfAssessment()).toBe(true)
+
+    // Une autre clé repart de zéro
+    await withRecognition(
+      () => listenAndScore({ ...scorer, key: 'other' }),
+      (r) => r.final('tea'),
+    )
+    expect(getVoiceState().consecutiveFailures).toBe(1)
+  })
+
+  it("une écoute interrompue ne compte pas d'échec", async () => {
+    const pending = listenAndScore(scorer)
+    stopListening()
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
+    expect(getVoiceState().consecutiveFailures).toBe(0)
   })
 })
