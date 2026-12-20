@@ -7,6 +7,7 @@
 import type { Dialogue, Line, Theme, Word } from '@/types/generated/theme'
 
 import { drawSeeded } from './bonus/shuffle'
+import type { GameEvent, PayloadByType } from './events'
 import type { GameState, ProfileLike } from './state'
 
 /** Révisions dues prises dans une séance, au plus. */
@@ -247,4 +248,15 @@ export function sessionReport(
     missionsDone: after.missions.filter((m) => m.done).length,
     missionsTotal: after.missions.length,
   }
+}
+
+/** Mots différents dits juste dans ces événements : activité Mots ou révision réussie. */
+export function wordsSaid(events: readonly GameEvent[]): number {
+  const keys = new Set<string>()
+  for (const event of events) {
+    if (event.type !== 'word_said' && event.type !== 'word_reviewed') continue
+    const payload = event.payload as PayloadByType['word_said']
+    if (payload.ok) keys.add(`${payload.themeId}/${payload.wordId}`)
+  }
+  return keys.size
 }
