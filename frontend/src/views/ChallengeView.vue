@@ -87,7 +87,7 @@ function replay(): void {
     <p class="role">Pose la question à voix haute, ou fais-la écouter.</p>
     <div class="card">
       <p class="en" lang="en">{{ question.en }}</p>
-      <SpeakButton :key="question.en" :text="question.en" variant="pill" />
+      <SpeakButton :key="question.en" :text="question.en" variant="tile" />
     </div>
 
     <div v-if="revealed" class="help" data-testid="help">
@@ -150,7 +150,7 @@ function replay(): void {
   padding: 28px 22px;
   display: grid;
   gap: 18px;
-  justify-items: start;
+  justify-items: stretch;
 }
 
 .en {
