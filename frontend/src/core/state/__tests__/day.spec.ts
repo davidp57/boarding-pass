@@ -23,10 +23,10 @@ describe('jours dans le fuseau du profil', () => {
       ['2026-10-25T22:30:00Z', '2026-10-25'], // 23 h 30 heure d'hiver
       ['2026-10-24T22:30:00Z', '2026-10-25'], // 0 h 30 heure d'été
     ]
-    for (const [ts, day] of cases) {
-      expect(fromEpochDay(resolve(Date.parse(ts))), ts).toBe(day)
-      expect(dayOf(Date.parse(ts), 'Europe/Paris'), ts).toBe(day)
-    }
+    const resolved = cases.map(([ts]) => [ts, fromEpochDay(resolve(Date.parse(ts)))])
+    const formatted = cases.map(([ts]) => [ts, dayOf(Date.parse(ts), 'Europe/Paris')])
+    expect(resolved).toEqual(cases)
+    expect(formatted).toEqual(cases)
   })
 
   it('suit les fuseaux décalés d’une demi-heure', () => {
@@ -46,12 +46,13 @@ describe('jours dans le fuseau du profil', () => {
     (timeZone) => {
       const resolve = epochDayResolver(timeZone)
       const start = Date.parse('2026-01-01T00:00:00Z')
+      const mismatches: string[] = []
       for (let ms = start; ms < start + 366 * 86_400_000; ms += 900_000) {
         const expected = dayOf(ms, timeZone)
-        if (fromEpochDay(resolve(ms)) !== expected) {
-          expect(fromEpochDay(resolve(ms)), new Date(ms).toISOString()).toBe(expected)
-        }
+        const actual = fromEpochDay(resolve(ms))
+        if (actual !== expected) mismatches.push(`${new Date(ms).toISOString()} ${actual}`)
       }
+      expect(mismatches).toEqual([])
     },
   )
 

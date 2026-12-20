@@ -357,7 +357,12 @@ describe('missions du jour', () => {
       ]
       for (const mission of computeState(events, profile, catalog, day).missions) {
         const [progress, done] = expected[mission.id]!
-        expect(mission, `${day} ${mission.id}`).toMatchObject({ progress, done })
+        expect({ day, id: mission.id, progress: mission.progress, done: mission.done }).toEqual({
+          day,
+          id: mission.id,
+          progress,
+          done,
+        })
         seen.add(mission.id)
       }
     }
