@@ -90,7 +90,10 @@ export function stopSpeaking(): void {
 export async function speak(text: string, options: SpeakOptions): Promise<void> {
   const s = synth()
   if (!s || !isTtsAvailable()) {
-    throw new TtsError("La lecture à voix haute n'est pas disponible sur ce navigateur.", 'unavailable')
+    throw new TtsError(
+      "La lecture à voix haute n'est pas disponible sur ce navigateur.",
+      'unavailable',
+    )
   }
   const turn = ++requests
   s.cancel()
@@ -109,7 +112,7 @@ export async function speak(text: string, options: SpeakOptions): Promise<void> 
     utterance.onerror = (event) => {
       // Une lecture coupée par une autre, ou par stopSpeaking, n'est pas une erreur.
       if (event.error === 'interrupted' || event.error === 'canceled') resolve()
-      else reject(new TtsError("La lecture à voix haute a échoué. Réessaie.", event.error))
+      else reject(new TtsError('La lecture à voix haute a échoué. Réessaie.', event.error))
     }
     s.speak(utterance)
   }).finally(() => {
