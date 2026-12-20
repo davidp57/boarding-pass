@@ -62,11 +62,26 @@ Chaque action de l'apprenant produit un événement :
 
 Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, genre) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
 
-Types d'événements du MVP : `word_said`, `word_reviewed`, `quiz_answered`, `quiz_completed`, `dialogue_completed`, `scene_played`, `challenge_completed`, `session_completed`, `reward_claimed`.
+Types d'événements du MVP, centralisés dans `frontend/src/core/events.ts` :
+
+| Type | Payload |
+|---|---|
+| `word_said` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
+| `word_reviewed` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
+| `quiz_answered` | `themeId`, `quizId`, `questionId`, `ok` |
+| `quiz_completed` | `themeId`, `quizId`, `correct`, `total` |
+| `dialogue_completed` | `themeId`, `dialogueId` |
+| `scene_played` | `themeId`, `dialogueId` |
+| `challenge_completed` | `themeId` |
+| `session_completed` | aucun champ |
+| `reward_claimed` | `rewardId` |
+
+`computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
+Un événement au `ts` illisible ou au type inconnu est ignoré.
 
 ## Schéma d'un thème
 
-Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
+Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) fait foi ; l'exemple montre la forme d'un fichier.
 
 ```json
 {
@@ -93,9 +108,47 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
 }
 ```
 
-- Un trou se marque `[mot]` dans le texte anglais ; la banque de mots se déduit des trous.
-- Une ligne peut porter des `choices` (embranchements) : le moteur de scène les gère dès le lot JEU, les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
-- `schemaVersion` permet de faire évoluer le format sans casser les thèmes existants.
+### Règles du format
+
+- `schemaVersion` vaut 1 ; il permet de faire évoluer le format sans casser les thèmes existants.
+- Les clés sont en camelCase ; une clé inconnue est refusée.
+  Un champ facultatif s'omet : `null` est refusé.
+- Les identifiants (`id` du thème, des mots, dialogues, rôles, lignes, missions) sont en kebab-case minuscule, uniques à leur niveau.
+  L'`id` du thème est le nom de son fichier.
+- `level` vaut `beginner`, `intermediate` ou `advanced`.
+- `tags` est une liste d'étiquettes libres, pour filtrer le catalogue.
+- `kind` vaut `word` (un mot seul) ou `phrase` (une expression de plusieurs mots).
+
+### Trous
+
+- Un trou se marque `[texte]`, seulement dans le `en` d'une réplique ou d'un choix.
+- Le texte du trou est celui de la phrase : pluriel, majuscule en début de phrase, expression entière (`[Where is]`).
+  Il ne recopie donc pas forcément un mot du thème : la banque de mots se déduit des trous, pas de `words`.
+- Un trou n'est ni vide, ni imbriqué, ni bordé d'espaces.
+
+### Rôles
+
+- Chaque dialogue déclare ses rôles ; chaque réplique cite un rôle déclaré.
+- Un seul rôle porte `learner: true` : il s'appelle `you` et n'a pas de `name`, le prénom affiché vient du profil.
+- Tout autre rôle a un `name`.
+
+### Enchaînement des répliques
+
+- Par défaut, une ligne mène à la suivante du tableau ; la dernière termine le dialogue.
+- `next` saute à la ligne nommée ; `end: true` termine le dialogue après la ligne.
+- `choices` (au moins deux) ouvre un embranchement : après la ligne, l'apprenant choisit une réplique et la dit, puis la scène reprend à son `next`.
+  Une ligne à `choices` ne porte ni `next` ni `end`.
+- Chaque ligne doit être atteignable depuis la première et mener à une fin ; une boucle est permise si elle a une issue.
+- Le moteur de scène gère les embranchements dès le lot JEU ; les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
+
+### Missions
+
+- `type` vaut `words_said`, `quiz_completed`, `dialogue_completed`, `scene_played` ou `challenge_completed` : la mission compte les événements du même nom, jusqu'à `target`.
+- `dialogueId` ne sert qu'à `dialogue_completed` et `scene_played`, et doit nommer un dialogue du thème.
+  Absent, n'importe quel dialogue du thème compte.
+- L'`id` d'une mission est unique dans son thème ; une mission se désigne par son thème et son `id`.
+  Préfixer l'`id` par le thème (`travel-quiz`) est permis, pas obligatoire.
+
 - Un texte français qui s'accorde avec l'apprenant porte un groupe `{masculin|féminin|neutre}` : `"Je suis presque {mort|morte|mort·e} !"`, `"{Prêt|Prête|Prêt·e} ?"`.
   Le groupe vaut pour tout texte français du thème : `fr` des mots et des exemples, lignes, questions, missions.
   Les trois formes sont obligatoires, dans cet ordre ; une phrase sans accord n'a pas de groupe.
@@ -103,6 +156,16 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
   Seul l'apprenant est concerné : le rôle `you`, ou le « tu » qui s'adresse à lui ; les autres personnages ne s'accordent pas.
   Le front remplace chaque groupe par la forme du `genre` du profil avec `accorder(texte, genre)`.
   TEC-003 valide la syntaxe : accolades équilibrées, pas de groupe imbriqué, exactement trois formes non vides, aucun groupe dans les textes anglais.
+
+### Validation et types
+
+- `python -m backend.content.validate content/themes/` valide chaque fichier ; la CI le lance.
+  Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: dialogues[0].lines[2].role: rôle « coach » absent de roles`.
+- `python scripts/export_theme_schema.py` exporte le JSON Schema dans `content/theme.schema.json`, commité.
+  Un test échoue tant que ce fichier ne suit pas le modèle : le relancer après toute modification du schéma.
+- `npm run gen:types` génère `frontend/src/types/generated/theme.ts` (non commité) depuis ce JSON Schema, avec `json-schema-to-typescript`.
+  Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
+- `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
 
 ## Gamification
 
@@ -117,14 +180,31 @@ Esquisse ; le modèle Pydantic du ticket TEC-003 fait foi.
 | Défi à deux | +30 | une fois par thème et par jour |
 
 - Chaque gain a une clé `(type, id, jour)` ; une clé déjà comptée rapporte 0 XP.
+  L'`id` est `themeId/wordId` pour un mot, `themeId/quizId/questionId` pour une réponse, `themeId/quizId` pour un quiz, `themeId/dialogueId` pour un dialogue ou une scène, `themeId` pour un défi.
+- Un mot dit juste, au micro ou par « Je l'ai dit », rapporte ses 3 XP par `word_said` comme par `word_reviewed` : une révision réussie est un mot dit, sous la même clé.
+  Le bonus des 5 mots compte les mots différents dits juste dans la journée.
 - Le jour se calcule dans le fuseau du profil.
+  `computeState` reçoit `today` en jour local `AAAA-MM-JJ`, obtenu par `dayOf(new Date(), profil.timezone)`.
 - Un niveau tous les 100 XP : Touriste, Voyageur·se, Explorateur·rice, Aventurier·ère, Globe-trotteur·se, Ambassadeur·rice, puis Ambassadeur·rice 2, 3…
   Le titre s'accorde selon le réglage `genre` du profil : `f`, `m` ou `neutre`.
   Ce même réglage accorde les traductions des thèmes (voir [Schéma d'un thème](#schéma-dun-thème)).
 - Série : jours consécutifs avec au moins une activité terminée ; un joker par semaine ISO, consommé automatiquement sur un jour manqué.
+  Tout événement du journal compte comme activité, sauf `reward_claimed` : l'activité Mots ne produit que des `word_said`.
+  Un jour sauvé par un joker garde la série sans l'allonger.
+  Le joker ne sert qu'à une série en cours, pas avant la première activité.
+  Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
+  Les missions génériques sont dans `frontend/src/core/state/rules.ts`.
+  L'avancement ne compte que les événements du jour : mots différents dits juste, en activité Mots ou en révision (`words_said`), mots différents révisés, réussis ou non (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
+  Une mission de thème ne compte que les événements de son thème, et de son dialogue si elle porte un `dialogueId`.
+  Les missions ne rapportent pas d'XP.
 - Badges en tampons de passeport : premier mot, 10 mots, 50 mots, thème complet, quiz sans faute, check-in réussi, 3 jours, 7 jours, 30 jours, 500 XP, 1000 XP.
+  Chaque tampon s'obtient une fois et garde le jour où il a été obtenu.
+  Les mots comptés sont les mots différents dits juste depuis le début.
+  « Thème complet » : tous les mots d'un thème du catalogue dits juste au moins une fois.
+  « Check-in réussi » : le dialogue `seoul-check-in` du thème `travel-airport-hotel` réussi en trous ou joué.
 - Récompenses réelles : une liste par profil (« soirée resto à 1000 XP »), débloquée au seuil, réclamée par un bouton.
+  Elle se débloque le jour où l'XP totale atteint son seuil ; `reward_claimed` note sa réclamation.
 
 ## Répétition espacée
 
@@ -132,12 +212,22 @@ Leitner à 5 boîtes ; un mot revient après 0, 1, 3, 7 puis 14 jours.
 Une réussite fait monter d'une boîte, un échec renvoie en boîte 1.
 Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jours.
 
+- Un mot entre en boîte 1 la première fois qu'il est dit juste (`word_said`) ; seules les révisions (`word_reviewed`) le font ensuite changer de boîte.
+- Un échec sur un mot acquis le renvoie aussi en boîte 1.
+- Une réussite ne fait monter le mot que s'il était dû : réviser deux fois le même jour ne saute pas de boîte.
+- L'échéance est le jour de la dernière révision plus le délai de la boîte : un mot en boîte 1 est dû le jour même.
+- Les révisions dues ne portent que sur les thèmes actifs, les plus en retard d'abord.
+
 ## Vérification vocale
 
 - `SpeechRecognition` (ou `webkitSpeechRecognition`), langue `en-US`, `maxAlternatives` à 5.
 - Normalisation : minuscules, ponctuation retirée, contractions dépliées (`I'd` → `I would`, `what's` → `what is`), nombres en lettres.
 - Score : part des mots attendus retrouvés dans l'ordre (plus longue sous-séquence commune), sur la meilleure alternative.
   Validé à partir de 70 %.
+- Une phrase attendue d'un seul mot (après normalisation) demande ce mot dit seul.
+- `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
+  `can't`, `cannot` et `can not` donnent tous `can not`.
+- Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 
 ## Limites connues des navigateurs

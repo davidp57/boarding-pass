@@ -1,0 +1,344 @@
+{
+  "$defs": {
+    "ChallengeQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hints": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "ChallengeQuestion",
+      "type": "object"
+    },
+    "Choice": {
+      "additionalProperties": false,
+      "description": "Réplique que l'apprenant choisit et dit, puis saut vers la ligne `next`.",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "next": {
+          "description": "Identifiant de la ligne qui suit ce choix.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr",
+        "next"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "Dialogue": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "roles",
+        "lines"
+      ],
+      "title": "Dialogue",
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "en": {
+          "description": "Texte anglais ; un trou se marque `[mot]`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "choices": {
+          "description": "Embranchement : après cette ligne, l'apprenant choisit une réplique.",
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "next": {
+          "description": "Saut vers cette ligne au lieu de la suivante du tableau.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "end": {
+          "default": false,
+          "description": "Le dialogue se termine après cette ligne.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "en",
+        "fr"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Mission": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "words_said",
+            "quiz_completed",
+            "dialogue_completed",
+            "scene_played",
+            "challenge_completed"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "dialogueId": {
+          "description": "Pour `dialogue_completed` et `scene_played` : le dialogue visé ; absent, n'importe quel dialogue du thème compte.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "type",
+        "target"
+      ],
+      "title": "Mission",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "Nom affiché ; absent pour l'apprenant (prénom du profil).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "learner": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Role",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`word` pour un mot seul, `phrase` pour une expression de plusieurs mots.",
+          "enum": [
+            "word",
+            "phrase"
+          ],
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pron": {
+          "description": "Prononciation approchée, écrite pour l'accent américain.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "example": {
+          "$ref": "#/$defs/Example"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "en",
+        "fr",
+        "pron",
+        "example"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "Version du format ; voir SCHEMA_VERSION.",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "emoji": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "type": "string"
+    },
+    "tags": {
+      "description": "Étiquettes libres, pour filtrer le catalogue.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "words": {
+      "items": {
+        "$ref": "#/$defs/Word"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialogues": {
+      "items": {
+        "$ref": "#/$defs/Dialogue"
+      },
+      "type": "array"
+    },
+    "challenge": {
+      "items": {
+        "$ref": "#/$defs/ChallengeQuestion"
+      },
+      "type": "array"
+    },
+    "missions": {
+      "items": {
+        "$ref": "#/$defs/Mission"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "emoji",
+    "level",
+    "tags",
+    "words",
+    "dialogues",
+    "challenge",
+    "missions"
+  ],
+  "title": "Theme",
+  "type": "object"
+}

@@ -9,8 +9,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.middleware.base import RequestResponseEndpoint
 
+from backend.api import admin, auth, events, profile
 from backend.config import get_settings
 from backend.database import init_db
+from backend.services.accounts import ensure_first_admin
+from backend.services.auth import check_startup_settings
 
 # Front construit par Vite (module-level pour que les tests puissent le remplacer)
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
@@ -23,6 +26,7 @@ _NO_CACHE_FILES = frozenset({"index.html", "sw.js", "registerSW.js", "manifest.w
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     await init_db()
+    await ensure_first_admin()
     yield
 
 
@@ -52,6 +56,7 @@ def _add_spa(app: FastAPI, frontend_dist: Path) -> None:
 def create_app(frontend_dist: Path | None = None) -> FastAPI:
     """Construit l'application FastAPI."""
     cfg = get_settings()
+    check_startup_settings()
     swagger_enabled = cfg.swagger_enabled or cfg.debug
 
     app = FastAPI(
@@ -85,6 +90,9 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     @app.get("/api/health", tags=["health"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    for module in (auth, admin, profile, events):
+        app.include_router(module.router, prefix="/api")
 
     dist = frontend_dist or FRONTEND_DIST
     if dist.exists():

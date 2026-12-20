@@ -1,8 +1,8 @@
 # TEC-006 — Comparateur de phrases reconnues
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
-Files: `frontend/src/core/match.ts`, `frontend/src/core/match.test.ts`
+Files: `frontend/src/core/match.ts`, `frontend/src/core/__tests__/match.spec.ts`
 
 ## What to build
 
@@ -16,6 +16,6 @@ Files: `frontend/src/core/match.ts`, `frontend/src/core/match.test.ts`
 
 ## Acceptance criteria
 
-- [ ] « I'd like a room » valide « I would like a room ».
-- [ ] « like room » ne valide pas « I would like a room » (40 %).
-- [ ] La ponctuation et la casse ne changent jamais le score.
+- [x] « I'd like a room » valide « I would like a room ».
+- [x] « like room » ne valide pas « I would like a room » (40 %).
+- [x] La ponctuation et la casse ne changent jamais le score.

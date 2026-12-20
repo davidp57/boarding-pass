@@ -1,0 +1,395 @@
+"""Schéma d'un thème : source unique du format de `content/themes/*.json`.
+
+Le JSON Schema exporté de ce modèle sert à générer les types TypeScript du front
+(`scripts/export_theme_schema.py`).
+Les règles de contenu qui dépassent les types (identifiants uniques, rôles, embranchements,
+références) sont vérifiées par `Theme` lui-même, après la validation des champs.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from typing import Annotated, Any, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic.alias_generators import to_camel
+from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
+from pydantic_core import PydanticCustomError, core_schema
+
+SCHEMA_VERSION = 1
+
+# Rôle de l'apprenant dans un dialogue : son prénom vient du profil, jamais du contenu.
+LEARNER_ROLE_ID = "you"
+
+# Types de mission : chacun compte des événements du journal du même nom.
+MissionType = Literal[
+    "words_said",
+    "quiz_completed",
+    "dialogue_completed",
+    "scene_played",
+    "challenge_completed",
+]
+# Types de mission qui peuvent viser un dialogue précis par `dialogueId`.
+DIALOGUE_MISSION_TYPES: frozenset[str] = frozenset({"dialogue_completed", "scene_played"})
+
+
+# ── Contrôles de syntaxe des textes ──────────────────────────────────────────
+
+
+def _check_agreement_groups(text: str) -> str:
+    """Vérifie les groupes d'accord `{masculin|féminin|neutre}` d'un texte français."""
+    start: int | None = None
+    for i, char in enumerate(text):
+        if char == "{":
+            if start is not None:
+                raise PydanticCustomError(
+                    "agreement_group", "groupe d'accord imbriqué : « {text} »", {"text": text}
+                )
+            start = i
+        elif char == "}":
+            if start is None:
+                raise PydanticCustomError(
+                    "agreement_group",
+                    "accolade fermante sans ouvrante : « {text} »",
+                    {"text": text},
+                )
+            forms = text[start + 1 : i].split("|")
+            if len(forms) != 3 or any(not form.strip() for form in forms):
+                raise PydanticCustomError(
+                    "agreement_group",
+                    "un groupe d'accord porte exactement trois formes non vides "
+                    "{masculin|féminin|neutre} : « {group} »",
+                    {"group": text[start : i + 1]},
+                )
+            start = None
+    if start is not None:
+        raise PydanticCustomError(
+            "agreement_group", "accolade ouvrante sans fermante : « {text} »", {"text": text}
+        )
+    return text
+
+
+def _check_no_agreement_group(text: str) -> None:
+    if "{" in text or "}" in text:
+        raise PydanticCustomError(
+            "agreement_group",
+            "pas de groupe d'accord dans un texte anglais : « {text} »",
+            {"text": text},
+        )
+
+
+def _check_english(text: str) -> str:
+    """Texte anglais sans trou : mots, exemples, défi."""
+    _check_no_agreement_group(text)
+    if "[" in text or "]" in text:
+        raise PydanticCustomError(
+            "gap",
+            "les trous [mot] ne vont que dans les répliques d'un dialogue : « {text} »",
+            {"text": text},
+        )
+    return text
+
+
+def _check_gaps(text: str) -> str:
+    """Texte anglais d'une réplique : les trous `[mot]` doivent être bien formés."""
+    _check_no_agreement_group(text)
+    start: int | None = None
+    for i, char in enumerate(text):
+        if char == "[":
+            if start is not None:
+                raise PydanticCustomError("gap", "trou imbriqué : « {text} »", {"text": text})
+            start = i
+        elif char == "]":
+            if start is None:
+                raise PydanticCustomError(
+                    "gap", "crochet fermant sans ouvrant : « {text} »", {"text": text}
+                )
+            gap = text[start + 1 : i]
+            if not gap.strip():
+                raise PydanticCustomError(
+                    "gap", "trou vide : « {gap} »", {"gap": text[start : i + 1]}
+                )
+            if gap != gap.strip():
+                raise PydanticCustomError(
+                    "gap",
+                    "un trou contient un texte sans espace au bord : « {gap} »",
+                    {"gap": text[start : i + 1]},
+                )
+            start = None
+    if start is not None:
+        raise PydanticCustomError(
+            "gap", "crochet ouvrant sans fermant : « {text} »", {"text": text}
+        )
+    return text
+
+
+NonEmpty = Annotated[str, Field(min_length=1)]
+FrenchText = Annotated[str, Field(min_length=1), AfterValidator(_check_agreement_groups)]
+EnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_english)]
+GappedEnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_gaps)]
+Identifier = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+
+
+# ── Modèle ───────────────────────────────────────────────────────────────────
+
+
+class _Model(BaseModel):
+    """Base commune : clés en camelCase dans le JSON, aucune clé inconnue."""
+
+    model_config = ConfigDict(alias_generator=to_camel, extra="forbid", frozen=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_null(cls, data: Any) -> Any:
+        # Un champ facultatif s'omet : `null` n'existe pas dans le format (ni dans les types TS).
+        if isinstance(data, dict):
+            nulls = sorted(str(key) for key, value in data.items() if value is None)
+            if nulls:
+                raise PydanticCustomError(
+                    "null_value",
+                    "null interdit, omettre la clé : {keys}",
+                    {"keys": ", ".join(nulls)},
+                )
+        return data
+
+
+class Example(_Model):
+    en: EnglishText
+    fr: FrenchText
+
+
+class Word(_Model):
+    id: Identifier
+    kind: Literal["word", "phrase"] = Field(
+        description="`word` pour un mot seul, `phrase` pour une expression de plusieurs mots."
+    )
+    en: EnglishText
+    fr: FrenchText
+    pron: NonEmpty = Field(description="Prononciation approchée, écrite pour l'accent américain.")
+    example: Example
+
+
+class Role(_Model):
+    id: Identifier
+    name: NonEmpty | None = Field(
+        default=None, description="Nom affiché ; absent pour l'apprenant (prénom du profil)."
+    )
+    learner: bool = False
+
+
+class Choice(_Model):
+    """Réplique que l'apprenant choisit et dit, puis saut vers la ligne `next`."""
+
+    en: GappedEnglishText
+    fr: FrenchText
+    next: Identifier = Field(description="Identifiant de la ligne qui suit ce choix.")
+
+
+class Line(_Model):
+    id: Identifier
+    role: Identifier
+    en: GappedEnglishText = Field(description="Texte anglais ; un trou se marque `[mot]`.")
+    fr: FrenchText
+    choices: list[Choice] | None = Field(
+        default=None,
+        min_length=2,
+        description="Embranchement : après cette ligne, l'apprenant choisit une réplique.",
+    )
+    next: Identifier | None = Field(
+        default=None, description="Saut vers cette ligne au lieu de la suivante du tableau."
+    )
+    end: bool = Field(default=False, description="Le dialogue se termine après cette ligne.")
+
+
+class Dialogue(_Model):
+    id: Identifier
+    title: FrenchText
+    setting: FrenchText
+    roles: list[Role] = Field(min_length=2)
+    lines: list[Line] = Field(min_length=1)
+
+
+class ChallengeQuestion(_Model):
+    en: EnglishText
+    fr: FrenchText
+    hints: list[EnglishText] = Field(default_factory=list)
+
+
+class Mission(_Model):
+    id: Identifier
+    label: FrenchText
+    type: MissionType
+    target: int = Field(ge=1)
+    dialogue_id: Identifier | None = Field(
+        default=None,
+        description=(
+            "Pour `dialogue_completed` et `scene_played` : le dialogue visé ;"
+            " absent, n'importe quel dialogue du thème compte."
+        ),
+    )
+
+
+class Theme(_Model):
+    schema_version: Literal[1] = Field(description="Version du format ; voir SCHEMA_VERSION.")
+    id: Identifier
+    title: FrenchText
+    emoji: NonEmpty
+    level: Literal["beginner", "intermediate", "advanced"]
+    tags: list[NonEmpty] = Field(description="Étiquettes libres, pour filtrer le catalogue.")
+    words: list[Word] = Field(min_length=1)
+    dialogues: list[Dialogue]
+    challenge: list[ChallengeQuestion]
+    missions: list[Mission]
+
+    @model_validator(mode="after")
+    def _check_rules(self) -> Theme:
+        issues = theme_issues(self)
+        if issues:
+            raise PydanticCustomError(
+                "theme_rules",
+                "{summary}",
+                {"summary": "\n".join(f"{path} : {msg}" for path, msg in issues), "issues": issues},
+            )
+        return self
+
+
+class _ThemeJsonSchema(GenerateJsonSchema):
+    """JSON Schema pensé pour la génération des types TypeScript.
+
+    Sans titre par champ (sinon un alias `Id1`, `En2`… par propriété),
+    et sans `null` pour les champs facultatifs, qui s'omettent.
+    """
+
+    def field_title_should_be_set(self, schema: Any) -> bool:
+        return False
+
+    def nullable_schema(self, schema: core_schema.NullableSchema) -> JsonSchemaValue:
+        return self.generate_inner(schema["schema"])
+
+    def default_schema(self, schema: core_schema.WithDefaultSchema) -> JsonSchemaValue:
+        json_schema = super().default_schema(schema)
+        if json_schema.get("default") is None:
+            json_schema.pop("default", None)
+        return json_schema
+
+
+def theme_json_schema() -> dict[str, Any]:
+    """JSON Schema d'un thème, tel que l'exporte `scripts/export_theme_schema.py`."""
+    return Theme.model_json_schema(by_alias=True, schema_generator=_ThemeJsonSchema)
+
+
+# ── Règles de contenu ────────────────────────────────────────────────────────
+
+Issue = tuple[str, str]
+
+
+def _duplicates(ids: list[str], path: str, issues: list[Issue]) -> None:
+    seen: set[str] = set()
+    for i, value in enumerate(ids):
+        if value in seen:
+            issues.append((f"{path}[{i}].id", f"identifiant « {value} » en double"))
+        seen.add(value)
+
+
+def _successors(dialogue: Dialogue, index: dict[str, int], i: int) -> list[int]:
+    line = dialogue.lines[i]
+    if line.choices:
+        return [index[c.next] for c in line.choices if c.next in index]
+    if line.next is not None:
+        return [index[line.next]] if line.next in index else []
+    if line.end or i + 1 == len(dialogue.lines):
+        return []
+    return [i + 1]
+
+
+def _dialogue_issues(dialogue: Dialogue, path: str) -> list[Issue]:
+    issues: list[Issue] = []
+
+    _duplicates([r.id for r in dialogue.roles], f"{path}.roles", issues)
+    learners = [i for i, r in enumerate(dialogue.roles) if r.learner]
+    if len(learners) != 1:
+        issues.append((f"{path}.roles", f"il faut un seul rôle learner, il y en a {len(learners)}"))
+    for i, role in enumerate(dialogue.roles):
+        role_path = f"{path}.roles[{i}]"
+        if role.learner and role.id != LEARNER_ROLE_ID:
+            issues.append((f"{role_path}.id", f"le rôle learner s'appelle « {LEARNER_ROLE_ID} »"))
+        if role.learner and role.name is not None:
+            issues.append(
+                (f"{role_path}.name", "le rôle learner n'a pas de nom (il vient du profil)")
+            )
+        if not role.learner and role.name is None:
+            issues.append((f"{role_path}.name", "un personnage a un nom"))
+
+    _duplicates([line.id for line in dialogue.lines], f"{path}.lines", issues)
+    role_ids = {r.id for r in dialogue.roles}
+    index = {line.id: i for i, line in enumerate(dialogue.lines)}
+    for i, line in enumerate(dialogue.lines):
+        line_path = f"{path}.lines[{i}]"
+        if line.role not in role_ids:
+            issues.append((f"{line_path}.role", f"rôle « {line.role} » absent de roles"))
+        if line.choices and (line.next is not None or line.end):
+            issues.append((line_path, "une ligne à choices ne porte ni next ni end"))
+        if line.next is not None and line.end:
+            issues.append((line_path, "next et end s'excluent"))
+        if line.next is not None and line.next not in index:
+            issues.append((f"{line_path}.next", f"ligne « {line.next} » introuvable"))
+        for j, choice in enumerate(line.choices or []):
+            if choice.next not in index:
+                issues.append(
+                    (f"{line_path}.choices[{j}].next", f"ligne « {choice.next} » introuvable")
+                )
+    if issues:
+        # Le parcours suppose des références valides.
+        return issues
+
+    # Parcours : chaque ligne est atteignable depuis la première et mène à une fin.
+    count = len(dialogue.lines)
+    successors = [_successors(dialogue, index, i) for i in range(count)]
+    reachable = {0}
+    queue = deque([0])
+    while queue:
+        for nxt in successors[queue.popleft()]:
+            if nxt not in reachable:
+                reachable.add(nxt)
+                queue.append(nxt)
+    predecessors: list[list[int]] = [[] for _ in range(count)]
+    for i, nexts in enumerate(successors):
+        for nxt in nexts:
+            predecessors[nxt].append(i)
+    ends = [i for i in range(count) if not successors[i]]
+    reaches_end = set(ends)
+    queue = deque(ends)
+    while queue:
+        for prev in predecessors[queue.popleft()]:
+            if prev not in reaches_end:
+                reaches_end.add(prev)
+                queue.append(prev)
+    for i, line in enumerate(dialogue.lines):
+        if i not in reachable:
+            issues.append((f"{path}.lines[{i}]", f"ligne « {line.id} » jamais atteinte"))
+        elif i not in reaches_end:
+            issues.append(
+                (f"{path}.lines[{i}]", f"ligne « {line.id} » prise dans une boucle sans fin")
+            )
+    return issues
+
+
+def theme_issues(theme: Theme) -> list[Issue]:
+    """Règles qui dépassent les types ; chaque problème porte le chemin du champ."""
+    issues: list[Issue] = []
+    _duplicates([w.id for w in theme.words], "words", issues)
+    _duplicates([d.id for d in theme.dialogues], "dialogues", issues)
+    _duplicates([m.id for m in theme.missions], "missions", issues)
+    for i, dialogue in enumerate(theme.dialogues):
+        issues.extend(_dialogue_issues(dialogue, f"dialogues[{i}]"))
+
+    dialogue_ids = {d.id for d in theme.dialogues}
+    for i, mission in enumerate(theme.missions):
+        if mission.dialogue_id is None:
+            continue
+        path = f"missions[{i}].dialogueId"
+        if mission.type not in DIALOGUE_MISSION_TYPES:
+            issues.append((path, f"une mission {mission.type} ne vise pas de dialogue"))
+        elif mission.dialogue_id not in dialogue_ids:
+            issues.append((path, f"dialogue « {mission.dialogue_id} » introuvable"))
+    return issues
