@@ -295,7 +295,7 @@ La logique est dans [`frontend/src/core/levels.ts`](../frontend/src/core/levels.
 - **Niveau visé** d'un thème (`targetLevel`) : le plus haut du niveau du profil et du niveau monté pour ce thème.
   Monter un thème ne le fait jamais descendre sous le profil ; monter le profil au-dessus d'un thème monté l'emporte.
 - **Niveau joué** (`playLevel`) : le niveau visé s'il est écrit ; sinon le plus proche en dessous, à défaut le plus proche au-dessus.
-  Tant que le lot CONTENU-2 n'a pas écrit l'intermédiaire, un profil intermédiaire joue donc le débutant.
+  Un profil intermédiaire joue donc le débutant d'un thème qui n'a pas encore d'intermédiaire.
 - **Page d'un thème** : des onglets Débutant, Intermédiaire, Avancé, ouverts sur le niveau joué.
   Un niveau pas encore écrit est grisé, marqué « Bientôt ».
   L'onglet choisi va dans l'adresse (`?level=intermediate`) et suit tous les liens d'activité ; un `?level=` vers un niveau non écrit est ignoré.
