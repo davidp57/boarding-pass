@@ -10,39 +10,7 @@ import {
   startRecording,
   stopRecording,
 } from '../recorder'
-
-class FakeTrack {
-  stopped = false
-  stop() {
-    this.stopped = true
-  }
-}
-
-class FakeStream {
-  tracks = [new FakeTrack()]
-  getTracks() {
-    return this.tracks
-  }
-}
-
-class FakeMediaRecorder extends EventTarget {
-  static instances: FakeMediaRecorder[] = []
-  state: 'inactive' | 'recording' = 'inactive'
-  mimeType = 'audio/webm'
-  constructor(readonly stream: FakeStream) {
-    super()
-    FakeMediaRecorder.instances.push(this)
-  }
-  start() {
-    this.state = 'recording'
-  }
-  stop() {
-    this.state = 'inactive'
-    const data = Object.assign(new Event('dataavailable'), { data: new Blob(['voix']) })
-    this.dispatchEvent(data)
-    this.dispatchEvent(new Event('stop'))
-  }
-}
+import { FakeMediaRecorder, FakeStream } from './fakes'
 
 let streams: FakeStream[]
 let getUserMedia: ReturnType<typeof vi.fn>

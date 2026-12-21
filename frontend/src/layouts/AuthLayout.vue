@@ -24,6 +24,7 @@ import BpIcon from '@/components/ui/BpIcon.vue'
   max-width: var(--column);
   margin: 0 auto;
   min-height: 100svh;
+  min-height: 100dvh;
   background: var(--bg);
   display: flex;
   flex-direction: column;

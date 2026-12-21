@@ -12,6 +12,9 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   Pour du texte mandarine sur fond clair, prendre `--tangerine-ink` : la mandarine vive n'y tient pas le contraste AA.
 - Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
 - Cible tactile : 44 px au moins (`--tap`), bouton principal à 56 px (`--tap-main`), micro à 104 px.
+- Le bouton principal d'une activité reste sous le pouce : collé en bas de l'écran (`position: sticky`), au-dessus de `env(safe-area-inset-bottom)`.
+  Le micro le fait seul ; un autre bouton principal (« Go ! », « Vérifier », « Embarquer ») se pose dans un pied `.thumb-foot` (`base.css`).
+  Les écrans plein cadre prennent `100dvh`, avec repli `100svh`.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
@@ -68,7 +71,8 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 
 ### `MicButton`
 
-Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry` et `error`.
+Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
+Sa zone est collée en bas de l'écran : le texte d'état au-dessus, puis la rangée du micro.
 
 | Prop | Rôle |
 |---|---|
@@ -77,11 +81,21 @@ Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`,
 | `successHelp` | Texte sous « Parfait ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
 | `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
+| `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |
+| `model` | Phrase lue par « Modèle » ; par défaut `expected`, sauf avec `judge` ; vide, le bouton est masqué |
+| `record` | Faux pour ne pas enregistrer la voix ; vrai par défaut |
 
 Événements :
 
 - `result(MatchResult)` à chaque écoute comparée ou jugée par `judge`, réussie ou non (`result.ok`, `result.missing`).
 - `said` quand l'apprenant touche « Je l'ai dit ».
+- `next` quand l'apprenant touche le bouton suivant.
+
+Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
+Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
+Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer : un appui pour commencer, un autre pour arrêter (état `recorded`), puis « Je l'ai dit ».
+« Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
+Sous « animations réduites », le micro change de place sans mouvement.
 
 « Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.

@@ -139,7 +139,9 @@ const level = computed(() => props.report.level)
         </ul>
       </section>
 
-      <BpButton block @click="emit('leave')">Retour à l’accueil</BpButton>
+      <div class="thumb-foot">
+        <BpButton block @click="emit('leave')">Retour à l’accueil</BpButton>
+      </div>
     </div>
   </section>
 </template>

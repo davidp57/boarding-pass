@@ -189,7 +189,9 @@ onBeforeUnmount(() => {
             .join(', ')
         }}. Toi, tu dis tes répliques au micro : la scène continue toute seule.
       </p>
-      <BpButton @click="start">Jouer la scène</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="start">Jouer la scène</BpButton>
+      </div>
     </div>
 
     <template v-else>

@@ -206,21 +206,23 @@ function optionState(option: string): string | undefined {
         </li>
       </ul>
       <div v-else class="say">
-        <MicButton
-          :expected="question.word.en"
-          idle-help="Touche le micro et dis-le en anglais."
-          @result="onResult"
-          @said="onSaid"
-        />
         <SpeakButton
           v-if="answered"
           :text="question.word.en"
           variant="pill"
           label="Écouter la réponse"
         />
+        <MicButton
+          :expected="question.word.en"
+          idle-help="Touche le micro et dis-le en anglais."
+          :next="answered ? (last ? 'Terminer' : 'Suivant') : undefined"
+          @result="onResult"
+          @said="onSaid"
+          @next="next"
+        />
       </div>
 
-      <div class="foot">
+      <div v-if="!reverse" class="foot thumb-foot">
         <Transition name="next">
           <BpButton v-if="answered" @click="next">{{ last ? 'Terminer' : 'Suivant' }}</BpButton>
         </Transition>

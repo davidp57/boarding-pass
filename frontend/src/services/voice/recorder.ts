@@ -51,9 +51,9 @@ export async function startRecording(): Promise<boolean> {
   if (!isRecordingAvailable()) return false
   // Le numéro se prend avant toute attente : un arrêt demandé pendant l'une d'elles l'emporte
   const mine = ++generation
+  discardRecording()
   await dropSession()
   if (mine !== generation) return false
-  discardRecording()
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -100,11 +100,15 @@ export async function startRecording(): Promise<boolean> {
   return true
 }
 
-/** Arrête l'enregistrement en cours et le garde comme dernier enregistrement. */
+/**
+ * Arrête l'enregistrement en cours et le garde comme dernier enregistrement.
+ * Rend null s'il n'y avait rien en cours (départ annulé, micro refusé) : un arrêt par la garde
+ * de durée se relit par `lastRecording()`.
+ */
 export async function stopRecording(): Promise<Recording | null> {
   generation++
   const current = session
-  if (!current) return last
+  if (!current) return null
   session = null
   clearTimeout(current.timer)
   if (current.recorder.state !== 'inactive') current.recorder.stop()

@@ -175,7 +175,9 @@ onBeforeUnmount(() => {
           </div>
         </dl>
       </section>
-      <BpButton @click="start">Rejoindre le groupe</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="start">Rejoindre le groupe</BpButton>
+      </div>
     </div>
 
     <template v-else>

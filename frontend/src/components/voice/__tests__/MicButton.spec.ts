@@ -2,8 +2,17 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { resetVoiceState } from '@/services/voice/state'
-import { FakeRecognition, FakeSynthesis, FakeUtterance } from '@/services/voice/__tests__/fakes'
+import { resetAudioPlayer } from '@/services/voice/audio'
+import { getVoiceState, resetVoiceState } from '@/services/voice/state'
+import {
+  FakeAudio,
+  FakeMediaRecorder,
+  FakeRecognition,
+  FakeStream,
+  FakeSynthesis,
+  FakeUtterance,
+  voice,
+} from '@/services/voice/__tests__/fakes'
 
 import MicButton from '../MicButton.vue'
 
@@ -109,5 +118,111 @@ describe('MicButton sans reconnaissance vocale', () => {
     expect(wrapper.text()).toContain('Ce navigateur ne sait pas écouter')
     await wrapper.get('.said').trigger('click')
     expect(wrapper.emitted('said')).toHaveLength(1)
+  })
+})
+
+describe('MicButton : bouton suivant et réécoute', () => {
+  let getUserMedia: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    FakeAudio.instances = []
+    vi.stubGlobal('Audio', FakeAudio)
+    vi.stubGlobal('MediaRecorder', FakeMediaRecorder)
+    getUserMedia = vi.fn(async () => new FakeStream())
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+  })
+
+  afterEach(() => {
+    resetAudioPlayer()
+    vi.restoreAllMocks()
+  })
+
+  async function attempt(wrapper: ReturnType<typeof mountMic>, heard: string) {
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    FakeRecognition.last.final(heard)
+    await flushPromises()
+  }
+
+  it('avec `next`, le bouton suivant prend la place du micro, qui glisse sur le côté', async () => {
+    const wrapper = mountMic()
+    expect(wrapper.find('.next').exists()).toBe(false)
+    await wrapper.setProps({ next: 'Mot suivant' })
+    expect(wrapper.get('.mic-zone').classes()).toContain('mic-zone--next')
+    expect(wrapper.get('.next').text()).toBe('Mot suivant')
+    expect(wrapper.get('.mic').attributes('aria-label')).toBe('Redire la phrase')
+    await wrapper.get('.next').trigger('click')
+    expect(wrapper.emitted('next')).toHaveLength(1)
+  })
+
+  it('« Je l’ai dit » laisse la place au bouton suivant', async () => {
+    const wrapper = mountMic()
+    await attempt(wrapper, 'hello')
+    await attempt(wrapper, 'hello')
+    expect(wrapper.find('.said').exists()).toBe(true)
+    await wrapper.setProps({ next: 'Suivant' })
+    expect(wrapper.find('.said').exists()).toBe(false)
+  })
+
+  it('enregistre pendant l’écoute, puis « Moi » rejoue et « Modèle » lit la phrase', async () => {
+    const wrapper = mountMic()
+    expect(wrapper.find('.compare').exists()).toBe(false)
+    await attempt(wrapper, 'I have a reservation')
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    const [me, model] = wrapper.findAll('.cmp')
+    expect(me!.text()).toBe('Moi')
+    expect(model!.text()).toBe('Modèle')
+
+    await me!.trigger('click')
+    expect(FakeAudio.instances[0]!.plays).toEqual([{ src: 'blob:moi', rate: 1 }])
+    FakeAudio.instances[0]!.end()
+    await flushPromises()
+
+    // Aucun fichier audio ici : « Modèle » passe par la synthèse (muette)
+    const synth = globalThis.speechSynthesis as unknown as FakeSynthesis
+    synth.voices = [voice('en-US')]
+    await model!.trigger('click')
+    await flushPromises()
+    expect(synth.spoken[synth.spoken.length - 1]?.text).toBe(EXPECTED)
+  })
+
+  it('sans enregistrement possible, pas de comparaison', async () => {
+    vi.stubGlobal('MediaRecorder', undefined)
+    const wrapper = mountMic()
+    await attempt(wrapper, 'I have a reservation')
+    expect(wrapper.find('.compare').exists()).toBe(false)
+  })
+
+  it('avec un juge, pas de « Modèle » sauf modèle donné', async () => {
+    const wrapper = mountMic()
+    await wrapper.setProps({ judge: () => ({ ok: true, score: 1, missing: [], heard: 'x' }) })
+    await attempt(wrapper, 'anything')
+    expect(wrapper.findAll('.cmp')).toHaveLength(1)
+    await wrapper.setProps({ model: 'A sample answer.' })
+    expect(wrapper.findAll('.cmp')).toHaveLength(2)
+  })
+
+  it("micro « absent » pendant l'enregistrement : le micro n'enregistre plus que la voix", async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    FakeRecognition.last.error('audio-capture')
+    await flushPromises()
+    expect(getVoiceState().recordingConflict).toBe(true)
+    expect(wrapper.find('.said').exists()).toBe(true)
+
+    // Tentative suivante : enregistrement seul, un appui pour commencer, un pour arrêter
+    const listens = FakeRecognition.instances.length
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    expect(FakeRecognition.instances).toHaveLength(listens)
+    expect(wrapper.text()).toContain("Je t'enregistre")
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+    expect(wrapper.find('.compare').exists()).toBe(true)
   })
 })

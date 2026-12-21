@@ -98,8 +98,9 @@ describe('WordCards sans reconnaissance vocale', () => {
     expect(recorded(record)).toEqual([
       ['word_said', { themeId: 'test-theme', wordId: 'ready', ok: true, selfAssessed: true }],
     ])
-    // Un second appui sur le même mot ne compte pas deux fois
-    await wrapper.get('.said').trigger('click')
+    // Le mot est dit : « Je l'ai dit » laisse sa place au bouton suivant, sans second appui
+    expect(wrapper.find('.said').exists()).toBe(false)
+    expect(wrapper.get('.next').text()).toBe('Mot suivant')
     expect(record).toHaveBeenCalledTimes(1)
   })
 

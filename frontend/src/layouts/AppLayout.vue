@@ -27,6 +27,7 @@ const fullscreen = computed(() => route.meta.fullscreen === true)
   max-width: var(--column);
   margin: 0 auto;
   min-height: 100svh;
+  min-height: 100dvh;
   background: var(--bg);
   display: flex;
   flex-direction: column;

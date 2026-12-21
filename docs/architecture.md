@@ -364,6 +364,16 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
 
+## Se réécouter
+
+- Pendant l'écoute du micro, `MediaRecorder` enregistre aussi la voix (`services/voice/recorder.ts`).
+  L'enregistrement reste en mémoire, dans une URL `blob:` : il n'est jamais envoyé au serveur, et il est libéré à la tentative suivante, à la phrase suivante ou en quittant l'activité.
+- La reconnaissance démarre d'abord, dans le geste (contrainte d'iOS) ; l'enregistrement suit, et le micro est relâché dès la fin de l'écoute.
+- Un enregistrement dure 15 s au plus.
+- Sur certains navigateurs mobiles, deux captures du micro en même temps peuvent se gêner.
+  Si la reconnaissance signale un micro absent (`audio-capture`) pendant un enregistrement, l'app le note (`recordingConflict`) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide, jusqu'au rechargement.
+  Même règle sans reconnaissance du tout (Firefox) : l'apprenant s'enregistre, se compare au modèle, puis touche « Je l'ai dit ».
+
 ## Limites connues des navigateurs
 
 - **Chrome Android** (cible principale) : synthèse et reconnaissance disponibles.

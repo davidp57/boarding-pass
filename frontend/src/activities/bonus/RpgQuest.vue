@@ -215,7 +215,9 @@ onBeforeUnmount(() => {
           </li>
         </ul>
       </div>
-      <BpButton @click="start">Commencer la quête</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="start">Commencer la quête</BpButton>
+      </div>
     </div>
 
     <section v-else-if="phase === 'ending' && ending" class="ending" aria-labelledby="h-ending">
@@ -234,7 +236,9 @@ onBeforeUnmount(() => {
         />
       </ol>
       <p class="count">{{ foundCount }}/{{ endings.length }} fins découvertes</p>
-      <BpButton @click="close">Terminer la quête</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="close">Terminer la quête</BpButton>
+      </div>
     </section>
 
     <template v-else>

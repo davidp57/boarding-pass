@@ -172,15 +172,15 @@ onBeforeUnmount(() => {
 
     <div v-if="pass === 'solo'" class="say">
       <SpeakButton :text="word.en" variant="pill" label="Réécouter" />
+      <BpButton v-if="!said" variant="ghost" @click="finishWord(false, false)">
+        Passer cette phrase
+      </BpButton>
       <MicButton
         :expected="word.en"
         idle-help="Dis la phrase tout seul, avec le même rythme."
         @result="onResult"
         @said="finishWord(true, true)"
       />
-      <BpButton v-if="!said" variant="ghost" @click="finishWord(false, false)">
-        Passer cette phrase
-      </BpButton>
     </div>
   </div>
 </template>

@@ -117,7 +117,9 @@ onBeforeUnmount(() => wake.release())
       <p v-if="alreadyDone" class="note">
         La mission de ce thème a déjà compté aujourd'hui : tu peux la rejouer, sans XP.
       </p>
-      <BpButton @click="start">Réviser la carte</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="start">Réviser la carte</BpButton>
+      </div>
     </div>
 
     <div v-else-if="phase === 'review' && current" class="panel say">
@@ -134,7 +136,9 @@ onBeforeUnmount(() => wake.release())
             : "Ton téléphone peut se mettre en veille : touche l'écran de temps en temps."
         }}
       </p>
-      <BpButton @click="toCheck">L'activité est finie</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="toCheck">L'activité est finie</BpButton>
+      </div>
     </div>
 
     <form v-else-if="phase === 'check'" class="panel check" @submit.prevent="finish">
@@ -148,9 +152,11 @@ onBeforeUnmount(() => wake.release())
           <span class="en" lang="en">{{ word.en }}</span>
         </label>
       </fieldset>
-      <BpButton type="submit">
-        Valider ({{ heard.length }} {{ heard.length > 1 ? 'entendues' : 'entendue' }})
-      </BpButton>
+      <div class="thumb-foot">
+        <BpButton type="submit">
+          Valider ({{ heard.length }} {{ heard.length > 1 ? 'entendues' : 'entendue' }})
+        </BpButton>
+      </div>
     </form>
   </div>
 </template>

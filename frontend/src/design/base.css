@@ -83,3 +83,21 @@ p {
     transition: none !important;
   }
 }
+
+/*
+ * Pied d'action collé en bas de l'écran, sous le pouce : le bouton principal d'une activité
+ * ne passe jamais sous les barres du navigateur ni sous l'indicateur d'accueil d'iOS.
+ * Même place que le micro (`MicButton`), qui suit la même règle.
+ */
+.thumb-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--bg) 18px);
+}

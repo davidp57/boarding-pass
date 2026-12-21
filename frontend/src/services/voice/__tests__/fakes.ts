@@ -157,3 +157,37 @@ export class FakeAudio extends EventTarget {
     this.dispatchEvent(new Event('error'))
   }
 }
+
+/** Doubles de `MediaStream` et `MediaRecorder` : rien n'est capté. */
+export class FakeTrack {
+  stopped = false
+  stop() {
+    this.stopped = true
+  }
+}
+
+export class FakeStream {
+  tracks = [new FakeTrack()]
+  getTracks() {
+    return this.tracks
+  }
+}
+
+export class FakeMediaRecorder extends EventTarget {
+  static instances: FakeMediaRecorder[] = []
+  state: 'inactive' | 'recording' = 'inactive'
+  mimeType = 'audio/webm'
+  constructor(readonly stream: FakeStream) {
+    super()
+    FakeMediaRecorder.instances.push(this)
+  }
+  start() {
+    this.state = 'recording'
+  }
+  stop() {
+    this.state = 'inactive'
+    const data = Object.assign(new Event('dataavailable'), { data: new Blob(['voix']) })
+    this.dispatchEvent(data)
+    this.dispatchEvent(new Event('stop'))
+  }
+}

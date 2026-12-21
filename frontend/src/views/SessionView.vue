@@ -286,7 +286,7 @@ async function leave(): Promise<void> {
             <small>{{ stepLine(s) }} · {{ minutes(s.seconds) }}</small>
           </li>
         </ol>
-        <div class="actions">
+        <div class="actions thumb-foot">
           <BpButton @click="start">Embarquer</BpButton>
         </div>
       </template>
@@ -343,6 +343,7 @@ async function leave(): Promise<void> {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  min-height: 100dvh;
 }
 
 .top {
