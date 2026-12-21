@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { createCatalog } from '../catalog'
 import { everyLevel, getAllLevels, getTheme, getThemeFile, themes } from '../themes'
 
 describe('catalogue des thèmes', () => {
@@ -19,16 +20,29 @@ describe('catalogue des thèmes', () => {
   })
 
   it('ouvre le niveau joué du profil, ou celui demandé s’il est écrit', () => {
-    // Les quatre thèmes n'ont encore que le niveau débutant : c'est lui qu'on joue
-    expect(getTheme('kdramas', { level: 'advanced' })?.level).toBe('beginner')
-    expect(getTheme('kdramas', {}, 'advanced')).toBeUndefined()
+    expect(getTheme('kdramas', { level: 'advanced' })?.level).toBe('advanced')
+    expect(getTheme('kdramas', {}, 'intermediate')?.level).toBe('intermediate')
     expect(getTheme('kdramas', {}, 'beginner')?.level).toBe('beginner')
+    // Un niveau demandé mais pas écrit ne s'ouvre pas
+    const kdramas = getThemeFile('kdramas')!
+    const beginnerOnly = createCatalog([
+      { ...kdramas, levels: { beginner: kdramas.levels.beginner } },
+    ])
+    expect(beginnerOnly.getTheme('kdramas', { level: 'advanced' })?.level).toBe('beginner')
+    expect(beginnerOnly.getTheme('kdramas', {}, 'advanced')).toBeUndefined()
   })
 
   it('retrouve un mot de n’importe quel niveau', () => {
     const all = getAllLevels('kdramas')!
-    expect(all.words.length).toBe(getTheme('kdramas')!.words.length)
-    expect(everyLevel.map((t) => `${t.id}/${t.level}`)).toContain('kdramas/beginner')
+    const levels = ['beginner', 'intermediate', 'advanced'] as const
+    const total = levels.reduce(
+      (sum, level) => sum + getTheme('kdramas', {}, level)!.words.length,
+      0,
+    )
+    expect(all.words.length).toBe(total)
+    expect(everyLevel.map((t) => `${t.id}/${t.level}`)).toEqual(
+      expect.arrayContaining(['kdramas/beginner', 'kdramas/intermediate', 'kdramas/advanced']),
+    )
   })
 
   it('renvoie undefined pour un thème inconnu', () => {
