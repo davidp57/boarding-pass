@@ -413,7 +413,8 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   L'enregistrement reste en mémoire, dans une URL `blob:`, et il est libéré à la tentative suivante, à la phrase suivante ou en quittant l'activité.
   Avec la reconnaissance du navigateur, il ne quitte jamais le téléphone ; avec celle du serveur, ce même enregistrement part être transcrit (section suivante).
 - La reconnaissance démarre d'abord, dans le geste (contrainte d'iOS) ; l'enregistrement suit, et le micro est relâché dès la fin de l'écoute.
-- Chaque fin de tentative coupe toutes les pistes du micro (`track.stop()`), sur réussite, échec, abandon ou butoir : si l'enregistreur n'émet pas `stop` dans la seconde, ses pistes sont coupées quand même.
+- Avec la reconnaissance du navigateur, chaque fin de tentative coupe toutes les pistes du micro (`track.stop()`), sur réussite, échec, abandon ou butoir : si l'enregistreur n'émet pas `stop` dans la seconde, ses pistes sont coupées quand même.
+  Avec celle du serveur, le flux du micro reste ouvert d'une tentative à l'autre (voir « Micro gardé ouvert ») ; seul l'enregistreur s'arrête.
 - Un enregistrement dure 15 s au plus ; au-delà, le micro s'arrête et l'écran passe à la réécoute.
 - Sur certains navigateurs mobiles, deux captures du micro en même temps peuvent se gêner.
   Si la reconnaissance signale un micro absent (`audio-capture`) pendant un enregistrement, l'app le note (`recordingConflict`) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide, jusqu'au rechargement.
@@ -443,7 +444,9 @@ Sur iPhone, la fin de parole repérée au niveau sonore ne s'est jamais déclenc
 - **Retour visuel** : le bouton grossit sous le doigt ; l'anneau autour suit le niveau de la voix (`services/voice/level.ts`), et pulse tant qu'aucune mesure n'arrive.
   Safari ne fait avancer un analyseur Web Audio que s'il mène à une sortie : la mesure passe par un gain à 0 relié aux haut-parleurs, qui ne joue rien.
   Avec la reconnaissance du navigateur, la jauge mesure le flux de l'enregistrement de « Moi » ; sans enregistrement, l'anneau pulse.
-- **Libellés** : « Maintiens pour parler » au repos, « Relâche pour envoyer » pendant l'appui, « J'analyse… » pendant le jugement.
+- **« Parle ! »** : le bouton ne change de couleur (lagon) et l'anneau n'apparaît qu'une fois que le micro capte vraiment : `audiostart` avec la reconnaissance du navigateur, enregistreur démarré avec celle du serveur.
+  Avant, le bouton reste éteint, sans anneau, et dit « Une seconde… » : au premier appui, l'ouverture du micro prend jusqu'à une seconde sur iPhone, et ce qui est dit pendant ce temps se perd.
+- **Libellés** : « Maintiens pour parler » au repos, « Une seconde… » puis « Parle ! » pendant l'appui (avec « Relâche pour envoyer. » en aide), « J'analyse… » pendant le jugement.
 
 ## Reconnaissance sur le serveur
 
@@ -453,7 +456,8 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
 - **Choix** (`services/voice/strategy.ts`) : en automatique, le serveur sur tout moteur WebKit (Safari, et tous les navigateurs d'iOS et d'iPadOS) et là où le navigateur n'a pas de reconnaissance (Firefox) ; la reconnaissance du navigateur ailleurs (Chrome sur Android et ordinateur, Edge).
   Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre ; un choix impossible sur ce navigateur cède la place à l'autre.
   Il vit sur l'appareil (`localStorage`), pas dans le profil : le bon choix dépend du navigateur, et un compte sert sur plusieurs appareils.
-- **Écoute** (`services/voice/server-asr.ts`) : un seul `getUserMedia`, celui de l'enregistreur ; l'enregistrement envoyé est aussi celui de « Moi ».
+- **Écoute** (`services/voice/server-asr.ts`) : au plus un `getUserMedia`, celui de l'enregistreur ; l'enregistrement envoyé est aussi celui de « Moi ».
+  Aucun quand le flux gardé est encore ouvert (section suivante).
   La capture dure tant que l'apprenant tient le micro ; le relâcher l'envoie (voir « Maintenir pour parler »), un butoir l'arrête au bout de 10 s.
   Le téléphone ne cherche pas la fin de la parole : la détection au niveau sonore, essayée d'abord, ne se déclenchait pas sur iPhone.
   Le contexte audio de la jauge est relancé dans le geste (iOS laisse muet un contexte créé hors geste).
@@ -488,6 +492,22 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
 - **Vie privée** : l'audio est lu en mémoire, décodé depuis un tampon, puis oublié ; il n'est jamais écrit sur disque.
   Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure).
   Aucun service tiers n'entend la voix : le modèle tourne dans le conteneur.
+
+## Micro gardé ouvert
+
+Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la phrase : mesuré sur `/diag-micro` (iOS 27, 2026-12-21), 0,95 s entre l'appui et `audiostart` au premier essai, environ 0,4 s ensuite.
+
+- **Avec la reconnaissance du serveur**, le flux du micro reste ouvert pendant tout un exercice (`retainMic`, `services/voice/recorder.ts`).
+  Il s'ouvre au premier appui, pas avant : pas de témoin d'enregistrement tant que l'apprenant n'a rien demandé.
+  Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
+- **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe (on quitte l'activité, la séance, la page de l'app).
+  L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
+  Un flux coupé par le système (appel, autre app) est rouvert au besoin.
+- **Avec la reconnaissance du navigateur** (Chrome Android, ordinateur), rien ne change : les pistes se coupent à chaque fin de tentative, ce qui protège du bug WebKit, et le flux gardé est coupé si un réglage change en cours d'exercice.
+- **Risque à vérifier sur iPhone** : tant qu'un flux micro est ouvert, iOS passe la session audio en lecture et enregistrement.
+  Il peut alors envoyer la lecture vers l'écouteur du haut, ou baisser le volume de « Modèle » et des voix.
+  `navigator.audioSession.type` (Safari 16.4+) n'est pas réglé : rien ne garantit qu'il évite ce basculement, et on ne règle pas à l'aveugle ce qu'on ne peut pas mesurer.
+  Si le défaut se voit, la parade est de couper le flux gardé avant chaque lecture : le micro se rouvre au prochain appui, en 0,4 s.
 
 ## Limites connues des navigateurs
 

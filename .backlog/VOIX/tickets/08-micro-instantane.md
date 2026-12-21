@@ -32,3 +32,4 @@ Cause : chaque tentative rouvre `getUserMedia`, puis coupe les pistes à la fin 
 
 - Le début de la phrase n'est plus coupé dès le deuxième appui.
 - Avec un flux micro ouvert, iOS peut envoyer la lecture vers l'écouteur ou baisser le volume de « Modèle » et des voix.
+  `navigator.audioSession.type` n'est pas réglé (effet non garanti, non mesurable ici) ; parade si le défaut se voit : couper le flux gardé avant chaque lecture.

@@ -11,7 +11,9 @@
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
-// c'est l'écoute elle-même qui enregistre (un seul micro ouvert).
+// c'est l'écoute elle-même qui enregistre (un seul micro ouvert), sur un flux gardé ouvert tant que
+// le bouton est monté (`retainMic`) : le micro capte dès l'appui suivant. Le bouton ne dit « Parle ! »
+// (couleur lagon, anneau) qu'une fois le micro vraiment ouvert ; avant, « Une seconde… ».
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
@@ -37,6 +39,7 @@ import {
   cancelRecording,
   isRecordingAvailable,
   lastRecording,
+  retainMic,
   startRecording,
   stopRecording,
 } from '@/services/voice/recorder'
@@ -150,8 +153,9 @@ const showHeard = computed(
 const title = computed(() => {
   switch (status.value) {
     case 'listen':
-      if (held.value) return outside.value ? 'Relâche pour annuler' : 'Relâche pour envoyer'
-      return recordOnly.value ? "Je t'enregistre…" : "Je t'écoute…"
+      if (outside.value) return 'Relâche pour annuler'
+      // Le micro ne capte pas encore (ouverture, autorisation) : parler maintenant serait perdu
+      return capturing.value ? 'Parle !' : 'Une seconde…'
     case 'analyse':
       return "J'analyse…"
     case 'ok':
@@ -171,10 +175,12 @@ const help = computed(() => {
   switch (status.value) {
     case 'listen':
       if (outside.value) return 'Rien ne sera envoyé.'
+      if (!capturing.value) return "J'ouvre le micro."
       if (interim.value) return `« ${interim.value} »`
       // Appui court : la capture continue, c'est un second appui qui l'arrête
       if (!held.value && recordOnly.value) return 'Touche le micro pour arrêter.'
       if (!held.value && viaServer.value) return 'Touche le micro pour envoyer.'
+      if (held.value) return recordOnly.value ? 'Relâche pour arrêter.' : 'Relâche pour envoyer.'
       return 'Lis la phrase à voix haute, tranquillement.'
     case 'analyse':
       return interim.value ? `« ${interim.value} »` : 'Un instant.'
@@ -283,8 +289,13 @@ function clearSelection(): void {
   if (selection && selection.rangeCount > 0) selection.removeAllRanges()
 }
 
+// Le flux du micro reste ouvert tant qu'un bouton est monté (reconnaissance par le serveur) ;
+// quitter l'activité, la séance ou la page le coupe
+let releaseMic = () => {}
+
 onMounted(() => {
   micEl.value?.addEventListener('touchstart', onTouchStart, { passive: false })
+  releaseMic = retainMic()
 })
 
 watch(held, (value) => {
@@ -393,7 +404,7 @@ async function startAttempt(): Promise<void> {
   // Dans le geste : iOS laisse muet un contexte audio créé ou relancé plus tard
   if (canRecord.value && !viaServer.value) primeLevelMeter()
   if (recordOnly.value) {
-    // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de « Je t'enregistre »
+    // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de rester sur « Parle ! »
     const autoStop = () => {
       if (turn === attempt && status.value === 'listen') void finishRecording(turn)
     }
@@ -566,7 +577,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', clearSelection)
   meterOff()
   if (busy.value) stopListening()
-  void cancelRecording()
+  void cancelRecording().then(releaseMic)
   if (comparing.value === 'me') stopAudio()
   else if (comparing.value) stopSpeaking()
 })
@@ -580,6 +591,7 @@ defineExpose({ reset, status })
     :class="{ 'mic-zone--next': hasNext }"
     :data-mic="status"
     :data-level="levelSeen ? 'live' : undefined"
+    :data-capture="capturing ? 'on' : undefined"
     :style="{ '--level': level.toFixed(2) }"
   >
     <div aria-live="polite" class="mic-text">
@@ -745,12 +757,27 @@ defineExpose({ reset, status })
   opacity: 0;
 }
 
-[data-mic='listen'] .mic::before {
+/* Le micro ne capte pas encore : bouton éteint, sans anneau (« Une seconde… ») */
+[data-mic='listen']:not([data-capture]) .mic:not(.mic--outside) {
+  background: var(--sunk);
+  color: var(--muted);
+  box-shadow: 0 5px 0 var(--line);
+}
+
+/* Le micro capte : bouton lagon et anneau (« Parle ! ») */
+[data-mic='listen'][data-capture] .mic:not(.mic--outside) {
+  background: var(--lagoon);
+  color: var(--on-lagoon);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--lagoon) 60%, black);
+}
+
+[data-mic='listen'][data-capture] .mic::before {
+  border-color: var(--lagoon);
   animation: pulse 1.4s var(--ease-out) infinite;
 }
 
 /* Jauge : l'anneau suit le niveau de la voix dès qu'une mesure arrive (sinon, il pulse) */
-[data-mic='listen'][data-level='live'] .mic::before {
+[data-mic='listen'][data-capture][data-level='live'] .mic::before {
   animation: none;
   opacity: calc(0.35 + var(--level) * 0.65);
   scale: calc(1 + var(--level) * 0.3);

@@ -1,7 +1,8 @@
 // Écoute par le serveur (voir docs/architecture.md, « Reconnaissance sur le serveur ») : le
 // téléphone enregistre la phrase tant que l'apprenant maintient le micro, puis envoie
-// l'enregistrement à `/api/asr`, où Whisper le transcrit. Un seul `getUserMedia` par écoute :
-// l'enregistrement de « Moi » est celui-là même. Le téléphone ne cherche pas la fin de la parole :
+// l'enregistrement à `/api/asr`, où Whisper le transcrit. Au plus un `getUserMedia` par écoute :
+// l'enregistrement de « Moi » est celui-là même, sur le flux du micro gardé ouvert entre les
+// tentatives (`keep`, voir `retainMic`). Le téléphone ne cherche pas la fin de la parole :
 // c'est l'apprenant qui la donne, en relâchant le micro.
 
 import { ApiError, asrApi, NetworkError } from '@/services/api'
@@ -95,6 +96,7 @@ export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
       (stream) => {
         if (options.onLevel) stopMeter = startLevelMeter(stream, options.onLevel)
       },
+      true,
     )
     if (aborted) {
       stopMeter()

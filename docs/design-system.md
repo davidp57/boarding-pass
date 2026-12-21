@@ -76,7 +76,7 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 
 Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
 Il se maintient pour parler : le doigt posé enregistre, le relâcher envoie ; un appui court garde l'ancien mode (un appui pour commencer, un pour envoyer), glisser hors du bouton puis relâcher annule, Espace et Entrée maintenus font la même chose ([détails](architecture.md#maintenir-pour-parler)).
-Pendant l'appui, le bouton grossit et son anneau suit le niveau de la voix.
+Pendant l'appui, le bouton grossit ; tant que le micro ne capte pas encore, il reste éteint et dit « Une seconde… », puis il passe au lagon avec « Parle ! », et son anneau suit le niveau de la voix.
 Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
 Une phrase validée avec des mots écorchés titre « Validé ! » au lieu de « Parfait ! », et affiche aussi ce que l'app a entendu, les mots écorchés en mandarine (`--tangerine-ink`) soulignés d'une vague.
 Le seuil de validation suit l'exigence de prononciation du profil (`usePronunciation`, voir [architecture.md](architecture.md#vérification-vocale)) ; un `judge` le lit lui-même.
