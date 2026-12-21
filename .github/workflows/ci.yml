@@ -152,6 +152,7 @@ jobs:
             -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
             -e ADMIN_USERNAME=ci-admin -e ADMIN_PASSWORD=ci-password-123 \
             -e COOKIE_SECURE=false \
+            --memory 512m \
             boarding-pass:ci
           for i in $(seq 1 30); do
             curl -fsS http://localhost:8000/api/health && break
@@ -166,12 +167,14 @@ jobs:
             --data-binary @tests/fixtures/asr/phrase.webm http://localhost:8000/api/asr)" = 401
           # Relevé de la mémoire pendant les transcriptions
           (while true; do docker stats --no-stream --format '{{.MemUsage}}' bp >> mem.txt; done) &
-          for f in phrase.webm:audio/webm phrase.mp4:audio/mp4 phrase.webm:audio/webm phrase.mp4:audio/mp4; do
+          # Sous la limite de mémoire conseillée pour le VPS (README) : dix transcriptions de suite
+          for f in $(for i in 1 2 3 4 5; do echo phrase.webm:audio/webm phrase.mp4:audio/mp4; done); do
             curl -fsS -b jar -H "Content-Type: ${f#*:}" -w ' %{time_total}s\n' \
               --data-binary "@tests/fixtures/asr/${f%%:*}" http://localhost:8000/api/asr | tee -a asr.txt
           done
           kill %1
-          grep -c 'seat free' asr.txt | grep -qx 4
+          grep -c 'seat free' asr.txt | grep -qx 10
+          test "$(docker inspect -f '{{.State.OOMKilled}}' bp)" = false
           echo "Mémoire relevée pendant les transcriptions :"; sort -u mem.txt
           echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
 

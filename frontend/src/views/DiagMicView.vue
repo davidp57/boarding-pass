@@ -9,7 +9,7 @@ import BpButton from '@/components/ui/BpButton.vue'
 import BpCard from '@/components/ui/BpCard.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import { toast } from '@/components/ui/toasts'
-import { isAsrAvailable, stopListening } from '@/services/voice/asr'
+import { finishListening, isAsrAvailable, stopListening } from '@/services/voice/asr'
 import {
   essayVerdict,
   ESSAYS,
@@ -21,6 +21,7 @@ import {
   type Verdict,
 } from '@/services/voice/diagnostic'
 import { cancelRecording, isRecordingAvailable, openTrackCount } from '@/services/voice/recorder'
+import { activeStrategy, getAsrMode } from '@/services/voice/strategy'
 import { stopSpeaking } from '@/services/voice/tts'
 
 const startedAt = performance.now()
@@ -43,6 +44,7 @@ onMounted(() => {
   log(`navigateur : ${navigator.userAgent}`)
   log(`reconnaissance vocale : ${isAsrAvailable() ? 'oui' : 'non'}`)
   log(`enregistreur : ${isRecordingAvailable() ? 'oui' : 'non'}`)
+  log(`reconnaissance de l'app : ${activeStrategy()} (réglage ${getAsrMode()})`)
   void prepareDiagnostic().then((ok) => log(`fichiers audio : ${ok ? 'oui' : 'non'}`))
 })
 
@@ -63,7 +65,11 @@ function summary(essay: DiagEssay): string {
   if (done.length === 0) return 'pas encore fait'
   const { heard, total } = heardCount(essay, done)
   const listened = essay.steps.filter((step, i) => step.kind !== 'play' && done[i]).length
-  const text = `${heard}/${total} entendue${heard > 1 ? 's' : ''}`
+  const trips = done.flatMap((outcome) =>
+    outcome.roundTripMs === undefined ? [] : [outcome.roundTripMs],
+  )
+  const tripText = trips.length ? `, aller-retour ${trips.join(', ')} ms` : ''
+  const text = `${heard}/${total} entendue${heard > 1 ? 's' : ''}${tripText}`
   return listened < total ? `${text} (en cours)` : text
 }
 
@@ -104,6 +110,11 @@ function onStep(essay: DiagEssay): void {
     running.value = null
     tracks.value = openTrackCount()
   })
+}
+
+/** L'étape en cours d'un essai est une écoute par le serveur. */
+function serverStep(essay: DiagEssay): boolean {
+  return essay.steps[outcomes[essay.id]?.length ?? 0]?.kind === 'server'
 }
 
 function onStop(): void {
@@ -164,7 +175,20 @@ async function copyJournal(): Promise<void> {
         <p class="detail">{{ essay.detail }}</p>
         <p v-if="stepHint(essay)" class="hint" lang="en">{{ stepHint(essay) }}</p>
         <div class="actions">
-          <BpButton v-if="running === essay.id" variant="sun" @click="onStop"> Arrêter </BpButton>
+          <BpButton
+            v-if="running === essay.id && serverStep(essay)"
+            variant="sun"
+            @click="finishListening"
+          >
+            Envoyer
+          </BpButton>
+          <BpButton
+            v-if="running === essay.id"
+            :variant="serverStep(essay) ? 'ghost' : 'sun'"
+            @click="onStop"
+          >
+            Arrêter
+          </BpButton>
           <BpButton
             v-else
             :disabled="running !== null || !essay.steps[outcomes[essay.id]!.length]"

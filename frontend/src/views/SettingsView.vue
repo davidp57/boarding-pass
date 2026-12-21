@@ -23,6 +23,8 @@ import { NetworkError, type Level, type Profile, type Voice } from '@/services/a
 import { canInstall, installed, isIos, promptInstall } from '@/services/pwa/install'
 import { applyUpdate, updateAvailable } from '@/services/pwa/register'
 import { uuidv4 } from '@/services/sync/ids'
+import { detectVoiceSupport } from '@/services/voice/asr'
+import { activeStrategy, getAsrMode, setAsrMode, type AsrMode } from '@/services/voice/strategy'
 import { useAuthStore } from '@/stores/auth'
 import { useProfileStore, type ProfileChanges } from '@/stores/profile'
 
@@ -44,6 +46,11 @@ const VOICES: SegmentOption<Voice>[] = [
 const SPEEDS: SegmentOption<'normal' | 'slow'>[] = [
   { value: 'normal', label: 'Normale' },
   { value: 'slow', label: 'Lente' },
+]
+const ASR_MODES: SegmentOption<AsrMode>[] = [
+  { value: 'auto', label: 'Automatique' },
+  { value: 'browser', label: 'Navigateur' },
+  { value: 'server', label: 'Serveur' },
 ]
 const LEVELS: SegmentOption<Level>[] = [
   { value: 'beginner', label: 'Débutant' },
@@ -74,6 +81,23 @@ const sounds = bind('soundsEnabled', true)
 const speed = computed<'normal' | 'slow'>({
   get: () => (profile.value?.slowSpeech ? 'slow' : 'normal'),
   set: (value) => void save({ slowSpeech: value === 'slow' }),
+})
+
+// Reconnaissance de la voix : réglage de cet appareil, pas du profil (il dépend du navigateur)
+const asrMode = ref<AsrMode>(getAsrMode())
+watch(asrMode, (mode) => {
+  setAsrMode(mode)
+  detectVoiceSupport()
+})
+const asrHint = computed(() => {
+  switch (activeStrategy(asrMode.value)) {
+    case 'server':
+      return "Ici, ta phrase part au serveur de Boarding Pass, qui l'écoute puis l'oublie."
+    case 'browser':
+      return 'Ici, ton navigateur écoute ta phrase lui-même.'
+    default:
+      return "Ce navigateur ne sait pas écouter : tu diras « Je l'ai dit »."
+  }
 })
 
 const displayName = ref('')
@@ -197,6 +221,15 @@ async function logout(): Promise<void> {
         label="Essayer la voix"
         class="try"
       />
+      <div class="setting">
+        <p class="label">Reconnaissance de la voix</p>
+        <p class="hint">{{ asrHint }}</p>
+        <SegmentedControl
+          v-model="asrMode"
+          label="Reconnaissance de la voix"
+          :options="ASR_MODES"
+        />
+      </div>
       <SwitchToggle
         v-model="sounds"
         label="Sons du jeu"
