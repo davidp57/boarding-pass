@@ -29,17 +29,20 @@ Les choix et leurs raisons sont dans [docs/architecture.md](docs/architecture.md
 
 La voix des phrases anglaises vient de fichiers audio générés à l'avance par un modèle libre, Kokoro, pour l'accent américain et l'accent britannique ([détails](docs/architecture.md#fichiers-audio)).
 Sans fichier (hors ligne, phrase jamais écoutée), l'app prend la voix du navigateur.
-La reconnaissance vocale est celle du navigateur : ce qu'on obtient dépend donc de lui.
+La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, l'app envoie la phrase enregistrée à son propre serveur, qui la transcrit avec Whisper, un modèle libre qui tourne en local ([détails](docs/architecture.md#reconnaissance-sur-le-serveur)).
 
 | Navigateur | Lecture à voix haute | Reconnaissance vocale |
 |---|---|---|
-| Chrome Android (cible principale) | Oui | Oui, avec du réseau |
-| Chrome ordinateur, Edge | Oui | Oui, avec du réseau |
-| Safari iOS | Oui | Présente depuis iOS 14.5, mais instable ; sur iOS 27, souvent une seule écoute par lancement de Safari ([détails](docs/architecture.md#limites-connues-des-navigateurs)) |
-| Firefox | Oui | Non |
+| Chrome Android (cible principale) | Oui | Celle du navigateur, avec du réseau |
+| Chrome ordinateur, Edge | Oui | Celle du navigateur, avec du réseau |
+| Safari iOS, et tout navigateur sur iPhone | Oui | Le serveur : celle du navigateur n'écoute qu'une fois par page ([détails](docs/architecture.md#limites-connues-des-navigateurs)) |
+| Firefox | Oui | Le serveur |
 
 - **La reconnaissance de Chrome envoie l'audio aux serveurs de Google**, qui renvoient le texte reconnu.
   Elle ne marche donc pas hors ligne, et la voix de l'apprenant quitte l'appareil le temps de l'écoute.
+- **Le serveur de Boarding Pass**, lui, transcrit la phrase en mémoire puis l'oublie : rien n'est écrit sur disque ni journalisé, et aucun tiers ne l'entend.
+  Lui aussi demande du réseau.
+- Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre sur cet appareil.
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
   Il apparaît aussi après deux essais ratés sur la même phrase.
 - Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
@@ -118,6 +121,11 @@ boarding.example.org {
 
 Si Caddy tourne directement sur l'hôte, publier le port en local seulement (`ports: ["127.0.0.1:8000:8000"]` dans le compose) et viser `reverse_proxy 127.0.0.1:8000`.
 Pour tester l'image sans proxy, ajouter `ports: ["8000:8000"]` et mettre `COOKIE_SECURE=false` dans `.env`.
+
+**Mémoire** : la reconnaissance vocale charge un modèle Whisper (`base.en`) au premier appel.
+Mesuré en CI : 71 Mo au repos, autour de 290 Mo après des transcriptions.
+Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, la marge est trop faible.
+Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 450 Mo (estimé d'après la mesure sur PC, pas mesuré dans l'image).
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
 Son état de santé se lit sur `GET /api/health`.

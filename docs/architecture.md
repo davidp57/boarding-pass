@@ -6,7 +6,8 @@ Les tickets s'y réfèrent ; une décision qui change se corrige ici, dans le m�
 ## Vue d'ensemble
 
 ```
-backend/                 FastAPI : comptes, profils, journal d'événements, sert le front
+backend/                 FastAPI : comptes, profils, journal d'événements, reconnaissance vocale
+                         (Whisper), sert le front
 frontend/                Vue 3 + Vite, PWA
   src/core/              logique pure et testée (calcul de l'état, comparateur, séance)
   src/services/          voix (synthèse, reconnaissance), file d'événements, API
@@ -33,6 +34,7 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 | Schéma des thèmes | Modèle Pydantic, source unique ; JSON Schema exporté, puis types TypeScript générés | Pas de double définition Python/TypeScript |
 | Thèmes par utilisateur | Chaque profil active des thèmes du catalogue et choisit son niveau | Le catalogue sert à tous |
 | Voix | en-US ou en-GB au choix dans les réglages ; reconnaissance en `en-US` | La reconnaissance en-US accepte bien l'accent britannique |
+| Reconnaissance vocale | Celle du navigateur sur Chrome ; sur WebKit (iPhone, Safari) et sans reconnaissance du navigateur, Whisper sur notre serveur | Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page ; Whisper tourne en local, aucune voix ne part chez un tiers |
 | Lecture à voix haute | Fichiers MP3 générés à l'avance par Kokoro, en local ; synthèse du navigateur en secours | Les voix des navigateurs prononcent certains mots de façon risible ; un modèle d'accent doit sonner juste |
 | Prononciation approchée | Écrite pour l'accent américain, une seule version | Doubler les transcriptions doublerait le travail de contenu |
 | Interface | Français seulement ; vue-i18n en place pour la suite | Public visé francophone |
@@ -319,6 +321,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   `can't`, `cannot` et `can not` donnent tous `can not`.
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
+- Les alternatives viennent de la reconnaissance du navigateur ou du serveur (voir « Reconnaissance sur le serveur ») : le comparateur et les juges ne voient pas la différence.
 - `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».
   `listenAndMatch` s'appuie dessus avec le comparateur ; une activité qui juge autrement (mots-clés, roue de choix) passe son propre juge.
 - Une seule écoute à la fois, et jamais deux qui se chevauchent : `listen()` interrompt l'écoute encore ouverte et attend qu'elle rende le micro (événement `end`), 1 s au plus, avant d'en démarrer une autre.
@@ -375,7 +378,8 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 ## Se réécouter
 
 - Pendant l'écoute du micro, `MediaRecorder` enregistre aussi la voix (`services/voice/recorder.ts`).
-  L'enregistrement reste en mémoire, dans une URL `blob:` : il n'est jamais envoyé au serveur, et il est libéré à la tentative suivante, à la phrase suivante ou en quittant l'activité.
+  L'enregistrement reste en mémoire, dans une URL `blob:`, et il est libéré à la tentative suivante, à la phrase suivante ou en quittant l'activité.
+  Avec la reconnaissance du navigateur, il ne quitte jamais le téléphone ; avec celle du serveur, ce même enregistrement part être transcrit (section suivante).
 - La reconnaissance démarre d'abord, dans le geste (contrainte d'iOS) ; l'enregistrement suit, et le micro est relâché dès la fin de l'écoute.
 - Chaque fin de tentative coupe toutes les pistes du micro (`track.stop()`), sur réussite, échec, abandon ou butoir : si l'enregistreur n'émet pas `stop` dans la seconde, ses pistes sont coupées quand même.
 - Un enregistrement dure 15 s au plus ; au-delà, le micro s'arrête et l'écran passe à la réécoute.
@@ -383,6 +387,50 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Si la reconnaissance signale un micro absent (`audio-capture`) pendant un enregistrement, l'app le note (`recordingConflict`) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide, jusqu'au rechargement.
   Même règle sans reconnaissance du tout (Firefox) : l'apprenant s'enregistre, se compare au modèle, puis touche « Je l'ai dit ».
   Une activité sans « Je l'ai dit » (`allowSaid` faux, la phrase la plus rapide) garde la reconnaissance : l'enregistrement seul n'y aurait aucune issue.
+
+## Reconnaissance sur le serveur
+
+Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page (voir plus bas).
+L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le transcrit avec Whisper, un modèle libre qui tourne en local.
+
+- **Choix** (`services/voice/strategy.ts`) : en automatique, le serveur sur tout moteur WebKit (Safari, et tous les navigateurs d'iOS et d'iPadOS) et là où le navigateur n'a pas de reconnaissance (Firefox) ; la reconnaissance du navigateur ailleurs (Chrome sur Android et ordinateur, Edge).
+  Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre ; un choix impossible sur ce navigateur cède la place à l'autre.
+  Il vit sur l'appareil (`localStorage`), pas dans le profil : le bon choix dépend du navigateur, et un compte sert sur plusieurs appareils.
+- **Écoute** (`services/voice/server-asr.ts`) : un seul `getUserMedia`, celui de l'enregistreur ; l'enregistrement envoyé est aussi celui de « Moi ».
+  La fin de la parole se repère sur le téléphone, au niveau sonore (Web Audio, `services/voice/endpoint.ts`) : 200 ms pour mesurer le bruit de fond, puis la parole au-dessus de trois fois ce bruit, puis 1 s de silence.
+  Un appui sur le micro arrête la capture et envoie aussitôt ; un butoir l'arrête au bout de 10 s.
+  Le contexte audio de la mesure est relancé dans le geste (iOS laisse muet un contexte créé hors geste) et n'est relié à aucune sortie.
+  L'écran passe de « Je t'écoute… » à « J'analyse… » pendant l'envoi.
+- **Repli** : hors ligne, serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme pour une erreur réseau de Chrome.
+  Rien de reconnu (silence) compte comme un échec ordinaire.
+- **Route** : `POST /api/asr` (voir [api.md](api.md#reconnaissance-vocale)), réservée aux comptes connectés.
+  Le corps est l'audio brut : WebM/Opus (Chrome), MP4/AAC (Safari), Ogg/Opus (Firefox), 1 Mo et 15 s au plus.
+  Le conteneur est imposé par le type déclaré, le codec vérifié sur une liste : FFmpeg ne devine jamais le format.
+  20 requêtes par minute et par compte.
+- **Modèle** : `base.en` de faster-whisper (CTranslate2), sur CPU, en int8, anglais imposé, `beam_size` à 5.
+  Le filtre de voix Silero, fourni avec faster-whisper, retire le silence avant transcription : sans lui, Whisper invente un « Thank you. » sur un enregistrement muet.
+  Le modèle se charge au premier appel, une fois par processus ; un exécuteur à un seul thread transcrit une requête à la fois, et quatre au plus attendent (au-delà, `503`).
+  Une requête abandonnée par le client garde sa place jusqu'à la vraie fin de son travail : la mémoire reste bornée.
+- **On ne souffle pas la phrase attendue au modèle** : ni `initial_prompt` ni mots favoris (`hotwords`).
+  Whisper corrige volontiers vers ce qu'on lui suggère ; on veut entendre ce que l'apprenant a dit, pas ce qu'il devait dire.
+  C'est aussi la condition d'une future analyse de prononciation.
+- **Taille du modèle**, mesurée le 2026-12-21 sur une phrase de 2 s (« Excuse me, is this seat free? »), en WebM, avec 2 threads :
+
+  | Modèle | Mémoire du processus | Transcription (PC) |
+  |---|---|---|
+  | `tiny.en` | 155 Mo | 0,3 s |
+  | `base.en` | 190 Mo | 0,4 à 0,6 s |
+  | `small.en` | 360 Mo | 1,7 à 1,9 s |
+
+  `small.en` frôle la cible de 2 s par réponse et ne tient pas dans le conteneur actuel ; `tiny.en` se trompe plus sur une voix accentuée, ce qui est le cas de nos apprenants.
+  Dans l'image, en CI : 71 Mo au repos, autour de 290 Mo après des transcriptions, 0,6 à 1 s par requête (réseau local compris).
+  `ASR_MODEL` (au build : `--build-arg ASR_MODEL=small.en`) change de modèle.
+- **Image** : `scripts/fetch_asr_model.py` télécharge le modèle à la construction, à une révision figée, et refuse une licence hors liste.
+  La conversion de Systran (`Systran/faster-whisper-base.en`) est sous licence MIT, comme les poids d'origine d'OpenAI ; sa fiche est gardée à côté des poids (`/app/models/whisper`).
+  En production, `HF_HUB_OFFLINE=1` : le serveur ne télécharge rien.
+- **Vie privée** : l'audio est lu en mémoire, décodé depuis un tampon, puis oublié ; il n'est jamais écrit sur disque.
+  Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure).
+  Aucun service tiers n'entend la voix : le modèle tourne dans le conteneur.
 
 ## Limites connues des navigateurs
 
@@ -392,12 +440,15 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Depuis iOS 27, une seconde écoute devient souvent sourde : `start` et `audiostart` arrivent, puis plus rien, ni texte ni erreur ([bug WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436), ouvert, sans réponse d'Apple au 2026-12-21).
   Ses rapporteurs l'attribuent à une écoute coupée (`stop()`, `abort()`), à une voix de synthèse jouée entre deux écoutes, ou à rien de visible ; seul quitter Safari, ou attendre une à deux minutes, le remet en état.
   L'app réduit les causes connues (pas de chevauchement, pas de coupure à la fin de la parole, lecture arrêtée avant le micro) sans pouvoir garantir la correction : c'est un défaut du navigateur.
+  Mesuré sur iOS 18.7, Safari comme Firefox : la 1re écoute marche, les suivantes restent sourdes, même sans audio joué ni piste ouverte.
+  En automatique, l'app passe donc par le serveur sur tout moteur WebKit.
 - **Diagnostic** : la page `/diag-micro` (tout compte connecté, sans lien dans la navigation) lance des essais à la demande.
-  Deux écoutes de suite ; une écoute après un fichier audio ; une avec l'enregistreur puis une sans ; trois sur le même mot.
+  Deux écoutes de suite ; une écoute après un fichier audio ; une avec l'enregistreur puis une sans ; trois sur le même mot ; trois par le serveur, avec la durée de l'aller-retour de chaque envoi.
+  Les essais d'écoute passent par la reconnaissance du navigateur, quel que soit le réglage ; seul l'essai « serveur » passe par le serveur.
   Deux essais de plus servent à comparer : l'ancienne coupure à la fin de la parole, et une voix muette (volume 0) avant chaque écoute, contournement proposé sur le bug WebKit.
   Chaque étape part d'un geste, comme dans l'app ; le journal horodaté montre chaque événement de la reconnaissance (`start`, `audiostart`, `soundstart`, `speechstart`, `result` avec son texte, `error` avec son code, `end`) et les pistes du micro ouvertes.
   Un verdict ✅ / ❌ par essai s'affiche en tête, et « Copier le journal » prend le tout, navigateur compris.
-- **Firefox** : pas de reconnaissance vocale ; synthèse disponible.
+- **Firefox** : pas de reconnaissance vocale (l'app passe par le serveur) ; synthèse disponible.
 - Synthèse et reconnaissance se déclenchent toujours depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
 
 ## Activités
