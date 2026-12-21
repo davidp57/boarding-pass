@@ -23,6 +23,7 @@ Le premier essai sur iPhone (Safari) a montré trois défauts.
 - **BIZ-019** — Se réécouter : l'app enregistre la voix de l'apprenant pendant qu'il parle, en mémoire seulement ; deux boutons « Moi » et « Modèle » permettent de comparer.
 - **TEC-010** — Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page : le serveur transcrit la voix avec Whisper, en local.
   « Moi » réutilise ce même enregistrement.
+- **BIZ-020** — Le micro se maintient pour parler et se relâche pour envoyer ; la version qui tourne se lit dans les Réglages ; une phrase refusée montre ce que l'app a entendu.
 
 ## User Stories
 
