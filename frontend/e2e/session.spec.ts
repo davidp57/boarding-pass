@@ -102,7 +102,6 @@ async function act(page: Page, mode: Mode): Promise<boolean> {
   }
   for (const next of ['Mot suivant', 'Suivant', 'Réplique suivante', 'Terminer'])
     if (await tap(page, next)) return true
-  if (await tap(page, 'À toi')) return true
   if (mode === 'said') return tap(page, "Je l'ai dit")
   // Micro simulé : seulement s'il attend une phrase (pas pendant l'écoute ni après un succès)
   if (await page.locator('.mic-zone[data-mic="idle"], .mic-zone[data-mic="retry"]').isVisible())
