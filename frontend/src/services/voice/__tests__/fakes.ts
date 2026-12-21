@@ -221,11 +221,20 @@ export class FakeMediaRecorder extends EventTarget {
  * Double d'`AudioContext` pour la mesure du niveau : `FakeAudioContext.level` est le niveau
  * (amplitude constante) que lit l'analyseur. Aucun nœud n'est relié à une sortie : rien ne sonne.
  */
+/** Nœud audio factice : garde la trace de ce à quoi il est relié. */
+export interface FakeNode {
+  kind: 'source' | 'analyser' | 'gain' | 'destination'
+  outputs: FakeNode[]
+  gain?: { value: number }
+}
+
 export class FakeAudioContext {
   static level = 0
   static instances: FakeAudioContext[] = []
   state: 'running' | 'suspended' = 'suspended'
+  /** Sources du micro encore reliées. */
   connected = 0
+  readonly destination: FakeNode = { kind: 'destination', outputs: [] }
   constructor() {
     FakeAudioContext.instances.push(this)
   }
@@ -237,19 +246,35 @@ export class FakeAudioContext {
     this.state = 'suspended'
     return Promise.resolve()
   }
+  private node<T extends FakeNode>(node: T) {
+    return Object.assign(node, {
+      connect: (target: FakeNode) => void node.outputs.push(target),
+      disconnect: () => void (node.outputs = []),
+    })
+  }
   createMediaStreamSource() {
-    return {
-      connect: () => void this.connected++,
-      disconnect: () => void this.connected--,
-    }
+    const node = this.node<FakeNode>({ kind: 'source', outputs: [] })
+    return Object.assign(node, {
+      connect: (target: FakeNode) => {
+        this.connected++
+        node.outputs.push(target)
+      },
+      disconnect: () => {
+        this.connected--
+        node.outputs = []
+      },
+    })
   }
   createAnalyser() {
-    return {
+    return Object.assign(this.node<FakeNode>({ kind: 'analyser', outputs: [] }), {
       fftSize: 2048,
       getFloatTimeDomainData(samples: Float32Array) {
         samples.fill(FakeAudioContext.level)
       },
-    }
+    })
+  }
+  createGain() {
+    return this.node<FakeNode>({ kind: 'gain', outputs: [], gain: { value: 1 } })
   }
 }
 

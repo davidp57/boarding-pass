@@ -14,9 +14,9 @@ import {
   stopListening,
   usesServerRecognition,
 } from '../asr'
-import { MIN_SPEECH_MS, SILENCE_MS } from '../endpoint'
+import { LEVEL_INTERVAL_MS, resetLevelMeter } from '../level'
 import { cancelRecording, discardRecording, lastRecording, openTrackCount } from '../recorder'
-import { isServerListening, LEVEL_INTERVAL_MS } from '../server-asr'
+import { isServerListening } from '../server-asr'
 import { getVoiceState, needsSelfAssessment, resetVoiceState } from '../state'
 import { setAsrMode } from '../strategy'
 import {
@@ -55,6 +55,7 @@ beforeEach(() => {
   resetVoiceState()
   FakeMediaRecorder.instances = []
   FakeAudioContext.instances = []
+  resetLevelMeter()
   FakeAudioContext.level = 0
   vi.stubGlobal('localStorage', memoryStorage())
   vi.stubGlobal('MediaRecorder', FakeMediaRecorder)
@@ -109,16 +110,16 @@ describe('choix de la reconnaissance', () => {
 })
 
 describe('écoute par le serveur', () => {
-  it('enregistre, coupe après une seconde de silence et envoie la phrase', async () => {
+  it('enregistre tant que le micro est tenu, sans couper au silence, et envoie au relâcher', async () => {
     const onSpeechEnd = vi.fn()
     const events: string[] = []
     const pending = listen({ onSpeechEnd, onEvent: (event) => events.push(event.name) })
-    // Le contexte audio est relancé dans le geste, avant toute attente
-    expect(FakeAudioContext.instances[0]!.state).toBe('running')
     await vi.advanceTimersByTimeAsync(300)
     await speak(1500)
+    // Trois secondes de silence : l'apprenant cherche ses mots, la capture continue
+    await vi.advanceTimersByTimeAsync(3000)
     expect(fetchMock).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(SILENCE_MS + LEVEL_INTERVAL_MS)
+    finishListening()
 
     expect(await pending).toEqual(['I have a reservation'])
     expect(onSpeechEnd).toHaveBeenCalledOnce()
@@ -137,8 +138,6 @@ describe('écoute par le serveur', () => {
     expect(events).toEqual([
       'start',
       'audiostart',
-      'speechstart',
-      'speechend',
       'audioend',
       'upload',
       'result',
@@ -146,14 +145,24 @@ describe('écoute par le serveur', () => {
     ])
   })
 
-  it('un bruit bref ne déclenche pas la fin de parole', async () => {
-    const pending = listen()
-    await vi.advanceTimersByTimeAsync(300)
-    await speak(MIN_SPEECH_MS - LEVEL_INTERVAL_MS * 2)
-    await vi.advanceTimersByTimeAsync(SILENCE_MS * 3)
-    expect(fetchMock).not.toHaveBeenCalled()
+  it('donne le niveau du micro à la jauge, par une sortie muette', async () => {
+    const createGain = vi.spyOn(FakeAudioContext.prototype, 'createGain')
+    const levels: number[] = []
+    const pending = listen({ onLevel: (level) => levels.push(level) })
+    // Le contexte audio est relancé dans le geste, avant toute attente
+    const ctx = FakeAudioContext.instances[0]!
+    expect(ctx.state).toBe('running')
+    await vi.advanceTimersByTimeAsync(LEVEL_INTERVAL_MS * 2)
+    await speak(LEVEL_INTERVAL_MS * 2)
+    expect(levels.at(0)).toBe(0)
+    expect(levels.at(-1)).toBeGreaterThan(0.5)
+    // Safari ne fait avancer l'analyseur que s'il mène à une sortie : un gain à 0, rien n'est joué
+    const gain = createGain.mock.results[0]!.value
+    expect(gain.gain?.value).toBe(0)
+    expect(gain.outputs).toEqual([ctx.destination])
     finishListening()
     await pending
+    expect(ctx.connected).toBe(0)
   })
 
   it('un appui sur le micro arrête la capture et envoie ce qui a été dit', async () => {

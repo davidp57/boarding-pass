@@ -144,7 +144,10 @@ function toCode(error: string): AsrErrorCode {
 export interface ListenOptions {
   /** Reçoit le texte provisoire pendant que l'apprenant parle. */
   onInterim?: (text: string) => void
-  /** L'apprenant s'est tu : l'écoute s'arrête et le navigateur analyse (état « analyse »). */
+  /**
+   * La capture est finie (silence repéré par le navigateur, micro relâché ou butoir) : la phrase
+   * s'analyse (état « analyse »).
+   */
   onSpeechEnd?: () => void
   timeoutMs?: number
   /** Délai avant `stop()` après la fin de la parole (`SPEECH_END_GRACE_MS`) ; 0 coupe tout de suite. */
@@ -153,6 +156,11 @@ export interface ListenOptions {
   onEvent?: (event: AsrEvent) => void
   /** Impose la reconnaissance (page de diagnostic) ; par défaut, celle du réglage. */
   strategy?: 'browser' | 'server'
+  /**
+   * Par le serveur : reçoit le niveau sonore du micro, de 0 à 1, pendant la capture (jauge du
+   * bouton). La reconnaissance du navigateur ne donne pas son flux : rien n'est envoyé.
+   */
+  onLevel?: (level: number) => void
 }
 
 export type AsrEventName =
@@ -181,6 +189,8 @@ export interface AsrEvent {
 let active: Recognition | null = null
 // Interrompt l'écoute en cours et conclut sa promesse sans attendre `end`.
 let cancelActive: (() => void) | null = null
+// Demande au navigateur de conclure l'écoute en cours avec ce qu'il a entendu (micro relâché).
+let finishActive: (() => void) | null = null
 // Écoute démarrée dont le navigateur n'a pas encore émis `end` : tant qu'elle tient le micro,
 // iOS laisse sourde une nouvelle écoute. Elle survit à sa promesse quand on conclut sans `end`.
 let open: { recognition: Recognition; ended: Promise<void> } | null = null
@@ -199,6 +209,7 @@ export function resetListening(): void {
   cancelServerListening()
   active = null
   cancelActive = null
+  finishActive = null
   open = null
 }
 
@@ -211,17 +222,21 @@ export function stopListening(): void {
 }
 
 /**
- * Appui sur le micro pendant l'écoute. Par le serveur, la capture s'arrête et ce qui a été dit
- * part être transcrit ; avec le navigateur, l'écoute s'interrompt (`stopListening`).
+ * Micro relâché, ou second appui : l'apprenant a fini sa phrase. Par le serveur, la capture
+ * s'arrête et ce qui a été dit part être transcrit ; avec le navigateur, `stop()` lui demande de
+ * conclure avec ce qu'il a entendu. Avant que le micro capte, il n'y a rien à conclure : l'écoute
+ * s'interrompt (`stopListening`), sans compter d'échec.
  */
 export function finishListening(): void {
   if (isServerListening()) finishServerListening()
+  else if (finishActive) finishActive()
   else stopListening()
 }
 
 /**
  * Écoute une phrase et renvoie ses alternatives, la plus probable d'abord.
- * L'écoute s'arrête au premier silence, ou `timeoutMs` après que le micro a commencé à capter
+ * L'écoute s'arrête au premier silence, au relâcher du micro (`finishListening`), ou `timeoutMs`
+ * après que le micro a commencé à capter
  * (la demande d'autorisation du premier usage ne compte pas, dans la limite de `START_TIMEOUT_MS`).
  * Sans résultat final (Safari iOS en oublie parfois), le dernier texte provisoire en tient lieu.
  * À appeler depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
@@ -232,7 +247,7 @@ export function finishListening(): void {
  * l'écoute démarre tout de suite, dans le geste de l'apprenant.
  *
  * Quand la reconnaissance passe par le serveur (réglage, ou `options.strategy`), l'écoute est
- * celle de `listenOnServer` : enregistrement, fin de parole au niveau sonore, envoi.
+ * celle de `listenOnServer` : enregistrement jusqu'au relâcher du micro, puis envoi.
  */
 export function listen(options: ListenOptions = {}): Promise<string[]> {
   const strategy = options.strategy ?? activeStrategy()
@@ -298,6 +313,7 @@ function startListening(Ctor: RecognitionConstructor, options: ListenOptions): P
       if (active === recognition) {
         active = null
         cancelActive = null
+        finishActive = null
       }
       if (alternatives && alternatives.length > 0) resolve(alternatives)
       else if (lastInterim && (failure === null || failure.code === 'timeout')) {
@@ -328,6 +344,8 @@ function startListening(Ctor: RecognitionConstructor, options: ListenOptions): P
     recognition.onnomatch = () => emit('nomatch')
     recognition.onaudiostart = () => {
       emit('audiostart')
+      // Le micro capte : un relâcher conclut avec ce qui a été entendu, au lieu d'interrompre
+      if (active === recognition) finishActive = () => recognition.stop()
       clearTimeout(timer)
       timer = setTimeout(expire, options.timeoutMs ?? LISTEN_TIMEOUT_MS)
     }
