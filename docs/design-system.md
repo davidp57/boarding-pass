@@ -18,6 +18,12 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   L'activité pose le bloc qui contient le micro, ou son bouton principal (« Go ! », « Embarquer »), dans un pied `.thumb-foot` (`base.css`).
   Ce pied doit être un enfant direct de la colonne de l'activité : `sticky` ne sort pas de son parent, et dans un bloc trop petit, le bouton finit sous la barre du navigateur.
   Les écrans plein cadre prennent `100dvh`, avec repli `100svh`.
+- Un fil de dialogue (scène, chaîne de questions, chat de jeu) descend en douceur jusqu'au dernier message à chaque nouveau message, avec `useFollowBottom` (`src/activities/useFollowBottom.ts`).
+  Sans conteneur, la page défile jusqu'en bas, pied `.thumb-foot` compris : le dernier message reste visible au-dessus du micro.
+  L'apprenant qui remonte lire n'est pas ramené en bas ; il suit de nouveau le fil dès qu'il redescend tout en bas.
+  Un geste de sa part, comme le choix d'une réplique, fait descendre même s'il était remonté (`follow({ force: true })`).
+- Un bloc qui contient du texte du thème n'a pas de hauteur fixe : il grandit avec son contenu, car les expressions des niveaux A2 et B1 sont longues.
+  La carte de l'activité Mots empile ses deux faces dans une même case de grille : elle prend la hauteur de la plus haute, 340 px au moins.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.

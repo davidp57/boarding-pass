@@ -172,10 +172,12 @@ async function next(): Promise<void> {
   -webkit-touch-callout: default;
 }
 
+/* Les deux faces s'empilent dans la même case de grille, sans position absolue : la carte prend
+   la hauteur de la plus haute face (340 px au moins) et grandit avec une expression longue,
+   au lieu de la couper */
 .flip-in {
-  display: block;
-  position: relative;
-  height: 340px;
+  display: grid;
+  min-height: 340px;
   transform-style: preserve-3d;
   transition: transform var(--t-flip) var(--ease-bounce);
 }
@@ -185,9 +187,10 @@ async function next(): Promise<void> {
 }
 
 .face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: var(--r-l);
   padding: 22px;
   display: flex;
@@ -260,6 +263,7 @@ async function next(): Promise<void> {
   font-size: clamp(32px, 11vw, 46px);
   line-height: 1.05;
   margin-top: auto;
+  overflow-wrap: anywhere;
 }
 
 .ex {

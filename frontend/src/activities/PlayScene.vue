@@ -4,7 +4,7 @@
 // répliques, seul le bouton micro demande un geste. Le parcours suit `core/scene.ts`, y compris
 // les embranchements : sur une ligne à `choices`, l'apprenant touche la réplique choisie, puis la dit.
 // Fin : `scene_played`.
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
@@ -19,7 +19,6 @@ import {
   startScene,
   type SceneState,
 } from '@/core/scene'
-import { prefersReducedMotion } from '@/design/motion'
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Choice, Dialogue, Line } from '@/types/generated/theme'
@@ -28,6 +27,7 @@ import type { Theme } from '@/core/levels'
 import { AFTER_SUCCESS_MS } from './constants'
 import { useActivity, type ActivityResult } from './shared'
 import { plain, segments } from './text'
+import { useFollowBottom } from './useFollowBottom'
 
 const props = defineProps<{ theme: Theme; dialogue: Dialogue }>()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
@@ -53,7 +53,6 @@ const history = ref<Spoken[]>([])
 const toSay = ref<Spoken | null>(null)
 const choices = ref<Choice[]>([])
 const said = ref(false)
-const thread = ref<HTMLElement | null>(null)
 let learnerDone = 0
 // Chaque lancement de la boucle a son numéro : un démontage ou une relance invalide l'ancien
 let run = 0
@@ -80,11 +79,7 @@ async function voice(text: string): Promise<void> {
   }
 }
 
-async function scrollDown(): Promise<void> {
-  await nextTick()
-  const last = thread.value?.lastElementChild
-  last?.scrollIntoView?.({ block: 'end', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-}
+const { follow: scrollDown } = useFollowBottom()
 
 function toSpoken(line: Line | Choice, role: string, id: string): Spoken {
   return { id, role, en: line.en, fr: line.fr }
@@ -131,7 +126,8 @@ function choose(index: number): void {
   pendingChoice = index
   choices.value = []
   said.value = false
-  void scrollDown()
+  // Le geste vient de l'apprenant : la réplique à dire s'affiche, même s'il était remonté
+  void scrollDown({ force: true })
 }
 let pendingChoice: number | undefined
 
@@ -196,7 +192,7 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else>
-      <ol ref="thread" class="thread" aria-live="polite">
+      <ol class="thread" aria-live="polite">
         <li
           v-for="line in history"
           :key="line.id"

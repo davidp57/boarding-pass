@@ -4,7 +4,7 @@
 // s'affiche comme son message. Le jargon (gg, brb, afk) est souligné, avec sa forme longue.
 // Le moteur `core/bonus/chat.ts` dit quoi attendre ; ce composant tient les minuteries.
 // Fin : `chat_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
-import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
@@ -19,13 +19,13 @@ import {
 } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
 import { LEARNER_ROLE } from '@/core/scene'
-import { prefersReducedMotion } from '@/design/motion'
 import { stopSpeaking } from '@/services/voice/tts'
 import type { ChatMessage, ChatScenario, ExpectedReply } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
 import { useActivity, type ActivityResult } from '../shared'
+import { useFollowBottom } from '../useFollowBottom'
 import { slangIn, slangSegments } from './slang'
 import { useLineVoice, wait } from './voice'
 
@@ -82,12 +82,8 @@ function judge(alternatives: string[]): MatchResult {
   return { ok: result.ok, score: result.ok ? 1 : 0, missing: [] }
 }
 
-async function scrollDown(): Promise<void> {
-  await nextTick()
-  // La fenêtre défile en elle-même : la page ne bouge pas
-  const el = log.value
-  el?.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-}
+// La fenêtre défile en elle-même : la page ne bouge pas
+const { follow: scrollDown } = useFollowBottom(log)
 
 /** Joue le chat jusqu'à la prochaine réponse attendue, ou jusqu'à la fin. */
 async function play(mine: number): Promise<void> {

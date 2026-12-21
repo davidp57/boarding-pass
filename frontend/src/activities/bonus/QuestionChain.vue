@@ -4,7 +4,7 @@
 // exacte) débloque la question suivante, et la chaîne raconte une petite histoire. Après un échec,
 // la réponse modèle sert d'aide ; après deux échecs, « Je l'ai dit » avance sans vérification.
 // Fin : `chain_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
@@ -18,7 +18,6 @@ import {
   type ChainState,
 } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
-import { prefersReducedMotion } from '@/design/motion'
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Chain } from '@/types/generated/theme'
@@ -26,6 +25,7 @@ import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
 import { useActivity, type ActivityResult } from '../shared'
+import { useFollowBottom } from '../useFollowBottom'
 
 const props = defineProps<{
   theme: Theme
@@ -45,7 +45,6 @@ const state = shallowRef<ChainState>(startChain(props.chain))
 const step = computed(() => currentStep(props.chain, state.value))
 /** Réponse acceptée de la question en cours, le temps de la montrer avant d'avancer. */
 const accepted = ref(false)
-const thread = ref<HTMLElement | null>(null)
 let run = 0
 let finished = false
 
@@ -63,13 +62,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function scrollDown(): Promise<void> {
-  await nextTick()
-  thread.value?.lastElementChild?.scrollIntoView?.({
-    block: 'end',
-    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-  })
-}
+const { follow: scrollDown } = useFollowBottom()
 
 /** Lit la question en cours ; sans synthèse, le texte à l'écran suffit. */
 async function ask(): Promise<void> {
@@ -163,7 +156,7 @@ onBeforeUnmount(() => {
       >
     </p>
 
-    <ol ref="thread" class="thread" aria-live="polite">
+    <ol class="thread" aria-live="polite">
       <template v-for="line in history" :key="line.id">
         <li class="bubble them">
           <small>{{ line.speaker }}</small>
