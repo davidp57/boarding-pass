@@ -21,6 +21,8 @@ Le premier essai sur iPhone (Safari) a montré trois défauts.
   Les fichiers se mettent en cache au fil de l'usage, pour le hors-ligne.
 - **BIZ-018** — Une page d'écoute, réservée à l'admin, liste tous les textes avec leur audio, pour repérer les mots ratés.
 - **BIZ-019** — Se réécouter : l'app enregistre la voix de l'apprenant pendant qu'il parle, en mémoire seulement ; deux boutons « Moi » et « Modèle » permettent de comparer.
+- **TEC-010** — Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page : le serveur transcrit la voix avec Whisper, en local.
+  « Moi » réutilise ce même enregistrement.
 
 ## User Stories
 
