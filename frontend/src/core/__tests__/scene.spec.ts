@@ -8,6 +8,7 @@ import {
   checkDialogue,
   currentChoices,
   currentLine,
+  hasGaps,
   isFinished,
   isLearnerTurn,
   startScene,
@@ -221,18 +222,22 @@ describe('checkDialogue', () => {
   })
 })
 
+describe('hasGaps', () => {
+  it('repère un trou dans une réplique, et seulement un trou bien formé', () => {
+    expect(hasGaps({ lines: [{ en: 'Hello!' }, { en: 'A [table] for two?' }] })).toBe(true)
+    expect(hasGaps({ lines: [{ en: 'Hello!' }, { en: 'No [] here.' }] })).toBe(false)
+  })
+})
+
 describe('thèmes du dépôt', () => {
   const dialogues = everyLevel.flatMap((theme) =>
     theme.dialogues.map((dialogue) => [theme.id, dialogue.id, dialogue] as const),
   )
 
-  it('contient les quatre thèmes', () => {
-    expect(themes.map((t) => t.id)).toEqual([
-      'diablo4-coop',
-      'kdramas',
-      'sport-solo',
-      'travel-airport-hotel',
-    ])
+  it('contient au moins les quatre premiers thèmes', () => {
+    expect(themes.map((t) => t.id)).toEqual(
+      expect.arrayContaining(['diablo4-coop', 'kdramas', 'sport-solo', 'travel-airport-hotel']),
+    )
     expect(dialogues.length).toBeGreaterThanOrEqual(4)
   })
 

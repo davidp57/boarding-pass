@@ -220,6 +220,8 @@ Ces descriptions guident l'écriture du contenu ; le validateur ne contrôle que
   Une ligne à `choices` ne porte ni `next` ni `end`.
 - Chaque ligne doit être atteignable depuis la première et mener à une fin ; une boucle est permise si elle a une issue.
 - Le moteur de scène gère les embranchements dès le lot JEU ; les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
+- Une scène à `choices` ne porte aucun trou.
+  Le dialogue à trous affiche toutes les lignes à plat, branches comprises, et une scène qui a des trous peut être tirée dans ce mode ; sans trou, elle ne se joue qu'en scène.
 
 ### Activités bonus
 
