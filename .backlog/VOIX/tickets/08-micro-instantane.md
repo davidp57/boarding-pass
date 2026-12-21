@@ -1,6 +1,6 @@
 # TEC-011 — Micro instantané en mode serveur, signal « Parle ! »
 
-Status: 🔧 in-progress
+Status: 🧑 waiting-human
 Type: feature · P0
 Files: `frontend/src/services/voice/recorder.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/components/voice/MicButton.vue`, `docs/architecture.md`, `docs/design-system.md`
 
@@ -22,11 +22,11 @@ Cause : chaque tentative rouvre `getUserMedia`, puis coupe les pistes à la fin 
 
 ## Acceptance criteria
 
-- [ ] Mode serveur : deux tentatives de suite n'appellent `getUserMedia` qu'une fois.
-- [ ] Le flux se ferme en quittant le micro (démontage), en arrière-plan et en fermant la page.
-- [ ] Mode navigateur : les pistes se coupent à chaque fin de tentative, comme avant.
-- [ ] « Une seconde… » tant que le micro ne capte pas, puis « Parle ! » avec la couleur et l'anneau.
-- [ ] Doc à jour : « Se réécouter », « Reconnaissance sur le serveur », design system du micro.
+- [x] Mode serveur : deux tentatives de suite n'appellent `getUserMedia` qu'une fois.
+- [x] Le flux se ferme en quittant le micro (démontage), en arrière-plan et en fermant la page.
+- [x] Mode navigateur : les pistes se coupent à chaque fin de tentative, comme avant.
+- [x] « Une seconde… » tant que le micro ne capte pas, puis « Parle ! » avec la couleur et l'anneau.
+- [x] Doc à jour : « Se réécouter », « Reconnaissance sur le serveur », design system du micro.
 
 ## À vérifier sur iPhone
 

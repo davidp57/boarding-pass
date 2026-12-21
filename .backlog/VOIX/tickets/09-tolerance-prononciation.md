@@ -1,6 +1,6 @@
 # BIZ-021 — Tolérance de prononciation selon le niveau
 
-Status: 🔧 in-progress
+Status: 🧑 waiting-human
 Type: feature · P0
 Files: `frontend/src/core/match.ts`, `frontend/src/core/phonetic.ts`, `frontend/src/core/bonus/choice.ts`, `frontend/src/core/bonus/keywords.ts`, `frontend/src/components/voice/MicButton.vue`, `frontend/src/views/SettingsView.vue`, `backend/models/profile.py`, `backend/schemas/profile.py`, `backend/alembic/versions/`, `docs/architecture.md`, `docs/api.md`
 
@@ -23,7 +23,7 @@ Il ne sera jamais parfait, et il risque de se décourager.
 
 ## Acceptance criteria
 
-- [ ] Paires calibrées dans les tests : « workout »/« walkout » et « lock out » (souple oui, stricte non), « please »/« police » (non partout), « hello »/« yellow », « gym »/« jim » (oui partout), phrases des thèmes avec un ou deux mots écorchés.
-- [ ] Réglage enregistré dans le profil (migration Alembic), automatique par défaut.
-- [ ] « Validé ! J'ai entendu » sur une réponse acceptée imparfaite ; « J'ai entendu » sur une réponse refusée.
-- [ ] Doc à jour : « Vérification vocale », API du profil.
+- [x] Paires calibrées dans les tests : « workout »/« walkout » et « lock out » (souple oui, stricte non), « please »/« police » (non partout), « hello »/« yellow », « gym »/« jim » (oui partout), phrases des thèmes avec un ou deux mots écorchés.
+- [x] Réglage enregistré dans le profil (migration Alembic), automatique par défaut.
+- [x] « Validé ! J'ai entendu » sur une réponse acceptée imparfaite ; « J'ai entendu » sur une réponse refusée.
+- [x] Doc à jour : « Vérification vocale », API du profil.
