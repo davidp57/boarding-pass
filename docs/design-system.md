@@ -109,6 +109,8 @@ Sous « animations réduites », le micro change de place sans mouvement.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
 `ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
 
+Une page qui enchaîne des étapes ou des activités appelle `useMicHold(actif)` : en mode serveur, le flux du micro reste ouvert tant que `actif` est vrai, même quand un micro disparaît entre deux étapes (voir [architecture.md](architecture.md#micro-gardé-ouvert)).
+
 ## Coquille
 
 - Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).

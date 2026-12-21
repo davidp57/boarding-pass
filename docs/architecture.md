@@ -501,7 +501,10 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
 - **Avec la reconnaissance du serveur**, le flux du micro reste ouvert pendant tout un exercice (`retainMic`, `services/voice/recorder.ts`).
   Il s'ouvre au premier appui, pas avant : pas de témoin d'enregistrement tant que l'apprenant n'a rien demandé.
   Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
-- **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe (on quitte l'activité, la séance, la page de l'app).
+- **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe.
+  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol.
+  Un micro qui disparaît entre deux étapes (réplique de l'autre personnage, activité suivante de la séance, manche suivante) ne coupe donc plus le flux.
+  Le flux se coupe au bilan, ou quand on quitte la page.
   L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
   Un flux coupé ou rendu muet par le système (appel, autre app) est rouvert à l'appui suivant.
 - **Avec la reconnaissance du navigateur** (Chrome Android, ordinateur), rien ne change : les pistes se coupent à chaque fin de tentative, ce qui protège du bug WebKit, et le flux gardé est coupé si un réglage change en cours d'exercice.
