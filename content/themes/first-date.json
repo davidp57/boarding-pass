@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 2,
+  "id": "first-date",
+  "title": "Premier rendez-vous",
+  "emoji": "💞",
+  "tags": ["rencontre"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "date", "kind": "word", "en": "date", "fr": "rendez-vous (amoureux)", "pron": "déït",
+          "example": { "en": "Tonight, I have a date!", "fr": "Ce soir, j'ai un rendez-vous !" } },
+        { "id": "nice-to-meet-you", "kind": "phrase", "en": "nice to meet you", "fr": "{enchanté|enchantée|ravi·e de te rencontrer}", "pron": "naïss tou miit iou",
+          "example": { "en": "Hi! Nice to meet you!", "fr": "Salut ! {Enchanté|Enchantée|Ça me fait plaisir de te rencontrer} !" } },
+        { "id": "you-look-great", "kind": "phrase", "en": "you look great", "fr": "tu es superbe", "pron": "iou louk gréït",
+          "example": { "en": "Wow, you look great tonight!", "fr": "Waouh, tu es superbe ce soir !" } },
+        { "id": "nice-smile", "kind": "phrase", "en": "nice smile", "fr": "joli sourire", "pron": "naïss smaïl",
+          "example": { "en": "You have a nice smile.", "fr": "Tu as un joli sourire." } },
+        { "id": "a-drink", "kind": "phrase", "en": "a drink", "fr": "un verre", "pron": "eu drink",
+          "example": { "en": "Do you want a drink?", "fr": "Tu veux boire un verre ?" } },
+        { "id": "get-you-a-drink", "kind": "phrase", "en": "can I get you a drink?", "fr": "je t'offre un verre ?", "pron": "kènn aï guèt iou eu drink",
+          "example": { "en": "Can I get you a drink? A coffee, maybe?", "fr": "Je t'offre un verre ? Un café, peut-être ?" } },
+        { "id": "coffee", "kind": "word", "en": "coffee", "fr": "café", "pron": "kâ-fi",
+          "example": { "en": "A coffee, please.", "fr": "Un café, s'il vous plaît." } },
+        { "id": "hobbies", "kind": "word", "en": "hobbies", "fr": "passions, loisirs", "pron": "hâ-biz",
+          "example": { "en": "What are your hobbies?", "fr": "Quelles sont tes passions ?" } },
+        { "id": "i-love", "kind": "phrase", "en": "I love…", "fr": "j'adore…", "pron": "aï leuv",
+          "example": { "en": "I love music and old movies.", "fr": "J'adore la musique et les vieux films." } },
+        { "id": "funny", "kind": "word", "en": "funny", "fr": "drôle", "pron": "feu-ni",
+          "example": { "en": "You're really funny!", "fr": "Tu es vraiment drôle !" } },
+        { "id": "nervous", "kind": "word", "en": "nervous", "fr": "{stressé|stressée|stressé·e}, avoir le trac", "pron": "neur-veuss",
+          "example": { "en": "I'm a little nervous.", "fr": "J'ai un peu le trac." } },
+        { "id": "shy", "kind": "word", "en": "shy", "fr": "timide", "pron": "chaï",
+          "example": { "en": "I'm a little shy.", "fr": "Je suis un peu timide." } },
+        { "id": "me-too", "kind": "phrase", "en": "me too", "fr": "moi aussi", "pron": "mi tou",
+          "example": { "en": "You like jazz? Me too!", "fr": "Tu aimes le jazz ? Moi aussi !" } },
+        { "id": "really", "kind": "word", "en": "really?", "fr": "c'est vrai ?", "pron": "rii-li",
+          "example": { "en": "Really? You play the guitar?", "fr": "C'est vrai ? Tu joues de la guitare ?" } },
+        { "id": "tell-me", "kind": "phrase", "en": "tell me", "fr": "raconte-moi", "pron": "tèl mi",
+          "example": { "en": "Tell me about your job.", "fr": "Parle-moi de ton travail." } },
+        { "id": "see-you-again", "kind": "phrase", "en": "see you again", "fr": "te revoir", "pron": "si iou eu-guèn",
+          "example": { "en": "I want to see you again.", "fr": "J'ai envie de te revoir." } },
+        { "id": "your-number", "kind": "phrase", "en": "your number", "fr": "ton numéro", "pron": "iôr neum-beur",
+          "example": { "en": "Can I have your number?", "fr": "Je peux avoir ton numéro ?" } },
+        { "id": "text-me", "kind": "phrase", "en": "text me", "fr": "écris-moi", "pron": "tèkst mi",
+          "example": { "en": "Text me when you're home.", "fr": "Écris-moi quand tu es chez toi." } },
+        { "id": "cute", "kind": "word", "en": "cute", "fr": "mignon", "pron": "kiout",
+          "example": { "en": "That's so cute!", "fr": "C'est trop mignon !" } },
+        { "id": "free-tonight", "kind": "phrase", "en": "are you free?", "fr": "tu es libre ?", "pron": "âr iou frii",
+          "example": { "en": "Are you free on Saturday?", "fr": "Tu es libre samedi ?" } },
+        { "id": "good-night", "kind": "phrase", "en": "good night", "fr": "bonne nuit", "pron": "goud naït",
+          "example": { "en": "Good night! Thank you for tonight.", "fr": "Bonne nuit ! Merci pour cette soirée." } }
+      ],
+      "dialogues": [
+        {
+          "id": "coffee-date",
+          "title": "Le café du premier rendez-vous",
+          "setting": "Un petit café, une table près de la fenêtre",
+          "roles": [
+            { "id": "date", "name": "Your date" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "date", "en": "Hi! Is it you? Yes! [Nice to meet you]!", "fr": "Salut ! C'est toi ? Oui ! Ça me fait plaisir de te rencontrer !" },
+            { "id": "l2", "role": "you", "en": "[Nice to meet you] too! [You look great].", "fr": "{Enchanté|Enchantée|Moi aussi, ça me fait plaisir} ! Tu es superbe." },
+            { "id": "l3", "role": "date", "en": "Oh, thank you! You too. I'm a little [nervous].", "fr": "Oh, merci ! Toi aussi. J'ai un peu le trac." },
+            { "id": "l4", "role": "you", "en": "[Me too]! [Can I get you a drink]?", "fr": "Moi aussi ! Je t'offre un verre ?" },
+            { "id": "l5", "role": "date", "en": "Yes, please. A [coffee].", "fr": "Oui, avec plaisir. Un café." },
+            { "id": "l6", "role": "you", "en": "So, [tell me]. What are your [hobbies]?", "fr": "Alors, raconte-moi. Quelles sont tes passions ?" },
+            { "id": "l7", "role": "date", "en": "I paint, and [I love] old movies.", "fr": "Je peins, et j'adore les vieux films." },
+            { "id": "l8", "role": "you", "en": "[Really]? I love old movies too!", "fr": "C'est vrai ? Moi aussi, j'adore les vieux films !" },
+            { "id": "l9", "role": "date", "en": "Ha ha, you're [funny]. And you have a [nice smile].", "fr": "Ha ha, tu es drôle. Et tu as un joli sourire." },
+            { "id": "l10", "role": "you", "en": "Thank you! Now I'm a little [shy]…", "fr": "Merci ! Du coup, je suis un peu timide…" },
+            { "id": "l11", "role": "date", "en": "That's [cute]. [Are you free] on Saturday?", "fr": "C'est mignon. Tu es libre samedi ?" },
+            { "id": "l12", "role": "you", "en": "Yes! I want to [see you again].", "fr": "Oui ! J'ai envie de te revoir." }
+          ]
+        },
+        {
+          "id": "the-first-hello",
+          "kind": "quest",
+          "title": "Les cinq premières minutes",
+          "setting": "Un bar, huit heures du soir : ton rendez-vous arrive, un peu essoufflé",
+          "roles": [
+            { "id": "date", "name": "Your date" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "date", "en": "Hi! Sorry, I'm late! Are you okay?", "fr": "Salut ! Pardon, je suis en retard ! Ça va ?", "choices": [
+                { "en": "No problem! You look great.", "fr": "Pas de souci ! Tu es superbe.", "next": "compliment" },
+                { "en": "You're late. Twenty minutes!", "fr": "Tu es en retard. Vingt minutes !", "next": "late" },
+                { "en": "Hi! Do you want a drink?", "fr": "Salut ! Tu veux boire un verre ?", "next": "drink" }
+              ] },
+            { "id": "compliment", "role": "date", "en": "Oh, thank you! You too. So, what do you love?", "fr": "Oh, merci ! Toi aussi. Alors, qu'est-ce que tu aimes ?", "choices": [
+                { "en": "I love dancing. And you?", "fr": "J'adore danser. Et toi ?", "next": "dance-end" },
+                { "en": "My job. I work all the time.", "fr": "Mon travail. Je travaille tout le temps.", "next": "work-end" },
+                { "en": "Cats! I have five cats.", "fr": "Les chats ! J'ai cinq chats.", "next": "cats-end" }
+              ] },
+            { "id": "late", "role": "date", "en": "I know, I know! I'm so sorry. Can I get you a drink?", "fr": "Je sais, je sais ! Pardon, vraiment. Je t'offre un verre ?", "choices": [
+                { "en": "Okay. A big drink, then!", "fr": "D'accord. Un grand verre, alors !", "next": "drink" },
+                { "en": "No, thank you. Good night.", "fr": "Non, merci. Bonne nuit.", "next": "leave-end" },
+                { "en": "Ha ha, I'm late all the time too.", "fr": "Ha ha, moi aussi, je suis tout le temps en retard.", "next": "drink" }
+              ] },
+            { "id": "drink", "role": "date", "en": "Yes, please! A lemonade. Are you nervous?", "fr": "Oui, avec plaisir ! Une limonade. Tu as le trac ?", "choices": [
+                { "en": "Yes, a little. I'm shy.", "fr": "Oui, un peu. Je suis timide.", "next": "shy-end" },
+                { "en": "Me? No! I'm a star!", "fr": "Moi ? Non ! Je suis une star !", "next": "star-end" },
+                { "en": "Nervous? Oops, my lemonade!", "fr": "Le trac ? Oups, ma limonade !", "next": "spill-end" }
+              ] },
+            { "id": "dance-end", "role": "date", "en": "Me too! Come on, let's dance now!", "fr": "Moi aussi ! Allez, on va danser !", "end": true, "ending": "Coup de foudre sur la piste" },
+            { "id": "work-end", "role": "date", "en": "Oh… okay. Good for you. It's late, sorry. Good night!", "fr": "Ah… d'accord. Tant mieux pour toi. Il est tard, pardon. Bonne nuit !", "end": true, "ending": "Le râteau poli" },
+            { "id": "cats-end", "role": "date", "en": "Five cats? I love cats! Can I meet them on Saturday?", "fr": "Cinq chats ? J'adore les chats ! Je peux les rencontrer samedi ?", "end": true, "ending": "Un deuxième rendez-vous… avec les chats" },
+            { "id": "leave-end", "role": "date", "en": "Oh… okay. Good night, then.", "fr": "Ah… d'accord. Bonne nuit, alors.", "end": true, "ending": "Fin de soirée avant le début" },
+            { "id": "shy-end", "role": "date", "en": "Me too! Shy people are cute. Same time next week?", "fr": "Moi aussi ! Les timides, c'est mignon. Même heure la semaine prochaine ?", "end": true, "ending": "Deux timides, un deuxième rendez-vous" },
+            { "id": "star-end", "role": "date", "en": "Ha ha! Okay, star. Can I have your autograph… and your number?", "fr": "Ha ha ! D'accord, la star. Je peux avoir ton autographe… et ton numéro ?", "end": true, "ending": "L'autographe et le numéro" },
+            { "id": "spill-end", "role": "date", "en": "On my shirt! Ha ha! Okay, now you buy me a new shirt. On Saturday?", "fr": "Sur ma chemise ! Ha ha ! Bon, maintenant tu m'offres une chemise neuve. Samedi ?", "end": true, "ending": "La limonade du destin" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What do you like to do on a date?", "fr": "Qu'est-ce que tu aimes faire pendant un rendez-vous ?", "hints": ["I like to…", "A walk and a coffee."] },
+        { "en": "Where is a good place for a first date?", "fr": "Quel est un bon endroit pour un premier rendez-vous ?", "hints": ["A café.", "A park, or a museum."] },
+        { "en": "What are your hobbies?", "fr": "Quelles sont tes passions ?", "hints": ["I love…", "My hobby is…"] },
+        { "en": "Are you shy?", "fr": "Tu es timide ?", "hints": ["Yes, a little.", "No, I'm not shy at all."] },
+        { "en": "Coffee or a drink?", "fr": "Un café ou un verre ?", "hints": ["Coffee, please!", "A drink, please."] },
+        { "en": "Give me a compliment!", "fr": "Fais-moi un compliment !", "hints": ["You have a nice smile.", "You look great!"] }
+      ],
+      "missions": [
+        { "id": "date-say-5-words", "label": "Dis 5 mots du premier rendez-vous", "type": "words_said", "target": 5 },
+        { "id": "date-coffee-scene", "label": "Joue la scène du café", "type": "scene_played", "target": 1, "dialogueId": "coffee-date" },
+        { "id": "date-challenge", "label": "Relève le défi à deux du premier rendez-vous", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Un dîner en tête-à-tête, à la maison",
+        "phrases": ["you-look-great", "nice-smile", "get-you-a-drink", "tell-me", "me-too", "really", "funny", "see-you-again", "cute"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "what-do-you-do", "kind": "phrase", "en": "what do you do?", "fr": "tu fais quoi dans la vie ?", "pron": "wât dou iou dou",
+          "example": { "en": "So, what do you do? Do you work around here?", "fr": "Alors, tu fais quoi dans la vie ? Tu travailles dans le coin ?" } },
+        { "id": "in-my-free-time", "kind": "phrase", "en": "in my free time", "fr": "pendant mon temps libre", "pron": "inn maï frii taïm",
+          "example": { "en": "In my free time, I go hiking with my dog.", "fr": "Pendant mon temps libre, je fais de la randonnée avec mon chien." } },
+        { "id": "have-you-ever", "kind": "phrase", "en": "have you ever…?", "fr": "tu as déjà… ?", "pron": "hav iou è-veur",
+          "example": { "en": "Have you ever tried Korean food?", "fr": "Tu as déjà goûté la cuisine coréenne ?" } },
+        { "id": "last-summer", "kind": "phrase", "en": "last summer", "fr": "l'été dernier", "pron": "lâst seu-meur",
+          "example": { "en": "Last summer, I took a trip to Portugal with friends.", "fr": "L'été dernier, j'ai fait un voyage au Portugal avec des amis." } },
+        { "id": "awkward-silence", "kind": "phrase", "en": "awkward silence", "fr": "blanc gênant", "pron": "â-kweurd saï-leunss",
+          "example": { "en": "There was an awkward silence, so I talked about the weather.", "fr": "Il y a eu un blanc gênant, alors j'ai parlé de la météo." } },
+        { "id": "anyway", "kind": "word", "en": "anyway", "fr": "bref, enfin bref", "pron": "è-ni-wéï",
+          "example": { "en": "Anyway, tell me more about your trip.", "fr": "Bref, raconte-moi encore ton voyage." } },
+        { "id": "had-a-great-time", "kind": "phrase", "en": "I had a great time", "fr": "j'ai passé un super moment", "pron": "aï had eu gréït taïm",
+          "example": { "en": "I had a great time tonight, really.", "fr": "J'ai passé une super soirée, vraiment." } },
+        { "id": "would-you-like", "kind": "phrase", "en": "would you like to…?", "fr": "ça te dirait de… ?", "pron": "woud iou laïk tou",
+          "example": { "en": "Would you like to see a movie next week?", "fr": "Ça te dirait d'aller voir un film la semaine prochaine ?" } },
+        { "id": "next-time", "kind": "phrase", "en": "next time", "fr": "la prochaine fois", "pron": "nèkst taïm",
+          "example": { "en": "Next time, I'll choose the restaurant.", "fr": "La prochaine fois, c'est moi qui choisis le restaurant." } },
+        { "id": "its-on-me", "kind": "phrase", "en": "it's on me", "fr": "c'est pour moi", "pron": "its ônn mi",
+          "example": { "en": "Put your wallet away, it's on me tonight.", "fr": "Range ton portefeuille, c'est pour moi ce soir." } },
+        { "id": "same-here", "kind": "phrase", "en": "same here", "fr": "pareil pour moi", "pron": "séïm hiir",
+          "example": { "en": "You can't cook? Same here, I burn everything.", "fr": "Tu ne sais pas cuisiner ? Pareil pour moi, je brûle tout." } },
+        { "id": "walk-you-home", "kind": "phrase", "en": "walk you home", "fr": "te raccompagner", "pron": "wôk iou ho-oum",
+          "example": { "en": "It's late. Can I walk you home?", "fr": "Il est tard. Je peux te raccompagner ?" } },
+        { "id": "i-was-wondering", "kind": "phrase", "en": "I was wondering…", "fr": "je me demandais…", "pron": "aï wâz weunn-deu-ring",
+          "example": { "en": "I was wondering if you're free on Friday.", "fr": "Je me demandais si tu étais libre vendredi." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-awkward-silence",
+          "title": "Le blanc",
+          "setting": "Un restaurant italien, entre le plat et le dessert",
+          "roles": [
+            { "id": "date", "name": "Your date" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "date", "en": "So… this pasta is good.", "fr": "Bon… ces pâtes sont bonnes." },
+            { "id": "l2", "role": "you", "en": "Yes. Very good.", "fr": "Oui. Très bonnes." },
+            { "id": "l3", "role": "date", "en": "Yeah…", "fr": "Ouais…" },
+            { "id": "l4", "role": "you", "en": "Okay, that was an [awkward silence]. Let me try again: [what do you do]?", "fr": "Bon, ça, c'était un blanc gênant. Je recommence : tu fais quoi dans la vie ?" },
+            { "id": "l5", "role": "date", "en": "Ha ha, thank you! I work at the zoo. Yesterday, I washed an elephant.", "fr": "Ha ha, merci ! Je travaille au zoo. Hier, j'ai lavé un éléphant." },
+            { "id": "l6", "role": "you", "en": "A real elephant? [Have you ever] ridden one?", "fr": "Un vrai éléphant ? Tu en as déjà monté un ?" },
+            { "id": "l7", "role": "date", "en": "Never! They're too smart for that. And you? What do you do [in your free time]?", "fr": "Jamais ! Ils sont trop malins pour ça. Et toi ? Tu fais quoi pendant ton temps libre ?" },
+            { "id": "l8", "role": "you", "en": "I cook a lot. [Last summer], I took an Italian cooking class.", "fr": "Je cuisine beaucoup. L'été dernier, j'ai pris des cours de cuisine italienne." },
+            { "id": "l9", "role": "date", "en": "Really? So, is this pasta good or not?", "fr": "C'est vrai ? Alors, ces pâtes, elles sont bonnes ou pas ?" },
+            { "id": "l10", "role": "you", "en": "Honestly? Mine are better. [Next time], I'll cook for you.", "fr": "Franchement ? Les miennes sont meilleures. La prochaine fois, je cuisine pour toi." },
+            { "id": "l11", "role": "date", "en": "Is that an invitation?", "fr": "C'est une invitation ?" },
+            { "id": "l12", "role": "you", "en": "Maybe. [Would you like] to come over on Saturday?", "fr": "Peut-être. Ça te dirait de venir samedi ?" }
+          ]
+        },
+        {
+          "id": "end-of-the-evening",
+          "kind": "quest",
+          "title": "La fin de soirée",
+          "setting": "Devant le restaurant, l'addition est payée, il est presque minuit",
+          "roles": [
+            { "id": "date", "name": "Your date" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "date", "en": "Well… I had a great time tonight. So, what do we do now?", "fr": "Bon… j'ai passé une super soirée. Alors, on fait quoi, maintenant ?", "choices": [
+                { "en": "Can I walk you home? It's not far.", "fr": "Je peux te raccompagner ? Ce n'est pas loin.", "next": "walk" },
+                { "en": "I was wondering if you'd like to see me again.", "fr": "Je me demandais si tu aimerais me revoir.", "next": "again" },
+                { "en": "Let's go dancing! The night is young!", "fr": "On va danser ! La nuit ne fait que commencer !", "next": "dance" }
+              ] },
+            { "id": "walk", "role": "date", "en": "That's sweet. Oh no… it's starting to rain, and I don't have an umbrella.", "fr": "C'est gentil. Oh non… il commence à pleuvoir, et je n'ai pas de parapluie.", "choices": [
+                { "en": "Take my jacket. I'll be fine.", "fr": "Prends ma veste. Ça ira pour moi.", "next": "jacket-end" },
+                { "en": "Let's run! Last one there buys breakfast!", "fr": "On court ! Le dernier arrivé paie le petit-déjeuner !", "next": "run-end" },
+                { "en": "Let's wait under this tree and talk.", "fr": "Attendons sous cet arbre, en discutant.", "next": "tree-end" }
+              ] },
+            { "id": "again", "role": "date", "en": "See you again? Hmm… let me think about it.", "fr": "Te revoir ? Hum… laisse-moi réfléchir.", "choices": [
+                { "en": "Take your time. I'll wait… about five seconds.", "fr": "Prends ton temps. J'attends… cinq secondes environ.", "next": "wait-end" },
+                { "en": "Oh. Okay. I understand, no problem.", "fr": "Ah. D'accord. Je comprends, pas de souci.", "next": "joke-end" },
+                { "en": "I'll make you my famous pasta. Last chance!", "fr": "Je te ferai mes fameuses pâtes. Dernière chance !", "next": "friends-end" }
+              ] },
+            { "id": "dance", "role": "date", "en": "Dancing? I'm a terrible dancer… but okay, why not!", "fr": "Danser ? Je danse très mal… mais d'accord, pourquoi pas !", "choices": [
+                { "en": "Same here! We'll be terrible together.", "fr": "Pareil pour moi ! On sera nuls ensemble.", "next": "duo-end" },
+                { "en": "Don't worry, I'll teach you a few moves.", "fr": "T'inquiète pas, je vais t'apprendre quelques pas.", "next": "teach-end" },
+                { "en": "Actually, I'm tired. Maybe next time.", "fr": "En fait, je suis {fatigué|fatiguée|à plat}. La prochaine fois, peut-être.", "next": "tired-end" }
+              ] },
+            { "id": "jacket-end", "role": "date", "en": "You're going to get soaked! Okay… but I'll give it back on our second date.", "fr": "Tu vas te faire tremper ! D'accord… mais je te la rends à notre deuxième rendez-vous.", "end": true, "ending": "La veste à rendre au deuxième rendez-vous" },
+            { "id": "run-end", "role": "date", "en": "Ha ha! You're on! Breakfast on Sunday, then!", "fr": "Ha ha ! Pari tenu ! Petit-déjeuner dimanche, alors !", "end": true, "ending": "Le pari du petit-déjeuner" },
+            { "id": "tree-end", "role": "date", "en": "This is nice. I could talk to you all night.", "fr": "C'est chouette. Je pourrais discuter avec toi toute la nuit.", "end": true, "ending": "Coup de foudre sous la pluie" },
+            { "id": "wait-end", "role": "date", "en": "Ha ha! Okay, okay, yes! How about Friday?", "fr": "Ha ha ! D'accord, d'accord, oui ! Vendredi, ça te va ?", "end": true, "ending": "Deuxième rendez-vous, à cinq secondes près" },
+            { "id": "joke-end", "role": "date", "en": "Wait, I was joking! Of course I'd like to see you again!", "fr": "Attends, je plaisantais ! Bien sûr que j'ai envie de te revoir !", "end": true, "ending": "Le faux râteau" },
+            { "id": "friends-end", "role": "date", "en": "Your famous pasta? Hmm… Sorry. I think we're better as friends.", "fr": "Tes fameuses pâtes ? Hum… Pardon, mais je crois qu'on est mieux en amis.", "end": true, "ending": "Le râteau, version amitié" },
+            { "id": "duo-end", "role": "date", "en": "Look at us! Worst dancers in the room, and the happiest.", "fr": "Regarde-nous ! Les pires danseurs de la salle, et les plus heureux.", "end": true, "ending": "Le pire duo de la piste" },
+            { "id": "teach-end", "role": "date", "en": "You're a great teacher. Same time next week for lesson two?", "fr": "Tu expliques super bien. Même heure la semaine prochaine pour la deuxième leçon ?", "end": true, "ending": "Premier cours, deuxième rendez-vous" },
+            { "id": "tired-end", "role": "date", "en": "Oh… okay. Good night, then. Text me?", "fr": "Ah… d'accord. Bonne nuit, alors. Tu m'écris ?", "end": true, "ending": "La soirée s'arrête là" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about the worst date you've ever had.", "fr": "Raconte-moi ton pire rendez-vous.", "hints": ["My worst date was…", "We went to… and then…"] },
+        { "en": "What did you do last weekend?", "fr": "Qu'est-ce que tu as fait le week-end dernier ?", "hints": ["Last weekend, I…", "I stayed home and…"] },
+        { "en": "Where would you like to go on a second date?", "fr": "Où aimerais-tu aller pour un deuxième rendez-vous ?", "hints": ["I'd like to go to…", "Maybe a picnic in the park."] },
+        { "en": "How do you break an awkward silence?", "fr": "Comment tu fais pour rattraper un blanc gênant ?", "hints": ["I ask a question about…", "I usually make a joke."] },
+        { "en": "Have you ever fallen in love at first sight?", "fr": "Tu as déjà eu un coup de foudre ?", "hints": ["Yes, once…", "No, never. I think it takes time."] },
+        { "en": "What's the perfect first date for you?", "fr": "C'est quoi, pour toi, le premier rendez-vous parfait ?", "hints": ["For me, the perfect date is…", "Something simple, like…"] }
+      ],
+      "missions": [
+        { "id": "date-a2-words", "label": "Dis 5 expressions du rendez-vous", "type": "words_said", "target": 5 },
+        { "id": "date-silence-scene", "label": "Complète la scène du blanc", "type": "dialogue_completed", "target": 1, "dialogueId": "the-awkward-silence" },
+        { "id": "date-a2-challenge", "label": "Relève le défi à deux : souvenirs de rendez-vous", "type": "challenge_completed", "target": 1 }
+      ],
+      "chats": [
+        {
+          "id": "morning-debrief",
+          "title": "Le débrief avec les copains",
+          "setting": "Le lendemain matin, le groupe de discussion de tes amis s'impatiente",
+          "players": [ { "id": "bestie", "name": "Bestie99" }, { "id": "coffee", "name": "CoffeeAddict" } ],
+          "messages": [
+            { "id": "so", "player": "bestie", "en": "soooo??? how was the date??", "fr": "Alors ??? C'était comment, le rendez-vous ??", "delayMs": 500, "reply": { "keywords": [["good", "great", "fun", "nice", "amazing", "okay", "bad", "awful"]], "sample": { "en": "It was great! We talked for hours.", "fr": "C'était super ! On a discuté pendant des heures." } } },
+            { "id": "everything", "player": "coffee", "en": "omg tell us everything", "fr": "Oh là là, raconte-nous tout", "delayMs": 1500 },
+            { "id": "where", "player": "bestie", "en": "where did you go?", "fr": "C'était où ?", "delayMs": 1500, "reply": { "keywords": [["restaurant", "bar", "cafe", "park", "cinema", "movies", "italian", "went"]], "sample": { "en": "We went to an Italian restaurant.", "fr": "On a dîné dans un restaurant italien." } } },
+            { "id": "worried", "player": "coffee", "en": "ngl I was worried. not one text from you all night lol", "fr": "Franchement, je m'inquiétais. Pas un message de toi de la soirée, mdr", "delayMs": 2500, "reply": { "keywords": [["sorry", "busy", "phone", "oops", "lol"]], "sample": { "en": "lol sorry, I was busy!", "fr": "Mdr, pardon, j'étais {occupé|occupée|pas dispo} !" } } },
+            { "id": "again", "player": "bestie", "en": "tbh are you going to see them again?", "fr": "Franchement, tu vas revoir ton rencard ?", "delayMs": 2000, "reply": { "keywords": [["yes", "saturday", "friday", "sunday", "again", "maybe", "no"]], "sample": { "en": "Yes! We're going out again on Saturday.", "fr": "Oui ! On se revoit samedi." } } },
+            { "id": "happy", "player": "coffee", "en": "omg so happy for you!!", "fr": "Oh là là, ça me fait trop plaisir pour toi !!", "delayMs": 1500 },
+            { "id": "wear", "player": "bestie", "en": "btw what are you going to wear?", "fr": "Au fait, tu vas mettre quoi ?", "delayMs": 2000, "reply": { "keywords": [["wear", "dress", "shirt", "jeans", "jacket", "idk", "sure"]], "sample": { "en": "idk yet, maybe my blue shirt.", "fr": "Je sais pas encore, peut-être ma chemise bleue." } } }
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "omg", "short": "omg", "long": "oh my god", "fr": "oh là là", "pron": "o-ou-èm-dji" },
+        { "id": "ngl", "short": "ngl", "long": "not gonna lie", "fr": "franchement, je vais pas mentir", "pron": "èn-dji-èl" },
+        { "id": "tbh", "short": "tbh", "long": "to be honest", "fr": "pour être honnête", "pron": "ti-bi-éïtch" },
+        { "id": "btw", "short": "btw", "long": "by the way", "fr": "au fait", "pron": "bi-ti-deu-beul-iou" },
+        { "id": "idk", "short": "idk", "long": "I don't know", "fr": "je sais pas", "pron": "aï-di-kéï" },
+        { "id": "lol", "short": "lol", "long": "laughing out loud", "fr": "mdr (mort de rire)", "pron": "èl-o-ou-èl" }
+      ],
+      "couchMission": {
+        "activity": "Un dîner en tête-à-tête, à la maison",
+        "phrases": ["what-do-you-do", "have-you-ever", "had-a-great-time", "would-you-like", "next-time", "its-on-me", "same-here", "walk-you-home", "i-was-wondering"]
+      }
+    },
+    "advanced": {
+      "words": [
+        { "id": "hit-it-off", "kind": "phrase", "en": "hit it off", "fr": "s'entendre tout de suite, le courant passe",
+          "example": { "en": "We hit it off right away; it felt like we'd known each other for years.", "fr": "Le courant est passé tout de suite : on aurait dit qu'on se connaissait depuis des années." } },
+        { "id": "break-the-ice", "kind": "phrase", "en": "break the ice", "fr": "briser la glace",
+          "example": { "en": "A silly joke is the best way to break the ice.", "fr": "Une blague idiote, c'est le meilleur moyen de briser la glace." } },
+        { "id": "butterflies", "kind": "phrase", "en": "butterflies in your stomach", "fr": "le cœur qui s'emballe, le trac",
+          "example": { "en": "I had butterflies in my stomach the whole way there.", "fr": "J'avais le cœur qui s'emballait pendant tout le trajet." } },
+        { "id": "ask-someone-out", "kind": "phrase", "en": "ask someone out", "fr": "proposer à quelqu'un de sortir",
+          "example": { "en": "It took me three weeks to ask them out.", "fr": "Il m'a fallu trois semaines pour oser l'inviter." } },
+        { "id": "stood-up", "kind": "phrase", "en": "be stood up", "fr": "se faire poser un lapin",
+          "example": { "en": "I waited an hour before I realized I'd been stood up.", "fr": "J'ai attendu une heure avant de comprendre qu'on m'avait posé un lapin." } },
+        { "id": "rain-check", "kind": "phrase", "en": "take a rain check", "fr": "remettre à plus tard",
+          "example": { "en": "Can I take a rain check on dinner? Something came up at work.", "fr": "On peut remettre le dîner à plus tard ? J'ai un imprévu au travail." } },
+        { "id": "small-talk", "kind": "phrase", "en": "small talk", "fr": "papotage, banalités",
+          "example": { "en": "I'm bad at small talk, so I ask weird questions instead.", "fr": "Les banalités, ce n'est pas mon truc, alors je pose des questions bizarres." } },
+        { "id": "chemistry", "kind": "word", "en": "chemistry", "fr": "alchimie, le courant qui passe",
+          "example": { "en": "They're really nice, but there's no chemistry between us.", "fr": "C'est quelqu'un de très gentil, mais le courant ne passe pas entre nous." } },
+        { "id": "head-over-heels", "kind": "phrase", "en": "head over heels", "fr": "fou amoureux, folle amoureuse",
+          "example": { "en": "After three dates, I was head over heels.", "fr": "Au bout de trois rendez-vous, {j'étais fou amoureux|j'étais folle amoureuse|j'avais complètement craqué}." } },
+        { "id": "out-of-my-league", "kind": "phrase", "en": "out of my league", "fr": "trop bien pour moi",
+          "example": { "en": "Honestly, I thought they were out of my league.", "fr": "Franchement, je pensais que cette personne était trop bien pour moi." } },
+        { "id": "play-it-cool", "kind": "phrase", "en": "play it cool", "fr": "faire comme si de rien n'était",
+          "example": { "en": "I tried to play it cool, but I spilled my wine everywhere.", "fr": "J'ai essayé de faire comme si de rien n'était, mais j'ai renversé mon vin partout." } },
+        { "id": "ghost", "kind": "word", "en": "ghost someone", "fr": "disparaître sans prévenir, ghoster",
+          "example": { "en": "We had a great evening, and then they ghosted me for a week.", "fr": "On avait passé une super soirée, et puis plus aucune nouvelle pendant une semaine." } },
+        { "id": "make-the-first-move", "kind": "phrase", "en": "make the first move", "fr": "faire le premier pas",
+          "example": { "en": "Someone has to make the first move, so I texted first.", "fr": "Il faut bien que quelqu'un fasse le premier pas, alors j'ai écrit en premier." } }
+      ],
+      "dialogues": [
+        {
+          "id": "telling-a-friend",
+          "title": "Tout raconter",
+          "setting": "Au téléphone avec un ami, le lendemain du rendez-vous",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "Okay, I need every detail. How did it go?", "fr": "Bon, je veux tous les détails. Ça s'est passé comment ?" },
+            { "id": "l2", "role": "you", "en": "Honestly? Better than I expected. We [hit it off] right away.", "fr": "Franchement ? Mieux que prévu. Le courant est passé tout de suite." },
+            { "id": "l3", "role": "friend", "en": "Even though you were so nervous? You almost cancelled!", "fr": "Alors que tu avais tellement le trac ? Tu as failli annuler !" },
+            { "id": "l4", "role": "you", "en": "I know. I had [butterflies in my stomach] the whole way there.", "fr": "Je sais. J'avais le cœur qui s'emballait pendant tout le trajet." },
+            { "id": "l5", "role": "friend", "en": "So who [broke the ice]?", "fr": "Et qui a brisé la glace ?" },
+            { "id": "l6", "role": "you", "en": "Me, by accident. I tried to [play it cool] and knocked over a glass of water.", "fr": "Moi, sans le faire exprès. J'ai essayé de faire comme si de rien n'était, et j'ai renversé un verre d'eau." },
+            { "id": "l7", "role": "friend", "en": "Oh no! That is so you.", "fr": "Oh non ! C'est tellement toi." },
+            { "id": "l8", "role": "you", "en": "But we laughed so hard that we skipped the [small talk] completely.", "fr": "Mais on a tellement ri qu'on a complètement sauté les banalités." },
+            { "id": "l9", "role": "friend", "en": "That's what I call [chemistry]. And who [made the first move]?", "fr": "Ça, c'est ce que j'appelle le courant qui passe. Et qui a fait le premier pas ?" },
+            { "id": "l10", "role": "you", "en": "They did. They asked if I wanted to go hiking next weekend.", "fr": "Mon rencard, qui m'a proposé une randonnée le week-end prochain." },
+            { "id": "l11", "role": "friend", "en": "Look at you! You're already [head over heels].", "fr": "Regarde-toi ! Tu es déjà {fou amoureux|folle amoureuse|complètement sous le charme}." },
+            { "id": "l12", "role": "you", "en": "Let's not get ahead of ourselves. But yes… I really like them.", "fr": "N'allons pas trop vite. Mais oui… je craque vraiment." }
+          ]
+        },
+        {
+          "id": "picnic-by-the-lake",
+          "kind": "quest",
+          "title": "Le pique-nique au bord du lac",
+          "setting": "Le deuxième rendez-vous : un pique-nique, et une confidence inattendue",
+          "roles": [
+            { "id": "date", "name": "Your date" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "date", "en": "Can I tell you something? I almost cancelled today. I wasn't sure this was a good idea.", "fr": "Je peux te dire un truc ? J'ai failli annuler aujourd'hui. Je ne savais pas si c'était une bonne idée.", "choices": [
+                { "en": "Really? Then what changed your mind?", "fr": "C'est vrai ? Et qu'est-ce qui t'a fait changer d'avis ?", "next": "why" },
+                { "en": "To be honest, I almost cancelled too.", "fr": "Pour être {franc|franche|honnête}, moi aussi, j'ai failli annuler.", "next": "too" },
+                { "en": "Wow. That's exactly what I wanted to hear.", "fr": "Waouh. C'est exactement ce que je voulais entendre.", "next": "oops" }
+              ] },
+            { "id": "why", "role": "date", "en": "Our first date. I hadn't laughed like that in years. But… I'm moving to Canada in two months.", "fr": "Notre premier rendez-vous. Je n'avais pas ri comme ça depuis des années. Mais… je pars vivre au Canada dans deux mois.", "choices": [
+                { "en": "Two months is plenty of time. Let's make the most of it.", "fr": "Deux mois, c'est largement assez. Profitons-en.", "next": "most-end" },
+                { "en": "Funny, I've always dreamed of visiting Canada.", "fr": "C'est drôle, j'ai toujours rêvé d'aller au Canada.", "next": "canada-end" },
+                { "en": "Then I'd rather we stayed friends.", "fr": "Alors je préfère qu'on reste amis.", "next": "pen-pals-end" }
+              ] },
+            { "id": "too", "role": "date", "en": "Seriously? Why?", "fr": "Sérieux ? Pourquoi ?", "choices": [
+                { "en": "I was afraid it wouldn't be as good as the first time.", "fr": "J'avais peur que ce soit moins bien que la première fois.", "next": "better-end" },
+                { "en": "I was scared I'd spill something again.", "fr": "J'avais peur de renverser encore quelque chose.", "next": "spill-end" },
+                { "en": "My ex texted me last night. It threw me off.", "fr": "Mon ex m'a écrit hier soir. Ça m'a {chamboulé|chamboulée|retourné la tête}.", "next": "ex" }
+              ] },
+            { "id": "ex", "role": "date", "en": "Oh. Do you still have feelings for them?", "fr": "Ah. Tu as encore des sentiments pour cette personne ?", "choices": [
+                { "en": "No. Being here with you made that very clear.", "fr": "Non. Être ici avec toi me l'a bien fait comprendre.", "next": "page-end" },
+                { "en": "I'm not sure. I need some time to figure it out.", "fr": "Je ne sais pas trop. J'ai besoin de temps pour y voir clair.", "next": "pause-end" },
+                { "en": "Let's not talk about my ex on our second date.", "fr": "Ne parlons pas de mon ex à notre deuxième rendez-vous.", "next": "topic-end" }
+              ] },
+            { "id": "oops", "role": "date", "en": "Wait, that came out wrong! What I mean is… I get scared when I really like someone.", "fr": "Attends, ce n'est pas ce que je voulais dire ! En fait… j'ai peur quand quelqu'un me plaît vraiment.", "choices": [
+                { "en": "Then we're both scared. That's a good start.", "fr": "Alors on a peur tous les deux. C'est un bon début.", "next": "scared-end" },
+                { "en": "Smooth recovery. I'll give you a second chance.", "fr": "Joli rattrapage. Je te laisse une seconde chance.", "next": "recovery-end" },
+                { "en": "I think I'll head home. Enjoy the lake.", "fr": "Je crois que je vais rentrer. Profite bien du lac.", "next": "lake-end" }
+              ] },
+            { "id": "most-end", "role": "date", "en": "I was hoping you'd say that.", "fr": "J'espérais que tu dirais ça.", "end": true, "ending": "Deux mois pour une histoire" },
+            { "id": "canada-end", "role": "date", "en": "Wait… are you serious? Then come with me for the first week!", "fr": "Attends… {tu es sérieux|tu es sérieuse|c'est sérieux} ? Alors viens avec moi la première semaine !", "end": true, "ending": "Coup de foudre, billet pour le Canada" },
+            { "id": "pen-pals-end", "role": "date", "en": "I understand. Friends who write to each other from Canada, then?", "fr": "Je comprends. Des amis qui s'écrivent depuis le Canada, alors ?", "end": true, "ending": "Amis à distance" },
+            { "id": "better-end", "role": "date", "en": "And? Judging by your smile, it's even better.", "fr": "Et alors ? À voir ton sourire, c'est encore mieux.", "end": true, "ending": "Encore mieux que la première fois" },
+            { "id": "spill-end", "role": "date", "en": "Too late, you just knocked over the lemonade. Classic you.", "fr": "Trop tard, tu viens de renverser la limonade. C'est bien toi, ça.", "end": true, "ending": "La malédiction des verres renversés" },
+            { "id": "page-end", "role": "date", "en": "Good answer.", "fr": "Bonne réponse.", "end": true, "ending": "La page est tournée" },
+            { "id": "pause-end", "role": "date", "en": "I appreciate your honesty. Call me when you know.", "fr": "J'apprécie ta franchise. Appelle-moi quand tu sauras.", "end": true, "ending": "Rendez-vous en suspens" },
+            { "id": "topic-end", "role": "date", "en": "Fair enough! Then tell me about your terrible dance moves instead.", "fr": "D'accord ! Alors parle-moi plutôt de tes talents de danse catastrophiques.", "end": true, "ending": "Sujet évité, soirée sauvée" },
+            { "id": "scared-end", "role": "date", "en": "Deal. Let's be scared together.", "fr": "Marché conclu. Ayons peur ensemble.", "end": true, "ending": "Deux cœurs qui tremblent" },
+            { "id": "recovery-end", "role": "date", "en": "Phew. I'll take it!", "fr": "Ouf. J'accepte !", "end": true, "ending": "Rattrapage réussi" },
+            { "id": "lake-end", "role": "date", "en": "Wait, please! …Okay. I understand.", "fr": "Attends, s'il te plaît ! … D'accord. Je comprends.", "end": true, "ending": "Le râteau au bord du lac" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Do you believe in love at first sight? Why or why not?", "fr": "Tu crois au coup de foudre ? Pourquoi ?", "hints": ["I do, because…", "Not really. I think…"] },
+        { "en": "Tell me about a date that went wrong.", "fr": "Raconte-moi un rendez-vous qui a mal tourné.", "hints": ["Once, I was stood up…", "It started well, but then…"] },
+        { "en": "In your opinion, who should make the first move?", "fr": "À ton avis, qui devrait faire le premier pas ?", "hints": ["In my opinion, whoever…", "It doesn't matter, as long as…"] },
+        { "en": "What's the best way to break the ice?", "fr": "Quelle est la meilleure façon de briser la glace ?", "hints": ["I think a good joke…", "Asking a weird question works for me."] },
+        { "en": "Is ghosting someone ever okay?", "fr": "Disparaître sans prévenir, c'est parfois acceptable ?", "hints": ["I think it's never okay, because…", "Maybe when…"] },
+        { "en": "How did you meet your partner, or your best friend?", "fr": "Comment as-tu rencontré la personne qui partage ta vie, ou ton meilleur ami ?", "hints": ["We met at…", "It's a funny story: …"] }
+      ],
+      "missions": [
+        { "id": "date-b1-words", "label": "Dis 6 expressions du cœur", "type": "words_said", "target": 6 },
+        { "id": "date-telling-scene", "label": "Joue la scène où tu racontes tout", "type": "scene_played", "target": 1, "dialogueId": "telling-a-friend" },
+        { "id": "date-b1-challenge", "label": "Relève le défi à deux : donne ton avis sur l'amour", "type": "challenge_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "speed-dating",
+          "title": "Le speed dating",
+          "setting": "Cinq minutes par table, une question par personne",
+          "steps": [
+            { "id": "anywhere", "speaker": "Table one", "en": "If you could live anywhere in the world, where would you go?", "fr": "Si tu pouvais vivre n'importe où dans le monde, tu irais où ?",
+              "reply": { "keywords": [["live", "move", "go", "island", "city", "country"]], "sample": { "en": "I'd move to a small island in Greece.", "fr": "Je partirais sur une petite île en Grèce." } } },
+            { "id": "changed-mind", "speaker": "Table two", "en": "What's something you've changed your mind about recently?", "fr": "Sur quoi as-tu changé d'avis récemment ?",
+              "reply": { "keywords": [["used to", "changed", "mind", "think", "thought", "now"]], "sample": { "en": "I used to hate running, but now I'm hooked.", "fr": "Avant, je détestais courir, mais maintenant je ne peux plus m'en passer." } } },
+            { "id": "spontaneous", "speaker": "Table three", "en": "What's the most spontaneous thing you've ever done?", "fr": "Quelle est la chose la plus spontanée que tu aies jamais faite ?",
+              "reply": { "keywords": [["once", "booked", "went", "quit", "bought", "decided"]], "sample": { "en": "Once, I booked a flight the night before and went to Lisbon alone.", "fr": "Une fois, j'ai réservé un vol la veille et {je suis parti seul|je suis partie seule|je suis parti·e en solo} à Lisbonne." } } },
+            { "id": "laugh", "speaker": "Table four", "en": "What makes you laugh the most?", "fr": "Qu'est-ce qui te fait le plus rire ?",
+              "reply": { "keywords": [["laugh", "funny", "jokes", "puns", "friends"]], "sample": { "en": "Bad puns. The worse they are, the harder I laugh.", "fr": "Les mauvais jeux de mots. Plus ils sont nuls, plus je ris." } } },
+            { "id": "meet-again", "speaker": "Table five", "en": "So… would you like to meet again, outside of speed dating?", "fr": "Alors… ça te dirait qu'on se revoie, en dehors du speed dating ?",
+              "reply": { "keywords": [["yes", "sure", "love", "why not", "okay", "no"]], "sample": { "en": "I'd love to. Here's my number.", "fr": "Avec plaisir. Voici mon numéro." } } }
+          ]
+        }
+      ]
+    }
+  }
+}
