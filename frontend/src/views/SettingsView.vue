@@ -23,6 +23,7 @@ import { NetworkError, type Level, type Profile, type Voice } from '@/services/a
 import { canInstall, installed, isIos, promptInstall } from '@/services/pwa/install'
 import { applyUpdate, updateAvailable } from '@/services/pwa/register'
 import { uuidv4 } from '@/services/sync/ids'
+import { VERSION_LABEL } from '@/services/version'
 import { detectVoiceSupport } from '@/services/voice/asr'
 import { activeStrategy, getAsrMode, setAsrMode, type AsrMode } from '@/services/voice/strategy'
 import { useAuthStore } from '@/stores/auth'
@@ -32,7 +33,7 @@ const auth = useAuthStore()
 const store = useProfileStore()
 const router = useRouter()
 const profile = computed(() => store.profile)
-const version = __APP_VERSION__
+const version = VERSION_LABEL
 
 const GENRES: SegmentOption<Genre>[] = [
   { value: 'f', label: 'Au féminin' },

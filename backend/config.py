@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # Application
     app_name: str = "Boarding Pass"
     app_version: str = _APP_VERSION
+    # Commit de l'image, fixé à la construction (argument Docker `GIT_SHA`) ; `dev` hors image
+    git_sha: str = "dev"
     debug: bool = False
     swagger_enabled: bool = False
 

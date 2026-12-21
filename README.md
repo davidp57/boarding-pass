@@ -129,7 +129,9 @@ Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, l
 Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 170 Mo de plus (estimé d'après la mesure sur PC, pas mesuré dans l'image) : prévoir alors 768 Mo.
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
-Son état de santé se lit sur `GET /api/health`.
+Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.1.0", "commit": "…"}`).
+Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
+Les Réglages montrent la version et le commit à côté du compte (« Version 0.1.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
 
 ## Licence
 

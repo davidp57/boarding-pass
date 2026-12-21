@@ -11,7 +11,9 @@ RUN npm ci
 COPY pyproject.toml ../
 COPY content/ ../content/
 COPY frontend/ ./
-RUN npm run build-only
+# Commit de l'image, affiché dans les Réglages et sur /diag-micro (passé par le workflow)
+ARG GIT_SHA=dev
+RUN GIT_SHA="$GIT_SHA" npm run build-only
 
 
 # ── Étape 2 : runtime Python ─────────────────────────────────────────────────
@@ -44,6 +46,10 @@ ENV ASR_MODEL=/app/models/whisper \
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
+
+# Le même commit, rendu par /api/health. En dernier : il change à chaque construction
+ARG GIT_SHA=dev
+ENV GIT_SHA=$GIT_SHA
 
 # Pas de `USER` : entrypoint.sh démarre en root pour fixer les droits de /app/data,
 # puis lance alembic et uvicorn sous `boarding` (setpriv, fourni par util-linux).

@@ -8,6 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 // La version vient de pyproject.toml : une seule source
 const pyproject = readFileSync(new URL('../pyproject.toml', import.meta.url), 'utf-8')
 const appVersion = pyproject.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? '0.0.0'
+// Commit de l'image, passé par l'argument Docker `GIT_SHA` ; `dev` en local
+const gitSha = (process.env.GIT_SHA || 'dev').slice(0, 7)
 
 // Thèmes JSON, à la racine du dépôt : embarqués dans le bundle au build
 const contentDir = fileURLToPath(new URL('../content', import.meta.url))
@@ -70,6 +72,7 @@ export default defineConfig({
   ],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
+    __GIT_SHA__: JSON.stringify(gitSha),
   },
   resolve: {
     alias: {

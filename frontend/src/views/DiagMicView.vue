@@ -9,6 +9,7 @@ import BpButton from '@/components/ui/BpButton.vue'
 import BpCard from '@/components/ui/BpCard.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import { toast } from '@/components/ui/toasts'
+import { VERSION_LABEL } from '@/services/version'
 import { finishListening, isAsrAvailable, stopListening } from '@/services/voice/asr'
 import {
   essayVerdict,
@@ -41,6 +42,7 @@ function log(text: string, prefix = ''): void {
 }
 
 onMounted(() => {
+  log(`Boarding Pass ${VERSION_LABEL}`)
   log(`navigateur : ${navigator.userAgent}`)
   log(`reconnaissance vocale : ${isAsrAvailable() ? 'oui' : 'non'}`)
   log(`enregistreur : ${isRecordingAvailable() ? 'oui' : 'non'}`)
