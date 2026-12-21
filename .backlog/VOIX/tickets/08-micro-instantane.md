@@ -1,6 +1,6 @@
 # TEC-011 — Micro instantané en mode serveur, signal « Parle ! »
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P0
 Files: `frontend/src/services/voice/recorder.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/components/voice/MicButton.vue`, `docs/architecture.md`, `docs/design-system.md`
 

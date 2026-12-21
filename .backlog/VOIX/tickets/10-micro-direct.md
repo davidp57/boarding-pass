@@ -1,6 +1,6 @@
 # BIZ-022 — Micro direct, sans « À toi », et gardé ouvert d'une étape à l'autre
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P0
 Files: `frontend/src/activities/WordCards.vue`, `frontend/src/components/voice/useMicHold.ts`, `frontend/src/views/PlayView.vue`, `frontend/src/views/SessionView.vue`, `frontend/src/views/ShowcaseView.vue`, `design/index.html`, `docs/architecture.md`, `docs/design-system.md`
 

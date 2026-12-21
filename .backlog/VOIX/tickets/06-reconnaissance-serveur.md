@@ -1,6 +1,6 @@
 # TEC-010 — Reconnaissance vocale sur le serveur (Whisper)
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P0
 Files: `backend/api/asr.py`, `backend/services/asr.py`, `Dockerfile`, `.github/workflows/ci.yml`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/components/voice/MicButton.vue`, `frontend/src/views/SettingsView.vue`, `frontend/src/views/DiagMicView.vue`, `docs/architecture.md`, `README.md`
 

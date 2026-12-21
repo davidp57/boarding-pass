@@ -1,6 +1,6 @@
 # BIZ-021 — Tolérance de prononciation selon le niveau
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P0
 Files: `frontend/src/core/match.ts`, `frontend/src/core/phonetic.ts`, `frontend/src/core/bonus/choice.ts`, `frontend/src/core/bonus/keywords.ts`, `frontend/src/components/voice/MicButton.vue`, `frontend/src/views/SettingsView.vue`, `backend/models/profile.py`, `backend/schemas/profile.py`, `backend/alembic/versions/`, `docs/architecture.md`, `docs/api.md`
 

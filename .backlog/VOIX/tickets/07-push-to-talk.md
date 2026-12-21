@@ -1,6 +1,6 @@
 # BIZ-020 — Maintenir pour parler, version visible, « J'ai entendu »
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P0
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/services/voice/level.ts`, `frontend/src/services/voice/diagnostic.ts`, `frontend/src/views/SettingsView.vue`, `frontend/src/views/DiagMicView.vue`, `frontend/src/design/base.css`, `frontend/src/components/ui/BpButton.vue`, `frontend/src/components/ui/IconButton.vue`, `frontend/src/activities/WordCards.vue`, `frontend/vite.config.ts`, `Dockerfile`, `.github/workflows/docker.yml`, `backend/main.py`, `docs/architecture.md`, `README.md`
 

@@ -1,6 +1,6 @@
 # BIZ-017 — Bouton d'action sous le pouce
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: bug · P1
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/activities/`, `frontend/src/views/PlayView.vue`, `frontend/src/views/SessionView.vue`, `docs/design-system.md`
 
