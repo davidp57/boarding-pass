@@ -57,7 +57,8 @@ if TYPE_CHECKING:
     import numpy as np
     from numpy.typing import NDArray
 
-    Samples = NDArray[np.float32]
+    # Alias explicite : sans numpy (CI sans l'extra voice), NDArray vaut Any et reste un type
+    type Samples = NDArray[np.float32]
 
 
 class Synthesizer(Protocol):
