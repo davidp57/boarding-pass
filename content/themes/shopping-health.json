@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 2,
+  "id": "shopping-health",
+  "title": "Courses et santé",
+  "emoji": "🛍️",
+  "tags": ["quotidien"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "store", "kind": "word", "en": "store", "fr": "magasin", "pron": "stôr",
+          "example": { "en": "The store is open until nine.", "fr": "Le magasin est ouvert jusqu'à vingt et une heures." } },
+        { "id": "price", "kind": "word", "en": "price", "fr": "prix", "pron": "praïss",
+          "example": { "en": "What's the price of this jacket?", "fr": "Quel est le prix de cette veste ?" } },
+        { "id": "how-much", "kind": "phrase", "en": "how much…?", "fr": "combien… ?", "pron": "haou meutch",
+          "example": { "en": "How much is this bag?", "fr": "Combien coûte ce sac ?" } },
+        { "id": "cheap", "kind": "word", "en": "cheap", "fr": "pas cher", "pron": "tchip",
+          "example": { "en": "This T-shirt is cheap!", "fr": "Ce T-shirt n'est pas cher !" } },
+        { "id": "expensive", "kind": "word", "en": "expensive", "fr": "cher", "pron": "ix-pèn-siv",
+          "example": { "en": "It's too expensive for me.", "fr": "C'est trop cher pour moi." } },
+        { "id": "size", "kind": "word", "en": "size", "fr": "taille", "pron": "saïz",
+          "example": { "en": "What size are you?", "fr": "Vous faites quelle taille ?" } },
+        { "id": "small", "kind": "word", "en": "small", "fr": "petit", "pron": "smâl",
+          "example": { "en": "This jacket is too small.", "fr": "Cette veste est trop petite." } },
+        { "id": "big", "kind": "word", "en": "big", "fr": "grand", "pron": "big",
+          "example": { "en": "These shoes are too big.", "fr": "Ces chaussures sont trop grandes." } },
+        { "id": "try-on", "kind": "phrase", "en": "to try on", "fr": "essayer (un vêtement)", "pron": "tou traï ân",
+          "example": { "en": "Can I try on this dress?", "fr": "Je peux essayer cette robe ?" } },
+        { "id": "im-just-looking", "kind": "phrase", "en": "I'm just looking", "fr": "je regarde seulement", "pron": "aïm djeust lou-king",
+          "example": { "en": "No, thank you. I'm just looking.", "fr": "Non, merci. Je regarde seulement." } },
+        { "id": "bag", "kind": "word", "en": "bag", "fr": "sac", "pron": "bag",
+          "example": { "en": "Do you need a bag?", "fr": "Il vous faut un sac ?" } },
+        { "id": "cash", "kind": "word", "en": "cash", "fr": "espèces, liquide", "pron": "kach",
+          "example": { "en": "Can I pay in cash?", "fr": "Je peux payer en espèces ?" } },
+        { "id": "card", "kind": "word", "en": "card", "fr": "carte (bancaire)", "pron": "kard",
+          "example": { "en": "I'll pay by card.", "fr": "Je vais payer par carte." } },
+        { "id": "receipt", "kind": "word", "en": "receipt", "fr": "ticket de caisse", "pron": "ri-sit",
+          "example": { "en": "Here is your receipt.", "fr": "Voici votre ticket de caisse." } },
+        { "id": "pharmacy", "kind": "word", "en": "pharmacy", "fr": "pharmacie", "pron": "far-meu-si",
+          "example": { "en": "Is there a pharmacy near here?", "fr": "Il y a une pharmacie près d'ici ?" } },
+        { "id": "medicine", "kind": "word", "en": "medicine", "fr": "médicament", "pron": "mè-deu-seun",
+          "example": { "en": "Take this medicine after lunch.", "fr": "Prenez ce médicament après le déjeuner." } },
+        { "id": "doctor", "kind": "word", "en": "doctor", "fr": "médecin", "pron": "dâk-teur",
+          "example": { "en": "I need a doctor.", "fr": "J'ai besoin d'un médecin." } },
+        { "id": "im-sick", "kind": "phrase", "en": "I'm sick", "fr": "je suis malade", "pron": "aïm sik",
+          "example": { "en": "I'm sick today. I'm staying home.", "fr": "Je suis malade aujourd'hui. Je reste à la maison." } },
+        { "id": "headache", "kind": "word", "en": "headache", "fr": "mal de tête", "pron": "hèd-éïk",
+          "example": { "en": "I have a headache.", "fr": "J'ai mal à la tête." } },
+        { "id": "fever", "kind": "word", "en": "fever", "fr": "fièvre", "pron": "fi-veur",
+          "example": { "en": "The baby has a fever.", "fr": "Le bébé a de la fièvre." } },
+        { "id": "a-cold", "kind": "phrase", "en": "a cold", "fr": "un rhume", "pron": "eu kold",
+          "example": { "en": "I have a cold.", "fr": "J'ai un rhume." } },
+        { "id": "it-hurts", "kind": "phrase", "en": "it hurts", "fr": "ça fait mal", "pron": "it heurts",
+          "example": { "en": "My foot… it hurts here.", "fr": "Mon pied… ça fait mal ici." } }
+      ],
+      "dialogues": [
+        {
+          "id": "clothes-shop",
+          "title": "Dans un magasin de vêtements",
+          "setting": "Une boutique, tu cherches un pull",
+          "roles": [
+            { "id": "assistant", "name": "Sales assistant" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "assistant", "en": "Hi! Can I help you?", "fr": "Bonjour ! Je peux vous aider ?" },
+            { "id": "l2", "role": "you", "en": "Yes, please. Can I [try on] this sweater?", "fr": "Oui, s'il vous plaît. Je peux essayer ce pull ?" },
+            { "id": "l3", "role": "assistant", "en": "Of course. What [size] are you?", "fr": "Bien sûr. Vous faites quelle taille ?" },
+            { "id": "l4", "role": "you", "en": "Medium, I think.", "fr": "Du M, je crois." },
+            { "id": "l5", "role": "assistant", "en": "So, how is it?", "fr": "Alors, ça va ?" },
+            { "id": "l6", "role": "you", "en": "It's too [small]. Do you have a large?", "fr": "Il est trop petit. Vous avez du L ?" },
+            { "id": "l7", "role": "assistant", "en": "Yes, here you go.", "fr": "Oui, tenez." },
+            { "id": "l8", "role": "you", "en": "Perfect! [How much] is it?", "fr": "Parfait ! Il coûte combien ?" },
+            { "id": "l9", "role": "assistant", "en": "It's twenty dollars today.", "fr": "Il est à vingt dollars aujourd'hui." },
+            { "id": "l10", "role": "you", "en": "Great, it's [cheap]! Can I pay by [card]?", "fr": "Super, il n'est pas cher ! Je peux payer par carte ?" },
+            { "id": "l11", "role": "assistant", "en": "Sure. Do you need a [bag]?", "fr": "Bien sûr. Il vous faut un sac ?" },
+            { "id": "l12", "role": "you", "en": "No, thank you. Can I have the [receipt], please?", "fr": "Non, merci. Je peux avoir le ticket de caisse, s'il vous plaît ?" }
+          ]
+        },
+        {
+          "id": "at-the-pharmacy",
+          "title": "À la pharmacie",
+          "setting": "Une pharmacie, en fin de journée",
+          "roles": [
+            { "id": "pharmacist", "name": "Pharmacist" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "pharmacist", "en": "Good evening. How can I help you?", "fr": "Bonsoir. Que puis-je faire pour vous ?" },
+            { "id": "l2", "role": "you", "en": "Hello. [I'm sick]. I have a [headache].", "fr": "Bonjour. Je suis malade. J'ai mal à la tête." },
+            { "id": "l3", "role": "pharmacist", "en": "Do you have a [fever]?", "fr": "Vous avez de la fièvre ?" },
+            { "id": "l4", "role": "you", "en": "Yes, a little. And I have [a cold].", "fr": "Oui, un peu. Et j'ai un rhume." },
+            { "id": "l5", "role": "pharmacist", "en": "Does your throat hurt?", "fr": "Vous avez mal à la gorge ?" },
+            { "id": "l6", "role": "you", "en": "Yes, [it hurts] a lot.", "fr": "Oui, ça fait très mal." },
+            { "id": "l7", "role": "pharmacist", "en": "OK. Take this [medicine] three times a day.", "fr": "D'accord. Prenez ce médicament trois fois par jour." },
+            { "id": "l8", "role": "you", "en": "Thank you. [How much] is it?", "fr": "Merci. Il coûte combien ?" },
+            { "id": "l9", "role": "pharmacist", "en": "Eight dollars. If you are not better in three days, see a [doctor].", "fr": "Huit dollars. Si ça ne va pas mieux dans trois jours, allez voir un médecin." },
+            { "id": "l10", "role": "you", "en": "OK, thank you. Have a good evening!", "fr": "D'accord, merci. Bonne soirée !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Do you like shopping?", "fr": "Tu aimes faire les magasins ?", "hints": ["Yes, I love…", "No, I don't like…"] },
+        { "en": "What is your favorite store?", "fr": "Quel est ton magasin préféré ?", "hints": ["My favorite store is…", "I like…"] },
+        { "en": "Cash or card?", "fr": "Espèces ou carte ?", "hints": ["I pay by card.", "I like cash."] },
+        { "en": "What size are you?", "fr": "Tu fais quelle taille ?", "hints": ["I'm a small.", "I'm a medium."] },
+        { "en": "What do you do when you have a cold?", "fr": "Qu'est-ce que tu fais quand tu as un rhume ?", "hints": ["I drink tea.", "I stay in bed."] },
+        { "en": "Is there a pharmacy near your home?", "fr": "Il y a une pharmacie près de chez toi ?", "hints": ["Yes, it's near…", "No, it's far."] }
+      ],
+      "missions": [
+        { "id": "shopping-say-5-words", "label": "Dis 5 mots du thème Courses", "type": "words_said", "target": 5 },
+        { "id": "shopping-pharmacy", "label": "Explique ton mal à la pharmacie", "type": "dialogue_completed", "target": 1, "dialogueId": "at-the-pharmacy" },
+        { "id": "shopping-quiz", "label": "Termine un quiz d'écoute sur les courses", "type": "quiz_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Une virée shopping, à deux",
+        "phrases": ["try-on", "how-much", "cheap", "expensive", "im-just-looking", "size", "card"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "bigger-size", "kind": "phrase", "en": "do you have this in a bigger size?", "fr": "vous l'avez dans une taille au-dessus ?", "pron": "dou iou hav zis in eu bi-gueur saïz",
+          "example": { "en": "These jeans are too tight. Do you have them in a bigger size?", "fr": "Ce jean est trop serré. Vous l'avez dans une taille au-dessus ?" } },
+        { "id": "fitting-room", "kind": "phrase", "en": "fitting room", "fr": "cabine d'essayage", "pron": "fi-ding roum",
+          "example": { "en": "The fitting rooms are at the back of the store.", "fr": "Les cabines d'essayage sont au fond du magasin." } },
+        { "id": "on-sale", "kind": "phrase", "en": "on sale", "fr": "en promotion, en solde", "pron": "ân séïl",
+          "example": { "en": "Everything is on sale this weekend.", "fr": "Tout est en promotion ce week-end." } },
+        { "id": "it-doesnt-fit", "kind": "phrase", "en": "it doesn't fit", "fr": "ce n'est pas à ma taille", "pron": "it da-zeunt fit",
+          "example": { "en": "I love this jacket, but it doesn't fit.", "fr": "J'adore cette veste, mais elle n'est pas à ma taille." } },
+        { "id": "return-this", "kind": "phrase", "en": "I'd like to return this", "fr": "je voudrais rendre cet article", "pron": "aïd laïk tou ri-teurn zis",
+          "example": { "en": "I'd like to return this. It doesn't fit.", "fr": "Je voudrais rendre cet article. Il n'est pas à ma taille." } },
+        { "id": "refund", "kind": "word", "en": "refund", "fr": "remboursement", "pron": "ri-feund",
+          "example": { "en": "Can I get a refund?", "fr": "Vous pouvez me rembourser ?" } },
+        { "id": "make-an-appointment", "kind": "phrase", "en": "to make an appointment", "fr": "prendre rendez-vous", "pron": "tou méïk eu-neu-poïnt-meunt",
+          "example": { "en": "I'd like to make an appointment with the doctor.", "fr": "Je voudrais prendre rendez-vous avec le médecin." } },
+        { "id": "sore-throat", "kind": "phrase", "en": "sore throat", "fr": "mal de gorge", "pron": "sôr thro-out",
+          "example": { "en": "I've had a sore throat since Monday.", "fr": "J'ai mal à la gorge depuis lundi." } },
+        { "id": "since-yesterday", "kind": "phrase", "en": "since yesterday", "fr": "depuis hier", "pron": "sinss iès-teur-déï",
+          "example": { "en": "I've had a fever since yesterday.", "fr": "J'ai de la fièvre depuis hier." } },
+        { "id": "i-feel-dizzy", "kind": "phrase", "en": "I feel dizzy", "fr": "j'ai la tête qui tourne", "pron": "aï fil di-zi",
+          "example": { "en": "I feel dizzy when I stand up.", "fr": "J'ai la tête qui tourne quand je me lève." } },
+        { "id": "prescription", "kind": "word", "en": "prescription", "fr": "ordonnance", "pron": "pri-skrip-cheun",
+          "example": { "en": "You need a prescription for this medicine.", "fr": "Il faut une ordonnance pour ce médicament." } },
+        { "id": "twice-a-day", "kind": "phrase", "en": "twice a day", "fr": "deux fois par jour", "pron": "twaïss eu déï",
+          "example": { "en": "Take one pill twice a day, after meals.", "fr": "Prenez un comprimé deux fois par jour, après les repas." } },
+        { "id": "get-better", "kind": "phrase", "en": "to get better", "fr": "aller mieux", "pron": "tou guèt bè-deur",
+          "example": { "en": "Get some rest, and you'll get better soon.", "fr": "Repose-toi, et tu iras vite mieux." } }
+      ],
+      "dialogues": [
+        {
+          "id": "return-a-sweater",
+          "title": "Rendre un pull",
+          "setting": "Au comptoir d'un magasin, avec ton ticket de caisse",
+          "roles": [
+            { "id": "assistant", "name": "Sales assistant" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "assistant", "en": "Hi there! What can I do for you?", "fr": "Bonjour ! Que puis-je faire pour vous ?" },
+            { "id": "l2", "role": "you", "en": "Hi. [I'd like to return this] sweater. I bought it last week.", "fr": "Bonjour. Je voudrais rendre ce pull. Je l'ai acheté la semaine dernière." },
+            { "id": "l3", "role": "assistant", "en": "Sure. Is there a problem with it?", "fr": "Bien sûr. Il y a un souci ?" },
+            { "id": "l4", "role": "you", "en": "Not really, [it doesn't fit]. I tried it on at home, and it was too small.", "fr": "Pas vraiment, il n'est pas à ma taille. Je l'ai essayé chez moi, et il était trop petit." },
+            { "id": "l5", "role": "assistant", "en": "Do you want to try a bigger size? The [fitting room] is right there.", "fr": "Vous voulez essayer la taille au-dessus ? La cabine d'essayage est juste là." },
+            { "id": "l6", "role": "you", "en": "No, thanks. I'd prefer a [refund], if possible.", "fr": "Non, merci. Je préférerais un remboursement, si c'est possible." },
+            { "id": "l7", "role": "assistant", "en": "No problem. Do you have your receipt?", "fr": "Pas de problème. Vous avez votre ticket de caisse ?" },
+            { "id": "l8", "role": "you", "en": "Yes, here it is. I paid by card.", "fr": "Oui, le voici. J'ai payé par carte." },
+            { "id": "l9", "role": "assistant", "en": "Perfect. The money will be back on your card in three days. And everything is [on sale] this weekend!", "fr": "Parfait. L'argent sera sur votre carte dans trois jours. Et tout est en promotion ce week-end !" },
+            { "id": "l10", "role": "you", "en": "Thanks, I'll have a look!", "fr": "Merci, je vais regarder !" }
+          ]
+        },
+        {
+          "id": "doctor-call",
+          "title": "Appeler le cabinet médical",
+          "setting": "Tu appelles un cabinet médical pour un rendez-vous",
+          "roles": [
+            { "id": "receptionist", "name": "Receptionist" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "receptionist", "en": "Good morning, doctor's office. How can I help you?", "fr": "Bonjour, cabinet médical. Que puis-je faire pour vous ?" },
+            { "id": "l2", "role": "you", "en": "Hello. I'd like [to make an appointment], please.", "fr": "Bonjour. Je voudrais prendre rendez-vous, s'il vous plaît." },
+            { "id": "l3", "role": "receptionist", "en": "Of course. What's the problem?", "fr": "Bien sûr. Qu'est-ce qui ne va pas ?" },
+            { "id": "l4", "role": "you", "en": "I've had a [sore throat] and a fever [since yesterday].", "fr": "J'ai mal à la gorge et de la fièvre depuis hier." },
+            { "id": "l5", "role": "receptionist", "en": "I see. Do you have any other symptoms?", "fr": "Je vois. Vous avez d'autres symptômes ?" },
+            { "id": "l6", "role": "you", "en": "Yes, [I feel dizzy] when I stand up.", "fr": "Oui, j'ai la tête qui tourne quand je me lève." },
+            { "id": "l7", "role": "receptionist", "en": "The doctor can see you this afternoon at three. Is that OK?", "fr": "Le médecin peut vous recevoir cet après-midi à quinze heures. Ça vous va ?" },
+            { "id": "l8", "role": "you", "en": "Yes, perfect. Do I need to bring anything?", "fr": "Oui, parfait. Je dois apporter quelque chose ?" },
+            { "id": "l9", "role": "receptionist", "en": "Just your ID and your insurance card. Until then, drink a lot of water and rest.", "fr": "Juste une pièce d'identité et votre carte d'assurance maladie. D'ici là, buvez beaucoup d'eau et reposez-vous." },
+            { "id": "l10", "role": "you", "en": "Thank you. See you at three.", "fr": "Merci. À quinze heures." }
+          ]
+        },
+        {
+          "id": "pharmacist-advice",
+          "title": "Les conseils du pharmacien",
+          "setting": "Une pharmacie, tu tends l'ordonnance du médecin",
+          "roles": [
+            { "id": "pharmacist", "name": "Pharmacist" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Hi. The doctor gave me this prescription this afternoon.", "fr": "Bonjour. Le médecin m'a donné cette ordonnance cet après-midi." },
+            { "id": "l2", "role": "pharmacist", "en": "Thank you. Take one pill twice a day, with food, for a week. Do you have any questions?", "fr": "Merci. Prenez un comprimé deux fois par jour, en mangeant, pendant une semaine. Vous avez des questions ?", "choices": [
+                { "en": "Can I drink coffee with this medicine?", "fr": "Je peux boire du café avec ce médicament ?", "next": "coffee" },
+                { "en": "What if I forget to take a pill?", "fr": "Et si j'oublie de prendre un comprimé ?", "next": "forget" },
+                { "en": "Will it make me sleepy?", "fr": "Est-ce qu'il fait dormir ?", "next": "sleepy" }
+              ] },
+            { "id": "coffee", "role": "pharmacist", "en": "Yes, but not too much. Water is better.", "fr": "Oui, mais pas trop. L'eau, c'est mieux.", "next": "thanks" },
+            { "id": "forget", "role": "pharmacist", "en": "Just take the next one at the usual time. Don't take two at once.", "fr": "Prenez simplement le suivant à l'heure habituelle. N'en prenez pas deux d'un coup.", "next": "thanks" },
+            { "id": "sleepy", "role": "pharmacist", "en": "A little, maybe. Don't drive after you take it.", "fr": "Un peu, peut-être. Ne conduisez pas après l'avoir pris.", "next": "thanks" },
+            { "id": "thanks", "role": "you", "en": "OK, thank you for your help. Have a nice evening!", "fr": "D'accord, merci pour votre aide. Bonne soirée !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What was the last thing you bought?", "fr": "Quelle est la dernière chose que tu as achetée ?", "hints": ["The last thing I bought was…", "Last week, I bought…"] },
+        { "en": "Have you ever returned something to a store? Why?", "fr": "Tu as déjà rendu un article dans un magasin ? Pourquoi ?", "hints": ["Yes, I returned… because…", "No, never."] },
+        { "en": "Do you prefer to shop online or in stores?", "fr": "Tu préfères acheter en ligne ou en magasin ?", "hints": ["I prefer… because…", "It depends on…"] },
+        { "en": "What do you do when you have a sore throat?", "fr": "Qu'est-ce que tu fais quand tu as mal à la gorge ?", "hints": ["I drink hot tea with…", "I take…"] },
+        { "en": "When was the last time you went to the doctor?", "fr": "C'était quand, ta dernière visite chez le médecin ?", "hints": ["The last time was…", "I went last…"] },
+        { "en": "What are you going to buy this weekend?", "fr": "Qu'est-ce que tu vas acheter ce week-end ?", "hints": ["This weekend, I'm going to buy…", "I need new…"] }
+      ],
+      "missions": [
+        { "id": "shopping-a2-words", "label": "Dis 5 expressions des courses et de la santé", "type": "words_said", "target": 5 },
+        { "id": "shopping-doctor-call", "label": "Prends rendez-vous chez le médecin", "type": "dialogue_completed", "target": 1, "dialogueId": "doctor-call" },
+        { "id": "shopping-pharmacist", "label": "Pose ta question au pharmacien", "type": "scene_played", "target": 1, "dialogueId": "pharmacist-advice" }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "a-bargain", "kind": "phrase", "en": "a bargain", "fr": "une bonne affaire",
+          "example": { "en": "Only ten dollars for these boots? What a bargain!", "fr": "Ces bottes à dix dollars seulement ? Quelle bonne affaire !" } },
+        { "id": "a-rip-off", "kind": "phrase", "en": "a rip-off", "fr": "du vol, une arnaque",
+          "example": { "en": "Fifty dollars for a T-shirt? That's a rip-off!", "fr": "Cinquante dollars pour un T-shirt ? C'est du vol !" } },
+        { "id": "shop-around", "kind": "phrase", "en": "to shop around", "fr": "comparer les prix",
+          "example": { "en": "Shop around before you buy a new phone.", "fr": "Compare les prix avant d'acheter un nouveau téléphone." } },
+        { "id": "break-the-bank", "kind": "phrase", "en": "to break the bank", "fr": "coûter une fortune",
+          "example": { "en": "A nice gift doesn't have to break the bank.", "fr": "Un beau cadeau n'a pas besoin de coûter une fortune." } },
+        { "id": "out-of-stock", "kind": "phrase", "en": "out of stock", "fr": "en rupture de stock",
+          "example": { "en": "Sorry, that size is out of stock.", "fr": "Désolé, cette taille est en rupture de stock." } },
+        { "id": "run-out-of", "kind": "phrase", "en": "to run out of", "fr": "ne plus avoir de",
+          "example": { "en": "We've run out of milk. Can you grab some on your way home?", "fr": "On n'a plus de lait. Tu peux en prendre en rentrant ?" } },
+        { "id": "under-the-weather", "kind": "phrase", "en": "to feel under the weather", "fr": "ne pas être en forme",
+          "example": { "en": "I'm feeling a bit under the weather today.", "fr": "Je ne suis pas trop en forme aujourd'hui." } },
+        { "id": "coming-down-with", "kind": "phrase", "en": "to be coming down with something", "fr": "couver quelque chose",
+          "example": { "en": "I think I'm coming down with something. My whole body aches.", "fr": "Je crois que je couve quelque chose. J'ai mal partout." } },
+        { "id": "throw-up", "kind": "phrase", "en": "to throw up", "fr": "vomir",
+          "example": { "en": "The baby threw up twice last night.", "fr": "Le bébé a vomi deux fois cette nuit." } },
+        { "id": "get-over", "kind": "phrase", "en": "to get over", "fr": "se remettre de",
+          "example": { "en": "It took me two weeks to get over that flu.", "fr": "J'ai mis deux semaines à me remettre de cette grippe." } },
+        { "id": "over-the-counter", "kind": "phrase", "en": "over the counter", "fr": "sans ordonnance",
+          "example": { "en": "You can buy this medicine over the counter.", "fr": "Ce médicament s'achète sans ordonnance." } },
+        { "id": "side-effects", "kind": "phrase", "en": "side effects", "fr": "effets secondaires",
+          "example": { "en": "This medicine has almost no side effects.", "fr": "Ce médicament n'a presque pas d'effets secondaires." } },
+        { "id": "pick-up-a-prescription", "kind": "phrase", "en": "to pick up a prescription", "fr": "aller chercher ses médicaments",
+          "example": { "en": "Can you pick up my prescription at the pharmacy?", "fr": "Tu peux aller chercher mes médicaments à la pharmacie ?" } }
+      ],
+      "dialogues": [
+        {
+          "id": "at-the-doctor",
+          "title": "Chez le médecin",
+          "setting": "Le cabinet du médecin, tu racontes ce qui t'arrive",
+          "roles": [
+            { "id": "doctor", "name": "Doctor" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "doctor", "en": "So, what brings you in today?", "fr": "Alors, qu'est-ce qui vous amène aujourd'hui ?" },
+            { "id": "l2", "role": "you", "en": "I've been [feeling under the weather] for a few days.", "fr": "Je ne suis pas en forme depuis quelques jours." },
+            { "id": "l3", "role": "doctor", "en": "Can you tell me how it started?", "fr": "Vous pouvez me dire comment ça a commencé ?" },
+            { "id": "l4", "role": "you", "en": "On Sunday I had a sore throat, and I thought I was [coming down with] a cold.", "fr": "Dimanche, j'avais mal à la gorge, et j'ai cru que je couvais un rhume." },
+            { "id": "l5", "role": "doctor", "en": "And then?", "fr": "Et ensuite ?" },
+            { "id": "l6", "role": "you", "en": "Then the fever started, and last night I [threw up] twice.", "fr": "Ensuite, la fièvre est arrivée, et cette nuit j'ai vomi deux fois." },
+            { "id": "l7", "role": "doctor", "en": "It sounds like the flu. A lot of people have it right now.", "fr": "On dirait la grippe. Beaucoup de gens l'ont en ce moment." },
+            { "id": "l8", "role": "you", "en": "Is there anything I can take [over the counter]?", "fr": "Il y a quelque chose que je peux prendre sans ordonnance ?" },
+            { "id": "l9", "role": "doctor", "en": "I'll give you a prescription instead. It may have a few [side effects], like feeling tired.", "fr": "Je vais plutôt vous faire une ordonnance. Il peut y avoir quelques effets secondaires, comme de la fatigue." },
+            { "id": "l10", "role": "you", "en": "No problem. How long will it take to [get over] it?", "fr": "Pas de problème. Il faut combien de temps pour s'en remettre ?" },
+            { "id": "l11", "role": "doctor", "en": "About a week. Rest, drink a lot, and come back if it gets worse.", "fr": "Environ une semaine. Reposez-vous, buvez beaucoup, et revenez si ça s'aggrave." }
+          ]
+        },
+        {
+          "id": "new-phone",
+          "title": "Un téléphone pas trop cher",
+          "setting": "Tu cherches un nouveau téléphone, un ami te conseille",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "So, did you find a new phone?", "fr": "Alors, tu as trouvé un nouveau téléphone ?" },
+            { "id": "l2", "role": "you", "en": "Not yet. The one I wanted is [out of stock] everywhere.", "fr": "Pas encore. Celui que je voulais est en rupture de stock partout." },
+            { "id": "l3", "role": "friend", "en": "Have you seen the price of the new models? Total [rip-off].", "fr": "Tu as vu le prix des nouveaux modèles ? C'est du vol." },
+            { "id": "l4", "role": "you", "en": "I know. I don't want to [break the bank] for a phone.", "fr": "Je sais. Je ne veux pas dépenser une fortune pour un téléphone." },
+            { "id": "l5", "role": "friend", "en": "Did you [shop around]? Sometimes last year's model is half the price.", "fr": "Tu as comparé les prix ? Parfois, le modèle de l'an dernier coûte deux fois moins cher." },
+            { "id": "l6", "role": "you", "en": "Good point. Actually, I saw one online for two hundred dollars.", "fr": "Bien vu. D'ailleurs, j'en ai vu un en ligne à deux cents dollars." },
+            { "id": "l7", "role": "friend", "en": "Two hundred? That's [a bargain]! Buy it before they [run out of] them.", "fr": "Deux cents ? C'est une bonne affaire ! Achète-le avant qu'il n'y en ait plus." },
+            { "id": "l8", "role": "you", "en": "You're right. I'll order it tonight.", "fr": "Tu as raison. Je le commande ce soir." }
+          ]
+        },
+        {
+          "id": "flea-market",
+          "title": "Marchander aux puces",
+          "setting": "Un marché aux puces, un dimanche matin, devant une vieille lampe",
+          "roles": [
+            { "id": "seller", "name": "Seller" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Hi! How much are you asking for this lamp?", "fr": "Bonjour ! Vous en demandez combien, de cette lampe ?" },
+            { "id": "l2", "role": "seller", "en": "That one? Forty dollars. It's an antique, you know.", "fr": "Celle-là ? Quarante dollars. C'est une antiquité, vous savez.", "choices": [
+                { "en": "Forty? I was thinking more like twenty.", "fr": "Quarante ? Je pensais plutôt à vingt.", "next": "counter" },
+                { "en": "It's lovely, but it's a bit over my budget.", "fr": "Elle est très belle, mais c'est un peu au-dessus de mon budget.", "next": "budget" },
+                { "en": "Deal! It'll look great in my living room.", "fr": "Marché conclu ! Elle sera superbe dans mon salon.", "next": "deal" }
+              ] },
+            { "id": "counter", "role": "seller", "en": "Twenty? Come on. Let's meet halfway: thirty, and it's yours.", "fr": "Vingt ? Vous exagérez. Coupons la poire en deux : trente, et elle est à vous.", "next": "end" },
+            { "id": "budget", "role": "seller", "en": "I understand. For you, thirty-five, and I'll throw in the light bulb.", "fr": "Je comprends. Pour vous, trente-cinq, et je vous offre l'ampoule.", "next": "end" },
+            { "id": "deal", "role": "seller", "en": "You have good taste! Let me wrap it up for you.", "fr": "Vous avez du goût ! Je vous l'emballe.", "next": "end" },
+            { "id": "end", "role": "you", "en": "Thank you! I love finding treasures like this.", "fr": "Merci ! J'adore dénicher des trésors comme ça." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about the best bargain you've ever found.", "fr": "Raconte-moi la meilleure affaire que tu aies jamais faite.", "hints": ["The best bargain I've ever found was…", "I got it for only…"] },
+        { "en": "Do you shop around before buying something expensive?", "fr": "Tu compares les prix avant d'acheter quelque chose de cher ?", "hints": ["Yes, I always…", "Not really, I usually…"] },
+        { "en": "What do you do when you feel under the weather?", "fr": "Qu'est-ce que tu fais quand tu n'es pas en forme ?", "hints": ["When I feel under the weather, I…", "I usually…"] },
+        { "en": "Do you think medicine should be free for everyone?", "fr": "Tu penses que les médicaments devraient être gratuits pour tout le monde ?", "hints": ["In my opinion…", "I think it's important because…"] },
+        { "en": "Have you ever bought something you regretted? Tell me about it.", "fr": "Tu as déjà acheté quelque chose que tu as regretté ? Raconte.", "hints": ["Once, I bought…", "It was a total rip-off…"] },
+        { "en": "What do you always run out of at home?", "fr": "Qu'est-ce qui finit toujours par manquer chez toi ?", "hints": ["We always run out of…", "I never have enough…"] }
+      ],
+      "missions": [
+        { "id": "shopping-b1-words", "label": "Place 5 expressions des courses et de la santé", "type": "words_said", "target": 5 },
+        { "id": "shopping-at-the-doctor", "label": "Raconte tes symptômes au médecin", "type": "dialogue_completed", "target": 1, "dialogueId": "at-the-doctor" },
+        { "id": "shopping-flea-market", "label": "Marchande aux puces", "type": "scene_played", "target": 1, "dialogueId": "flea-market" }
+      ]
+    }
+  }
+}

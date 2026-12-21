@@ -63,11 +63,16 @@ describe('niveaux d’un thème', () => {
     expect(beginner.level).toBe('beginner')
     expect(beginner.title).toBe(file.title)
     expect(beginner.words).toBe(file.levels.beginner!.words)
-    expect(themeAt(file, 'advanced')).toBeUndefined()
+    expect(
+      themeAt({ ...file, levels: { beginner: file.levels.beginner } }, 'advanced'),
+    ).toBeUndefined()
 
     const twoLevels = {
       ...file,
-      levels: { ...file.levels, intermediate: { ...file.levels.beginner!, words: [] } },
+      levels: {
+        beginner: file.levels.beginner,
+        intermediate: { ...file.levels.beginner!, words: [] },
+      },
     }
     const merged = allLevels(twoLevels as unknown as typeof file)
     expect(merged.words).toHaveLength(file.levels.beginner!.words.length)

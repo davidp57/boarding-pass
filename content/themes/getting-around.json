@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 2,
+  "id": "getting-around",
+  "title": "Se déplacer en ville",
+  "emoji": "🚌",
+  "tags": ["quotidien"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "left", "kind": "word", "en": "left", "fr": "gauche", "pron": "lèft",
+          "example": { "en": "Turn left at the bank.", "fr": "Tournez à gauche à la banque." } },
+        { "id": "right", "kind": "word", "en": "right", "fr": "droite", "pron": "raït",
+          "example": { "en": "The station is on the right.", "fr": "La gare est sur la droite." } },
+        { "id": "straight-ahead", "kind": "phrase", "en": "straight ahead", "fr": "tout droit", "pron": "strèït eu-hèd",
+          "example": { "en": "Go straight ahead for two minutes.", "fr": "Allez tout droit pendant deux minutes." } },
+        { "id": "street", "kind": "word", "en": "street", "fr": "rue", "pron": "strit",
+          "example": { "en": "What street is this?", "fr": "C'est quelle rue, ici ?" } },
+        { "id": "corner", "kind": "word", "en": "corner", "fr": "coin (de rue)", "pron": "kôr-neur",
+          "example": { "en": "The café is on the corner.", "fr": "Le café est au coin de la rue." } },
+        { "id": "traffic-light", "kind": "phrase", "en": "traffic light", "fr": "feu (de circulation)", "pron": "tra-fik laït",
+          "example": { "en": "Turn right at the traffic light.", "fr": "Tournez à droite au feu." } },
+        { "id": "near", "kind": "word", "en": "near", "fr": "près", "pron": "nir",
+          "example": { "en": "Is the museum near here?", "fr": "Le musée est près d'ici ?" } },
+        { "id": "far", "kind": "word", "en": "far", "fr": "loin", "pron": "far",
+          "example": { "en": "The beach is not far.", "fr": "La plage n'est pas loin." } },
+        { "id": "walk", "kind": "word", "en": "walk", "fr": "marcher, aller à pied", "pron": "wâk",
+          "example": { "en": "Can I walk there?", "fr": "Je peux y aller à pied ?" } },
+        { "id": "minutes", "kind": "word", "en": "minutes", "fr": "minutes", "pron": "mi-neuts",
+          "example": { "en": "It's five minutes from here.", "fr": "C'est à cinq minutes d'ici." } },
+        { "id": "bus", "kind": "word", "en": "bus", "fr": "bus", "pron": "beuss",
+          "example": { "en": "I take the bus to work.", "fr": "Je prends le bus pour aller au travail." } },
+        { "id": "bus-stop", "kind": "phrase", "en": "bus stop", "fr": "arrêt de bus", "pron": "beuss stâp",
+          "example": { "en": "Where is the bus stop?", "fr": "Où est l'arrêt de bus ?" } },
+        { "id": "next-stop", "kind": "phrase", "en": "next stop", "fr": "prochain arrêt", "pron": "nèkst stâp",
+          "example": { "en": "The next stop is the museum.", "fr": "Le prochain arrêt, c'est le musée." } },
+        { "id": "train", "kind": "word", "en": "train", "fr": "train", "pron": "tréïn",
+          "example": { "en": "The train is at ten.", "fr": "Le train est à dix heures." } },
+        { "id": "station", "kind": "word", "en": "station", "fr": "gare, station", "pron": "stéï-cheun",
+          "example": { "en": "Where is the train station?", "fr": "Où est la gare ?" } },
+        { "id": "ticket", "kind": "word", "en": "ticket", "fr": "ticket, billet", "pron": "ti-keut",
+          "example": { "en": "One ticket, please.", "fr": "Un ticket, s'il vous plaît." } },
+        { "id": "bike", "kind": "word", "en": "bike", "fr": "vélo", "pron": "baïk",
+          "example": { "en": "I go to work by bike.", "fr": "Je vais au travail à vélo." } },
+        { "id": "downtown", "kind": "word", "en": "downtown", "fr": "centre-ville", "pron": "daoun-taoun",
+          "example": { "en": "This bus goes downtown.", "fr": "Ce bus va au centre-ville." } },
+        { "id": "how-do-i-get-to", "kind": "phrase", "en": "how do I get to…?", "fr": "comment aller à… ?", "pron": "haou dou aï guèt tou",
+          "example": { "en": "Excuse me, how do I get to the station?", "fr": "Excusez-moi, comment aller à la gare ?" } },
+        { "id": "is-it-far", "kind": "phrase", "en": "is it far?", "fr": "c'est loin ?", "pron": "iz it far",
+          "example": { "en": "Is it far? Can I walk?", "fr": "C'est loin ? Je peux y aller à pied ?" } },
+        { "id": "im-lost", "kind": "phrase", "en": "I'm lost", "fr": "{je suis perdu|je suis perdue|je ne sais plus où je suis}", "pron": "aïm lâst",
+          "example": { "en": "Excuse me, I'm lost. Where is the museum?", "fr": "Excusez-moi, {je suis perdu|je suis perdue|je ne sais plus où je suis}. Où est le musée ?" } },
+        { "id": "stop-here", "kind": "phrase", "en": "stop here", "fr": "arrêtez-vous ici", "pron": "stâp hir",
+          "example": { "en": "Can you stop here, please?", "fr": "Vous pouvez vous arrêter ici, s'il vous plaît ?" } }
+      ],
+      "dialogues": [
+        {
+          "id": "ask-the-way",
+          "title": "Demander son chemin",
+          "setting": "Dans la rue, tu cherches la gare",
+          "roles": [
+            { "id": "passerby", "name": "Passerby" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Excuse me! [I'm lost]. [How do I get to] the [station]?", "fr": "Excusez-moi ! {Je suis perdu|Je suis perdue|Je ne sais plus où je suis}. Comment aller à la gare ?" },
+            { "id": "l2", "role": "passerby", "en": "The train station? Go [straight ahead], then turn [left].", "fr": "La gare ? Allez tout droit, puis tournez à gauche." },
+            { "id": "l3", "role": "you", "en": "[Left] at the [traffic light]?", "fr": "À gauche au feu ?" },
+            { "id": "l4", "role": "passerby", "en": "Yes. The station is on the [corner].", "fr": "Oui. La gare est au coin de la rue." },
+            { "id": "l5", "role": "you", "en": "[Is it far]?", "fr": "C'est loin ?" },
+            { "id": "l6", "role": "passerby", "en": "No, it's ten [minutes] on foot.", "fr": "Non, c'est à dix minutes à pied." },
+            { "id": "l7", "role": "you", "en": "Great, I can [walk]. Thank you!", "fr": "Super, je peux y aller à pied. Merci !" },
+            { "id": "l8", "role": "passerby", "en": "You're welcome. Have a nice day!", "fr": "De rien. Bonne journée !" }
+          ]
+        },
+        {
+          "id": "on-the-bus",
+          "title": "Dans le bus",
+          "setting": "Tu montes dans un bus pour le centre-ville",
+          "roles": [
+            { "id": "driver", "name": "Bus driver" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Hello! Does this [bus] go [downtown]?", "fr": "Bonjour ! Ce bus va au centre-ville ?" },
+            { "id": "l2", "role": "driver", "en": "Yes, it does. Do you have a [ticket]?", "fr": "Oui. Vous avez un ticket ?" },
+            { "id": "l3", "role": "you", "en": "No. One [ticket], please. How much is it?", "fr": "Non. Un ticket, s'il vous plaît. C'est combien ?" },
+            { "id": "l4", "role": "driver", "en": "Two fifty, please.", "fr": "Deux dollars cinquante, s'il vous plaît." },
+            { "id": "l5", "role": "you", "en": "Here you go. I want to go to the museum.", "fr": "Tenez. Je veux aller au musée." },
+            { "id": "l6", "role": "driver", "en": "OK. The museum is six stops from here.", "fr": "D'accord. Le musée est à six arrêts d'ici." },
+            { "id": "l7", "role": "you", "en": "Thank you. Is the museum [near] the [bus stop]?", "fr": "Merci. Le musée est près de l'arrêt ?" },
+            { "id": "l8", "role": "driver", "en": "Yes, very [near]. It's on the [right].", "fr": "Oui, tout près. Il est sur la droite." },
+            { "id": "l9", "role": "driver", "en": "Here we are. [Next stop]: the museum!", "fr": "Nous y voilà. Prochain arrêt : le musée !" },
+            { "id": "l10", "role": "you", "en": "Thank you! Have a nice day!", "fr": "Merci ! Bonne journée !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "How do you go to work?", "fr": "Tu vas au travail comment ?", "hints": ["I go by…", "I walk."] },
+        { "en": "Do you like the bus?", "fr": "Tu aimes prendre le bus ?", "hints": ["Yes, I like…", "No, I prefer…"] },
+        { "en": "Do you have a bike?", "fr": "Tu as un vélo ?", "hints": ["Yes, I have…", "No, I don't have…"] },
+        { "en": "Is your home near a train station?", "fr": "Tu habites près d'une gare ?", "hints": ["Yes, it's near…", "No, it's far."] },
+        { "en": "What is your favorite place in your city?", "fr": "Quel est ton endroit préféré dans ta ville ?", "hints": ["My favorite place is…", "I love…"] },
+        { "en": "Where is the bakery near your home?", "fr": "Où est la boulangerie près de chez toi ?", "hints": ["It's on the left…", "Go straight ahead, then…"] }
+      ],
+      "missions": [
+        { "id": "city-say-5-words", "label": "Dis 5 mots du thème Ville", "type": "words_said", "target": 5 },
+        { "id": "city-ask-the-way", "label": "Demande ton chemin jusqu'à la gare", "type": "dialogue_completed", "target": 1, "dialogueId": "ask-the-way" },
+        { "id": "city-quiz", "label": "Termine un quiz d'écoute sur la ville", "type": "quiz_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Une balade en ville, à deux",
+        "phrases": ["left", "right", "straight-ahead", "is-it-far", "im-lost", "how-do-i-get-to", "next-stop", "stop-here"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "which-line", "kind": "phrase", "en": "which line goes to…?", "fr": "quelle ligne va à… ?", "pron": "witch laïn go-ouz tou",
+          "example": { "en": "Excuse me, which line goes to the airport?", "fr": "Excusez-moi, quelle ligne va à l'aéroport ?" } },
+        { "id": "change-trains", "kind": "phrase", "en": "to change trains", "fr": "changer de train, faire une correspondance", "pron": "tou tchéïndj tréïnz",
+          "example": { "en": "You have to change trains at the next station.", "fr": "Il faut changer de train à la prochaine station." } },
+        { "id": "get-off-at", "kind": "phrase", "en": "to get off at…", "fr": "descendre à…", "pron": "tou guèt âf at",
+          "example": { "en": "Get off at the third stop.", "fr": "Descendez au troisième arrêt." } },
+        { "id": "how-long-does-it-take", "kind": "phrase", "en": "how long does it take?", "fr": "combien de temps ça prend ?", "pron": "haou lâng daz it téïk",
+          "example": { "en": "How long does it take to get downtown?", "fr": "Il faut combien de temps pour aller au centre-ville ?" } },
+        { "id": "platform", "kind": "word", "en": "platform", "fr": "quai", "pron": "plat-fôrm",
+          "example": { "en": "The train to the airport leaves from platform four.", "fr": "Le train pour l'aéroport part du quai numéro quatre." } },
+        { "id": "delayed", "kind": "word", "en": "delayed", "fr": "en retard (train, vol)", "pron": "di-léïd",
+          "example": { "en": "Our train is delayed by twenty minutes.", "fr": "Notre train a vingt minutes de retard." } },
+        { "id": "missed-the-bus", "kind": "phrase", "en": "I missed the bus", "fr": "j'ai raté le bus", "pron": "aï mist ze beuss",
+          "example": { "en": "I missed the bus, so I'll be a little late.", "fr": "J'ai raté le bus, je vais avoir un peu de retard." } },
+        { "id": "rush-hour", "kind": "phrase", "en": "rush hour", "fr": "heure de pointe", "pron": "reuch aou-eur",
+          "example": { "en": "The subway is always full at rush hour.", "fr": "Le métro est toujours plein à l'heure de pointe." } },
+        { "id": "day-pass", "kind": "phrase", "en": "day pass", "fr": "forfait journée", "pron": "déï pass",
+          "example": { "en": "A day pass is cheaper if you take the bus a lot.", "fr": "Le forfait journée revient moins cher si tu prends souvent le bus." } },
+        { "id": "ten-minute-walk", "kind": "phrase", "en": "it's a ten-minute walk", "fr": "c'est à dix minutes à pied", "pron": "its eu tèn mi-neut wâk",
+          "example": { "en": "The hotel? It's a ten-minute walk from here.", "fr": "L'hôtel ? C'est à dix minutes à pied d'ici." } },
+        { "id": "second-left", "kind": "phrase", "en": "take the second left", "fr": "prenez la deuxième à gauche", "pron": "téïk ze sè-keund lèft",
+          "example": { "en": "Take the second left, and it's right there.", "fr": "Prenez la deuxième à gauche, et c'est juste là." } },
+        { "id": "ill-take-a-taxi", "kind": "phrase", "en": "I'll take a taxi", "fr": "je vais prendre un taxi", "pron": "aïl téïk eu tak-si",
+          "example": { "en": "It's raining, so I'll take a taxi.", "fr": "Il pleut, alors je vais prendre un taxi." } },
+        { "id": "round-trip", "kind": "phrase", "en": "round trip", "fr": "aller-retour", "pron": "raound trip",
+          "example": { "en": "A round trip to the beach, please.", "fr": "Un aller-retour pour la plage, s'il vous plaît." } }
+      ],
+      "dialogues": [
+        {
+          "id": "subway-help",
+          "title": "Au guichet du métro",
+          "setting": "Une station de métro, tu veux aller à l'aéroport",
+          "roles": [
+            { "id": "agent", "name": "Station agent" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Excuse me, [which line goes to] the airport?", "fr": "Excusez-moi, quelle ligne va à l'aéroport ?" },
+            { "id": "l2", "role": "agent", "en": "Take the blue line, and [change trains] at Market Street.", "fr": "Prenez la ligne bleue, et changez à Market Street." },
+            { "id": "l3", "role": "you", "en": "[How long does it take]?", "fr": "Combien de temps ça prend ?" },
+            { "id": "l4", "role": "agent", "en": "About forty minutes. But it's [rush hour], so the trains will be full.", "fr": "Environ quarante minutes. Mais c'est l'heure de pointe, les rames seront pleines." },
+            { "id": "l5", "role": "you", "en": "I'm going to take the subway a lot this week. Should I buy a [day pass]?", "fr": "Je vais beaucoup prendre le métro cette semaine. Je devrais acheter un forfait journée ?" },
+            { "id": "l6", "role": "agent", "en": "A weekly pass is better. It's thirty dollars for seven days.", "fr": "Le forfait semaine est plus intéressant. C'est trente dollars pour sept jours." },
+            { "id": "l7", "role": "you", "en": "Perfect, I'll take one. Which [platform] for the blue line?", "fr": "Parfait, j'en prends un. Quel quai pour la ligne bleue ?" },
+            { "id": "l8", "role": "agent", "en": "Platform two, down the stairs. Have a good flight!", "fr": "Quai numéro deux, en bas de l'escalier. Bon vol !" }
+          ]
+        },
+        {
+          "id": "running-late-call",
+          "title": "En retard au rendez-vous",
+          "setting": "Tu appelles une amie : ton bus est parti sans toi",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "Hey! Where are you? The movie starts in twenty minutes.", "fr": "Salut ! Tu es où ? Le film commence dans vingt minutes." },
+            { "id": "l2", "role": "you", "en": "I'm so sorry, [I missed the bus]. The next one comes in fifteen minutes.", "fr": "{Je suis vraiment désolé|Je suis vraiment désolée|Pardon, vraiment}, j'ai raté le bus. Le prochain passe dans quinze minutes." },
+            { "id": "l3", "role": "friend", "en": "Oh no! Can you take the subway instead?", "fr": "Oh non ! Tu peux prendre le métro à la place ?" },
+            { "id": "l4", "role": "you", "en": "The subway is [delayed] too. There was a problem this morning.", "fr": "Le métro a du retard, lui aussi. Il y a eu un problème ce matin." },
+            { "id": "l5", "role": "friend", "en": "What a day! So what are you going to do?", "fr": "Quelle journée ! Alors, tu vas faire comment ?" },
+            { "id": "l6", "role": "you", "en": "[I'll take a taxi]. I'll be there in ten minutes, I promise.", "fr": "Je vais prendre un taxi. Je serai là dans dix minutes, promis." },
+            { "id": "l7", "role": "friend", "en": "OK. I'll buy the tickets and wait for you at the entrance.", "fr": "D'accord. J'achète les places et je t'attends à l'entrée." },
+            { "id": "l8", "role": "you", "en": "Thanks! The movie theater is near the station, right?", "fr": "Merci ! Le cinéma est près de la gare, c'est ça ?" },
+            { "id": "l9", "role": "friend", "en": "Yes. From the station, [take the second left]. [It's a five-minute walk].", "fr": "Oui. Depuis la gare, prends la deuxième à gauche. C'est à cinq minutes à pied." },
+            { "id": "l10", "role": "you", "en": "Got it. See you soon!", "fr": "Compris. À tout de suite !" }
+          ]
+        },
+        {
+          "id": "taxi-traffic",
+          "title": "Bouchon en taxi",
+          "setting": "Un taxi vers la gare, ton train part dans trente minutes",
+          "roles": [
+            { "id": "driver", "name": "Taxi driver" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Hello! To the train station, please. My train leaves in thirty minutes.", "fr": "Bonjour ! À la gare, s'il vous plaît. Mon train part dans trente minutes." },
+            { "id": "l2", "role": "driver", "en": "Hmm, there's a lot of traffic downtown right now. What do you want to do?", "fr": "Hum, il y a beaucoup de circulation dans le centre en ce moment. Qu'est-ce que vous voulez faire ?", "choices": [
+                { "en": "Can you take another road?", "fr": "Vous pouvez prendre une autre route ?", "next": "other-road" },
+                { "en": "Can you take me to the subway instead?", "fr": "Vous pouvez plutôt m'emmener au métro ?", "next": "subway" },
+                { "en": "Let's try. If I miss it, I'll take the next train.", "fr": "On essaie. Si je le rate, je prendrai le suivant.", "next": "try" }
+              ] },
+            { "id": "other-road", "role": "driver", "en": "Sure, I know a faster way along the river.", "fr": "Bien sûr, je connais un chemin plus rapide le long du fleuve.", "next": "thanks" },
+            { "id": "subway", "role": "driver", "en": "Good idea. The subway is two minutes from here, and it's faster at this time of day.", "fr": "Bonne idée. Le métro est à deux minutes d'ici, et c'est plus rapide à cette heure-ci.", "next": "thanks" },
+            { "id": "try", "role": "driver", "en": "Don't worry, there's a train every hour.", "fr": "Ne vous inquiétez pas, il y a un train toutes les heures.", "next": "thanks" },
+            { "id": "thanks", "role": "you", "en": "Thank you so much for your help!", "fr": "Merci beaucoup pour votre aide !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "How did you get to work yesterday?", "fr": "Comment as-tu fait le trajet jusqu'au travail hier ?", "hints": ["Yesterday, I took…", "I walked because…"] },
+        { "en": "Have you ever missed a train or a plane?", "fr": "Tu as déjà raté un train ou un avion ?", "hints": ["Yes, once I missed…", "No, I'm always early."] },
+        { "en": "How long does it take you to get to work?", "fr": "Il te faut combien de temps pour aller au travail ?", "hints": ["It takes me about…", "Only… minutes."] },
+        { "en": "What will you visit the next time you go to a big city?", "fr": "Qu'est-ce que tu visiteras la prochaine fois que tu iras dans une grande ville ?", "hints": ["Next time, I'm going to visit…", "I'd like to see…"] },
+        { "en": "Do you prefer the bus, the subway or your bike? Why?", "fr": "Tu préfères le bus, le métro ou le vélo ? Pourquoi ?", "hints": ["I prefer… because…", "It's faster…"] },
+        { "en": "Can you explain how to get to your home from the station?", "fr": "Tu peux expliquer comment aller chez toi depuis la gare ?", "hints": ["Go straight ahead, then…", "Take the second left…"] }
+      ],
+      "missions": [
+        { "id": "city-a2-words", "label": "Dis 5 expressions de la ville", "type": "words_said", "target": 5 },
+        { "id": "city-subway-help", "label": "Trouve ta ligne de métro", "type": "dialogue_completed", "target": 1, "dialogueId": "subway-help" },
+        { "id": "city-taxi-traffic", "label": "Choisis comment éviter le bouchon", "type": "scene_played", "target": 1, "dialogueId": "taxi-traffic" }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "running-late", "kind": "phrase", "en": "to be running late", "fr": "être en retard (en chemin)",
+          "example": { "en": "Sorry, I'm running late. Start without me!", "fr": "Pardon, je suis en retard. Commencez sans moi !" } },
+        { "id": "on-my-way", "kind": "phrase", "en": "on my way", "fr": "en route",
+          "example": { "en": "I'm on my way, see you in five minutes!", "fr": "Je suis en route, à dans cinq minutes !" } },
+        { "id": "stuck-in-traffic", "kind": "phrase", "en": "to be stuck in traffic", "fr": "être coincé dans les bouchons",
+          "example": { "en": "We were stuck in traffic for an hour.", "fr": "On est restés coincés dans les bouchons pendant une heure." } },
+        { "id": "bumper-to-bumper", "kind": "phrase", "en": "bumper-to-bumper", "fr": "pare-chocs contre pare-chocs",
+          "example": { "en": "The highway was bumper-to-bumper all morning.", "fr": "L'autoroute a été bouchée toute la matinée." } },
+        { "id": "take-a-shortcut", "kind": "phrase", "en": "to take a shortcut", "fr": "prendre un raccourci",
+          "example": { "en": "Let's take a shortcut through the park.", "fr": "Prenons un raccourci par le parc." } },
+        { "id": "get-lost", "kind": "phrase", "en": "to get lost", "fr": "se perdre",
+          "example": { "en": "I always get lost in this neighborhood.", "fr": "Je me perds toujours dans ce quartier." } },
+        { "id": "out-of-the-way", "kind": "phrase", "en": "out of the way", "fr": "à l'écart, pas sur le chemin",
+          "example": { "en": "The museum is a bit out of the way, but it's worth the trip.", "fr": "Le musée est un peu à l'écart, mais il vaut le détour." } },
+        { "id": "pick-up", "kind": "phrase", "en": "to pick someone up", "fr": "passer prendre quelqu'un",
+          "example": { "en": "I'll pick you up at the station at six.", "fr": "Je passe te prendre à la gare à six heures." } },
+        { "id": "drop-off", "kind": "phrase", "en": "to drop someone off", "fr": "déposer quelqu'un",
+          "example": { "en": "Can you drop me off at the corner?", "fr": "Tu peux me déposer au coin de la rue ?" } },
+        { "id": "give-a-ride", "kind": "phrase", "en": "to give someone a ride", "fr": "emmener quelqu'un en voiture",
+          "example": { "en": "Can you give her a ride to the airport?", "fr": "Tu peux l'emmener à l'aéroport en voiture ?" } },
+        { "id": "catch-the-last-train", "kind": "phrase", "en": "to catch the last train", "fr": "attraper le dernier train",
+          "example": { "en": "We left early to catch the last train.", "fr": "On est partis tôt pour attraper le dernier train." } },
+        { "id": "head-back", "kind": "phrase", "en": "to head back", "fr": "rentrer, repartir",
+          "example": { "en": "It's getting late. Let's head back.", "fr": "Il se fait tard. On rentre." } },
+        { "id": "by-the-time", "kind": "phrase", "en": "by the time…", "fr": "le temps que…",
+          "example": { "en": "By the time I got to the station, the train had left.", "fr": "Le temps que j'arrive à la gare, le train était parti." } }
+      ],
+      "dialogues": [
+        {
+          "id": "late-for-work",
+          "title": "Un trajet catastrophe",
+          "setting": "Tu arrives au bureau avec une heure de retard, un collègue t'interroge",
+          "roles": [
+            { "id": "coworker", "name": "Coworker" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "coworker", "en": "There you are! What happened? The meeting's almost over.", "fr": "Te voilà ! Qu'est-ce qui s'est passé ? La réunion est presque finie." },
+            { "id": "l2", "role": "you", "en": "Don't ask. First, my bus was [stuck in traffic] for half an hour.", "fr": "Ne m'en parle pas. D'abord, mon bus est resté coincé dans les bouchons pendant une demi-heure." },
+            { "id": "l3", "role": "coworker", "en": "Ouch. So you got off and walked?", "fr": "Aïe. Alors tu as fini à pied ?" },
+            { "id": "l4", "role": "you", "en": "Yes. I tried to [take a shortcut] through the park, but I [got lost].", "fr": "Oui. J'ai voulu prendre un raccourci par le parc, {mais je me suis perdu|mais je me suis perdue|mais j'ai perdu mon chemin}." },
+            { "id": "l5", "role": "coworker", "en": "Through the park? That's totally [out of the way]!", "fr": "Par le parc ? Ce n'est pas du tout sur le chemin !" },
+            { "id": "l6", "role": "you", "en": "I know. And [by the time] I found the subway, it was closed for repairs.", "fr": "Je sais. Et le temps que je trouve le métro, il était fermé pour travaux." },
+            { "id": "l7", "role": "coworker", "en": "You should have called me. I could have [picked you up].", "fr": "Tu aurais dû m'appeler. J'aurais pu passer te prendre." },
+            { "id": "l8", "role": "you", "en": "Next time, I will. Did I miss anything important?", "fr": "La prochaine fois, je le ferai. J'ai raté quelque chose d'important ?" },
+            { "id": "l9", "role": "coworker", "en": "Not really. Grab a coffee and I'll fill you in.", "fr": "Pas vraiment. Prends un café, je te raconte." }
+          ]
+        },
+        {
+          "id": "ride-home",
+          "title": "Je te ramène ?",
+          "setting": "Fin de soirée chez des amis, il est tard",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "It's almost midnight. How are you getting home?", "fr": "Il est presque minuit. Tu rentres comment ?" },
+            { "id": "l2", "role": "you", "en": "I'm hoping to [catch the last train], but I don't know if I'll make it.", "fr": "J'espère attraper le dernier train, mais je ne sais pas si j'y arriverai." },
+            { "id": "l3", "role": "friend", "en": "Forget the train. I'll [give you a ride].", "fr": "Oublie le train. Je te ramène en voiture." },
+            { "id": "l4", "role": "you", "en": "Are you sure? My place is a bit [out of the way].", "fr": "Tu es sûr ? Ça te fait un détour." },
+            { "id": "l5", "role": "friend", "en": "It's no big deal. I can [drop you off] on my way.", "fr": "Ce n'est rien. Je peux te déposer en passant." },
+            { "id": "l6", "role": "you", "en": "That's really nice of you. Let's [head back] before it gets too late.", "fr": "C'est vraiment gentil. Rentrons avant qu'il soit trop tard." },
+            { "id": "l7", "role": "friend", "en": "Sure. Just tell me where to turn when we get close.", "fr": "D'accord. Dis-moi juste où tourner quand on approchera." },
+            { "id": "l8", "role": "you", "en": "Deal. And thanks again, you're a lifesaver!", "fr": "Ça marche. Et merci encore, tu me sauves la vie !" }
+          ]
+        },
+        {
+          "id": "last-train",
+          "title": "Le dernier train est parti",
+          "setting": "Une gare déserte, minuit passé, et ton téléphone presque à plat",
+          "roles": [
+            { "id": "agent", "name": "Station agent" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Excuse me, has the last train to the city already left?", "fr": "Excusez-moi, le dernier train pour la ville est déjà parti ?" },
+            { "id": "l2", "role": "agent", "en": "I'm afraid so. It left ten minutes ago. The next one is at five thirty.", "fr": "J'en ai bien peur. Il est parti il y a dix minutes. Le prochain est à cinq heures et demie.", "choices": [
+                { "en": "I guess I'll call a taxi, then.", "fr": "Bon, je vais appeler un taxi, alors.", "next": "taxi" },
+                { "en": "Is there a night bus that goes downtown?", "fr": "Il y a un bus de nuit qui va au centre-ville ?", "next": "night-bus" },
+                { "en": "Is there a hotel nearby where I can stay?", "fr": "Il y a un hôtel dans le coin où je peux dormir ?", "next": "hotel" }
+              ] },
+            { "id": "taxi", "role": "agent", "en": "There's a taxi stand right outside, but it might take a while at this hour.", "fr": "Il y a une station de taxis juste devant, mais à cette heure-ci, ça peut être long.", "next": "thanks" },
+            { "id": "night-bus", "role": "agent", "en": "Yes, there's one across the street every half hour.", "fr": "Oui, il y en a un en face toutes les demi-heures.", "next": "thanks" },
+            { "id": "hotel", "role": "agent", "en": "There's a small hotel just around the corner. Tell them I sent you.", "fr": "Il y a un petit hôtel juste au coin de la rue. Dites-leur que vous venez de ma part.", "next": "thanks" },
+            { "id": "thanks", "role": "you", "en": "Thank you so much. That's a huge help.", "fr": "Merci beaucoup. Vous m'aidez énormément." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about the worst trip to work or school you've ever had.", "fr": "Raconte-moi ton pire trajet pour aller au travail ou à l'école.", "hints": ["Once, I was stuck…", "By the time I got there…"] },
+        { "en": "Do you think cities should ban cars from downtown?", "fr": "Tu penses que les villes devraient interdire les voitures dans le centre ?", "hints": ["In my opinion…", "It depends, because…"] },
+        { "en": "Have you ever gotten lost in a foreign city? What did you do?", "fr": "Ça t'est déjà arrivé de te perdre dans une ville étrangère ? Qu'as-tu fait ?", "hints": ["Once, I got lost in…", "I asked someone for directions…"] },
+        { "en": "Would you rather drive, take public transportation or ride a bike? Why?", "fr": "Tu préfères conduire, prendre les transports en commun ou le vélo ? Pourquoi ?", "hints": ["I'd rather… because…", "It's cheaper, but…"] },
+        { "en": "Who do you call when you need someone to pick you up?", "fr": "Qui appelles-tu quand tu as besoin qu'on passe te prendre ?", "hints": ["I usually call…", "My… always picks me up."] },
+        { "en": "In your opinion, what's the best way to discover a new city?", "fr": "Selon toi, quelle est la meilleure façon de découvrir une nouvelle ville ?", "hints": ["I think the best way is…", "Personally, I love…"] }
+      ],
+      "missions": [
+        { "id": "city-b1-words", "label": "Place 5 expressions de la ville", "type": "words_said", "target": 5 },
+        { "id": "city-late-for-work", "label": "Raconte ton trajet catastrophe", "type": "dialogue_completed", "target": 1, "dialogueId": "late-for-work" },
+        { "id": "city-last-train", "label": "Trouve une solution après le dernier train", "type": "scene_played", "target": 1, "dialogueId": "last-train" }
+      ]
+    }
+  }
+}

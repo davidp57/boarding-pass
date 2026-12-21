@@ -24,6 +24,7 @@ import {
 } from '@/components/ui'
 import { SPRINT_SIZE } from '@/core/bonus'
 import { LEVEL_CODES, LEVEL_LABELS, LEVELS, levelsOf, type LevelId } from '@/core/levels'
+import { hasGaps } from '@/core/scene'
 import { isAsrAvailable } from '@/services/voice/asr'
 import { useGameStore } from '@/stores/game'
 
@@ -247,7 +248,7 @@ const voiceBonus = computed<ActivityLink[]>(() => {
             ><small>{{ dialogue.setting }}</small>
           </div>
           <div class="pair">
-            <RouterLink :to="play('gaps', dialogue.id)" class="chip">
+            <RouterLink v-if="hasGaps(dialogue)" :to="play('gaps', dialogue.id)" class="chip">
               <span class="sr-only">{{ dialogue.title }} : </span>Dialogue à trous
             </RouterLink>
             <RouterLink :to="play('scene', dialogue.id)" class="chip chip--main">

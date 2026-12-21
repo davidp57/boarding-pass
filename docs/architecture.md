@@ -220,6 +220,8 @@ Ces descriptions guident l'écriture du contenu ; le validateur ne contrôle que
   Une ligne à `choices` ne porte ni `next` ni `end`.
 - Chaque ligne doit être atteignable depuis la première et mener à une fin ; une boucle est permise si elle a une issue.
 - Le moteur de scène gère les embranchements dès le lot JEU ; les scènes du MVP restent linéaires, le dialogue de RPG (lot BONUS) s'en sert.
+- Une scène à `choices` ne porte aucun trou.
+  Le dialogue à trous affiche toutes les lignes à plat, branches comprises, et une scène qui a des trous peut être tirée dans ce mode ; sans trou, elle ne se joue qu'en scène.
 
 ### Activités bonus
 
@@ -295,7 +297,7 @@ La logique est dans [`frontend/src/core/levels.ts`](../frontend/src/core/levels.
 - **Niveau visé** d'un thème (`targetLevel`) : le plus haut du niveau du profil et du niveau monté pour ce thème.
   Monter un thème ne le fait jamais descendre sous le profil ; monter le profil au-dessus d'un thème monté l'emporte.
 - **Niveau joué** (`playLevel`) : le niveau visé s'il est écrit ; sinon le plus proche en dessous, à défaut le plus proche au-dessus.
-  Tant que le lot CONTENU-2 n'a pas écrit l'intermédiaire, un profil intermédiaire joue donc le débutant.
+  Un profil intermédiaire joue donc le débutant d'un thème qui n'a pas encore d'intermédiaire.
 - **Page d'un thème** : des onglets Débutant, Intermédiaire, Avancé, ouverts sur le niveau joué.
   Un niveau pas encore écrit est grisé, marqué « Bientôt ».
   L'onglet choisi va dans l'adresse (`?level=intermediate`) et suit tous les liens d'activité ; un `?level=` vers un niveau non écrit est ignoré.
