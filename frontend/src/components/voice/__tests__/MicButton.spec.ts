@@ -490,6 +490,21 @@ describe('MicButton : maintenir pour parler', () => {
     expect(FakeRecognition.instances).toHaveLength(1)
   })
 
+  it('relâché avant que le micro capte (autorisation au premier usage) : l’écoute continue', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    // Le doigt se lève pour toucher « Autoriser » : rien n'est encore capté
+    await up(wrapper, 2000)
+    const recognition = FakeRecognition.last
+    expect(recognition.aborted).toBe(false)
+    expect(recognition.stopped).toBe(false)
+    expect(state(wrapper)).toBe('listen')
+    // Le micro capte ; un appui envoie, comme après un appui court
+    recognition.audioStart()
+    await down(wrapper)
+    expect(recognition.stopped).toBe(true)
+  })
+
   it('glisser hors du bouton puis relâcher annule, sans compter d’échec', async () => {
     const wrapper = mountMic()
     await down(wrapper)

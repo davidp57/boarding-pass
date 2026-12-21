@@ -109,6 +109,8 @@ const comparing = ref<'me' | 'model' | null>(null)
 const viaServer = ref(false)
 /** Le doigt (ou la touche) tient le micro depuis le début de la tentative. */
 const held = ref(false)
+/** Le micro capte (après l'autorisation, au premier usage) : un relâcher a de quoi envoyer. */
+const capturing = ref(false)
 /** Le doigt a glissé hors du bouton : le relâcher annulera. */
 const outside = ref(false)
 /** Niveau de la voix, de 0 à 1, pour la jauge ; `levelSeen` : une mesure est arrivée. */
@@ -237,7 +239,9 @@ function release(cancel: boolean): void {
   // Le butoir a pu arrêter la capture, ou l'écoute a pu conclure seule, pendant l'appui
   if (pressTurn !== attempt || status.value !== 'listen') return
   if (cancel || wasOutside) reset()
-  else if (Date.now() - pressedAt >= HOLD_MS) finishAttempt()
+  // Relâché avant que le micro capte (le doigt s'est levé pour autoriser le micro, au premier
+  // usage) : rien à envoyer encore, la tentative continue comme après un appui court
+  else if (Date.now() - pressedAt >= HOLD_MS && capturing.value) finishAttempt()
 }
 
 function onPointerDown(event: PointerEvent): void {
@@ -342,6 +346,7 @@ async function startAttempt(): Promise<void> {
   heard.value = ''
   errorMessage.value = null
   levelSeen.value = false
+  capturing.value = false
   status.value = 'listen'
   // Dans le geste : iOS laisse muet un contexte audio créé ou relancé plus tard
   if (canRecord.value && !viaServer.value) primeLevelMeter()
@@ -350,7 +355,9 @@ async function startAttempt(): Promise<void> {
     const autoStop = () => {
       if (turn === attempt && status.value === 'listen') void finishRecording(turn)
     }
-    if (!(await startRecording(autoStop, meterOn)) && turn === attempt) {
+    const started = await startRecording(autoStop, meterOn)
+    if (started && turn === attempt) capturing.value = true
+    if (!started && turn === attempt) {
       errorMessage.value = "Je n'arrive pas à enregistrer ta voix. Touche « Je l'ai dit »."
       status.value = 'error'
     }
@@ -377,6 +384,9 @@ async function startAttempt(): Promise<void> {
       },
       onLevel: (value) => {
         if (turn === attempt) onLevel(value)
+      },
+      onEvent: (event) => {
+        if (event.name === 'audiostart' && turn === attempt) capturing.value = true
       },
     },
   )

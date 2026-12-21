@@ -152,7 +152,7 @@ export interface ListenOptions {
   timeoutMs?: number
   /** Délai avant `stop()` après la fin de la parole (`SPEECH_END_GRACE_MS`) ; 0 coupe tout de suite. */
   speechEndGraceMs?: number
-  /** Reçoit chaque événement de la reconnaissance (page de diagnostic du micro). */
+  /** Reçoit chaque événement de l'écoute (page de diagnostic du micro, début de la capture). */
   onEvent?: (event: AsrEvent) => void
   /** Impose la reconnaissance (page de diagnostic) ; par défaut, celle du réglage. */
   strategy?: 'browser' | 'server'

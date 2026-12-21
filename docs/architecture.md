@@ -330,6 +330,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - La lecture en cours (phrase modèle, « Moi ») s'arrête avant que le micro s'ouvre.
 - Après la fin de la parole, le navigateur conclut seul ; `stop()` n'arrive qu'après 1,5 s, pour celui qui traîne.
   Micro relâché avant (voir « Maintenir pour parler ») : `stop()` tout de suite, et le navigateur conclut avec ce qu'il a entendu.
+  Sur iOS, avec le réglage « Navigateur » imposé, ce `stop()` peut rendre sourde l'écoute suivante (voir plus bas) : en automatique, iOS passe par le serveur.
 - Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* ») : la meilleure alternative, sans jugement, pour que l'apprenant repère ce qui cloche dans son accent.
   Le bouton micro la relève au passage, dans le juge qu'il confie à `listenAndScore` : ni `listenAndScore` ni les juges ne changent.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
@@ -401,6 +402,7 @@ Sur iPhone, la fin de parole repérée au niveau sonore ne s'est jamais déclenc
   `touch-action: none`, `user-select: none` et `-webkit-touch-callout: none` empêchent défilement, sélection, menu et loupe d'iOS pendant l'appui.
 - **Appui court** (moins de 300 ms) : la capture continue après le relâcher, et c'est l'appui suivant qui envoie.
   Ce mode sert à qui ne peut pas maintenir le doigt ; le butoir de 10 s vaut dans les deux modes.
+  Un relâcher avant que le micro capte fait de même : au premier usage, le doigt se lève pour autoriser le micro, et la tentative ne doit pas se perdre.
 - **Annuler** : le doigt qui glisse à plus de 24 px du bouton fait afficher « Relâche pour annuler » ; le relâcher là abandonne la tentative, sans compter d'échec.
   Un appui interrompu par le système (`pointercancel`) annule aussi.
 - **Clavier** : Espace ou Entrée maintenus font la même chose, Échap annule.
