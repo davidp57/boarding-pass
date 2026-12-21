@@ -5,7 +5,7 @@
 export const MAX_FAILURES = 2
 
 export interface VoiceState {
-  /** Le navigateur fournit `SpeechRecognition` (ou `webkitSpeechRecognition`). */
+  /** Une reconnaissance est possible : celle du navigateur, ou le serveur (`strategy.ts`). */
   asrAvailable: boolean
   /** Le navigateur fournit `speechSynthesis`. */
   ttsAvailable: boolean
@@ -15,7 +15,10 @@ export interface VoiceState {
   permissionDenied: boolean
   /** Aucun micro utilisable (absent ou occupé). */
   micUnavailable: boolean
-  /** La reconnaissance n'a pas joint son service (Chrome l'exige : hors ligne, pas d'écoute). */
+  /**
+   * La reconnaissance n'a pas joint son service : Chrome hors ligne, ou notre serveur hors
+   * ligne, en erreur ou muet. « Je l'ai dit » prend le relais.
+   */
   networkError: boolean
   /**
    * Enregistrer la voix a privé la reconnaissance du micro (constaté sur certains navigateurs

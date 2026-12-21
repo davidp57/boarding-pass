@@ -83,10 +83,11 @@ function startMeter(
     const event = endpoint.feed(rms(samples), performance.now())
     if (event) onEvent(event)
   }, LEVEL_INTERVAL_MS)
+  // Le contexte reste actif entre deux écoutes : un `suspend()` qui finirait après le `resume()`
+  // de l'écoute suivante laisserait l'analyseur muet
   return () => {
     clearInterval(timer)
     source.disconnect()
-    void ctx.suspend().catch(() => {})
   }
 }
 
@@ -119,10 +120,17 @@ export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
   // Évite un rejet non traité quand l'écoute finit sans abandon
   cancelled.catch(() => {})
   let aborted = false
+  let capturing = false
   const handle: Handle = {
-    finish: () => resolveCapture('finish'),
+    // Un appui avant que le micro capte abandonne, comme avec la reconnaissance du navigateur :
+    // il n'y a encore rien à envoyer, et un abandon ne compte pas comme un échec
+    finish: () => (capturing ? resolveCapture('finish') : handle.cancel()),
     cancel: () => {
+      if (aborted) return
       aborted = true
+      // Tout de suite, et pas après l'ouverture du micro : un départ de cette écoute encore en
+      // attente est annulé, sans toucher à celui d'une écoute plus récente
+      void cancelRecording()
       resolveCapture('cancel')
       rejectCancelled(new AsrError('aborted'))
     },
@@ -144,19 +152,16 @@ export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
     )
     if (aborted) {
       stopMeter()
-      await cancelRecording()
       throw new AsrError('aborted')
     }
     if (!started) throw new AsrError(lastStartError() ?? 'audio-capture')
+    capturing = true
     emit('audiostart')
     const timer = setTimeout(() => handle.finish(), options.timeoutMs ?? LISTEN_TIMEOUT_MS)
     const how = await capture
     clearTimeout(timer)
     stopMeter()
-    if (how === 'cancel') {
-      await cancelRecording()
-      throw new AsrError('aborted')
-    }
+    if (how === 'cancel') throw new AsrError('aborted')
     emit('audioend')
     options.onSpeechEnd?.()
     const recording: Recording | null = await stopRecording()

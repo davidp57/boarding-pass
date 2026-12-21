@@ -210,9 +210,45 @@ describe('écoute par le serveur', () => {
     await expect(pending).rejects.toMatchObject({ code: 'aborted' })
   })
 
+  it("un appui avant que le micro capte abandonne, sans compter d'échec", async () => {
+    let grant: (stream: FakeStream) => void = () => {}
+    getUserMedia.mockImplementation(() => new Promise((resolve) => (grant = resolve)))
+    const pending = listenAndMatch('I have a reservation')
+    await vi.advanceTimersByTimeAsync(0)
+    finishListening()
+    grant(new FakeStream())
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(getVoiceState().consecutiveFailures).toBe(0)
+    expect(openTrackCount()).toBe(0)
+  })
+
+  it("une écoute abandonnée pendant l'ouverture du micro ne gâche pas la suivante", async () => {
+    const grants: ((stream: FakeStream) => void)[] = []
+    getUserMedia.mockImplementation(() => new Promise((resolve) => grants.push(resolve)))
+    const first = listen()
+    // La première écoute attend l'autorisation du micro quand l'apprenant abandonne
+    await vi.advanceTimersByTimeAsync(0)
+    expect(grants).toHaveLength(1)
+    stopListening()
+    const second = listen()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(grants).toHaveLength(2)
+    // L'ancienne demande de micro aboutit après le départ de la nouvelle
+    grants[0]!(new FakeStream())
+    await expect(first).rejects.toMatchObject({ code: 'aborted' })
+    grants[1]!(new FakeStream())
+    await vi.advanceTimersByTimeAsync(100)
+    finishListening()
+    expect(await second).toEqual(['I have a reservation'])
+    expect(getVoiceState().micUnavailable).toBe(false)
+    expect(openTrackCount()).toBe(0)
+  })
+
   it('rien de reconnu : pas de parole', async () => {
     fetchMock.mockImplementation(async () => answer({ alternatives: [] }))
     const pending = listen()
+    await vi.advanceTimersByTimeAsync(0)
     finishListening()
     await expect(pending).rejects.toMatchObject({ code: 'no-speech' })
   })
@@ -227,6 +263,7 @@ describe('repli sur « Je l’ai dit »', () => {
   async function failWith(error: () => Promise<Response>) {
     fetchMock.mockImplementation(error)
     const pending = listenAndMatch('I have a reservation')
+    await vi.advanceTimersByTimeAsync(0)
     finishListening()
     const caught = await pending.catch((e: unknown) => e)
     expect(caught).toBeInstanceOf(AsrError)
@@ -254,6 +291,7 @@ describe('repli sur « Je l’ai dit »', () => {
         ),
     )
     const pending = listenAndMatch('I have a reservation')
+    await vi.advanceTimersByTimeAsync(0)
     finishListening()
     const caught = pending.catch((e: unknown) => e)
     await vi.advanceTimersByTimeAsync(ASR_TIMEOUT_MS + 10)
@@ -265,6 +303,7 @@ describe('repli sur « Je l’ai dit »', () => {
     await failWith(() => Promise.reject(new TypeError('Failed to fetch')))
     fetchMock.mockImplementation(async () => answer({ alternatives: ['I have a reservation'] }))
     const pending = listenAndMatch('I have a reservation')
+    await vi.advanceTimersByTimeAsync(0)
     finishListening()
     expect(await pending).toMatchObject({ ok: true })
     expect(needsSelfAssessment()).toBe(false)
