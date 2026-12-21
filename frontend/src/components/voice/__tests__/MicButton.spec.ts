@@ -189,6 +189,13 @@ describe('MicButton : bouton suivant et réécoute', () => {
     expect(synth.spoken[synth.spoken.length - 1]?.text).toBe(EXPECTED)
   })
 
+  it('un modèle vide masque « Modèle » (réponse à trouver)', async () => {
+    const wrapper = mountMic()
+    await wrapper.setProps({ model: '' })
+    await attempt(wrapper, 'hello')
+    expect(wrapper.findAll('.cmp').map((b) => b.text())).toEqual(['Moi'])
+  })
+
   it('sans enregistrement possible, pas de comparaison', async () => {
     vi.stubGlobal('MediaRecorder', undefined)
     const wrapper = mountMic()

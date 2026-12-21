@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
       </ol>
     </section>
 
-    <div v-if="pass === 'solo'" class="say">
+    <div v-if="pass === 'solo'" class="say thumb-foot">
       <SpeakButton :text="word.en" variant="pill" label="Réécouter" />
       <BpButton v-if="!said" variant="ghost" @click="finishWord(false, false)">
         Passer cette phrase

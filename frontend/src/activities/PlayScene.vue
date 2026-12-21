@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
         </li>
       </ul>
 
-      <div v-if="toSay" class="say">
+      <div v-if="toSay" class="say thumb-foot">
         <MicButton :expected="expected" @result="onResult" @said="success" />
       </div>
       <p v-else-if="phase === 'playing' && choices.length === 0" class="wait" aria-live="polite">
@@ -380,10 +380,6 @@ onBeforeUnmount(() => {
 
 .say {
   margin-top: auto;
-  position: sticky;
-  bottom: 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(transparent, var(--bg) 18px);
 }
 
 .wait {

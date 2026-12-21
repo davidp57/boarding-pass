@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
             Aucune des deux : je redis
           </button>
         </div>
-        <div v-else-if="!touch" class="say">
+        <div v-else-if="!touch" class="say thumb-foot">
           <MicButton
             :expected="wheelKey"
             :judge="judge"
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-else-if="toSay" class="say">
+      <div v-else-if="toSay" class="say thumb-foot">
         <p class="to-say" lang="en">{{ plain(toSay.en) }}</p>
         <MicButton :expected="plain(toSay.en)" @result="onLineResult" @said="commit()" />
       </div>
@@ -560,10 +560,6 @@ button.spoke:active:not(:disabled) {
 
 .say {
   margin-top: auto;
-  position: sticky;
-  bottom: 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(transparent, var(--bg) 18px);
 }
 
 .wheel-zone .say {

@@ -205,7 +205,7 @@ function optionState(option: string): string | undefined {
           </button>
         </li>
       </ul>
-      <div v-else class="say">
+      <div v-else class="say thumb-foot">
         <SpeakButton
           v-if="answered"
           :text="question.word.en"
@@ -215,6 +215,7 @@ function optionState(option: string): string | undefined {
         <MicButton
           :expected="question.word.en"
           idle-help="Touche le micro et dis-le en anglais."
+          :model="answered ? undefined : ''"
           :next="answered ? (last ? 'Terminer' : 'Suivant') : undefined"
           @result="onResult"
           @said="onSaid"
@@ -237,7 +238,7 @@ function optionState(option: string): string | undefined {
         <p class="prompt-sub">{{ finalWord.pron }} · {{ fr(finalWord.fr) }}</p>
         <SpeakButton :text="finalWord.en" variant="pill" />
       </section>
-      <div class="say">
+      <div class="say thumb-foot">
         <MicButton
           :expected="finalWord.en"
           :idle-help="`Touche le micro et dis « ${finalWord.en} ».`"

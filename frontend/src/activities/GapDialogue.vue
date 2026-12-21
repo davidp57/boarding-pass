@@ -204,9 +204,7 @@ emit('progress', 1, 2)
             </li>
           </template>
         </ul>
-        <div class="thumb-foot">
-          <BpButton :disabled="!complete" @click="check">Vérifier</BpButton>
-        </div>
+        <BpButton :disabled="!complete" @click="check">Vérifier</BpButton>
       </div>
     </template>
 
@@ -221,7 +219,7 @@ emit('progress', 1, 2)
         <em>{{ fr(readLine.fr) }}</em>
         <SpeakButton :text="plain(readLine.en)" variant="pill" label="Écouter" />
       </div>
-      <div class="say">
+      <div class="say thumb-foot">
         <MicButton
           :expected="plain(readLine.en)"
           :next="

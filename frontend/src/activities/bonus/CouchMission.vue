@@ -109,7 +109,7 @@ onBeforeUnmount(() => wake.release())
       </ol>
     </article>
 
-    <div v-if="phase === 'intro'" class="panel">
+    <div v-if="phase === 'intro'" class="panel thumb-foot">
       <p>
         Pendant l'activité, place ces 5 phrases en anglais. À la fin, ton ou ta partenaire coche
         celles qu'il ou elle a entendues : chacune rapporte de l'XP.
@@ -117,18 +117,16 @@ onBeforeUnmount(() => wake.release())
       <p v-if="alreadyDone" class="note">
         La mission de ce thème a déjà compté aujourd'hui : tu peux la rejouer, sans XP.
       </p>
-      <div class="thumb-foot">
-        <BpButton @click="start">Réviser la carte</BpButton>
-      </div>
+      <BpButton @click="start">Réviser la carte</BpButton>
     </div>
 
-    <div v-else-if="phase === 'review' && current" class="panel say">
+    <div v-else-if="phase === 'review' && current" class="panel say thumb-foot">
       <p class="step">Dis chaque phrase une fois, à voix haute.</p>
       <SpeakButton :text="current.en" variant="pill" label="Écouter" />
       <MicButton :expected="current.en" @result="(r) => r.ok && nextPhrase()" @said="nextPhrase" />
     </div>
 
-    <div v-else-if="phase === 'live'" class="panel">
+    <div v-else-if="phase === 'live'" class="panel thumb-foot">
       <p class="wake" :data-wake="wake.status.value">
         {{
           wake.status.value === 'on'
@@ -136,9 +134,7 @@ onBeforeUnmount(() => wake.release())
             : "Ton téléphone peut se mettre en veille : touche l'écran de temps en temps."
         }}
       </p>
-      <div class="thumb-foot">
-        <BpButton @click="toCheck">L'activité est finie</BpButton>
-      </div>
+      <BpButton @click="toCheck">L'activité est finie</BpButton>
     </div>
 
     <form v-else-if="phase === 'check'" class="panel check" @submit.prevent="finish">
@@ -263,12 +259,7 @@ onBeforeUnmount(() => wake.release())
 }
 
 .say {
-  position: sticky;
-  bottom: 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(transparent, var(--bg) 18px);
   align-items: center;
-  padding-top: 14px;
 }
 
 .step {

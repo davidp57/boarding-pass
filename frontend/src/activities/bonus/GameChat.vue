@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
         </ol>
       </section>
 
-      <div v-if="awaiting" class="reply">
+      <div v-if="awaiting" class="reply thumb-foot">
         <p class="prompt">
           Réponds à <b>{{ nameOf(awaiting.message.player) }}</b
           >, par exemple :

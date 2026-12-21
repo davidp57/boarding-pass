@@ -123,7 +123,7 @@ async function next(): Promise<void> {
         <BpIcon name="mic" :size="26" />À toi
       </button>
     </div>
-    <div v-else class="say">
+    <div v-else class="say thumb-foot">
       <div class="replay">
         <SpeakButton :text="word.en" variant="pill" />
         <SpeakButton :text="word.en" speed="slow" variant="pill" />

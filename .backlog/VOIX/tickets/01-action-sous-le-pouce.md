@@ -1,6 +1,6 @@
 # BIZ-017 — Bouton d'action sous le pouce
 
-Status: 🔄 in-progress
+Status: 🧑 waiting-human
 Type: bug · P1
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/activities/`, `frontend/src/views/PlayView.vue`, `frontend/src/views/SessionView.vue`, `docs/design-system.md`
 
@@ -15,7 +15,15 @@ Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/activities/`
 
 ## Acceptance criteria
 
-- [ ] Sur un iPhone simulé (390 × 664 visibles), le bouton suivant est visible sans défiler, dans chaque activité au micro.
-- [ ] Le bouton suivant apparaît à l'endroit exact où était le micro.
-- [ ] Sous « animations réduites », aucune transition ne bouge.
-- [ ] Vérifié en clair et en sombre.
+- [x] Sur un iPhone simulé (390 × 664 visibles), le bouton suivant est visible sans défiler, dans chaque activité au micro.
+- [x] Le bouton suivant apparaît à l'endroit exact où était le micro.
+- [x] Sous « animations réduites », aucune transition ne bouge.
+- [x] Vérifié en clair et en sombre.
+
+## Notes
+
+- 2026-12-21 : le bloc qui contient le micro (ou le bouton principal) est un pied `.thumb-foot` collé en bas, enfant direct de l'activité.
+  `sticky` ne sort pas de son parent : posé sur la zone du micro elle-même, il restait coincé dans un bloc trop petit, et le bouton suivant finissait à 688 px pour 664 visibles.
+- Mesuré dans le navigateur intégré à 390 × 664, en clair et en sombre : le micro finit entre 630 et 650 px dans les dix activités et la séance ; « Mot suivant » apparaît centré à 195 px, comme le micro avant lui.
+- « Animations réduites » : couvert par la règle globale de `base.css`, qui coupe toute transition.
+- Reste à tester sur un vrai iPhone (Safari) : le navigateur intégré ne simule ni `env(safe-area-inset-bottom)` ni la barre d'onglets flottante de Safari.

@@ -6,7 +6,8 @@
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire seulement) : après la tentative,
 // « Moi » la rejoue et « Modèle » lit la phrase, pour comparer.
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
-// le bouton principal reste au même endroit, sous le pouce, collé en bas de l'écran.
+// le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
+// bas de l'écran avec `.thumb-foot`).
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -135,9 +136,11 @@ const help = computed(() => {
     case 'error':
       return errorMessage.value ?? ASR_MESSAGES.other
     case 'recorded':
-      return "Compare avec le modèle, puis touche « Je l'ai dit »."
+      return modelText.value
+        ? "Compare avec le modèle, puis touche « Je l'ai dit »."
+        : "Réécoute-toi, puis touche « Je l'ai dit »."
     default:
-      if (recordOnly.value) return 'Touche le micro, dis la phrase, puis compare avec le modèle.'
+      if (recordOnly.value) return 'Touche le micro, dis la phrase, puis touche-le pour arrêter.'
       return asrAvailable.value ? props.idleHelp : ASR_MESSAGES.unavailable
   }
 })
@@ -358,18 +361,17 @@ defineExpose({ reset, status })
 </template>
 
 <style scoped>
-/* Collée en bas de l'écran, au-dessus des barres du navigateur et de l'indicateur d'accueil */
+/*
+ * L'activité pose le bloc qui contient le micro dans un pied `.thumb-foot` (base.css), collé en
+ * bas de l'écran : `sticky` ne sort pas de son parent, c'est donc le bloc enfant direct de
+ * l'activité qui colle, pas cette zone.
+ */
 .mic-zone {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--bg) 18px);
+  width: 100%;
 }
 
 .dock {
