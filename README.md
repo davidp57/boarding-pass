@@ -92,13 +92,21 @@ La première fois : `npx playwright install chromium`.
 
 ### Fichiers audio des thèmes
 
-Après un changement de texte anglais dans un thème, régénérer les fichiers audio, puis les commiter avec le thème :
+Les fichiers audio ne sont pas dans le dépôt : l'image Docker les génère à sa construction ([détails](docs/architecture.md#fichiers-audio)).
+Après un changement de texte anglais dans un thème, réécrire l'index et le commiter avec le thème (un test le vérifie) :
 
-```bash
-.venv/bin/pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
-.venv/bin/python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
+```powershell
+.venv\Scripts\python scripts/generate_audio.py --index-only
 ```
 
+Pour entendre les voix en local (`npm run dev`), générer les fichiers dans `frontend/public/audio/`, ignoré par git :
+
+```powershell
+.venv\Scripts\pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
+.venv\Scripts\python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
+```
+
+Sans ces fichiers, l'app lit les phrases avec la synthèse du navigateur.
 Le premier lancement télécharge le modèle (environ 340 Mo) dans `~/.cache/boarding-pass/kokoro`.
 Un mot mal prononcé se corrige par `speechFixes` dans le thème, sans changer le texte affiché.
 

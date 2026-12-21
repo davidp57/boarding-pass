@@ -468,13 +468,23 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Changer `GENERATOR_VERSION` refait tout.
 - **Index** : `content/audio-index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
   Le front l'importe en différé : il part dans un morceau du bundle, précaché, donc lisible hors ligne et sans attente au moment de jouer.
-- **Où** : les fichiers sont commités sous `frontend/public/audio/` (702 fichiers, 7 Mo pour quatre thèmes, 6 minutes de génération sur un PC) ; Vite les copie dans `dist/audio/`.
-  Les générer en CI ferait télécharger 300 Mo de modèle à chaque image, et un fichier validé à l'écoute pourrait changer sans qu'on le voie (mise à jour du modèle ou du phonémiseur).
-  La licence Apache 2.0 permet de les redistribuer.
-- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque, supprime les orphelins et réécrit l'index.
-  `--dry-run` dit ce qu'il ferait.
+- **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (environ 6 000 fichiers et 60 Mo prévus pour 12 thèmes à 3 niveaux).
+  L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
+  Le serveur les sert comme le reste du front.
+- **Cache de construction** : la génération écrit dans un cache BuildKit (`RUN --mount=type=cache,target=/cache/audio`) qui survit aux constructions.
+  Le script ne génère que les fichiers absents ; un texte inchangé garde son fichier.
+  Sans changement de texte, la couche entière vient du cache de couches : rien ne se génère.
+  En CI, un runner neuf n'a pas ce cache : `actions/cache` le garde sous une clé qui suit `content/audio-index.json`, et `buildkit-cache-dance` le remet dans BuildKit avant la construction, puis l'en sort après.
+  Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
+  GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
+- **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
+  Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
+- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
+  En local, Vite sert ce dossier : c'est le moyen d'entendre les voix avec `npm run dev`.
+  `--dry-run` dit ce qu'il ferait ; `--index-only` réécrit seulement l'index, sans modèle.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.
-  Après un changement de texte dans un thème, relancer le script et commiter `frontend/public/audio/` avec le thème.
+- **Changer un texte** : relancer `generate_audio.py --index-only` et commiter `content/audio-index.json` avec le thème.
+  Un test compare l'index commité aux thèmes, et la construction de l'image refuse un index qui ne suit pas les fichiers générés.
 - **Lecture** : `speak()` (`services/voice/tts.ts`) joue le fichier du texte pour l'accent du profil (`services/voice/audio.ts`), sinon la synthèse du navigateur.
   `play()` part dans le geste de l'apprenant, sans attente avant : c'est la contrainte d'iOS.
   Un seul élément `<audio>` sert toutes les lectures ; iOS le débloque au premier geste, puis le laisse jouer les répliques qui s'enchaînent seules.

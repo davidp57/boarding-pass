@@ -5,11 +5,13 @@ Usage, depuis la racine du dépôt :
     .venv\\Scripts\\pip install -e ".[voice]"
     .venv\\Scripts\\python scripts/generate_audio.py            # génère ce qui manque
     .venv\\Scripts\\python scripts/generate_audio.py --dry-run  # dit ce qu'il ferait
+    .venv\\Scripts\\python scripts/generate_audio.py --index-only  # réécrit l'index, sans modèle
 
-Un fichier par texte et par accent, dans `frontend/public/audio/`, nommé par l'empreinte du
-texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou modifiés se
-génèrent, et les fichiers qui ne servent plus sont supprimés.
-`content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque.
+Un fichier par texte et par accent, dans `frontend/public/audio/` (ignoré par git), nommé par
+l'empreinte du texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou
+modifiés se génèrent, et les fichiers qui ne servent plus sont supprimés.
+`content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque, il est
+commité. L'image Docker génère les fichiers à sa construction (étape `audio` du Dockerfile).
 
 Le modèle (Kokoro-82M, licence Apache 2.0) se télécharge au premier lancement dans
 `~/.cache/boarding-pass/kokoro` (environ 340 Mo), jamais dans le dépôt.
@@ -19,6 +21,7 @@ Voir docs/architecture.md, « Fichiers audio ».
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import urllib.request
@@ -42,9 +45,16 @@ INDEX_FILE = ROOT / "content" / "audio-index.json"
 
 MODEL_DIR = Path.home() / ".cache" / "boarding-pass" / "kokoro"
 _RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+# Nom, adresse et empreinte SHA-256 : les mêmes que les `ADD --checksum` du Dockerfile
 MODEL_FILES = {
-    "kokoro-v1.0.onnx": f"{_RELEASE}/kokoro-v1.0.onnx",
-    "voices-v1.0.bin": f"{_RELEASE}/voices-v1.0.bin",
+    "kokoro-v1.0.onnx": (
+        f"{_RELEASE}/kokoro-v1.0.onnx",
+        "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+    ),
+    "voices-v1.0.bin": (
+        f"{_RELEASE}/voices-v1.0.bin",
+        "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+    ),
 }
 
 # MP3 mono : le seul format que tous les Safari iOS lisent sans condition.
@@ -115,9 +125,17 @@ def generate(
     for orphan in orphans:
         orphan.unlink()
         log(f"supprimé : {orphan.name}")
-    index = json.dumps(audio_index(items), ensure_ascii=False, indent=1) + "\n"
-    index_file.write_text(index, encoding="utf-8", newline="\n")
+    write_index(items, index_file)
     return len(missing), len(orphans)
+
+
+def index_text(items: Iterable[SpeechItem]) -> str:
+    """Contenu de `content/audio-index.json` pour ces textes."""
+    return json.dumps(audio_index(list(items)), ensure_ascii=False, indent=1) + "\n"
+
+
+def write_index(items: Iterable[SpeechItem], index_file: Path) -> None:
+    index_file.write_text(index_text(items), encoding="utf-8", newline="\n")
 
 
 # ── Modèle et encodage : chargés seulement pour une vraie génération ──────────
@@ -125,13 +143,18 @@ def generate(
 
 def download_model(model_dir: Path) -> None:
     model_dir.mkdir(parents=True, exist_ok=True)
-    for name, url in MODEL_FILES.items():
+    for name, (url, sha256) in MODEL_FILES.items():
         target = model_dir / name
         if target.is_file():
             continue
         print(f"Téléchargement de {name}…")
         tmp = target.with_suffix(target.suffix + ".part")
         urllib.request.urlretrieve(url, tmp)  # noqa: S310 (URL fixe, en https)
+        # Le modèle fixe la voix : un autre fichier sous le même nom changerait tout l'audio
+        digest = hashlib.sha256(tmp.read_bytes()).hexdigest()
+        if digest != sha256:
+            tmp.unlink()
+            raise RuntimeError(f"{name} : empreinte inattendue {digest}")
         tmp.replace(target)
 
 
@@ -174,10 +197,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="dit ce qu'il ferait, sans rien écrire"
     )
+    parser.add_argument(
+        "--index-only",
+        action="store_true",
+        help="réécrit seulement l'index, sans modèle ni fichier audio",
+    )
     args = parser.parse_args(argv)
 
     themes = load_themes(args.themes)
     items = speech_items(themes, VOICES)
+    if args.index_only:
+        write_index(items, args.index)
+        print(f"Index réécrit : {len(items)} textes.")
+        return 0
     missing, orphans = plan(items, args.out)
     print(f"{len(items)} fichiers attendus, {len(missing)} à générer, {len(orphans)} à supprimer.")
     if args.dry_run:

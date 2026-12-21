@@ -1,3 +1,6 @@
+# syntax=docker/dockerfile:1
+# (pour `ADD --checksum` et `RUN --mount=type=cache`, voir l'étape audio)
+
 # ── Étape 1 : construire le front Vue ────────────────────────────────────────
 FROM node:22-alpine AS frontend-builder
 
@@ -16,7 +19,47 @@ ARG GIT_SHA=dev
 RUN GIT_SHA="$GIT_SHA" npm run build-only
 
 
-# ── Étape 2 : runtime Python ─────────────────────────────────────────────────
+# ── Étape 2 : fichiers audio des thèmes, générés par Kokoro ──────────────────
+# Hors du dépôt git : ils sont générés ici, et cette étape ne laisse que les MP3 à l'image
+# finale (ni Kokoro ni son modèle). Voir docs/architecture.md, « Fichiers audio ».
+FROM python:3.13-slim AS audio
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/build
+
+WORKDIR /build
+
+# Versions figées : un fichier refait (cache perdu) doit sonner comme celui qu'on a écouté
+RUN pip install --no-cache-dir \
+    kokoro-onnx==0.6.1 phonemizer==3.6.0 espeakng-loader==0.2.4 onnxruntime==1.32.0 \
+    lameenc==1.9.0 numpy==2.5.5
+
+# Modèle Kokoro-82M (Apache 2.0) : mêmes adresses et empreintes que scripts/generate_audio.py
+ADD --checksum=sha256:7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5 \
+    https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx \
+    /models/kokoro-v1.0.onnx
+ADD --checksum=sha256:bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d \
+    https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin \
+    /models/voices-v1.0.bin
+
+COPY backend/__init__.py ./backend/
+COPY backend/content/ ./backend/content/
+COPY scripts/generate_audio.py ./scripts/
+COPY content/themes/ ./content/themes/
+COPY content/audio-index.json ./content/
+
+# Le cache /cache/audio survit aux constructions (et, en CI, aux runners : voir les workflows) :
+# seuls les textes nouveaux ou modifiés se génèrent. Les MP3 en sortent par copie, un cache
+# ne faisant pas partie de l'image. L'index régénéré doit être celui que le front embarque.
+RUN --mount=type=cache,target=/cache/audio \
+    python scripts/generate_audio.py --out /cache/audio --index /tmp/audio-index.json \
+        --model-dir /models \
+    && cmp /tmp/audio-index.json content/audio-index.json \
+    && mkdir -p /audio && cp /cache/audio/*.mp3 /audio/
+
+
+# ── Étape 3 : runtime Python ─────────────────────────────────────────────────
 FROM python:3.13-slim AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
@@ -43,6 +86,8 @@ RUN python /tmp/fetch_asr_model.py "$ASR_MODEL" /app/models/whisper \
 ENV ASR_MODEL=/app/models/whisper \
     HF_HUB_OFFLINE=1
 
+# Audio avant le code : ces 60 Mo ne changent qu'avec le texte des thèmes
+COPY --from=audio /audio ./frontend/dist/audio
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist

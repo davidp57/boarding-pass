@@ -120,8 +120,38 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        id: buildx
+
+      # Cache des fichiers audio (`RUN --mount=type=cache` de l'étape audio du Dockerfile) :
+      # BuildKit ne le garde pas d'un runner à l'autre, la danse le sort et le remet. La clé suit
+      # l'index : sans changement de texte, rien ne se génère ni ne se réenregistre.
+      - name: Cache des fichiers audio
+        id: audio-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: audio-cache
+          key: audio-${{ hashFiles('content/audio-index.json') }}
+          restore-keys: audio-
+
+      - name: Cache des fichiers audio, injecté dans BuildKit
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          cache-map: |
+            { "audio-cache": "/cache/audio" }
+          skip-extraction: ${{ steps.audio-cache.outputs.cache-hit }}
+
+      # Le cache de couches de docker.yml sert aussi ici : sans changement, rien ne se refait
       - name: Construire l'image
-        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t boarding-pass:ci .
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          load: true
+          tags: boarding-pass:ci
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Démarrer et interroger
         run: |
@@ -135,6 +165,17 @@ jobs:
           curl -fsS http://localhost:8000/api/health | grep -q '"commit":"${{ github.sha }}"'
           curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
           curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
+
+      - name: Audio des thèmes — généré à la construction et servi
+        run: |
+          # Un fichier de l'index commité, pris au hasard : il doit être dans l'image
+          f=$(python3 -c "import json, random; v = json.load(open('content/audio-index.json'))['voices']; print(random.choice(list(v['en-US'].values())))")
+          echo "Fichier vérifié : $f"
+          curl -fsSI "http://localhost:8000/audio/$f" | tee headers.txt
+          grep -i "content-type: audio/mpeg" headers.txt
+          grep -i "immutable" headers.txt
+          test "$(docker exec bp sh -c 'ls /app/frontend/dist/audio | wc -l')" -eq \
+            "$(python3 -c "import json; v = json.load(open('content/audio-index.json'))['voices']; print(len({f for a in v.values() for f in a.values()}))")"
 
       - name: PWA — manifest et service worker servis, jamais en cache HTTP
         run: |
