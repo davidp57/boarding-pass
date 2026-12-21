@@ -150,7 +150,7 @@ describe('tolérance de prononciation (seuils calibrés)', () => {
     ['gym', 'jim', true, true, true],
     ['thank', 'tank', true, true, false],
     ['three', 'tree', true, true, false],
-    ['seat', 'sit', true, true, false],
+    ['seat', 'sit', true, false, false],
     ['coffee', 'copy', false, false, false],
     ['bill', 'beer', false, false, false],
   ])('%s / %s', (expected, heard, lenient, normal, strict) => {

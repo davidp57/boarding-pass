@@ -251,7 +251,7 @@ function align(expected: string[], heard: string[]): Alignment {
   }
   // Valeur d'un suffixe : somme des proximités, moins un millième par mot en trop
   const best = new Float64Array((n + 1) * (m + 1))
-  const move: Move[] = new Array((n + 1) * (m + 1))
+  const move: Move[] = Array.from({ length: (n + 1) * (m + 1) }, (): Move => 'skip-expected')
   const at = (i: number, j: number) => i * (m + 1) + j
   for (let i = n; i >= 0; i--) {
     for (let j = m; j >= 0; j--) {
@@ -287,7 +287,7 @@ function align(expected: string[], heard: string[]): Alignment {
       move[at(i, j)] = choice
     }
   }
-  const scores = new Array<number>(n).fill(0)
+  const scores = Array.from({ length: n }, () => 0)
   const close = new Set<number>()
   let extras = 0
   let i = 0

@@ -52,6 +52,8 @@ class ProfileData(ApiModel):
     # docs/architecture.md et la logique de jeu du front
     gender: Literal["f", "m", "neutre"] = Field(default="neutre", alias="genre")
     sounds_enabled: bool = True
+    # Exigence de prononciation ; `auto` suit le niveau (voir docs/architecture.md)
+    pronunciation: Literal["auto", "lenient", "normal", "strict"] = "auto"
     rewards: Annotated[list[Reward], Field(max_length=50), AfterValidator(_unique_ids)] = []
 
 

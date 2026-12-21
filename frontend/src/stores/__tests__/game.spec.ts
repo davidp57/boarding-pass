@@ -23,6 +23,7 @@ const profile: Profile = {
   slowSpeech: false,
   genre: 'neutre',
   soundsEnabled: true,
+  pronunciation: 'auto',
   rewards: [],
   updatedAt: '1970-01-01T00:00:00Z',
 }

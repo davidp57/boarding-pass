@@ -35,7 +35,8 @@ export function stringSimilarity(a: string, b: string): number {
 export function vowelGroups(word: string): string[] {
   const groups = word.match(/(?!^y)[aeiouy]+/g) ?? []
   // Le `e` final est muet (« please », « police »), sauf seul (« the ») ou après `l` (« table »)
-  if (groups.length > 1 && /[^aeiouyl]e$/.test(word) && groups.at(-1) === 'e') groups.pop()
+  if (groups.length > 1 && /[^aeiouyl]e$/.test(word) && groups[groups.length - 1] === 'e')
+    groups.pop()
   // `y` et `i` sonnent pareil dans une voyelle (« gym », « jim »)
   return groups.map((g) => g.replace(/y/g, 'i'))
 }
@@ -69,7 +70,7 @@ export function phoneticSimilarity(a: string, b: string): number {
 }
 
 /** Part du score phonétique gardée quand les voyelles n'ont rien de commun. */
-const VOWEL_BASE = 0.75
+const VOWEL_BASE = 0.6
 
 /** Proximité de deux mots normalisés, entre 0 et 1 : le meilleur des lettres et du son. */
 export function wordSimilarity(a: string, b: string): number {

@@ -318,7 +318,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Les lettres : 1 moins la distance de Levenshtein rapportée au mot le plus long (« walkout » pour « workout » : 0,71).
   Le son : la ressemblance des codes Double Metaphone (paquet `double-metaphone`), qui ne gardent que les consonnes.
   Le son ne compte qu'entre mots de même nombre de syllabes (groupes de voyelles, `e` final muet retiré) : sans ça, « police » vaudrait « please ».
-  Il est pondéré par la ressemblance des voyelles : « sit » pour « seat » vaut 0,75, pas 1.
+  Il est pondéré par la ressemblance des voyelles : « sit » pour « seat » vaut 0,6, pas 1.
   Un `th` garde son seul code principal : « tank » pour « thank » est l'erreur d'accent à signaler (0,8), pas un homophone.
   Un vrai homophone vaut 1 (« jim » pour « gym »).
   Sous 0,5, deux mots sont différents.
@@ -334,13 +334,13 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   |---|---|---|---|---|
   | gym / jim | 1 | oui | oui | oui |
   | thank / tank, three / tree | 0,8 | oui | oui | non |
-  | seat / sit | 0,75 | oui | oui | non |
   | workout / walkout, workout / lock out | 0,71 | oui | non | non |
   | hello / yellow | 0,67 | oui | non | non |
   | hello / hello there | 0,67 | oui | non | non |
+  | seat / sit | 0,6 | oui | non | non |
   | please / police, bill / beer | 0 | non | non | non |
 
-  Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,96 et passe même en stricte.
+  Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,93 et passe même en stricte.
   Deux mots écorchés et un manquant (« skews me is this sit three ») : 0,67, souple seulement.
 - **Validé, mais imparfait** : une phrase acceptée avec des mots écorchés affiche « Validé ! J'ai entendu : *walkout* », les mots écorchés en couleur.
   Une phrase parfaite affiche « Parfait ! » ; l'XP et la répétition espacée ne font pas la différence (validé = réussi).

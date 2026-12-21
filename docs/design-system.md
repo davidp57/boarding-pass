@@ -78,13 +78,15 @@ Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`,
 Il se maintient pour parler : le doigt posé enregistre, le relâcher envoie ; un appui court garde l'ancien mode (un appui pour commencer, un pour envoyer), glisser hors du bouton puis relâcher annule, Espace et Entrée maintenus font la même chose ([détails](architecture.md#maintenir-pour-parler)).
 Pendant l'appui, le bouton grossit et son anneau suit le niveau de la voix.
 Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
+Une phrase validée avec des mots écorchés titre « Validé ! » au lieu de « Parfait ! », et affiche aussi ce que l'app a entendu, les mots écorchés en mandarine (`--tangerine-ink`) soulignés d'une vague.
+Le seuil de validation suit l'exigence de prononciation du profil (`usePronunciation`, voir [architecture.md](architecture.md#vérification-vocale)) ; un `judge` le lit lui-même.
 Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité colle le bloc qui le contient en bas de l'écran (`.thumb-foot`).
 
 | Prop | Rôle |
 |---|---|
 | `expected` | Phrase anglaise attendue ; la changer remet le bouton au départ |
 | `idleHelp` | Aide affichée avant l'écoute |
-| `successHelp` | Texte sous « Parfait ! » |
+| `successHelp` | Texte sous « Parfait ! » ou « Validé ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
 | `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
 | `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |

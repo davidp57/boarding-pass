@@ -5,7 +5,8 @@
 // ne peut pas maintenir le doigt. Glisser hors du bouton puis relâcher annule, sans échec.
 // Espace et Entrée maintenus font la même chose. Pendant l'appui, le bouton grossit et une jauge
 // suit le niveau de la voix. Le bouton passe par les états écoute → analyse → réussi ou à refaire ;
-// une phrase refusée montre ce que l'app a entendu. Le repli « Je l'ai dit » apparaît dès que
+// une phrase refusée montre ce que l'app a entendu, une phrase validée avec des mots écorchés aussi
+// (« Validé ! »), ces mots mis en valeur. Le seuil suit l'exigence de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que
 // `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
@@ -21,7 +22,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
-import { matchUtterance, type MatchResult } from '@/core/match'
+import { matchUtterance, type HeardWord, type MatchResult } from '@/core/match'
 import {
   ASR_MESSAGES,
   AsrError,
@@ -48,6 +49,7 @@ import {
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
+import { usePronunciation } from './usePronunciation'
 import { useVoiceState } from './useVoiceState'
 
 export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error' | 'recorded'
@@ -98,6 +100,7 @@ const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>(
 const voice = useVoiceState()
 const sounds = useSounds()
 const profile = useProfileStore()
+const { threshold } = usePronunciation()
 const status = ref<MicStatus>('idle')
 const interim = ref('')
 const missing = ref<string[]>([])
@@ -116,8 +119,10 @@ const outside = ref(false)
 /** Niveau de la voix, de 0 à 1, pour la jauge ; `levelSeen` : une mesure est arrivée. */
 const level = ref(0)
 const levelSeen = ref(false)
-/** Ce que l'app a entendu à la dernière tentative jugée. */
-const heard = ref('')
+/** Ce que l'app a entendu à la dernière tentative jugée, mot à mot (écorchés marqués). */
+const heard = ref<HeardWord[]>([])
+/** Score de la dernière tentative jugée. */
+const lastScore = ref(0)
 const micEl = ref<HTMLButtonElement | null>(null)
 
 const canRecord = computed(() => props.record && isRecordingAvailable())
@@ -135,6 +140,12 @@ const busy = computed(() => status.value === 'listen' || status.value === 'analy
 const hasNext = computed(() => Boolean(props.next))
 const modelText = computed(() => props.model ?? (props.judge ? '' : props.expected))
 const showCompare = computed(() => mine.value !== null && !busy.value)
+/** Validée sans être parfaite : un mot écorché, manquant ou en trop. Retour sur l'accent. */
+const imperfect = computed(() => status.value === 'ok' && lastScore.value < 1)
+const hasClose = computed(() => heard.value.some((word) => word.close))
+const showHeard = computed(
+  () => (status.value === 'retry' || imperfect.value) && heard.value.length > 0,
+)
 
 const title = computed(() => {
   switch (status.value) {
@@ -144,7 +155,7 @@ const title = computed(() => {
     case 'analyse':
       return "J'analyse…"
     case 'ok':
-      return 'Parfait !'
+      return imperfect.value ? 'Validé !' : 'Parfait !'
     case 'retry':
       return 'Presque !'
     case 'error':
@@ -168,7 +179,8 @@ const help = computed(() => {
     case 'analyse':
       return interim.value ? `« ${interim.value} »` : 'Un instant.'
     case 'ok':
-      return props.successHelp ?? 'Bien dit.'
+      if (props.successHelp) return props.successHelp
+      return hasClose.value ? 'Écoute le modèle pour les mots en couleur.' : 'Bien dit.'
     case 'retry':
       return missing.value.length > 0
         ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
@@ -372,7 +384,8 @@ async function startAttempt(): Promise<void> {
   stopSpeaking()
   interim.value = ''
   missing.value = []
-  heard.value = ''
+  heard.value = []
+  lastScore.value = 0
   errorMessage.value = null
   levelSeen.value = false
   capturing.value = false
@@ -397,11 +410,16 @@ async function startAttempt(): Promise<void> {
     {
       key: props.expected,
       score: (alternatives) => {
-        // Ce que l'app a entendu, montré si la phrase est refusée (retour sur l'accent)
-        if (turn === attempt) heard.value = alternatives[0] ?? ''
-        return props.judge
+        const result = props.judge
           ? props.judge(alternatives)
-          : matchUtterance(props.expected, alternatives)
+          : matchUtterance(props.expected, alternatives, threshold.value)
+        // Ce que l'app a entendu, montré si la phrase est refusée ou imparfaite (retour sur
+        // l'accent) ; un juge qui ne compare pas de phrase laisse la première alternative
+        if (turn === attempt) {
+          heard.value = result.heard ?? plainWords(alternatives[0] ?? '')
+          lastScore.value = result.score
+        }
+        return result
       },
     },
     {
@@ -447,6 +465,14 @@ async function startAttempt(): Promise<void> {
     errorMessage.value = error instanceof Error ? error.message : ASR_MESSAGES.other
     status.value = 'error'
   }
+}
+
+/** Une alternative mot à mot, sans mot écorché marqué. */
+function plainWords(text: string): HeardWord[] {
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => ({ text: word, close: false }))
 }
 
 /** Arrête l'enregistrement de la tentative `turn` et le garde pour « Moi ». */
@@ -516,7 +542,8 @@ function reset(forgetFailures = false): void {
   status.value = 'idle'
   interim.value = ''
   missing.value = []
-  heard.value = ''
+  heard.value = []
+  lastScore.value = 0
   errorMessage.value = null
   if (forgetFailures) resetFailures()
 }
@@ -558,8 +585,15 @@ defineExpose({ reset, status })
     <div aria-live="polite" class="mic-text">
       <p class="mic-state">{{ title }}</p>
       <p class="mic-help">{{ help }}</p>
-      <p v-if="status === 'retry' && heard" class="mic-heard">
-        J'ai entendu : <em lang="en">{{ heard }}</em>
+      <p v-if="showHeard" class="mic-heard">
+        J'ai entendu :
+        <em lang="en"
+          ><template v-for="(word, index) in heard" :key="index"
+            >{{ index > 0 ? ' ' : ''
+            }}<mark v-if="word.close" class="mic-close">{{ word.text }}</mark
+            ><template v-else>{{ word.text }}</template></template
+          ></em
+        >
       </p>
     </div>
     <div v-if="showCompare" class="compare" role="group" aria-label="Comparer">
@@ -832,6 +866,15 @@ defineExpose({ reset, status })
 .mic-heard em {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* Mot écorché : en couleur et souligné d'une vague (la couleur seule ne suffit pas) */
+.mic-close {
+  background: none;
+  color: var(--tangerine-ink);
+  text-decoration: underline wavy var(--tangerine);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
 }
 
 .compare {

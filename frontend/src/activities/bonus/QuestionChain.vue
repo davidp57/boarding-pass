@@ -8,7 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
+import { MicButton, SpeakButton, usePronunciation } from '@/components/voice'
 import {
   answerStep,
   confirmStep,
@@ -36,6 +36,8 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale } = useActivity()
 const profile = useProfileStore()
+// Seuil de l'exigence de prononciation : un mot-clé écorché passe selon lui
+const { threshold } = usePronunciation()
 
 const total = props.chain.steps.length
 const state = shallowRef<ChainState>(startChain(props.chain))
@@ -89,6 +91,7 @@ function judge(alternatives: string[]): MatchResult {
     state.value,
     alternatives,
     props.theme.slang,
+    threshold.value,
   )
   if (!result.ok) state.value = next
   else pending = next

@@ -8,7 +8,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton } from '@/components/voice'
+import { MicButton, usePronunciation } from '@/components/voice'
 import { pickChoice } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
 import {
@@ -30,6 +30,8 @@ import { plain } from '../text'
 import { useLineVoice, wait } from './voice'
 
 const props = defineProps<{ theme: Theme; dialogue: Dialogue }>()
+// Seuil de l'exigence de prononciation : la réplique choisie doit l'atteindre
+const { threshold } = usePronunciation()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
 const { fr, record, cheer, finale } = useActivity()
@@ -85,7 +87,7 @@ const wheelKey = computed(() => choices.value.map((c) => c.en).join(' | '))
 
 /** Juge du micro sur la roue : la réplique la plus proche, ou un doute entre deux (`pickChoice`). */
 function judge(alternatives: string[]): MatchResult {
-  const { pick, scores } = pickChoice(choices.value, alternatives)
+  const { pick, scores } = pickChoice(choices.value, alternatives, threshold.value)
   pendingPick = pick.kind === 'none' ? null : pick
   return { ok: pick.kind !== 'none', score: Math.max(0, ...scores), missing: [] }
 }

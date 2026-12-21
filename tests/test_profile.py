@@ -20,6 +20,7 @@ def _profile(**changes: Any) -> dict[str, Any]:
         "slowSpeech": True,
         "genre": "f",
         "soundsEnabled": False,
+        "pronunciation": "strict",
         "rewards": [{"id": "resto", "label": "Soirée resto", "xp": 1000}],
         "updatedAt": utcnow().isoformat(),
     }
@@ -35,6 +36,7 @@ async def test_profil_par_defaut(api: AsyncClient) -> None:
     data = response.json()
     assert data["voice"] == "en-US"
     assert data["genre"] == "neutre"
+    assert data["pronunciation"] == "auto"
     assert data["activeThemes"] == []
     assert data["rewards"] == []
     assert "updatedAt" in data
@@ -58,7 +60,15 @@ async def test_put_puis_get(api: AsyncClient) -> None:
     response = await api.put("/api/profile", json=body)
     assert response.status_code == 200
     data = (await api.get("/api/profile")).json()
-    for key in ("displayName", "timezone", "activeThemes", "voice", "slowSpeech", "genre"):
+    for key in (
+        "displayName",
+        "timezone",
+        "activeThemes",
+        "voice",
+        "slowSpeech",
+        "genre",
+        "pronunciation",
+    ):
         assert data[key] == body[key]
     assert data["rewards"] == [{"id": "resto", "label": "Soirée resto", "xp": 1000}]
 
@@ -96,6 +106,7 @@ async def test_valeurs_invalides_422(api: AsyncClient) -> None:
         {"genre": "x"},
         {"timezone": "Mars/Olympus"},
         {"level": "expert"},
+        {"pronunciation": "parfaite"},
         {"activeThemes": ["Travel Hotel"]},
         {"activeThemes": ["kdramas", "kdramas"]},
         {"rewards": [{"id": "r1", "label": "", "xp": 10}]},

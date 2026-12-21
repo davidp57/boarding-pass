@@ -19,6 +19,9 @@ import {
   voice,
 } from '@/services/voice/__tests__/fakes'
 
+import type { Profile } from '@/services/api'
+import { useProfileStore } from '@/stores/profile'
+
 import MicButton from '../MicButton.vue'
 
 // Les bruitages passeraient par le double d'AudioContext du mode serveur : ils restent muets ici
@@ -214,7 +217,7 @@ describe('MicButton : bouton suivant et réécoute', () => {
 
   it('avec un juge, pas de « Modèle » sauf modèle donné', async () => {
     const wrapper = mountMic()
-    await wrapper.setProps({ judge: () => ({ ok: true, score: 1, missing: [], heard: 'x' }) })
+    await wrapper.setProps({ judge: () => ({ ok: true, score: 1, missing: [], heard: [] }) })
     await attempt(wrapper, 'anything')
     expect(wrapper.findAll('.cmp')).toHaveLength(1)
     await wrapper.setProps({ model: 'A sample answer.' })
@@ -698,6 +701,58 @@ describe('MicButton : maintenir pour parler', () => {
     FakeRecognition.last.final('walkout')
     await flushPromises()
     expect(wrapper.get('.mic-heard').text()).toBe("J'ai entendu : walkout")
+  })
+})
+
+describe('MicButton : exigence de prononciation', () => {
+  beforeEach(() => vi.stubGlobal('webkitSpeechRecognition', FakeRecognition))
+
+  function mountWith(expected: string, profile: Partial<Profile>) {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useProfileStore().profile = { level: 'beginner', pronunciation: 'auto', ...profile } as Profile
+    return mount(MicButton, { props: { expected }, global: { plugins: [pinia] } })
+  }
+
+  async function say(wrapper: ReturnType<typeof mountWith>, text: string) {
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final(text)
+    await flushPromises()
+  }
+
+  it('validé mais imparfait : « Validé ! J’ai entendu », le mot écorché mis en valeur', async () => {
+    const wrapper = mountWith('I do a workout every morning', {})
+    await say(wrapper, 'I do a walkout every morning')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    expect(wrapper.get('.mic-state').text()).toBe('Validé !')
+    expect(wrapper.get('.mic-heard').text()).toBe("J'ai entendu : I do a walkout every morning")
+    expect(wrapper.findAll('.mic-close').map((m) => m.text())).toEqual(['walkout'])
+    expect(wrapper.emitted('result')?.[0]?.[0]).toMatchObject({ ok: true })
+  })
+
+  it('une phrase parfaite reste « Parfait ! », sans « J’ai entendu »', async () => {
+    const wrapper = mountWith('I do a workout every morning', {})
+    await say(wrapper, 'I do a workout every morning')
+    expect(wrapper.get('.mic-state').text()).toBe('Parfait !')
+    expect(wrapper.find('.mic-heard').exists()).toBe(false)
+  })
+
+  it('le seuil suit le niveau en automatique', async () => {
+    const beginner = mountWith('workout', { level: 'beginner' })
+    await say(beginner, 'walkout')
+    expect(beginner.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    beginner.unmount()
+
+    const advanced = mountWith('workout', { level: 'advanced' })
+    await say(advanced, 'walkout')
+    expect(advanced.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(advanced.get('.mic-heard').text()).toBe("J'ai entendu : walkout")
+  })
+
+  it('une exigence imposée passe avant le niveau', async () => {
+    const wrapper = mountWith('workout', { level: 'beginner', pronunciation: 'strict' })
+    await say(wrapper, 'walkout')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
   })
 })
 

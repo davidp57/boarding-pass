@@ -75,7 +75,7 @@ describe('WordCards avec le micro', () => {
     const { wrapper, record } = mountActivity(WordCards, { theme: THEME, words, review: true })
     await buttons(wrapper, 'À toi')[0]!.trigger('click')
     await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final('red tea')
+    FakeRecognition.last.final('banana split')
     await flushPromises()
     expect(record).not.toHaveBeenCalled()
     await wrapper.get('.mic').trigger('click')
