@@ -21,6 +21,8 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [CONTENU](CONTENU/PRD.md) — thèmes Sport, Diablo 4, K-dramas (BIZ-008→010) | ✅ |
 | [BONUS](BONUS/PRD.md) — phrase la plus rapide, shadowing, mission canapé, chaîne question-réponse, chat de jeu, dialogue de RPG (BIZ-011→016 ; schéma, contenu et logique faits, interfaces à faire) | 🔄 |
 | [VOIX](VOIX/PRD.md) — voix Kokoro en fichiers, réécoute, Whisper sur le serveur, push-to-talk, tolérance selon le niveau (BIZ-017→022, TEC-008→011) | ✅ |
+| [NIVEAUX](NIVEAUX/PRD.md) — trois niveaux (A1, A2, B1) dans chaque thème, schéma v2, audio à la construction de l'image (TEC-012, TEC-013, BIZ-023, BIZ-024) | ⬜ |
+| [CONTENU-2](CONTENU-2/PRD.md) — 12 thèmes à trois niveaux : les 4 actuels complétés, 4 du quotidien, 4 ludiques (BIZ-025→033) | ⬜ |
 
 ## Prochains numéros libres
 
