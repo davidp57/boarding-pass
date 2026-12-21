@@ -226,13 +226,10 @@ describe('thèmes du dépôt', () => {
     theme.dialogues.map((dialogue) => [theme.id, dialogue.id, dialogue] as const),
   )
 
-  it('contient les quatre thèmes', () => {
-    expect(themes.map((t) => t.id)).toEqual([
-      'diablo4-coop',
-      'kdramas',
-      'sport-solo',
-      'travel-airport-hotel',
-    ])
+  it('contient les quatre premiers thèmes', () => {
+    expect(themes.map((t) => t.id)).toEqual(
+      expect.arrayContaining(['diablo4-coop', 'kdramas', 'sport-solo', 'travel-airport-hotel']),
+    )
     expect(dialogues.length).toBeGreaterThanOrEqual(4)
   })
 

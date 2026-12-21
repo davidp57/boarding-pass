@@ -1,15 +1,20 @@
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { everyLevel, getAllLevels, getTheme, getThemeFile, themes } from '../themes'
 
+// Les fichiers du dossier, lus sur le disque : un thème ajouté n'oblige pas à toucher ce test.
+const themeFiles = readdirSync(join(__dirname, '../../../../content/themes'))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => name.replace(/\.json$/, ''))
+  .sort()
+
 describe('catalogue des thèmes', () => {
   it('charge chaque fichier de content/themes', () => {
-    expect(themes.map((theme) => theme.id)).toEqual([
-      'diablo4-coop',
-      'kdramas',
-      'sport-solo',
-      'travel-airport-hotel',
-    ])
+    expect(themeFiles).toContain('travel-airport-hotel')
+    expect(themes.map((theme) => theme.id)).toEqual(themeFiles)
   })
 
   it('donne accès au contenu typé, niveau par niveau', () => {
