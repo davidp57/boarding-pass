@@ -123,9 +123,9 @@ Si Caddy tourne directement sur l'hôte, publier le port en local seulement (`po
 Pour tester l'image sans proxy, ajouter `ports: ["8000:8000"]` et mettre `COOKIE_SECURE=false` dans `.env`.
 
 **Mémoire** : la reconnaissance vocale charge un modèle Whisper (`base.en`) au premier appel.
-Mesuré en CI : 71 Mo au repos, autour de 290 Mo après des transcriptions.
+Mesuré en CI : 71 Mo au repos, jusqu'à 330 Mo pendant dix transcriptions de suite.
 Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, la marge est trop faible.
-Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 450 Mo (estimé d'après la mesure sur PC, pas mesuré dans l'image).
+Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 170 Mo de plus (estimé d'après la mesure sur PC, pas mesuré dans l'image) : prévoir alors 768 Mo.
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
 Son état de santé se lit sur `GET /api/health`.

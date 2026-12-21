@@ -5,7 +5,7 @@ services:
       context: .
     container_name: boarding-pass
     restart: unless-stopped
-    # Le modèle Whisper de la reconnaissance vocale porte le conteneur autour de 300 Mo (README)
+    # Le modèle Whisper de la reconnaissance vocale porte le conteneur jusqu'à 330 Mo (README)
     mem_limit: 512m
     # Pas de port publié : le reverse proxy (Caddy) joint le conteneur par son réseau Docker.
     expose:

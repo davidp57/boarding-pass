@@ -423,7 +423,7 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   | `small.en` | 360 Mo | 1,7 à 1,9 s |
 
   `small.en` frôle la cible de 2 s par réponse et ne tient pas dans le conteneur actuel ; `tiny.en` se trompe plus sur une voix accentuée, ce qui est le cas de nos apprenants.
-  Dans l'image, en CI : 71 Mo au repos, autour de 290 Mo après des transcriptions, 0,6 à 1 s par requête (réseau local compris).
+  Dans l'image, en CI, sous une limite de 512 Mo : 71 Mo au repos, jusqu'à 330 Mo pendant dix transcriptions de suite ; 1 s pour la première requête (chargement du modèle), 0,6 s ensuite.
   `ASR_MODEL` (au build : `--build-arg ASR_MODEL=small.en`) change de modèle.
 - **Image** : `scripts/fetch_asr_model.py` télécharge le modèle à la construction, à une révision figée, et refuse une licence hors liste.
   La conversion de Systran (`Systran/faster-whisper-base.en`) est sous licence MIT, comme les poids d'origine d'OpenAI ; sa fiche est gardée à côté des poids (`/app/models/whisper`).
