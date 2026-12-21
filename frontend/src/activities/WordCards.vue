@@ -162,6 +162,11 @@ async function next(): Promise<void> {
   text-align: left;
   width: 100%;
   color: inherit;
+  /* Un bouton, mais qui porte le contenu (le mot, sa prononciation, la traduction) : il reste
+     sélectionnable, contrairement aux libellés de boutons (base.css) */
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }
 
 .flip-in {

@@ -2,7 +2,7 @@
 
 Status: 🧑 waiting-human
 Type: feature · P0
-Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/services/voice/level.ts`, `frontend/src/services/voice/diagnostic.ts`, `frontend/src/views/SettingsView.vue`, `frontend/src/views/DiagMicView.vue`, `frontend/vite.config.ts`, `Dockerfile`, `.github/workflows/docker.yml`, `backend/main.py`, `docs/architecture.md`, `README.md`
+Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/services/voice/level.ts`, `frontend/src/services/voice/diagnostic.ts`, `frontend/src/views/SettingsView.vue`, `frontend/src/views/DiagMicView.vue`, `frontend/src/design/base.css`, `frontend/src/components/ui/BpButton.vue`, `frontend/src/components/ui/IconButton.vue`, `frontend/src/activities/WordCards.vue`, `frontend/vite.config.ts`, `Dockerfile`, `.github/workflows/docker.yml`, `backend/main.py`, `docs/architecture.md`, `README.md`
 
 ## Pourquoi
 
@@ -35,6 +35,7 @@ Deux manques à côté : on ne sait pas quelle version tourne sur le téléphone
 - [x] Version en local : `dev` ; dans l'image : le commit.
 - [x] Vérification dans le navigateur intégré, au format mobile, en clair et en sombre, sans aucun son.
 - [x] Ce qui reste à tester sur l'iPhone est écrit dans ce ticket.
+- [x] Sur iPhone, un doigt maintenu sur le micro ne sélectionne plus le texte voisin : `touchstart` annulé, menu contextuel bloqué, sélection vidée pendant l'appui ; Vitest couvre les trois, plus l'appui court sans `click`.
 
 ## Notes
 
@@ -48,10 +49,17 @@ Deux manques à côté : on ne sait pas quelle version tourne sur le téléphone
   - Phrase refusée : « Presque ! » et « J'ai entendu : *Good evening, do you have a reservation?* », en clair et en sombre.
   - Glisser hors du bouton : « Relâche pour annuler », « Rien ne sera envoyé. » ; relâcher là ramène au repos, sans envoi à `/api/asr`.
   - Réglages : « Version 0.1.0 (abc1234) » ; `/diag-micro` commence par « Boarding Pass 0.1.0 (abc1234) » ; `/api/health` rend `commit`.
+- 2026-12-21, premier essai sur iPhone (iOS 27, commit `92071d8`) : dans l'activité Mots, le doigt maintenu sur le micro sélectionne le mot « Modèle » du bouton voisin, avec ses poignées et le menu « Copier / Chercher / Traduire » par-dessus « On réessaie ? ».
+  `user-select: none` sur le micro ne suffit pas : iOS sélectionne le texte le plus proche du point d'appui.
+  Correctif : le micro annule `touchstart` (écouteur non passif) et bloque `contextmenu` ; une sélection apparue pendant l'appui est vidée.
+  Les libellés de boutons de toute l'app et la zone du micro (état, aide, « J'ai entendu », « Moi », « Modèle ») ne se sélectionnent plus ; la carte de Mots, elle-même un bouton, reste sélectionnable.
+  Vérifié dans le navigateur intégré (Chromium, format mobile, sans aucun son : reconnaissance et micro remplacés par des doubles muets, synthèse et lecture neutralisées, sons du profil coupés) : `touchstart` et `contextmenu` annulés, sélection du mot de la carte vidée dès l'appui et à chaque nouvelle tentative pendant l'appui, puis de nouveau possible après le relâcher ; maintenu puis relâché, « J'analyse… » ; styles calculés `user-select: none` sur le micro, sa zone, « Écouter », « Lentement » et le lien « Quitter », `text` sur la carte.
+  Chromium ne reproduit pas le geste d'iOS : l'effet réel reste à voir sur l'iPhone (point 3 ci-dessous).
 - Reste à tester sur l'iPhone (David), une fois l'image `develop` déployée :
   1. Réglages : la version montre le commit de la PR (7 caractères), pas `dev`.
   2. Une activité avec micro : garde le doigt sur le micro, dis la phrase, relâche. La phrase part-elle au relâcher, sans second appui ?
-  3. Pendant l'appui : pas de loupe, pas de menu « Copier », pas de sélection de texte, la page ne défile pas.
+  3. Pendant l'appui, dans Mots puis dans une autre activité : pas de loupe, pas de menu « Copier », aucun texte voisin sélectionné (« Modèle », « Moi », l'aide), la page ne défile pas.
+     Après une tentative, un appui long sur le mot de la carte le sélectionne toujours.
   4. Pendant l'appui, l'anneau autour du micro bouge-t-il avec ta voix, ou pulse-t-il régulièrement ? S'il pulse, Safari ne donne pas le niveau : dis-le-moi.
   5. Glisse le doigt hors du micro puis relâche : retour à « Maintiens pour parler », sans « Presque ! ».
   6. Un appui bref : l'écoute continue (« Touche le micro pour envoyer. ») ; un second appui envoie.

@@ -399,7 +399,12 @@ C'est l'apprenant qui dit quand sa phrase est finie.
 Sur iPhone, la fin de parole repérée au niveau sonore ne s'est jamais déclenchée (essai du 2026-12-21, iOS 27) : il fallait toucher le micro pour parler, puis encore pour envoyer.
 
 - **Pointer Events** : l'appui capture le pointeur (`setPointerCapture`), et le relâcher arrive au bouton où que soit le doigt.
-  `touch-action: none`, `user-select: none` et `-webkit-touch-callout: none` empêchent défilement, sélection, menu et loupe d'iOS pendant l'appui.
+  `touch-action: none` empêche le défilement pendant l'appui.
+- **Pas de sélection sur iPhone** : sur un doigt maintenu, iOS sélectionne le texte le plus proche du point d'appui, même quand le micro lui-même n'est pas sélectionnable (essai du 2026-12-21, iOS 27 : le libellé « Modèle », juste au-dessus, avec loupe et menu « Copier »).
+  Le micro annule donc `touchstart`, par un écouteur non passif : iOS ne lance plus son geste.
+  Les Pointer Events arrivent toujours ; seul le `click` de compatibilité disparaît, et il était déjà ignoré après un appui au doigt.
+  Le menu contextuel est bloqué, et une sélection apparue malgré tout pendant l'appui est vidée.
+  Les libellés de boutons et toute la zone du micro sont non sélectionnables (`user-select: none`, `-webkit-touch-callout: none`) ; la carte de l'activité Mots, un bouton qui porte le contenu, reste sélectionnable.
 - **Appui court** (moins de 300 ms) : la capture continue après le relâcher, et c'est l'appui suivant qui envoie.
   Ce mode sert à qui ne peut pas maintenir le doigt ; le butoir de 10 s vaut dans les deux modes.
   Un relâcher avant que le micro capte fait de même : au premier usage, le doigt se lève pour autoriser le micro, et la tentative ne doit pas se perdre.

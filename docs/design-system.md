@@ -12,6 +12,8 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   Pour du texte mandarine sur fond clair, prendre `--tangerine-ink` : la mandarine vive n'y tient pas le contraste AA.
 - Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
 - Cible tactile : 44 px au moins (`--tap`), bouton principal à 56 px (`--tap-main`), micro à 104 px.
+- Un libellé de bouton ne se sélectionne pas (`base.css`, et `BpButton`, `IconButton` en lien) : un doigt qui reste posé ne lance ni sélection ni menu « Copier » sur iPhone.
+  Un bouton qui porte du contenu à lire, comme la carte de l'activité Mots, rend la sélection (`user-select: text`).
 - Le bouton principal d'une activité reste sous le pouce : collé en bas de l'écran (`position: sticky`), au-dessus de `env(safe-area-inset-bottom)`.
   L'activité pose le bloc qui contient le micro, ou son bouton principal (« Go ! », « Embarquer »), dans un pied `.thumb-foot` (`base.css`).
   Ce pied doit être un enfant direct de la colonne de l'activité : `sticky` ne sort pas de son parent, et dans un bloc trop petit, le bouton finit sous la barre du navigateur.

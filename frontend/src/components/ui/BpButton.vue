@@ -47,6 +47,10 @@ const isBlock = computed(
 
 <style scoped>
 .bp-btn {
+  /* Même rendu en lien : rien à sélectionner, comme tout bouton (base.css) */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
