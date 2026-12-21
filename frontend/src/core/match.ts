@@ -1,16 +1,57 @@
 // Comparateur de phrases reconnues (voir docs/architecture.md, « Vérification vocale »).
 // Compare la phrase attendue aux alternatives de la reconnaissance vocale, mot à mot,
-// après une normalisation appliquée des deux côtés.
+// après une normalisation appliquée des deux côtés. Un mot écorché (« walkout » pour
+// « workout ») compte selon sa proximité (`phonetic.ts`) ; le seuil dépend de l'exigence choisie.
+
+import { wordSimilarity } from './phonetic'
+
+/** Un mot de ce que l'app a entendu, tel que la reconnaissance l'a écrit. */
+export interface HeardWord {
+  text: string
+  /** Mot proche d'un mot attendu sans lui être égal : écorché, à mettre en valeur. */
+  close: boolean
+}
 
 export interface MatchResult {
-  /** Part des mots attendus retrouvés dans l'ordre, entre 0 et 1, sur la meilleure alternative. */
+  /** Proximité de la meilleure alternative, entre 0 et 1 (1 : tous les mots exacts). */
   score: number
   ok: boolean
   /** Mots attendus (normalisés) absents de la meilleure alternative, pour les surligner. */
   missing: string[]
+  /** La meilleure alternative, mot à mot ; absente quand un juge ne compare pas de phrase. */
+  heard?: HeardWord[]
 }
 
-export const MATCH_THRESHOLD = 0.7
+/** Exigence de prononciation : à quel point un mot écorché passe encore. */
+export type Strictness = 'lenient' | 'normal' | 'strict'
+/** Réglage du profil : une exigence imposée, ou `auto` (selon le niveau). */
+export type PronunciationSetting = 'auto' | Strictness
+export type Level = 'beginner' | 'intermediate' | 'advanced'
+
+/** Score minimal d'une phrase validée, par exigence (calibré dans `match.spec.ts`). */
+export const THRESHOLDS: Record<Strictness, number> = {
+  lenient: 0.6,
+  normal: 0.75,
+  strict: 0.9,
+}
+
+const BY_LEVEL: Record<Level, Strictness> = {
+  beginner: 'lenient',
+  intermediate: 'normal',
+  advanced: 'strict',
+}
+
+/** L'exigence qui s'applique : celle du réglage, ou celle du niveau en automatique. */
+export function resolveStrictness(
+  setting: PronunciationSetting | undefined,
+  level: Level | undefined,
+): Strictness {
+  if (setting && setting !== 'auto') return setting
+  return BY_LEVEL[level ?? 'beginner']
+}
+
+/** Seuil par défaut, hors profil (tests, page de vitrine). */
+export const DEFAULT_THRESHOLD = THRESHOLDS.normal
 
 // Formes contractées dont le pronom ne se devine pas par une règle générale.
 const IRREGULAR: Record<string, string> = {
@@ -155,58 +196,183 @@ export function normalize(text: string): string[] {
   return words
 }
 
-/** Indices des mots attendus qui font partie d'une plus longue sous-séquence commune. */
-function lcsMatchedIndices(expected: string[], heard: string[]): Set<number> {
-  const rows = expected.length + 1
-  const cols = heard.length + 1
-  const table = new Uint16Array(rows * cols)
-  for (let i = expected.length - 1; i >= 0; i--) {
-    for (let j = heard.length - 1; j >= 0; j--) {
-      table[i * cols + j] =
-        expected[i] === heard[j]
-          ? table[(i + 1) * cols + j + 1]! + 1
-          : Math.max(table[(i + 1) * cols + j]!, table[i * cols + j + 1]!)
+/**
+ * Sous cette proximité, deux mots sont différents : le mot attendu compte comme manquant, et
+ * le mot entendu comme un mot en trop.
+ */
+export const WORD_FLOOR = 0.5
+/** Poids d'un mot en trop, rapporté à un mot attendu : les mots en trop pénalisent peu. */
+export const EXTRA_WEIGHT = 0.5
+
+/** Un mot de l'alternative, avec le mot écrit d'où il vient (une contraction en donne deux). */
+interface Token {
+  word: string
+  raw: number
+}
+
+function tokenize(text: string): { raw: string[]; tokens: Token[] } {
+  const raw = text.split(/\s+/).filter(Boolean)
+  const tokens: Token[] = []
+  raw.forEach((piece, index) => {
+    for (const word of normalize(piece)) tokens.push({ word, raw: index })
+  })
+  return { raw, tokens }
+}
+
+type Move = 'skip-expected' | 'extra' | 'pair' | 'merge' | 'split'
+
+interface Alignment {
+  /** Score de chaque mot attendu, 0 s'il manque. */
+  scores: number[]
+  /** Index des mots entendus rapprochés d'un mot attendu sans lui être égaux. */
+  close: Set<number>
+  extras: number
+}
+
+/**
+ * Aligne les mots attendus sur les mots entendus, dans l'ordre : la plus longue sous-séquence
+ * commune, étendue aux mots proches. Un mot attendu peut aussi répondre à deux mots entendus
+ * collés (« lock out » pour « workout »), et deux mots attendus à un seul (« workout » pour
+ * « work out »). Maximise la somme des proximités, puis minimise les mots en trop.
+ */
+function align(expected: string[], heard: string[]): Alignment {
+  const n = expected.length
+  const m = heard.length
+  const cache = new Map<string, number>()
+  const sim = (a: string, b: string): number => {
+    const key = `${a} ${b}`
+    let value = cache.get(key)
+    if (value === undefined) {
+      value = wordSimilarity(a, b)
+      if (value < WORD_FLOOR) value = 0
+      cache.set(key, value)
+    }
+    return value
+  }
+  // Valeur d'un suffixe : somme des proximités, moins un millième par mot en trop
+  const best = new Float64Array((n + 1) * (m + 1))
+  const move: Move[] = new Array((n + 1) * (m + 1))
+  const at = (i: number, j: number) => i * (m + 1) + j
+  for (let i = n; i >= 0; i--) {
+    for (let j = m; j >= 0; j--) {
+      if (i === n && j === m) continue
+      let value = -Infinity
+      let choice: Move = 'skip-expected'
+      const consider = (candidate: number, how: Move) => {
+        if (candidate > value) {
+          value = candidate
+          choice = how
+        }
+      }
+      if (i < n && j < m) {
+        const s = sim(expected[i]!, heard[j]!)
+        if (s > 0) consider(s + best[at(i + 1, j + 1)]!, 'pair')
+        // Coller deux mots n'est permis que s'il fait mieux que chacun des deux seul
+        if (j + 1 < m) {
+          const merged = sim(expected[i]!, heard[j]! + heard[j + 1]!)
+          if (merged > Math.max(s, sim(expected[i]!, heard[j + 1]!))) {
+            consider(merged + best[at(i + 1, j + 2)]!, 'merge')
+          }
+        }
+        if (i + 1 < n) {
+          const split = sim(expected[i]! + expected[i + 1]!, heard[j]!)
+          if (split > Math.max(s, sim(expected[i + 1]!, heard[j]!))) {
+            consider(2 * split + best[at(i + 2, j + 1)]!, 'split')
+          }
+        }
+      }
+      if (i < n) consider(best[at(i + 1, j)]!, 'skip-expected')
+      if (j < m) consider(best[at(i, j + 1)]! - 0.001, 'extra')
+      best[at(i, j)] = value
+      move[at(i, j)] = choice
     }
   }
-  const matched = new Set<number>()
+  const scores = new Array<number>(n).fill(0)
+  const close = new Set<number>()
+  let extras = 0
   let i = 0
   let j = 0
-  while (i < expected.length && j < heard.length) {
-    if (expected[i] === heard[j]) {
-      matched.add(i)
-      i++
-      j++
-    } else if (table[(i + 1) * cols + j]! >= table[i * cols + j + 1]!) {
-      i++
-    } else {
-      j++
+  while (i < n || j < m) {
+    switch (move[at(i, j)]) {
+      case 'pair': {
+        const s = sim(expected[i]!, heard[j]!)
+        scores[i] = s
+        if (s < 1) close.add(j)
+        i += 1
+        j += 1
+        break
+      }
+      case 'merge': {
+        const s = sim(expected[i]!, heard[j]! + heard[j + 1]!)
+        scores[i] = s
+        if (s < 1) close.add(j).add(j + 1)
+        i += 1
+        j += 2
+        break
+      }
+      case 'split': {
+        const s = sim(expected[i]! + expected[i + 1]!, heard[j]!)
+        scores[i] = s
+        scores[i + 1] = s
+        if (s < 1) close.add(j)
+        i += 2
+        j += 1
+        break
+      }
+      case 'extra':
+        extras += 1
+        j += 1
+        break
+      default:
+        i += 1
     }
   }
-  return matched
+  return { scores, close, extras }
 }
 
-function scoreOne(expected: string[], heard: string[]): { score: number; matched: Set<number> } {
-  if (expected.length === 1) {
-    // Un seul mot attendu : il doit être dit seul, exactement.
-    const exact = heard.length === 1 && heard[0] === expected[0]
-    return { score: exact ? 1 : 0, matched: exact ? new Set([0]) : new Set() }
+interface Scored {
+  score: number
+  scores: number[]
+  heard: HeardWord[]
+}
+
+function scoreOne(expected: string[], alternative: string): Scored {
+  const { raw, tokens } = tokenize(alternative)
+  const { scores, close, extras } = align(
+    expected,
+    tokens.map((t) => t.word),
+  )
+  const total = scores.reduce((sum, s) => sum + s, 0)
+  const closeRaw = new Set([...close].map((index) => tokens[index]!.raw))
+  return {
+    score: total / (expected.length + EXTRA_WEIGHT * extras),
+    scores,
+    heard: raw.map((text, index) => ({ text, close: closeRaw.has(index) })),
   }
-  const matched = lcsMatchedIndices(expected, heard)
-  return { score: matched.size / expected.length, matched }
 }
 
-/** Compare la phrase attendue aux alternatives reconnues et garde la meilleure. */
-export function matchUtterance(expected: string, alternatives: string[]): MatchResult {
+/**
+ * Compare la phrase attendue aux alternatives reconnues et garde la meilleure.
+ * Validée si son score atteint `threshold` (voir `THRESHOLDS`).
+ */
+export function matchUtterance(
+  expected: string,
+  alternatives: string[],
+  threshold: number = DEFAULT_THRESHOLD,
+): MatchResult {
   const target = normalize(expected)
   if (target.length === 0) return { score: 0, ok: false, missing: [] }
-  let best = { score: 0, matched: new Set<number>() }
+  let best: Scored = { score: 0, scores: target.map(() => 0), heard: [] }
   for (const alternative of alternatives) {
-    const result = scoreOne(target, normalize(alternative))
+    const result = scoreOne(target, alternative)
     if (result.score > best.score) best = result
   }
+  // Un score à un cheveu de 1 est un score parfait (arrondis du calcul)
+  const score = Math.round(best.score * 1e6) / 1e6
   return {
-    score: best.score,
-    ok: best.score >= MATCH_THRESHOLD,
-    missing: target.filter((_, index) => !best.matched.has(index)),
+    score,
+    ok: score >= threshold,
+    missing: target.filter((_, index) => best.scores[index] === 0),
+    heard: best.heard,
   }
 }

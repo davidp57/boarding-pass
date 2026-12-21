@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchUtterance, normalize, numberToWords } from '../match'
+import {
+  matchUtterance,
+  normalize,
+  numberToWords,
+  resolveStrictness,
+  THRESHOLDS,
+  type Strictness,
+} from '../match'
 
 describe('normalize', () => {
   it('déplie les contractions', () => {
@@ -55,7 +62,7 @@ describe('numberToWords', () => {
 describe('matchUtterance', () => {
   it("« I'd like a room » valide « I would like a room »", () => {
     const result = matchUtterance('I would like a room', ["I'd like a room"])
-    expect(result).toEqual({ score: 1, ok: true, missing: [] })
+    expect(result).toMatchObject({ score: 1, ok: true, missing: [] })
   })
 
   it('« like room » ne valide pas « I would like a room » (40 %)', () => {
@@ -75,7 +82,7 @@ describe('matchUtterance', () => {
       'IS BREAKFAST?!',
     ]
     const scores = variants.map((v) => matchUtterance(expected, [v]).score)
-    expect(scores).toEqual([1, 1, 1, 2 / 3, 2 / 3])
+    expect(scores.map((s) => s.toFixed(3))).toEqual(['1.000', '1.000', '1.000', '0.667', '0.667'])
   })
 
   it('garde la meilleure alternative', () => {
@@ -86,19 +93,19 @@ describe('matchUtterance', () => {
     expect(result.score).toBe(1)
   })
 
-  it("valide à partir de 70 %, dans l'ordre", () => {
-    // 7 mots sur 10 retrouvés.
+  it('un mot manquant vaut 0, dans la moyenne des mots attendus', () => {
     const expected = 'one two three four five six seven eight nine ten'
-    expect(matchUtterance(expected, ['one two three four five six seven']).ok).toBe(true)
-    expect(matchUtterance(expected, ['one two three four five six']).ok).toBe(false)
-    // Le désordre ne compte que la plus longue sous-séquence.
-    expect(matchUtterance('a b c d', ['d c b a']).score).toBe(0.25)
+    expect(matchUtterance(expected, ['one two three four five six seven']).score).toBeCloseTo(0.7)
+    // Le désordre : un seul mot aligné, trois en trop qui pèsent chacun un demi-mot
+    expect(matchUtterance('a b c d', ['d c b a']).score).toBeCloseTo(1 / 5.5)
   })
 
-  it("une phrase d'un seul mot demande ce mot exactement", () => {
-    expect(matchUtterance('Hello!', ['hello']).ok).toBe(true)
-    expect(matchUtterance('Hello!', ['hello there']).ok).toBe(false)
-    expect(matchUtterance('Hello!', ['yellow']).ok).toBe(false)
+  it('les mots en trop pénalisent peu', () => {
+    expect(matchUtterance('Hello!', ['hello']).score).toBe(1)
+    expect(matchUtterance('Hello!', ['hello there']).score).toBeCloseTo(2 / 3)
+    expect(matchUtterance('Thank you very much', ['well thank you very much']).score).toBeCloseTo(
+      4 / 4.5,
+    )
     expect(matchUtterance('please', ['please', 'peas']).score).toBe(1)
   })
 
@@ -107,6 +114,72 @@ describe('matchUtterance', () => {
       score: 0,
       ok: false,
       missing: ['thank', 'you'],
+      heard: [],
     })
+  })
+
+  it('rend ce qui a été entendu, mots écorchés marqués, tels que la reconnaissance les a écrits', () => {
+    const result = matchUtterance('I do a workout every morning', [
+      "I'd do a lock out every morning",
+    ])
+    expect(result.heard).toEqual([
+      { text: "I'd", close: false },
+      { text: 'do', close: false },
+      { text: 'a', close: false },
+      { text: 'lock', close: true },
+      { text: 'out', close: true },
+      { text: 'every', close: false },
+      { text: 'morning', close: false },
+    ])
+  })
+})
+
+/** Accepté à chaque exigence, dans l'ordre souple, normale, stricte. */
+function verdicts(expected: string, heard: string): boolean[] {
+  const levels: Strictness[] = ['lenient', 'normal', 'strict']
+  return levels.map((level) => matchUtterance(expected, [heard], THRESHOLDS[level]).ok)
+}
+
+describe('tolérance de prononciation (seuils calibrés)', () => {
+  it.each([
+    // Mots seuls : [attendu, entendu, souple, normale, stricte]
+    ['workout', 'walkout', true, false, false],
+    ['workout', 'lock out', true, false, false],
+    ['hello', 'yellow', true, false, false],
+    ['please', 'police', false, false, false],
+    ['gym', 'jim', true, true, true],
+    ['thank', 'tank', true, true, false],
+    ['three', 'tree', true, true, false],
+    ['seat', 'sit', true, true, false],
+    ['coffee', 'copy', false, false, false],
+    ['bill', 'beer', false, false, false],
+  ])('%s / %s', (expected, heard, lenient, normal, strict) => {
+    expect(verdicts(expected, heard)).toEqual([lenient, normal, strict])
+  })
+
+  it.each([
+    // Phrases des thèmes, un ou deux mots écorchés
+    ['Excuse me, is this seat free?', 'excuse me is this sit free', true, true, true],
+    ['Excuse me, is this seat free?', 'skews me is this sit three', true, false, false],
+    ['Can I have the bill, please?', 'can I have the bell please', true, true, true],
+    ['Can I have the bill, please?', 'can I have the beer police', false, false, false],
+    ['I would like a room for two nights', 'I would like a rum for tree nights', true, true, false],
+    ['Thank you very much', 'thank you', false, false, false],
+  ])('%s / %s', (expected, heard, lenient, normal, strict) => {
+    expect(verdicts(expected, heard)).toEqual([lenient, normal, strict])
+  })
+})
+
+describe('resolveStrictness', () => {
+  it('en automatique, suit le niveau du profil', () => {
+    expect(resolveStrictness('auto', 'beginner')).toBe('lenient')
+    expect(resolveStrictness('auto', 'intermediate')).toBe('normal')
+    expect(resolveStrictness('auto', 'advanced')).toBe('strict')
+    expect(resolveStrictness(undefined, undefined)).toBe('lenient')
+  })
+
+  it('un choix imposé passe avant le niveau', () => {
+    expect(resolveStrictness('strict', 'beginner')).toBe('strict')
+    expect(resolveStrictness('lenient', 'advanced')).toBe('lenient')
   })
 })

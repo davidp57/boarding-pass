@@ -48,4 +48,10 @@ describe('départage des répliques à la voix', () => {
     expect(pickChoice(wheel, ['banana']).pick).toEqual({ kind: 'none' })
     expect(pickChoice(wheel, []).pick).toEqual({ kind: 'none' })
   })
+
+  it('suit le seuil de l’exigence de prononciation', () => {
+    // « what monsta » : un mot écorché sur deux
+    expect(pickChoice(wheel, ['what monsta'], 0.6).pick).toEqual({ kind: 'picked', index: 1 })
+    expect(pickChoice(wheel, ['what monsta'], 0.9).pick.kind).not.toBe('picked')
+  })
 })

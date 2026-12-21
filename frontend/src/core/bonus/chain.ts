@@ -58,10 +58,11 @@ export function answerStep(
   state: ChainState,
   alternatives: readonly string[],
   slang: readonly Slang[] = [],
+  threshold?: number,
 ): { state: ChainState; result: KeywordResult } {
   const step = currentStep(chain, state)
   if (!step) return { state, result: matchKeywords([], alternatives) }
-  const result = matchKeywords(expandSlang(step.reply.keywords, slang), alternatives)
+  const result = matchKeywords(expandSlang(step.reply.keywords, slang), alternatives, threshold)
   if (!result.ok) return { state: { ...state, failures: state.failures + 1 }, result }
   return { state: next(state, step, result.heard, false), result }
 }

@@ -314,9 +314,36 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 
 - `SpeechRecognition` (ou `webkitSpeechRecognition`), langue `en-US`, `maxAlternatives` à 5.
 - Normalisation : minuscules, ponctuation retirée, contractions dépliées (`I'd` → `I would`, `what's` → `what is`), nombres en lettres.
-- Score : part des mots attendus retrouvés dans l'ordre (plus longue sous-séquence commune), sur la meilleure alternative.
-  Validé à partir de 70 %.
-- Une phrase attendue d'un seul mot (après normalisation) demande ce mot dit seul.
+- **Proximité d'un mot** (`core/phonetic.ts`) : le meilleur de deux mesures, entre 0 et 1.
+  Les lettres : 1 moins la distance de Levenshtein rapportée au mot le plus long (« walkout » pour « workout » : 0,71).
+  Le son : la ressemblance des codes Double Metaphone (paquet `double-metaphone`), qui ne gardent que les consonnes.
+  Le son ne compte qu'entre mots de même nombre de syllabes (groupes de voyelles, `e` final muet retiré) : sans ça, « police » vaudrait « please ».
+  Il est pondéré par la ressemblance des voyelles : « sit » pour « seat » vaut 0,75, pas 1.
+  Un `th` garde son seul code principal : « tank » pour « thank » est l'erreur d'accent à signaler (0,8), pas un homophone.
+  Un vrai homophone vaut 1 (« jim » pour « gym »).
+  Sous 0,5, deux mots sont différents.
+- **Score d'une phrase** : les mots attendus et entendus s'alignent dans l'ordre (plus longue sous-séquence commune, étendue aux mots proches).
+  Un mot attendu peut répondre à deux mots entendus collés (« lock out » pour « workout »), et deux mots attendus à un seul, si le collage fait mieux que chaque mot seul.
+  Le score est la moyenne des proximités des mots attendus ; un mot manquant vaut 0 ; un mot en trop pèse un demi-mot au dénominateur.
+  On garde la meilleure alternative.
+- **Exigence de prononciation** : le seuil de validation, réglé dans le profil (Réglages, « Exigence de prononciation »).
+  Souple 0,6, normale 0,75, stricte 0,9 ; en automatique, débutant → souple, intermédiaire → normale, avancé → stricte.
+  Calibré sur des paires réelles (`core/__tests__/match.spec.ts`) :
+
+  | Attendu / entendu | Proximité | Souple | Normale | Stricte |
+  |---|---|---|---|---|
+  | gym / jim | 1 | oui | oui | oui |
+  | thank / tank, three / tree | 0,8 | oui | oui | non |
+  | seat / sit | 0,75 | oui | oui | non |
+  | workout / walkout, workout / lock out | 0,71 | oui | non | non |
+  | hello / yellow | 0,67 | oui | non | non |
+  | hello / hello there | 0,67 | oui | non | non |
+  | please / police, bill / beer | 0 | non | non | non |
+
+  Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,96 et passe même en stricte.
+  Deux mots écorchés et un manquant (« skews me is this sit three ») : 0,67, souple seulement.
+- **Validé, mais imparfait** : une phrase acceptée avec des mots écorchés affiche « Validé ! J'ai entendu : *walkout* », les mots écorchés en couleur.
+  Une phrase parfaite affiche « Parfait ! » ; l'XP et la répétition espacée ne font pas la différence (validé = réussi).
 - `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
   `can't`, `cannot` et `can not` donnent tous `can not`.
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
@@ -332,10 +359,11 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Micro relâché avant (voir « Maintenir pour parler ») : `stop()` tout de suite, et le navigateur conclut avec ce qu'il a entendu.
   Sur iOS, avec le réglage « Navigateur » imposé, ce `stop()` peut rendre sourde l'écoute suivante (voir plus bas) : en automatique, iOS passe par le serveur.
 - Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* ») : la meilleure alternative, sans jugement, pour que l'apprenant repère ce qui cloche dans son accent.
-  Le bouton micro la relève au passage, dans le juge qu'il confie à `listenAndScore` : ni `listenAndScore` ni les juges ne changent.
+  Le comparateur la rend mot à mot (`heard`), tels que la reconnaissance les a écrits ; un juge qui ne compare pas de phrase laisse le bouton micro afficher la première alternative.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
+  Un mot-clé écorché passe si sa proximité atteint le seuil de l'exigence ; un mot-clé de 4 lettres ou moins doit être exact ou homophone (« here » et « there » n'ont pas le même sens).
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
-  La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
+  La meilleure est choisie si elle atteint le seuil de l'exigence et dépasse la suivante de 20 points.
   Sinon, à partir de 40 %, l'interface propose les deux plus proches ; en dessous, l'apprenant redit sa réplique.
 
 ## Fichiers audio

@@ -89,10 +89,11 @@ export function replyToChat(
   state: ChatState,
   alternatives: readonly string[],
   slang: readonly Slang[] = [],
+  threshold?: number,
 ): { state: ChatState; result: KeywordResult } {
   const step = nextChatStep(chat, state)
   if (step.kind !== 'reply') throw new Error(`Chat ${chat.id} : aucune réponse attendue`)
-  const result = matchKeywords(expandSlang(step.reply.keywords, slang), alternatives)
+  const result = matchKeywords(expandSlang(step.reply.keywords, slang), alternatives, threshold)
   return { state: result.ok ? answered(state, result.heard, false) : state, result }
 }
 
