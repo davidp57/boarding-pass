@@ -170,7 +170,7 @@ onBeforeUnmount(stopTimer)
       <MicButton
         :expected="word.en"
         :allow-said="false"
-        idle-help="Touche le micro et dis la phrase, tout de suite."
+        idle-help="Garde le doigt sur le micro et dis la phrase, tout de suite."
         @result="onResult"
       />
     </div>

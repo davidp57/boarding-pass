@@ -49,6 +49,7 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
 - La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
+- Le micro se maintient pour parler : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer ; deux appuis courts marchent aussi ([détails](docs/architecture.md#maintenir-pour-parler)).
 
 ## État
 

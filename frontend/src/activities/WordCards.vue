@@ -130,7 +130,7 @@ async function next(): Promise<void> {
       </div>
       <MicButton
         :expected="word.en"
-        :idle-help="`Touche le micro et dis « ${word.en} ».`"
+        :idle-help="`Garde le doigt sur le micro et dis « ${word.en} ».`"
         :next="said ? (last ? 'Terminer' : 'Mot suivant') : undefined"
         @result="onResult"
         @said="success(true)"

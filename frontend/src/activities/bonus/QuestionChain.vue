@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
       <MicButton
         :expected="`${chain.id}/${step.id}`"
         :judge="judge"
-        idle-help="Touche le micro et réponds."
+        idle-help="Garde le doigt sur le micro et réponds."
         success-help="Réponse comprise."
         @result="onResult"
         @said="onSaid"

@@ -69,7 +69,7 @@ const PASS_LABELS: Record<ShadowingPass, string> = {
 const help = computed(() => {
   if (pass.value === 'slow') return 'Répète en même temps, doucement.'
   if (pass.value === 'normal') return 'Maintenant au vrai rythme.'
-  return 'À toi, tout seul : touche le micro.'
+  return 'À toi, tout seul : garde le doigt sur le micro.'
 })
 
 function wait(ms: number): Promise<void> {

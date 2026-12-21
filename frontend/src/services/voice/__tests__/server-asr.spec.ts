@@ -135,14 +135,7 @@ describe('écoute par le serveur', () => {
     expect(lastRecording()?.url).toBe('blob:moi')
     expect(openTrackCount()).toBe(0)
     expect(isServerListening()).toBe(false)
-    expect(events).toEqual([
-      'start',
-      'audiostart',
-      'audioend',
-      'upload',
-      'result',
-      'end',
-    ])
+    expect(events).toEqual(['start', 'audiostart', 'audioend', 'upload', 'result', 'end'])
   })
 
   it('donne le niveau du micro à la jauge, par une sortie muette', async () => {
@@ -154,8 +147,8 @@ describe('écoute par le serveur', () => {
     expect(ctx.state).toBe('running')
     await vi.advanceTimersByTimeAsync(LEVEL_INTERVAL_MS * 2)
     await speak(LEVEL_INTERVAL_MS * 2)
-    expect(levels.at(0)).toBe(0)
-    expect(levels.at(-1)).toBeGreaterThan(0.5)
+    expect(levels[0]).toBe(0)
+    expect(levels[levels.length - 1]).toBeGreaterThan(0.5)
     // Safari ne fait avancer l'analyseur que s'il mène à une sortie : un gain à 0, rien n'est joué
     const gain = createGain.mock.results[0]!.value
     expect(gain.gain?.value).toBe(0)

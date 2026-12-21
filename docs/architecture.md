@@ -329,6 +329,9 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Les doubles de test reproduisent le défaut d'iOS (une écoute démarrée trop tôt ne reçoit rien).
 - La lecture en cours (phrase modèle, « Moi ») s'arrête avant que le micro s'ouvre.
 - Après la fin de la parole, le navigateur conclut seul ; `stop()` n'arrive qu'après 1,5 s, pour celui qui traîne.
+  Micro relâché avant (voir « Maintenir pour parler ») : `stop()` tout de suite, et le navigateur conclut avec ce qu'il a entendu.
+- Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* ») : la meilleure alternative, sans jugement, pour que l'apprenant repère ce qui cloche dans son accent.
+  Le bouton micro la relève au passage, dans le juge qu'il confie à `listenAndScore` : ni `listenAndScore` ni les juges ne changent.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
@@ -388,6 +391,25 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Même règle sans reconnaissance du tout (Firefox) : l'apprenant s'enregistre, se compare au modèle, puis touche « Je l'ai dit ».
   Une activité sans « Je l'ai dit » (`allowSaid` faux, la phrase la plus rapide) garde la reconnaissance : l'enregistrement seul n'y aurait aucune issue.
 
+## Maintenir pour parler
+
+Le micro se tient comme celui d'une messagerie vocale : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer (`MicButton`, voir [design-system.md](design-system.md#micbutton)).
+C'est l'apprenant qui dit quand sa phrase est finie.
+Sur iPhone, la fin de parole repérée au niveau sonore ne s'est jamais déclenchée (essai du 2026-12-21, iOS 27) : il fallait toucher le micro pour parler, puis encore pour envoyer.
+
+- **Pointer Events** : l'appui capture le pointeur (`setPointerCapture`), et le relâcher arrive au bouton où que soit le doigt.
+  `touch-action: none`, `user-select: none` et `-webkit-touch-callout: none` empêchent défilement, sélection, menu et loupe d'iOS pendant l'appui.
+- **Appui court** (moins de 300 ms) : la capture continue après le relâcher, et c'est l'appui suivant qui envoie.
+  Ce mode sert à qui ne peut pas maintenir le doigt ; le butoir de 10 s vaut dans les deux modes.
+- **Annuler** : le doigt qui glisse à plus de 24 px du bouton fait afficher « Relâche pour annuler » ; le relâcher là abandonne la tentative, sans compter d'échec.
+  Un appui interrompu par le système (`pointercancel`) annule aussi.
+- **Clavier** : Espace ou Entrée maintenus font la même chose, Échap annule.
+  Un `click` seul (lecteur d'écran, contrôle de sélection) bascule : un pour commencer, un pour envoyer.
+- **Retour visuel** : le bouton grossit sous le doigt ; l'anneau autour suit le niveau de la voix (`services/voice/level.ts`), et pulse tant qu'aucune mesure n'arrive.
+  Safari ne fait avancer un analyseur Web Audio que s'il mène à une sortie : la mesure passe par un gain à 0 relié aux haut-parleurs, qui ne joue rien.
+  Avec la reconnaissance du navigateur, la jauge mesure le flux de l'enregistrement de « Moi » ; sans enregistrement, l'anneau pulse.
+- **Libellés** : « Maintiens pour parler » au repos, « Relâche pour envoyer » pendant l'appui, « J'analyse… » pendant le jugement.
+
 ## Reconnaissance sur le serveur
 
 Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page (voir plus bas).
@@ -397,9 +419,9 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre ; un choix impossible sur ce navigateur cède la place à l'autre.
   Il vit sur l'appareil (`localStorage`), pas dans le profil : le bon choix dépend du navigateur, et un compte sert sur plusieurs appareils.
 - **Écoute** (`services/voice/server-asr.ts`) : un seul `getUserMedia`, celui de l'enregistreur ; l'enregistrement envoyé est aussi celui de « Moi ».
-  La fin de la parole se repère sur le téléphone, au niveau sonore (Web Audio, `services/voice/endpoint.ts`) : 200 ms pour mesurer le bruit de fond, puis la parole au-dessus de trois fois ce bruit, puis 1 s de silence.
-  Un appui sur le micro arrête la capture et envoie aussitôt ; un butoir l'arrête au bout de 10 s.
-  Le contexte audio de la mesure est relancé dans le geste (iOS laisse muet un contexte créé hors geste) et n'est relié à aucune sortie.
+  La capture dure tant que l'apprenant tient le micro ; le relâcher l'envoie (voir « Maintenir pour parler »), un butoir l'arrête au bout de 10 s.
+  Le téléphone ne cherche pas la fin de la parole : la détection au niveau sonore, essayée d'abord, ne se déclenchait pas sur iPhone.
+  Le contexte audio de la jauge est relancé dans le geste (iOS laisse muet un contexte créé hors geste).
   L'écran passe de « Je t'écoute… » à « J'analyse… » pendant l'envoi.
 - **Repli** : hors ligne, serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme pour une erreur réseau de Chrome.
   Rien de reconnu (silence) compte comme un échec ordinaire.

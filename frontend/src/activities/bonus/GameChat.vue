@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
         <MicButton
           :expected="awaiting.reply.sample.en"
           :judge="judge"
-          idle-help="Touche le micro et réponds dans le chat."
+          idle-help="Garde le doigt sur le micro et réponds dans le chat."
           success-help="Message envoyé."
           @result="onResult"
           @said="onSaid"

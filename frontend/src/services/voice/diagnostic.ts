@@ -80,7 +80,7 @@ export const ESSAYS: DiagEssay[] = [
     id: 'serveur',
     title: 'Trois écoutes par le serveur',
     detail:
-      'Dis le mot, puis tais-toi : le téléphone envoie ta voix au serveur, qui la transcrit. Un appui sur le bouton envoie tout de suite.',
+      'Dis le mot, puis touche « Envoyer » : le téléphone envoie ta voix au serveur, qui la transcrit. Sans appui, l’envoi part au bout de 10 s.',
     steps: [
       listenStep('workout', 'server'),
       listenStep('workout', 'server'),

@@ -73,6 +73,9 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 ### `MicButton`
 
 Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
+Il se maintient pour parler : le doigt posé enregistre, le relâcher envoie ; un appui court garde l'ancien mode (un appui pour commencer, un pour envoyer), glisser hors du bouton puis relâcher annule, Espace et Entrée maintenus font la même chose ([détails](architecture.md#maintenir-pour-parler)).
+Pendant l'appui, le bouton grossit et son anneau suit le niveau de la voix.
+Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
 Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité colle le bloc qui le contient en bas de l'écran (`.thumb-foot`).
 
 | Prop | Rôle |
@@ -94,7 +97,7 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 
 Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
 Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
-Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer : un appui pour commencer, un autre pour arrêter (état `recorded`), puis « Je l'ai dit ».
+Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer, maintenu comme pour la reconnaissance ou par deux appuis courts (état `recorded`), puis « Je l'ai dit ».
 « Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
 Sous « animations réduites », le micro change de place sans mouvement.
 

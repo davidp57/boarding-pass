@@ -214,7 +214,7 @@ function optionState(option: string): string | undefined {
         />
         <MicButton
           :expected="question.word.en"
-          idle-help="Touche le micro et dis-le en anglais."
+          idle-help="Garde le doigt sur le micro et dis-le en anglais."
           :model="answered ? undefined : ''"
           :next="answered ? (last ? 'Terminer' : 'Suivant') : undefined"
           @result="onResult"
@@ -241,7 +241,7 @@ function optionState(option: string): string | undefined {
       <div class="say thumb-foot">
         <MicButton
           :expected="finalWord.en"
-          :idle-help="`Touche le micro et dis « ${finalWord.en} ».`"
+          :idle-help="`Garde le doigt sur le micro et dis « ${finalWord.en} ».`"
           @result="(result) => result.ok && complete()"
           @said="complete"
         />
