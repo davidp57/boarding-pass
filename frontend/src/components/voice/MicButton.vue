@@ -12,7 +12,8 @@
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
 // c'est l'écoute elle-même qui enregistre (un seul micro ouvert), sur un flux gardé ouvert tant que
-// le bouton est monté (`retainMic`) : le micro capte dès l'appui suivant. Le bouton ne dit « Parle ! »
+// le bouton est monté (`retainMic`), ou que la page le retient (`useMicHold`) : le micro capte dès
+// l'appui suivant. Le bouton ne dit « Parle ! »
 // (couleur lagon, anneau) qu'une fois le micro vraiment ouvert ; avant, « Une seconde… ».
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
