@@ -356,6 +356,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Un seul élément `<audio>` sert toutes les lectures ; iOS le débloque au premier geste, puis le laisse jouer les répliques qui s'enchaînent seules.
   La vitesse lente règle `playbackRate` à 0,7, hauteur préservée (`preservesPitch`).
   Un fichier illisible, ou qui ne démarre pas en 4 s, bascule sur la synthèse du navigateur.
+  Une pause imposée par le système (appel, verrouillage d'iOS) termine la lecture : une scène qui enchaîne ses répliques ne reste pas bloquée.
 - **Cache** : les fichiers ne sont pas précachés.
   Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
   Le navigateur lit l'audio par requêtes partielles, que le cache ne garde pas : après la lecture, `speak()` redemande le fichier entier pour l'y ranger.

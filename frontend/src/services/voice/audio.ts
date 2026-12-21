@@ -100,7 +100,8 @@ export function stopAudio(): void {
 /**
  * Joue `url` à la vitesse `rate`, hauteur de voix préservée.
  * `play()` est appelé tout de suite, sans attente : appelée depuis un geste, la lecture
- * respecte la contrainte d'iOS. La promesse se résout en fin de lecture ou à l'arrêt.
+ * respecte la contrainte d'iOS. La promesse se résout en fin de lecture ou à l'arrêt, y compris
+ * une pause imposée par le système (appel, verrouillage sur iOS) : la scène qui attend continue.
  */
 export function playAudio(url: string, rate = 1): Promise<void> {
   const audio = player()
@@ -120,6 +121,7 @@ export function playAudio(url: string, rate = 1): Promise<void> {
       clearTimeout(timer)
       audio.removeEventListener('playing', onPlaying)
       audio.removeEventListener('ended', onEnded)
+      audio.removeEventListener('pause', onPause)
       audio.removeEventListener('error', onError)
     }
     const me: Playing = {
@@ -137,10 +139,15 @@ export function playAudio(url: string, rate = 1): Promise<void> {
       started = true
     }
     const onEnded = () => me.finish()
+    // Seulement après le départ : la pause de la lecture précédente arrive encore après coup
+    const onPause = () => {
+      if (started) me.finish()
+    }
     const onError = () => me.finish(new AudioPlaybackError('failed'))
     playing = me
     audio.addEventListener('playing', onPlaying)
     audio.addEventListener('ended', onEnded)
+    audio.addEventListener('pause', onPause)
     audio.addEventListener('error', onError)
     audio.play().catch((error: unknown) => {
       // Une lecture remplacée par une autre rejette `play()` : ce n'est pas un échec

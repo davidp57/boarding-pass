@@ -125,6 +125,22 @@ describe('playAudio', () => {
     expect(await done).toMatchObject({ code: 'timeout' })
   })
 
+  it('se résout sur une pause imposée par le système (appel, verrouillage)', async () => {
+    const done = playAudio('/audio/a.mp3')
+    player().start()
+    player().dispatchEvent(new Event('pause'))
+    await expect(done).resolves.toBeUndefined()
+  })
+
+  it('ignore la pause de la lecture précédente, qui arrive avant le départ', async () => {
+    vi.useFakeTimers()
+    let settled = false
+    void playAudio('/audio/b.mp3').finally(() => (settled = true))
+    player().dispatchEvent(new Event('pause'))
+    await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS / 2)
+    expect(settled).toBe(false)
+  })
+
   it('ne rejette pas une lecture longue une fois démarrée', async () => {
     vi.useFakeTimers()
     const done = playAudio('/audio/a.mp3')
