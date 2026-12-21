@@ -146,6 +146,259 @@
         "activity": "Un repas au restaurant ou une balade, à deux",
         "phrases": ["hello", "please", "thank-you", "excuse-me", "where-is", "how-much-is-it", "i-would-like", "here-you-go"]
       }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "boarding-pass", "kind": "phrase", "en": "boarding pass", "fr": "carte d'embarquement", "pron": "bôr-ding pass",
+          "example": { "en": "I can't find my boarding pass anywhere!", "fr": "Je ne trouve ma carte d'embarquement nulle part !" } },
+        { "id": "delayed", "kind": "word", "en": "delayed", "fr": "retardé, en retard", "pron": "di-léïd",
+          "example": { "en": "Our flight was delayed for two hours last night.", "fr": "Notre vol a eu deux heures de retard hier soir." } },
+        { "id": "luggage", "kind": "word", "en": "luggage", "fr": "bagages", "pron": "leu-guidj",
+          "example": { "en": "My luggage didn't arrive on the same flight as me.", "fr": "Mes bagages ne sont pas arrivés par le même vol que moi." } },
+        { "id": "aisle-seat", "kind": "phrase", "en": "aisle seat", "fr": "place côté couloir", "pron": "aïl siit",
+          "example": { "en": "Could I have an aisle seat for the long flight?", "fr": "Je pourrais avoir une place côté couloir pour ce long vol ?" } },
+        { "id": "jet-lag", "kind": "phrase", "en": "jet lag", "fr": "décalage horaire", "pron": "djèt lag",
+          "example": { "en": "I had terrible jet lag for the first three days.", "fr": "J'ai très mal supporté le décalage horaire les trois premiers jours." } },
+        { "id": "late-check-out", "kind": "phrase", "en": "late check-out", "fr": "départ tardif (de l'hôtel)", "pron": "léït tchèk-aout",
+          "example": { "en": "Could I get a late check-out on Sunday, please?", "fr": "Je pourrais libérer la chambre plus tard dimanche, s'il vous plaît ?" } },
+        { "id": "book-a-room", "kind": "phrase", "en": "to book a room", "fr": "réserver une chambre", "pron": "tou bouk eu roum",
+          "example": { "en": "I booked a room near the station last week.", "fr": "J'ai réservé une chambre près de la gare la semaine dernière." } },
+        { "id": "could-you-tell-me", "kind": "phrase", "en": "could you tell me…?", "fr": "pourriez-vous me dire… ?", "pron": "koud iou tèl mi",
+          "example": { "en": "Could you tell me how to get to the station?", "fr": "Pourriez-vous me dire comment aller à la gare ?" } },
+        { "id": "how-long-does-it-take", "kind": "phrase", "en": "how long does it take?", "fr": "il faut combien de temps ?", "pron": "haou lông deuz it téïk",
+          "example": { "en": "How long does it take to get to the airport by train?", "fr": "Il faut combien de temps pour aller à l'aéroport en train ?" } },
+        { "id": "im-lost", "kind": "phrase", "en": "I'm lost", "fr": "{je suis perdu|je suis perdue|je ne sais plus où je suis}", "pron": "aïm lôst",
+          "example": { "en": "Excuse me, I'm lost. Where is the museum?", "fr": "Excusez-moi, {je suis perdu|je suis perdue|je ne sais plus où je suis}. Où est le musée ?" } },
+        { "id": "sightseeing", "kind": "word", "en": "sightseeing", "fr": "visites, tourisme", "pron": "saït-si-ing",
+          "example": { "en": "Tomorrow we're going sightseeing in the old town.", "fr": "Demain, on va visiter la vieille ville." } },
+        { "id": "souvenir", "kind": "word", "en": "souvenir", "fr": "souvenir (un objet)", "pron": "sou-veu-nir",
+          "example": { "en": "I want to buy a souvenir for my little sister.", "fr": "Je veux acheter un souvenir pour ma petite sœur." } },
+        { "id": "round-trip-ticket", "kind": "phrase", "en": "round-trip ticket", "fr": "billet aller-retour", "pron": "raound-trip ti-keut",
+          "example": { "en": "A round-trip ticket to Busan costs about fifty dollars.", "fr": "Un aller-retour pour Busan coûte environ cinquante dollars." } },
+        { "id": "i-was-wondering", "kind": "phrase", "en": "I was wondering if…", "fr": "je me demandais si…", "pron": "aï weuz weun-deu-ring if",
+          "example": { "en": "I was wondering if you have a room for tonight.", "fr": "Je me demandais si vous aviez une chambre pour ce soir." } }
+      ],
+      "dialogues": [
+        {
+          "id": "lost-luggage",
+          "title": "Bagages perdus",
+          "setting": "Aéroport de Séoul, au comptoir des bagages perdus",
+          "roles": [
+            { "id": "agent", "name": "Agent" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "agent", "en": "Good afternoon. How can I help you today?", "fr": "Bonjour. Que puis-je faire pour vous ?" },
+            { "id": "l2", "role": "you", "en": "My [luggage] didn't arrive. I waited for an hour.", "fr": "Mes bagages ne sont pas arrivés. J'ai attendu une heure." },
+            { "id": "l3", "role": "agent", "en": "I'm sorry to hear that. Can I see your [boarding pass]?", "fr": "Je suis désolé. Je peux voir votre carte d'embarquement ?" },
+            { "id": "l4", "role": "you", "en": "Here it is. My flight from Paris was [delayed].", "fr": "La voici. Mon vol depuis Paris a eu du retard." },
+            { "id": "l5", "role": "agent", "en": "What does your suitcase look like?", "fr": "À quoi ressemble votre valise ?" },
+            { "id": "l6", "role": "you", "en": "It's a big red suitcase with a yellow ribbon.", "fr": "C'est une grande valise rouge avec un ruban jaune." },
+            { "id": "l7", "role": "agent", "en": "Okay. It will probably arrive on the next flight tonight.", "fr": "D'accord. Elle arrivera sûrement par le prochain vol, ce soir." },
+            { "id": "l8", "role": "you", "en": "Can you send it to my [hotel]? I'm staying in Myeongdong.", "fr": "Vous pouvez l'envoyer à mon hôtel ? Je loge à Myeongdong." },
+            { "id": "l9", "role": "agent", "en": "Of course. We will deliver it tomorrow morning.", "fr": "Bien sûr. Nous vous la livrerons demain matin." },
+            { "id": "l10", "role": "you", "en": "[Could you tell me] what I can do until then?", "fr": "Pourriez-vous me dire ce que je peux faire d'ici là ?" },
+            { "id": "l11", "role": "agent", "en": "Keep your receipts. We will pay for a toothbrush and some clothes.", "fr": "Gardez vos tickets de caisse. Nous remboursons une brosse à dents et quelques vêtements." },
+            { "id": "l12", "role": "you", "en": "Great, thank you! That's a relief.", "fr": "Super, merci ! Ça me rassure." }
+          ]
+        },
+        {
+          "id": "station-ticket-office",
+          "title": "Au guichet de la gare",
+          "setting": "Gare de Séoul, au guichet, un samedi matin",
+          "roles": [
+            { "id": "clerk", "name": "Ticket clerk" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "clerk", "en": "Good morning! Where are you traveling today?", "fr": "Bonjour ! Vous allez où aujourd'hui ?" },
+            { "id": "l2", "role": "you", "en": "I'd like a [round-trip ticket] to Busan, please.", "fr": "Je voudrais un aller-retour pour Busan, s'il vous plaît." },
+            { "id": "l3", "role": "clerk", "en": "Sure. When do you want to come back?", "fr": "Bien sûr. Vous revenez quand ?" },
+            { "id": "l4", "role": "you", "en": "On Sunday evening. I'm going there for the weekend.", "fr": "Dimanche soir. J'y vais pour le week-end." },
+            { "id": "l5", "role": "clerk", "en": "The next train leaves at ten fifteen. Is that okay?", "fr": "Le prochain train part à dix heures et quart. Ça vous va ?" },
+            { "id": "l6", "role": "you", "en": "Perfect. [How long does it take] to get there?", "fr": "Parfait. Il faut combien de temps pour y aller ?" },
+            { "id": "l7", "role": "clerk", "en": "About two and a half hours. It's very fast.", "fr": "Environ deux heures et demie. C'est très rapide." },
+            { "id": "l8", "role": "you", "en": "Great! Can I have a [window seat], please?", "fr": "Super ! Je peux avoir une place côté fenêtre, s'il vous plaît ?" },
+            { "id": "l9", "role": "clerk", "en": "No problem. That will be one hundred and ten thousand won.", "fr": "Pas de problème. Ça fait cent dix mille wons." },
+            { "id": "l10", "role": "you", "en": "[Here you go]. Which platform does it leave from?", "fr": "Tenez. Il part de quel quai ?" },
+            { "id": "l11", "role": "clerk", "en": "Platform eight. Have a great trip!", "fr": "Quai huit. Bon voyage !" }
+          ]
+        },
+        {
+          "id": "missed-connection",
+          "kind": "quest",
+          "title": "Correspondance ratée",
+          "setting": "Un aéroport de transit : ton deuxième avion est parti sans toi",
+          "roles": [
+            { "id": "agent", "name": "Airline agent" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "agent", "en": "I'm sorry, your connecting flight left twenty minutes ago.", "fr": "Je suis désolé, votre correspondance est partie il y a vingt minutes.", "choices": [
+                { "en": "When is the next flight to Seoul?", "fr": "C'est quand, le prochain vol pour Séoul ?", "next": "next-flight" },
+                { "en": "Can you book me a hotel for tonight?", "fr": "Vous pouvez me réserver un hôtel pour cette nuit ?", "next": "hotel-night" },
+                { "en": "It's not my fault, my first flight was late!", "fr": "Ce n'est pas ma faute, mon premier vol avait du retard !", "next": "complain" }
+              ] },
+            { "id": "next-flight", "role": "agent", "en": "There's one tonight at eleven, or tomorrow morning at eight.", "fr": "Il y en a un ce soir à vingt-trois heures, ou demain matin à huit heures.", "choices": [
+                { "en": "I'll take the flight tonight.", "fr": "Je prends le vol de ce soir.", "next": "tonight-end" },
+                { "en": "Tomorrow morning is better for me.", "fr": "Demain matin, ça me va mieux.", "next": "hotel-night" },
+                { "en": "Can I wait in the lounge?", "fr": "Je peux attendre dans le salon ?", "next": "lounge-end" }
+              ] },
+            { "id": "hotel-night", "role": "agent", "en": "Of course. Here is a voucher for a hotel and dinner.", "fr": "Bien sûr. Voici un bon pour l'hôtel et le dîner.", "end": true, "ending": "Une nuit d'hôtel offerte, et tu repars en forme demain matin." },
+            { "id": "complain", "role": "agent", "en": "You're right. Because of the delay, we can move you to business class.", "fr": "Vous avez raison. À cause du retard, nous pouvons vous surclasser en classe affaires.", "end": true, "ending": "Tu as bien fait de le dire : te voilà en classe affaires !" },
+            { "id": "tonight-end", "role": "agent", "en": "Done. Here is your new boarding pass. Gate twenty-one.", "fr": "C'est fait. Voici votre nouvelle carte d'embarquement. Porte vingt et un.", "end": true, "ending": "Tu décolles ce soir, et tu arrives à Séoul avant le petit-déjeuner." },
+            { "id": "lounge-end", "role": "agent", "en": "Yes, here is a pass for the lounge. Enjoy!", "fr": "Oui, voici un accès au salon. Profitez-en !", "ending": "Fauteuil, buffet et douche : l'attente passe vite au salon." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What was your best trip, and why?", "fr": "Quel a été ton plus beau voyage, et pourquoi ?", "hints": ["My best trip was to…", "It was great because…"] },
+        { "en": "Where are you going on your next vacation?", "fr": "Où vas-tu pour tes prochaines vacances ?", "hints": ["Next summer, I'm going to…", "I'd like to visit…"] },
+        { "en": "Have you ever lost your luggage?", "fr": "Tu as déjà perdu tes bagages ?", "hints": ["Yes, once, in…", "No, never, but…"] },
+        { "en": "What do you usually do on a long flight?", "fr": "Qu'est-ce que tu fais d'habitude pendant un long vol ?", "hints": ["I usually watch…", "I try to sleep, but…"] },
+        { "en": "Do you prefer hotels or apartments when you travel?", "fr": "En voyage, tu préfères les hôtels ou les appartements ?", "hints": ["I prefer… because…", "It depends on…"] },
+        { "en": "What did you bring back from your last trip?", "fr": "Qu'est-ce que tu as rapporté de ton dernier voyage ?", "hints": ["I brought back…", "I bought a souvenir for…"] }
+      ],
+      "missions": [
+        { "id": "travel-a2-words", "label": "Dis 6 expressions du thème Voyage", "type": "words_said", "target": 6 },
+        { "id": "travel-a2-luggage", "label": "Réussis la scène des bagages perdus", "type": "dialogue_completed", "target": 1, "dialogueId": "lost-luggage" },
+        { "id": "travel-a2-challenge", "label": "Relève le défi à deux sur les voyages", "type": "challenge_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "phone-booking",
+          "title": "Réserver par téléphone",
+          "setting": "Tu appelles un petit hôtel de Busan avant le week-end",
+          "steps": [
+            { "id": "hello", "speaker": "Receptionist", "en": "Good morning, Hotel Riverside. How can I help you?", "fr": "Bonjour, hôtel Riverside. Que puis-je faire pour vous ?", "reply": { "keywords": [["room", "reservation", "book"]], "sample": { "en": "I'd like to book a room for this weekend.", "fr": "Je voudrais réserver une chambre pour ce week-end." } }},
+            { "id": "nights", "speaker": "Receptionist", "en": "How many nights would you like to stay?", "fr": "Vous voulez rester combien de nuits ?", "reply": { "keywords": [["night", "nights", "one", "two", "three", "four", "five", "week"]], "sample": { "en": "Two nights, from Friday to Sunday.", "fr": "Deux nuits, du vendredi au dimanche." } }},
+            { "id": "people", "speaker": "Receptionist", "en": "Is it for one person or for two?", "fr": "C'est pour une personne ou pour deux ?", "reply": { "keywords": [["me", "one", "two", "just", "alone", "people", "person", "us"]], "sample": { "en": "Just for me, please.", "fr": "Juste pour moi, s'il vous plaît." } }},
+            { "id": "breakfast", "speaker": "Receptionist", "en": "Would you like breakfast with that?", "fr": "Vous prenez le petit-déjeuner avec ?", "reply": { "keywords": [["yes", "yeah", "no", "breakfast", "please", "thanks"]], "sample": { "en": "Yes, please. What time does it start?", "fr": "Oui, s'il vous plaît. Il commence à quelle heure ?" } }},
+            { "id": "anything-else", "speaker": "Receptionist", "en": "Breakfast starts at seven. Anything else?", "fr": "Le petit-déjeuner commence à sept heures. Autre chose ?", "reply": { "keywords": [["late", "check out", "checkout", "airport", "taxi", "no", "nothing", "thanks", "thank you"]], "sample": { "en": "Could I get a late check-out on Sunday?", "fr": "Je pourrais libérer la chambre plus tard dimanche ?" } }},
+            { "id": "see-you", "speaker": "Receptionist", "en": "No problem, until two o'clock. See you on Friday!", "fr": "Pas de problème, jusqu'à quatorze heures. À vendredi !", "reply": { "keywords": [["thank you", "thanks", "see you", "bye", "great"]], "sample": { "en": "Thank you so much! See you on Friday.", "fr": "Merci beaucoup ! À vendredi." } }}
+          ]
+        }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "run-late", "kind": "phrase", "en": "to run late", "fr": "être en retard, avoir du retard",
+          "example": { "en": "My connecting flight is running late, so I'll miss dinner.", "fr": "Ma correspondance a du retard, je vais rater le dîner." } },
+        { "id": "set-off", "kind": "phrase", "en": "to set off", "fr": "partir, se mettre en route",
+          "example": { "en": "We set off at dawn to avoid the traffic.", "fr": "On a pris la route à l'aube pour éviter les bouchons." } },
+        { "id": "get-around", "kind": "phrase", "en": "to get around", "fr": "se déplacer",
+          "example": { "en": "The subway is the easiest way to get around Seoul.", "fr": "Le métro est le moyen le plus simple de se déplacer dans Séoul." } },
+        { "id": "drop-off", "kind": "phrase", "en": "to drop someone off", "fr": "déposer quelqu'un",
+          "example": { "en": "Could you drop me off at the main entrance?", "fr": "Vous pourriez me déposer devant l'entrée principale ?" } },
+        { "id": "pick-up", "kind": "phrase", "en": "to pick someone up", "fr": "passer prendre quelqu'un",
+          "example": { "en": "A friend is picking me up at the airport tonight.", "fr": "Un ami vient me chercher à l'aéroport ce soir." } },
+        { "id": "off-the-beaten-track", "kind": "phrase", "en": "off the beaten track", "fr": "hors des sentiers battus",
+          "example": { "en": "I love finding little places off the beaten track.", "fr": "J'adore dénicher des petits coins hors des sentiers battus." } },
+        { "id": "travel-light", "kind": "phrase", "en": "to travel light", "fr": "voyager léger",
+          "example": { "en": "I always travel light: just a backpack and my camera.", "fr": "Je voyage toujours léger : un sac à dos et mon appareil photo." } },
+        { "id": "layover", "kind": "word", "en": "layover", "fr": "escale",
+          "example": { "en": "We had a six-hour layover in Dubai, so we went into town.", "fr": "On avait six heures d'escale à Dubaï, alors on a visité la ville." } },
+        { "id": "tourist-trap", "kind": "phrase", "en": "tourist trap", "fr": "attrape-touristes",
+          "example": { "en": "Skip that restaurant, it's a total tourist trap.", "fr": "Évite ce restaurant, c'est un vrai attrape-touristes." } },
+        { "id": "fully-booked", "kind": "phrase", "en": "fully booked", "fr": "complet",
+          "example": { "en": "Every hotel in town was fully booked because of the festival.", "fr": "Tous les hôtels de la ville étaient complets à cause du festival." } },
+        { "id": "hit-the-road", "kind": "phrase", "en": "to hit the road", "fr": "prendre la route",
+          "example": { "en": "It's getting late, we should hit the road.", "fr": "Il se fait tard, on devrait prendre la route." } },
+        { "id": "worth-it", "kind": "phrase", "en": "it's worth it", "fr": "ça vaut le coup",
+          "example": { "en": "The view from the top is amazing. Trust me, it's worth it.", "fr": "La vue d'en haut est magnifique. Crois-moi, ça vaut le coup." } },
+        { "id": "sleep-in", "kind": "phrase", "en": "to sleep in", "fr": "faire la grasse matinée",
+          "example": { "en": "After the long flight, I slept in until noon.", "fr": "Après ce long vol, j'ai fait la grasse matinée jusqu'à midi." } },
+        { "id": "look-forward-to", "kind": "phrase", "en": "to look forward to", "fr": "avoir hâte de",
+          "example": { "en": "I'm really looking forward to trying the street food.", "fr": "J'ai vraiment hâte de goûter la street food." } }
+      ],
+      "dialogues": [
+        {
+          "id": "hotel-complaint",
+          "title": "Une chambre décevante",
+          "setting": "Réception d'un hôtel de Busan, le soir de ton arrivée",
+          "roles": [
+            { "id": "manager", "name": "Manager" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "manager", "en": "Good evening. Is everything all right with your room?", "fr": "Bonsoir. Votre chambre vous convient ?" },
+            { "id": "l2", "role": "you", "en": "Not really, I'm afraid. The air conditioning keeps making a loud noise.", "fr": "Pas vraiment, malheureusement. La clim fait un bruit terrible sans arrêt." },
+            { "id": "l3", "role": "manager", "en": "I'm so sorry about that. Did you try turning it off and on again?", "fr": "J'en suis vraiment désolé. Vous avez essayé de l'éteindre et de la rallumer ?" },
+            { "id": "l4", "role": "you", "en": "Twice. And to be honest, the room doesn't look like the photos online.", "fr": "Deux fois. Et franchement, la chambre ne ressemble pas aux photos du site." },
+            { "id": "l5", "role": "manager", "en": "I understand. Unfortunately, we're [fully booked] tonight.", "fr": "Je comprends. Malheureusement, nous sommes complets ce soir." },
+            { "id": "l6", "role": "you", "en": "I [set off] at five this morning, and I really need some sleep.", "fr": "{Je suis parti|Je suis partie|J'ai pris la route} à cinq heures ce matin, et j'ai vraiment besoin de dormir." },
+            { "id": "l7", "role": "manager", "en": "Let me check… Actually, a suite has just become available. It's yours, at no extra charge.", "fr": "Je regarde… En fait, une suite vient de se libérer. Elle est à vous, sans supplément." },
+            { "id": "l8", "role": "you", "en": "Really? That's very kind of you. I didn't expect that.", "fr": "C'est vrai ? C'est très gentil. Je ne m'y attendais pas." },
+            { "id": "l9", "role": "manager", "en": "It's the least we can do. Breakfast is on us tomorrow, too.", "fr": "C'est la moindre des choses. Et demain, le petit-déjeuner est offert." },
+            { "id": "l10", "role": "you", "en": "Thanks a lot. I'll mention it in my review.", "fr": "Merci beaucoup. Je le dirai dans mon avis en ligne." }
+          ]
+        },
+        {
+          "id": "travel-story",
+          "title": "Raconter son voyage",
+          "setting": "Un café, à ton retour de Corée, avec un collègue",
+          "roles": [
+            { "id": "colleague", "name": "Colleague" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "colleague", "en": "Welcome back! So, how was Korea? Tell me everything.", "fr": "Te revoilà ! Alors, cette Corée ? Raconte-moi tout." },
+            { "id": "l2", "role": "you", "en": "It was amazing, but the trip didn't start well. The airline lost my bags.", "fr": "C'était génial, mais le voyage a mal commencé. La compagnie a perdu mes bagages." },
+            { "id": "l3", "role": "colleague", "en": "Oh no! What did you do?", "fr": "Oh non ! Tu as fait comment ?" },
+            { "id": "l4", "role": "you", "en": "Luckily, I always [travel light], so I only lost a few T-shirts.", "fr": "Heureusement, je voyage toujours léger : je n'ai perdu que quelques t-shirts." },
+            { "id": "l5", "role": "colleague", "en": "Ha! And how did you [get around]?", "fr": "Ha ! Et tu te déplaçais comment ?" },
+            { "id": "l6", "role": "you", "en": "Mostly by subway. It's clean, cheap and super easy to use.", "fr": "Surtout en métro. C'est propre, pas cher et très simple." },
+            { "id": "l7", "role": "colleague", "en": "Did you go anywhere [off the beaten track]?", "fr": "Tu as visité des coins hors des sentiers battus ?" },
+            { "id": "l8", "role": "you", "en": "Yes, a tiny fishing village near Busan. It was totally [worth it].", "fr": "Oui, un tout petit village de pêcheurs près de Busan. Ça valait vraiment le coup." },
+            { "id": "l9", "role": "colleague", "en": "You make me want to go! Would you go back?", "fr": "Tu me donnes envie d'y aller ! Tu y retournerais ?" },
+            { "id": "l10", "role": "you", "en": "In a heartbeat. I'm already [looking forward to] my next trip.", "fr": "Sans hésiter. J'attends déjà le prochain voyage avec impatience." }
+          ]
+        },
+        {
+          "id": "festival-night",
+          "kind": "quest",
+          "title": "Tout est complet",
+          "setting": "Busan, un soir de festival, sans hôtel réservé",
+          "roles": [
+            { "id": "shop-owner", "name": "Shop owner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "shop-owner", "en": "You look a bit lost. Are you looking for somewhere to stay?", "fr": "{Vous avez l'air un peu perdu|Vous avez l'air un peu perdue|Vous semblez chercher votre chemin}. Vous cherchez où dormir ?", "choices": [
+                { "en": "Yes, every hotel in town is fully booked.", "fr": "Oui, tous les hôtels de la ville sont complets.", "next": "guesthouse" },
+                { "en": "Actually, I'm looking for the night market.", "fr": "En fait, je cherche le marché de nuit.", "next": "market-end" },
+                { "en": "I'm fine, I'll just catch the last train back.", "fr": "Ça va, je vais prendre le dernier train du retour.", "next": "train-end" }
+              ] },
+            { "id": "guesthouse", "role": "shop-owner", "en": "My cousin runs a small guesthouse up the hill. It's basic, but it's clean.", "fr": "Mon cousin tient une petite pension en haut de la colline. C'est simple, mais propre.", "choices": [
+                { "en": "That sounds perfect. Could you show me the way?", "fr": "Ça me paraît parfait. Vous pourriez m'indiquer le chemin ?", "next": "guesthouse-end" },
+                { "en": "How much is it for one night?", "fr": "C'est combien pour une nuit ?", "next": "price-end" },
+                { "en": "Thanks, but I'd rather sleep near the beach.", "fr": "Merci, mais je préfère dormir près de la plage.", "next": "beach-end" }
+              ] },
+            { "id": "market-end", "role": "shop-owner", "en": "Follow the lanterns down the street. Don't miss the fireworks at ten!", "fr": "Suivez les lanternes jusqu'en bas de la rue. Ne ratez pas le feu d'artifice à vingt-deux heures !", "end": true, "ending": "Street food, lanternes et feu d'artifice : tu verras plus tard pour dormir." },
+            { "id": "train-end", "role": "shop-owner", "en": "Hurry, then! It leaves in twenty minutes.", "fr": "Dépêchez-vous, alors ! Il part dans vingt minutes.", "end": true, "ending": "Tu attrapes le dernier train de justesse, et tu dors dans ton lit à Séoul." },
+            { "id": "guesthouse-end", "role": "shop-owner", "en": "Sure, it's on my way home. Let's go!", "fr": "Bien sûr, c'est sur mon chemin. Allons-y !", "end": true, "ending": "Une pension sur la colline, avec vue sur le port au réveil." },
+            { "id": "price-end", "role": "shop-owner", "en": "Thirty thousand won, breakfast included. A real bargain!", "fr": "Trente mille wons, petit-déjeuner compris. Une vraie affaire !", "end": true, "ending": "Une nuit pas chère, et le meilleur petit-déjeuner du voyage." },
+            { "id": "beach-end", "role": "shop-owner", "en": "Then good luck! It's a nice night to sleep under the stars.", "fr": "Alors bonne chance ! C'est une belle nuit pour dormir à la belle étoile.", "ending": "Une nuit à la belle étoile sur la plage, au son des vagues." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about a trip that didn't go as planned.", "fr": "Raconte-moi un voyage qui ne s'est pas passé comme prévu.", "hints": ["It all started when…", "In the end, it turned out…"] },
+        { "en": "Do you think it's better to travel alone or with friends?", "fr": "À ton avis, il vaut mieux voyager en solo ou avec des amis ?", "hints": ["Personally, I think…", "It depends: if you…"] },
+        { "en": "What's the most beautiful place you've ever been to?", "fr": "Quel est le plus bel endroit que tu aies visité ?", "hints": ["The most beautiful place I've been to is…", "I'll never forget…"] },
+        { "en": "How do you feel about tourist traps?", "fr": "Qu'est-ce que tu penses des attrape-touristes ?", "hints": ["I try to avoid them because…", "Sometimes they're actually fun."] },
+        { "en": "If you could live abroad for a year, where would you go?", "fr": "Si tu pouvais vivre un an à l'étranger, où irais-tu ?", "hints": ["I'd move to… because…", "I've always dreamed of…"] },
+        { "en": "What do you always pack, no matter where you go?", "fr": "Qu'est-ce que tu emportes toujours, quelle que soit la destination ?", "hints": ["I never travel without…", "I always end up packing…"] }
+      ],
+      "missions": [
+        { "id": "travel-b1-words", "label": "Dis 8 expressions du thème Voyage", "type": "words_said", "target": 8 },
+        { "id": "travel-b1-story", "label": "Raconte ton voyage à un collègue", "type": "dialogue_completed", "target": 1, "dialogueId": "travel-story" },
+        { "id": "travel-b1-quiz", "label": "Termine un quiz d'écoute avancé sur le voyage", "type": "quiz_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Préparer un voyage à deux, sur le canapé",
+        "phrases": ["set-off", "get-around", "travel-light", "worth-it", "look-forward-to", "hit-the-road", "off-the-beaten-track"]
+      }
     }
   }
 }
