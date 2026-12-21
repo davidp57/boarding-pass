@@ -563,6 +563,101 @@ describe('MicButton : maintenir pour parler', () => {
     expect(state(wrapper)).toBe('idle')
   })
 
+  describe('sur iPhone : pas de sélection de texte pendant l’appui', () => {
+    /** Envoie un `touchstart` annulable au micro, comme iOS ; rend vrai s'il a été annulé. */
+    function touchStart(wrapper: Wrapper): boolean {
+      const event = new Event('touchstart', { bubbles: true, cancelable: true })
+      wrapper.get('.mic').element.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    /** Sélectionne le texte d'un paragraphe voisin, comme iOS sur un doigt maintenu. */
+    function selectNeighbour(): Selection {
+      const selection = document.getSelection()!
+      const range = document.createRange()
+      range.selectNodeContents(document.getElementById('neighbour')!)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      document.dispatchEvent(new Event('selectionchange'))
+      return selection
+    }
+
+    beforeEach(() => {
+      document.body.innerHTML = '<p id="neighbour">Modèle</p>'
+    })
+
+    afterEach(() => {
+      document.getSelection()?.removeAllRanges()
+      document.body.innerHTML = ''
+    })
+
+    it('le `touchstart` du micro est annulé : iOS ne lance pas son geste de sélection', () => {
+      const wrapper = mountMic()
+      expect(touchStart(wrapper)).toBe(true)
+    })
+
+    it('le menu contextuel du micro est bloqué', () => {
+      const wrapper = mountMic()
+      const event = new Event('contextmenu', { bubbles: true, cancelable: true })
+      wrapper.get('.mic').element.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+    })
+
+    it('touchstart annulé, donc sans `click` : maintenu puis relâché, la phrase part', async () => {
+      const wrapper = mountMic()
+      await down(wrapper)
+      touchStart(wrapper)
+      const recognition = FakeRecognition.last
+      recognition.audioStart()
+      vi.setSystemTime(Date.now() + 1200)
+      await wrapper.get('.mic').trigger('pointerup')
+      await flushPromises()
+      expect(recognition.stopped).toBe(true)
+      expect(state(wrapper)).toBe('analyse')
+    })
+
+    it('touchstart annulé, donc sans `click` : l’appui court marche toujours', async () => {
+      const wrapper = mountMic()
+      await down(wrapper)
+      touchStart(wrapper)
+      const recognition = FakeRecognition.last
+      recognition.audioStart()
+      vi.setSystemTime(Date.now() + 150)
+      await wrapper.get('.mic').trigger('pointerup')
+      await flushPromises()
+      expect(state(wrapper)).toBe('listen')
+      expect(recognition.stopped).toBe(false)
+
+      await down(wrapper)
+      touchStart(wrapper)
+      expect(recognition.stopped).toBe(true)
+      expect(state(wrapper)).toBe('analyse')
+    })
+
+    it('une sélection apparue pendant l’appui est vidée ; après le relâcher, plus rien n’y touche', async () => {
+      const wrapper = mountMic()
+      const before = selectNeighbour()
+      await down(wrapper)
+      // Celle d'avant l'appui part dès que le doigt se pose
+      expect(before.rangeCount).toBe(0)
+      expect(selectNeighbour().rangeCount).toBe(0)
+
+      FakeRecognition.last.audioStart()
+      vi.setSystemTime(Date.now() + 1200)
+      await wrapper.get('.mic').trigger('pointerup')
+      await flushPromises()
+      // Hors appui, l'apprenant peut sélectionner le texte de la carte
+      expect(selectNeighbour().rangeCount).toBe(1)
+    })
+
+    it('démonté pendant l’appui : la sélection n’est plus surveillée', async () => {
+      const wrapper = mountMic()
+      await down(wrapper)
+      wrapper.unmount()
+      expect(selectNeighbour().rangeCount).toBe(1)
+    })
+  })
+
   it('un `click` seul (lecteur d’écran) bascule : un pour commencer, un pour envoyer', async () => {
     const wrapper = mountMic()
     await wrapper.get('.mic').trigger('click')

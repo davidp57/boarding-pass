@@ -16,7 +16,7 @@
 // bas de l'écran avec `.thumb-foot`).
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
@@ -254,6 +254,35 @@ function onPointerDown(event: PointerEvent): void {
   }
   press()
 }
+
+// iOS lance sa propre reconnaissance de geste sur un doigt maintenu : il sélectionne le texte le
+// plus proche du point d'appui (le libellé d'un bouton voisin), avec loupe et menu « Copier ».
+// `user-select: none` sur le micro ne l'en empêche pas. Annuler `touchstart` coupe ce geste à la
+// source ; les Pointer Events, eux, arrivent toujours (`pointerdown` est déjà passé, et
+// `pointermove`, `pointerup` suivent). Seul le `click` de compatibilité disparaît : il était de
+// toute façon avalé après un appui au doigt. L'écouteur doit être non passif pour pouvoir annuler.
+function onTouchStart(event: TouchEvent): void {
+  if (event.cancelable) event.preventDefault()
+}
+
+/** Une sélection apparue malgré tout pendant l'appui est vidée aussitôt. */
+function clearSelection(): void {
+  const selection = document.getSelection()
+  if (selection && selection.rangeCount > 0) selection.removeAllRanges()
+}
+
+onMounted(() => {
+  micEl.value?.addEventListener('touchstart', onTouchStart, { passive: false })
+})
+
+watch(held, (value) => {
+  if (value) {
+    clearSelection()
+    document.addEventListener('selectionchange', clearSelection)
+  } else {
+    document.removeEventListener('selectionchange', clearSelection)
+  }
+})
 
 function onPointerMove(event: PointerEvent): void {
   if (!held.value || !micEl.value) return
@@ -506,6 +535,8 @@ watch(
 
 onBeforeUnmount(() => {
   attempt += 1
+  micEl.value?.removeEventListener('touchstart', onTouchStart)
+  document.removeEventListener('selectionchange', clearSelection)
   meterOff()
   if (busy.value) stopListening()
   void cancelRecording()
@@ -590,12 +621,19 @@ defineExpose({ reset, status })
  * bas de l'écran : `sticky` ne sort pas de son parent, c'est donc le bloc enfant direct de
  * l'activité qui colle, pas cette zone.
  */
+/*
+ * Rien à copier dans la zone du micro (état, aide, « J'ai entendu », « Moi », « Modèle ») : sans
+ * ça, iOS y lance une sélection quand un doigt reste posé à côté.
+ */
 .mic-zone {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
   width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .dock {
@@ -618,11 +656,9 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   transform-origin: left center;
-  /* Pendant l'appui : ni défilement, ni sélection, ni menu, ni loupe d'iOS */
+  /* Pendant l'appui : ni défilement ni double-tap zoom ; la sélection est coupée par la zone et par
+     l'annulation de `touchstart` */
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     left var(--t-mid) var(--ease-out),
