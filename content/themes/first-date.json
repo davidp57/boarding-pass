@@ -78,7 +78,7 @@
           "id": "the-first-hello",
           "kind": "quest",
           "title": "Les cinq premières minutes",
-          "setting": "Un bar, huit heures du soir : ton rendez-vous arrive, un peu essoufflé",
+          "setting": "Un bar, huit heures du soir : ton rendez-vous arrive à bout de souffle",
           "roles": [
             { "id": "date", "name": "Your date" },
             { "id": "you", "learner": true }
