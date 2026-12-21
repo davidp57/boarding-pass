@@ -1,0 +1,274 @@
+<script setup lang="ts">
+// Diagnostic du micro (`/diag-micro`), sans lien dans la navigation : des essais d'écoute à la
+// demande, avec en direct les événements reçus du navigateur et l'état des pistes du micro.
+// Pensé pour être lu sur un téléphone : le verdict de chaque essai en tête, le journal en
+// dessous, et un bouton qui copie tout pour l'envoyer.
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+
+import BpButton from '@/components/ui/BpButton.vue'
+import BpCard from '@/components/ui/BpCard.vue'
+import ScreenHeader from '@/components/ui/ScreenHeader.vue'
+import { toast } from '@/components/ui/toasts'
+import { isAsrAvailable, stopListening } from '@/services/voice/asr'
+import {
+  essayVerdict,
+  ESSAYS,
+  heardCount,
+  prepareDiagnostic,
+  runStep,
+  type DiagEssay,
+  type StepOutcome,
+  type Verdict,
+} from '@/services/voice/diagnostic'
+import { cancelRecording, isRecordingAvailable, openTrackCount } from '@/services/voice/recorder'
+import { stopSpeaking } from '@/services/voice/tts'
+
+const startedAt = performance.now()
+const lines = ref<string[]>([])
+const outcomes = reactive<Record<string, StepOutcome[]>>(
+  Object.fromEntries(ESSAYS.map((essay) => [essay.id, []])),
+)
+const running = ref<string | null>(null)
+const tracks = ref(openTrackCount())
+
+function stamp(): string {
+  return `+${((performance.now() - startedAt) / 1000).toFixed(3)} s`
+}
+
+function log(text: string, prefix = ''): void {
+  lines.value.push(`${stamp()}  ${prefix}${text}`)
+}
+
+onMounted(() => {
+  log(`navigateur : ${navigator.userAgent}`)
+  log(`reconnaissance vocale : ${isAsrAvailable() ? 'oui' : 'non'}`)
+  log(`enregistreur : ${isRecordingAvailable() ? 'oui' : 'non'}`)
+  void prepareDiagnostic().then((ok) => log(`fichiers audio : ${ok ? 'oui' : 'non'}`))
+})
+
+onBeforeUnmount(() => {
+  stopListening()
+  stopSpeaking()
+  void cancelRecording()
+})
+
+function verdict(essay: DiagEssay): Verdict {
+  return essayVerdict(essay, outcomes[essay.id] ?? [])
+}
+
+const ICONS: Record<Verdict, string> = { ok: '✅', ko: '❌', pending: '⏳' }
+
+function summary(essay: DiagEssay): string {
+  const done = outcomes[essay.id] ?? []
+  if (done.length === 0) return 'pas encore fait'
+  const { heard, total } = heardCount(essay, done)
+  const listened = essay.steps.filter((step, i) => step.kind !== 'play' && done[i]).length
+  const text = `${heard}/${total} entendue${heard > 1 ? 's' : ''}`
+  return listened < total ? `${text} (en cours)` : text
+}
+
+const summaryText = computed(() =>
+  ESSAYS.map((essay) => `${ICONS[verdict(essay)]} ${essay.title} : ${summary(essay)}`),
+)
+
+function stepLabel(essay: DiagEssay): string {
+  const done = outcomes[essay.id]?.length ?? 0
+  const step = essay.steps[done]
+  if (!step) return 'Essai fini'
+  const position = `${done + 1}/${essay.steps.length}`
+  return step.kind === 'play' ? `Jouer la phrase (${position})` : `Écouter (${position})`
+}
+
+function stepHint(essay: DiagEssay): string | null {
+  const step = essay.steps[outcomes[essay.id]?.length ?? 0]
+  if (!step) return null
+  return step.word ? `Dis : « ${step.word} »` : 'Écoute la phrase en entier.'
+}
+
+function onStep(essay: DiagEssay): void {
+  const done = outcomes[essay.id]!
+  const index = done.length
+  const step = essay.steps[index]
+  if (!step || running.value) return
+  const number = ESSAYS.indexOf(essay) + 1
+  const prefix = `essai ${number} · étape ${index + 1}/${essay.steps.length} · `
+  running.value = essay.id
+  log(`── ${essay.title}, étape ${index + 1}`, prefix)
+  // L'étape part tout de suite, dans le geste (contrainte d'iOS)
+  void runStep(step, (text) => log(text, prefix)).then((outcome) => {
+    done.push(outcome)
+    const verdictText = outcome.heard
+      ? `✅ ${outcome.text ? `« ${outcome.text} »` : 'fini'}`
+      : `❌ ${outcome.error ?? 'rien reçu'}`
+    log(verdictText, prefix)
+    running.value = null
+    tracks.value = openTrackCount()
+  })
+}
+
+function onStop(): void {
+  stopListening()
+  stopSpeaking()
+}
+
+function restart(essay: DiagEssay): void {
+  outcomes[essay.id] = []
+  log(`── ${essay.title} : recommencé`)
+}
+
+async function copyJournal(): Promise<void> {
+  const text = [
+    'Diagnostic du micro · Boarding Pass',
+    new Date().toISOString(),
+    '',
+    ...summaryText.value,
+    '',
+    ...lines.value,
+  ].join('\n')
+  try {
+    await navigator.clipboard.writeText(text)
+    toast('Journal copié.', { tone: 'ok' })
+  } catch {
+    toast('La copie a échoué : sélectionne le journal à la main.', { tone: 'bad' })
+  }
+}
+</script>
+
+<template>
+  <div class="diag">
+    <ScreenHeader title="Diagnostic du micro" :back="{ name: 'settings' }" back-label="Retour" />
+    <div class="body">
+      <BpCard tone="surface">
+        <ul class="summary" aria-live="polite">
+          <li v-for="line in summaryText" :key="line">{{ line }}</li>
+        </ul>
+        <p class="tracks">Pistes du micro ouvertes : {{ tracks }}</p>
+      </BpCard>
+
+      <p class="note">
+        Touche le bouton de chaque étape, puis dis le mot affiché. Un essai est réussi quand chaque
+        écoute reçoit du texte. Les deux derniers servent à comparer.
+      </p>
+
+      <BpCard
+        v-for="(essay, i) in ESSAYS"
+        tone="outline"
+        :key="essay.id"
+        class="essay"
+        :data-essay="essay.id"
+      >
+        <h2>
+          {{ ICONS[verdict(essay)] }} {{ i + 1 }}. {{ essay.title }}
+          <span v-if="essay.extra" class="extra">pour comparer</span>
+        </h2>
+        <p class="detail">{{ essay.detail }}</p>
+        <p v-if="stepHint(essay)" class="hint" lang="en">{{ stepHint(essay) }}</p>
+        <div class="actions">
+          <BpButton v-if="running === essay.id" variant="sun" @click="onStop"> Arrêter </BpButton>
+          <BpButton
+            v-else
+            :disabled="running !== null || !essay.steps[outcomes[essay.id]!.length]"
+            @click="onStep(essay)"
+          >
+            {{ stepLabel(essay) }}
+          </BpButton>
+          <BpButton
+            variant="ghost"
+            :disabled="running !== null || outcomes[essay.id]!.length === 0"
+            @click="restart(essay)"
+          >
+            Recommencer
+          </BpButton>
+        </div>
+      </BpCard>
+
+      <div class="journal-head">
+        <h2>Journal</h2>
+        <BpButton variant="ghost" @click="copyJournal">Copier le journal</BpButton>
+      </div>
+      <pre class="journal" aria-live="polite">{{ lines.join('\n') }}</pre>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px var(--gutter) 32px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.tracks,
+.note,
+.detail {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.tracks {
+  margin-top: 8px;
+}
+
+.essay h2 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.extra {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--sunk);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.hint {
+  margin-top: 6px;
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.journal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.journal-head h2 {
+  font-size: 22px;
+}
+
+.journal {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-m);
+  background: var(--sunk);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+</style>
