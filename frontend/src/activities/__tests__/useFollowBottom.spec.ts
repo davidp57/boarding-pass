@@ -147,6 +147,7 @@ describe('useFollowBottom, page qui défile', () => {
   }
 
   it('fait défiler la fenêtre jusqu’au bas de la page, pied collant compris', async () => {
+    vi.stubGlobal('innerHeight', 800)
     const { scrollTo } = sizeBox(page, { content: 1600, view: 800 }, window)
     const windowScroll = vi
       .spyOn(window, 'scrollTo')
@@ -161,6 +162,21 @@ describe('useFollowBottom, page qui défile', () => {
     userScroll(page, window, 300)
     await api.follow()
     expect(windowScroll).toHaveBeenCalledTimes(1)
+    unmount()
+  })
+
+  it('se rattache au vrai bas de la page quand Safari iOS a replié ses barres', async () => {
+    // Barres repliées : l'écran fait 820 px, mais `clientHeight` garde les 740 px de l'écran
+    // barres affichées. Le vrai bas est à `scrollTop` 1180, à 80 px du « bas » selon clientHeight.
+    vi.stubGlobal('innerHeight', 820)
+    sizeBox(page, { content: 2000, view: 740 })
+    const { api, unmount } = mountOnPage()
+
+    userScroll(page, window, 2000 - 820)
+    userScroll(page, window, 500)
+    expect(api.following.value).toBe(false)
+    userScroll(page, window, 2000 - 820)
+    expect(api.following.value).toBe(true)
     unmount()
   })
 

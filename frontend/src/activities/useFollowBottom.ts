@@ -18,6 +18,8 @@ interface Scroller {
   box: () => Element | null
   /** Cible des écouteurs `scroll`. */
   target: () => EventTarget | null
+  /** Hauteur visible de la zone qui défile. */
+  view: (box: Element) => number
 }
 
 function pageScroller(): Scroller {
@@ -27,11 +29,12 @@ function pageScroller(): Scroller {
         ? null
         : (document.scrollingElement ?? document.documentElement),
     target: () => (typeof window === 'undefined' ? null : window),
+    // Pas `clientHeight` : sur Safari iOS, c'est la hauteur avec les barres du navigateur
+    // affichées. Barres repliées, l'écran est plus haut, et le vrai bas de la page paraîtrait
+    // à plusieurs dizaines de pixels : la vue ne se rattacherait plus au fil. `innerHeight`
+    // suit l'état des barres.
+    view: () => window.innerHeight,
   }
-}
-
-function distanceToBottom(box: Element): number {
-  return box.scrollHeight - box.scrollTop - box.clientHeight
 }
 
 /**
@@ -40,8 +43,12 @@ function distanceToBottom(box: Element): number {
  */
 export function useFollowBottom(container?: Ref<HTMLElement | null>) {
   const scroller: Scroller = container
-    ? { box: () => container.value, target: () => container.value }
+    ? { box: () => container.value, target: () => container.value, view: (box) => box.clientHeight }
     : pageScroller()
+
+  function distanceToBottom(box: Element): number {
+    return box.scrollHeight - box.scrollTop - scroller.view(box)
+  }
   /** La vue suit le fil : elle était en bas au dernier défilement. */
   const following = ref(true)
   let lastTop = 0
