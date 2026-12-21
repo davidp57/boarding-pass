@@ -154,6 +154,292 @@
         "activity": "Une partie en coop, à deux sur le canapé",
         "phrases": ["wait-for-me", "i-need-a-potion", "watch-out", "follow-me", "nice-loot", "lets-go", "behind-you", "im-almost-dead", "help", "ready"]
       }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "legendary-item", "kind": "phrase", "en": "legendary item", "fr": "objet légendaire", "pron": "lè-djeun-dè-ri aï-teum",
+          "example": { "en": "I finally found a legendary item for my build!", "fr": "J'ai enfin trouvé un objet légendaire pour mon build !" } },
+        { "id": "inventory-full", "kind": "phrase", "en": "my inventory is full", "fr": "mon inventaire est plein", "pron": "maï in-veun-tô-ri iz foul",
+          "example": { "en": "Wait, my inventory is full. I need to go back to town.", "fr": "Attends, mon inventaire est plein. Je dois retourner en ville." } },
+        { "id": "respawn", "kind": "word", "en": "respawn", "fr": "réapparaître, respawn", "pron": "ri-spân",
+          "example": { "en": "I died, but I'll respawn at the checkpoint in a second.", "fr": "{Je suis mort|Je suis morte|J'ai perdu}, mais je réapparais au checkpoint dans une seconde." } },
+        { "id": "drop", "kind": "word", "en": "to drop", "fr": "lâcher (du loot)", "pron": "tou drâp",
+          "example": { "en": "The boss dropped two rings and a great sword.", "fr": "Le boss a lâché deux anneaux et une super épée." } },
+        { "id": "cooldown", "kind": "word", "en": "cooldown", "fr": "cooldown, temps de recharge", "pron": "koul-daoun",
+          "example": { "en": "My best skill has a long cooldown, so use yours first.", "fr": "Ma meilleure compétence a un long cooldown, alors lance la tienne d'abord." } },
+        { "id": "teleport", "kind": "word", "en": "to teleport", "fr": "se téléporter", "pron": "tou tè-leu-pôrt",
+          "example": { "en": "Let's teleport to town and sell our loot.", "fr": "On se téléporte en ville et on vend notre loot." } },
+        { "id": "revive", "kind": "word", "en": "to revive", "fr": "relever (un allié)", "pron": "tou ri-vaïv",
+          "example": { "en": "Don't worry, I'll revive you after the fight!", "fr": "T'inquiète, je te relève après le combat !" } },
+        { "id": "damage", "kind": "word", "en": "damage", "fr": "dégâts", "pron": "da-midj",
+          "example": { "en": "This sword does a lot more damage than my old one.", "fr": "Cette épée fait beaucoup plus de dégâts que l'ancienne." } },
+        { "id": "upgrade", "kind": "word", "en": "to upgrade", "fr": "améliorer", "pron": "tou eup-gréïd",
+          "example": { "en": "I spent all my gold to upgrade my armor.", "fr": "J'ai dépensé tout mon or pour améliorer mon armure." } },
+        { "id": "what-happened", "kind": "phrase", "en": "what happened?", "fr": "qu'est-ce qui s'est passé ?", "pron": "wât ha-peund",
+          "example": { "en": "What happened? You were right behind me!", "fr": "Qu'est-ce qui s'est passé ? Tu étais juste derrière moi !" } },
+        { "id": "next-time", "kind": "phrase", "en": "next time", "fr": "la prochaine fois", "pron": "nèkst taïm",
+          "example": { "en": "Next time, let's bring more health potions.", "fr": "La prochaine fois, on prend plus de potions de soin." } },
+        { "id": "side-quest", "kind": "phrase", "en": "side quest", "fr": "quête secondaire", "pron": "saïd kouèst",
+          "example": { "en": "Let's do this side quest before we go to the next town.", "fr": "On fait cette quête secondaire avant d'aller à la ville suivante." } },
+        { "id": "cover-me", "kind": "phrase", "en": "cover me!", "fr": "couvre-moi !", "pron": "keu-veur mi",
+          "example": { "en": "Cover me while I open the chest!", "fr": "Couvre-moi pendant que j'ouvre le coffre !" } },
+        { "id": "i-got-this", "kind": "phrase", "en": "I've got this", "fr": "je gère", "pron": "aïv gât this",
+          "example": { "en": "Stay back, I've got this one!", "fr": "Reste derrière, celui-là, je gère !" } }
+      ],
+      "dialogues": [
+        {
+          "id": "after-the-raid",
+          "title": "Le débrief du donjon",
+          "setting": "Sur le canapé, après un donjon raté",
+          "roles": [
+            { "id": "partner", "name": "Partner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "partner", "en": "Okay, [what happened]? We were almost at the boss!", "fr": "Bon, qu'est-ce qui s'est passé ? On était presque au boss !" },
+            { "id": "l2", "role": "you", "en": "I'm sorry, I used my best skill too early.", "fr": "{Désolé|Désolée|Pardon}, j'ai lancé ma meilleure compétence trop tôt." },
+            { "id": "l3", "role": "partner", "en": "Yeah, and then it was on [cooldown] when the elite monster came.", "fr": "Ouais, et après, elle était en cooldown quand le monstre d'élite est arrivé." },
+            { "id": "l4", "role": "you", "en": "And my [inventory was full], so I didn't pick up the loot.", "fr": "Et mon inventaire était plein, alors je n'ai pas ramassé le loot." },
+            { "id": "l5", "role": "partner", "en": "We need to [teleport] to town and sell some stuff.", "fr": "Il faut qu'on se téléporte en ville pour vendre des trucs." },
+            { "id": "l6", "role": "you", "en": "Good idea. I also want to [upgrade] my weapon.", "fr": "Bonne idée. Je veux aussi améliorer mon arme." },
+            { "id": "l7", "role": "partner", "en": "How much gold do you have?", "fr": "Tu as combien d'or ?" },
+            { "id": "l8", "role": "you", "en": "About fifty thousand. Is that enough for a good upgrade?", "fr": "Environ cinquante mille. Ça suffit pour une bonne amélioration ?" },
+            { "id": "l9", "role": "partner", "en": "Probably. [Next time], wait for my signal before you attack.", "fr": "Sûrement. La prochaine fois, attends mon signal avant d'attaquer." },
+            { "id": "l10", "role": "you", "en": "Deal! And this time, I'll bring more potions.", "fr": "Promis ! Et cette fois, je prendrai plus de potions." }
+          ]
+        },
+        {
+          "id": "trade-in-town",
+          "title": "Un échange en ville",
+          "setting": "La ville du jeu, entre deux donjons, avec un joueur inconnu",
+          "roles": [
+            { "id": "player", "name": "Player" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "player", "en": "Hey! Did you just get that [legendary item]?", "fr": "Salut ! Tu viens d'avoir cet objet légendaire ?" },
+            { "id": "l2", "role": "you", "en": "Yes, the last boss [dropped] it. But it's not good for my class.", "fr": "Oui, le dernier boss l'a lâché. Mais il ne va pas avec ma classe." },
+            { "id": "l3", "role": "player", "en": "It's perfect for me! Would you trade it?", "fr": "Il est parfait pour moi ! Tu l'échangerais ?" },
+            { "id": "l4", "role": "you", "en": "Maybe. What can you give me for it?", "fr": "Peut-être. Tu me donnes quoi en échange ?" },
+            { "id": "l5", "role": "player", "en": "I have a ring that gives you a lot more [damage].", "fr": "J'ai un anneau qui augmente beaucoup tes dégâts." },
+            { "id": "l6", "role": "you", "en": "Can I see it first? I'd like to compare.", "fr": "Je peux le voir d'abord ? Je voudrais comparer." },
+            { "id": "l7", "role": "player", "en": "Sure, here it is. It's much better than yours.", "fr": "Bien sûr, le voilà. Il est bien meilleur que le tien." },
+            { "id": "l8", "role": "you", "en": "You're right. Okay, it's a deal!", "fr": "Tu as raison. D'accord, marché conclu !" },
+            { "id": "l9", "role": "player", "en": "Awesome, thanks! Do you want to do a [side quest] together later?", "fr": "Génial, merci ! Tu veux faire une quête secondaire ensemble tout à l'heure ?" },
+            { "id": "l10", "role": "you", "en": "Sure! Send me an invite after dinner.", "fr": "Avec plaisir ! Envoie-moi une invitation après le dîner." }
+          ]
+        },
+        {
+          "id": "haunted-mill",
+          "kind": "quest",
+          "title": "Le moulin hanté",
+          "setting": "Un vieux moulin, la nuit, après le village",
+          "roles": [
+            { "id": "miller", "name": "Old miller" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "miller", "en": "You're back! The ghosts in my mill get louder every night.", "fr": "Te revoilà ! Les fantômes de mon moulin font de plus en plus de bruit chaque nuit.", "choices": [
+                { "en": "Don't worry, I'll clear the mill tonight.", "fr": "Ne t'inquiète pas, je nettoie le moulin ce soir.", "next": "inside" },
+                { "en": "What happened here before?", "fr": "Qu'est-ce qui s'est passé ici, avant ?", "next": "story" },
+                { "en": "Can I go and find my partner first?", "fr": "Je peux d'abord aller chercher mon coéquipier ?", "next": "partner-end" }
+              ] },
+            { "id": "story", "role": "miller", "en": "Years ago, an old wizard lived here. He never left.", "fr": "Il y a des années, un vieux sorcier vivait ici. Il n'est jamais parti.", "next": "inside" },
+            { "id": "inside", "role": "miller", "en": "Listen… Do you hear that? It's coming from upstairs!", "fr": "Écoute… Tu entends ? Ça vient de l'étage !", "choices": [
+                { "en": "I'll go up and attack it right away!", "fr": "Je monte et je l'attaque tout de suite !", "next": "fight-end" },
+                { "en": "Let's put some light on the stairs first.", "fr": "D'abord, on éclaire l'escalier.", "next": "light-end" },
+                { "en": "Maybe the ghost just wants to talk.", "fr": "Peut-être que le fantôme veut juste parler.", "next": "talk-end" }
+              ] },
+            { "id": "partner-end", "role": "miller", "en": "Good idea. Come back with your friend, and bring potions!", "fr": "Bonne idée. Reviens avec ton ami, et apporte des potions !", "end": true, "ending": "Tu repars chercher du renfort. Le moulin attendra un peu." },
+            { "id": "fight-end", "role": "miller", "en": "You did it! The mill is quiet again.", "fr": "Tu as réussi ! Le moulin est de nouveau calme.", "end": true, "ending": "Le fantôme s'évanouit, et le meunier t'offre son anneau." },
+            { "id": "light-end", "role": "miller", "en": "Look! It was just an old owl in the attic.", "fr": "Regarde ! Ce n'était qu'une vieille chouette dans le grenier.", "end": true, "ending": "Pas de fantôme, juste une chouette. Le meunier rit de bon cœur." },
+            { "id": "talk-end", "role": "miller", "en": "It says… it lost its book. Can you find it?", "fr": "Il dit… qu'il a perdu son livre. Tu peux le retrouver ?", "ending": "Tu rends son livre au fantôme, qui disparaît enfin en paix." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What was your best moment in the game last week?", "fr": "Quel a été ton meilleur moment dans le jeu la semaine dernière ?", "hints": ["Last week, I…", "The best moment was when…"] },
+        { "en": "What are you going to do in our next session?", "fr": "Qu'est-ce que tu vas faire à notre prochaine session ?", "hints": ["I'm going to…", "I want to finish…"] },
+        { "en": "Which boss was the hardest for you, and why?", "fr": "Quel boss a été le plus dur pour toi, et pourquoi ?", "hints": ["The hardest boss was…", "It was hard because…"] },
+        { "en": "How did you choose your class?", "fr": "Comment tu as choisi ta classe ?", "hints": ["I chose… because…", "I tried… first, but…"] },
+        { "en": "What do you do when your inventory is full?", "fr": "Qu'est-ce que tu fais quand ton inventaire est plein ?", "hints": ["I go back to town and…", "I usually sell…"] },
+        { "en": "Do you prefer playing alone or with friends? Why?", "fr": "Tu préfères jouer en solo ou avec des amis ? Pourquoi ?", "hints": ["I prefer… because…", "With friends, it's more…"] }
+      ],
+      "missions": [
+        { "id": "diablo-a2-words", "label": "Dis 6 expressions du thème Diablo 4", "type": "words_said", "target": 6 },
+        { "id": "diablo-a2-debrief", "label": "Réussis le débrief du donjon", "type": "dialogue_completed", "target": 1, "dialogueId": "after-the-raid" },
+        { "id": "diablo-a2-trade", "label": "Joue la scène de l'échange en ville", "type": "scene_played", "target": 1, "dialogueId": "trade-in-town" }
+      ],
+      "chats": [
+        {
+          "id": "world-boss",
+          "title": "Le boss mondial",
+          "setting": "Un boss mondial, avec deux joueurs inconnus",
+          "players": [ { "id": "frost", "name": "FrostByte" }, { "id": "nova", "name": "NovaQuill" } ],
+          "messages": [
+            { "id": "lfg", "player": "frost", "en": "lfg world boss in 5 minutes, need 2 more", "fr": "Je cherche un groupe pour le boss mondial dans 5 min, il manque 2 joueurs", "delayMs": 500, "reply": { "keywords": [["me", "join", "in", "yes", "count"]], "sample": { "en": "Me! Can I join your group?", "fr": "Moi ! Je peux rejoindre ton groupe ?" } }},
+            { "id": "class", "player": "nova", "en": "invite sent! what class do you play?", "fr": "Invitation envoyée ! Tu joues quelle classe ?", "delayMs": 2000, "reply": { "keywords": [["play", "playing", "class", "main", "mage", "warrior", "rogue", "healer", "barbarian", "druid", "necromancer", "sorcerer"]], "sample": { "en": "I play a mage with a lot of fire damage.", "fr": "Je joue un mage avec beaucoup de dégâts de feu." } }},
+            { "id": "circles", "player": "frost", "en": "nice. stay away from the red circles, they hurt a lot", "fr": "Cool. Reste loin des cercles rouges, ils font très mal", "delayMs": 2500, "reply": { "keywords": [["ok", "okay", "got it", "thanks", "thank you", "sure"]], "sample": { "en": "Got it, thanks for the tip!", "fr": "Compris, merci pour le conseil !" } }},
+            { "id": "boss-up", "player": "nova", "en": "boss is up! go go go", "fr": "Le boss est là ! Go go go !", "delayMs": 3000 },
+            { "id": "died", "player": "frost", "en": "omg i died. can someone rez me?", "fr": "Oh là là, je suis mort. Quelqu'un peut me relever ?", "delayMs": 4000, "reply": { "keywords": [["coming", "revive", "rez", "wait", "on my way", "here"]], "sample": { "en": "Wait, I'm coming to revive you!", "fr": "Attends, j'arrive pour te relever !" } }},
+            { "id": "back", "player": "frost", "en": "ty! back in the fight", "fr": "Merci ! Je retourne au combat", "delayMs": 2500 },
+            { "id": "loot", "player": "nova", "en": "boss down!! what did you get?", "fr": "Le boss est mort !! Tu as eu quoi ?", "delayMs": 3500, "reply": { "keywords": [["got", "found", "dropped", "nothing", "legendary", "ring", "sword", "item", "gold"]], "sample": { "en": "I got a legendary ring! What about you?", "fr": "J'ai eu un anneau légendaire ! Et toi ?" } }},
+            { "id": "friend", "player": "frost", "en": "gg all, ty for the rez. add me as a friend?", "fr": "gg tout le monde, merci de m'avoir relevé. Tu m'ajoutes en ami ?", "delayMs": 2000, "reply": { "keywords": [["yes", "yeah", "sure", "ok", "okay", "of course", "add"]], "sample": { "en": "Sure! Let's play again tomorrow.", "fr": "Bien sûr ! On rejoue demain ?" } }}
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "lfg", "short": "lfg", "long": "looking for group", "fr": "je cherche un groupe", "pron": "èl-èf-dji" },
+        { "id": "omg", "short": "omg", "long": "oh my god", "fr": "oh là là", "pron": "o-èm-dji" },
+        { "id": "ty", "short": "ty", "long": "thank you", "fr": "merci", "pron": "ti-waï" },
+        { "id": "rez", "short": "rez", "long": "resurrect", "fr": "relever, ressusciter", "pron": "rèz" }
+      ],
+      "couchMission": {
+        "activity": "Une partie en coop, à deux sur le canapé",
+        "phrases": ["cover-me", "i-got-this", "what-happened", "next-time", "revive", "teleport", "inventory-full"]
+      }
+    },
+    "advanced": {
+      "words": [
+        { "id": "grind", "kind": "word", "en": "to grind", "fr": "farmer (répéter pour progresser)",
+          "example": { "en": "We spent the whole weekend grinding for that one item.", "fr": "On a passé tout le week-end à farmer pour cet objet." } },
+        { "id": "meta", "kind": "word", "en": "the meta", "fr": "la méta (les builds à la mode)",
+          "example": { "en": "I don't care about the meta, I play whatever I find fun.", "fr": "La méta, je m'en fiche : je joue ce qui m'amuse." } },
+        { "id": "nerf", "kind": "word", "en": "to nerf", "fr": "nerfer, affaiblir",
+          "example": { "en": "They nerfed my favorite skill in the last patch.", "fr": "Ils ont nerfé ma compétence préférée au dernier patch." } },
+        { "id": "buff", "kind": "word", "en": "to buff", "fr": "buffer, renforcer",
+          "example": { "en": "Fire damage got buffed, so my build is strong again.", "fr": "Les dégâts de feu ont été buffés : mon build redevient puissant." } },
+        { "id": "carry", "kind": "word", "en": "to carry someone", "fr": "porter quelqu'un (le faire gagner)",
+          "example": { "en": "Thanks for carrying me through that dungeon, I was useless.", "fr": "Merci de m'avoir fait passer ce donjon, je ne servais à rien." } },
+        { "id": "pull-aggro", "kind": "phrase", "en": "to pull aggro", "fr": "prendre l'aggro, attirer les monstres",
+          "example": { "en": "Be careful, you'll pull aggro from the whole room.", "fr": "Attention, tu vas attirer tous les monstres de la salle." } },
+        { "id": "kite", "kind": "word", "en": "to kite", "fr": "kiter (faire courir un monstre en reculant)",
+          "example": { "en": "Just kite the boss around the pillars until your skills are back.", "fr": "Fais tourner le boss autour des piliers jusqu'à ce que tes compétences reviennent." } },
+        { "id": "clutch", "kind": "word", "en": "clutch", "fr": "décisif au dernier moment",
+          "example": { "en": "That last-second heal was so clutch!", "fr": "Ce soin à la dernière seconde nous a sauvé la mise !" } },
+        { "id": "go-all-in", "kind": "phrase", "en": "to go all in", "fr": "tout donner",
+          "example": { "en": "Let's go all in on this boss, we've got nothing to lose.", "fr": "On donne tout sur ce boss, on n'a rien à perdre." } },
+        { "id": "wipe", "kind": "word", "en": "to wipe", "fr": "wipe (toute l'équipe meurt)",
+          "example": { "en": "We wiped three times before we figured out the pattern.", "fr": "On a wipe trois fois avant de comprendre le pattern." } },
+        { "id": "figure-out", "kind": "phrase", "en": "to figure out", "fr": "comprendre, trouver",
+          "example": { "en": "I finally figured out why my build wasn't working.", "fr": "J'ai enfin compris pourquoi mon build ne marchait pas." } },
+        { "id": "on-a-roll", "kind": "phrase", "en": "to be on a roll", "fr": "enchaîner les réussites",
+          "example": { "en": "Three legendaries in a row? We're on a roll tonight!", "fr": "Trois légendaires d'affilée ? Ce soir, on enchaîne !" } },
+        { "id": "call-it-a-night", "kind": "phrase", "en": "to call it a night", "fr": "s'arrêter là pour ce soir",
+          "example": { "en": "It's almost two in the morning, let's call it a night.", "fr": "Il est presque deux heures du matin, on s'arrête là pour ce soir." } },
+        { "id": "got-your-back", "kind": "phrase", "en": "I've got your back", "fr": "je te couvre",
+          "example": { "en": "Go open the chest, I've got your back.", "fr": "Va ouvrir le coffre, je te couvre." } }
+      ],
+      "dialogues": [
+        {
+          "id": "patch-debate",
+          "title": "Le nouveau patch",
+          "setting": "Sur le canapé, en lisant les notes du patch",
+          "roles": [
+            { "id": "partner", "name": "Partner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "partner", "en": "Have you read the patch notes? They [nerfed] your build into the ground.", "fr": "Tu as lu les notes du patch ? Ils ont complètement nerfé ton build." },
+            { "id": "l2", "role": "you", "en": "Seriously? I spent weeks [grinding] for those items!", "fr": "Sérieux ? J'ai passé des semaines à farmer ces objets !" },
+            { "id": "l3", "role": "partner", "en": "I know, it's harsh. But fire damage got [buffed], so that's something.", "fr": "Je sais, c'est dur. Mais les dégâts de feu ont été buffés, c'est déjà ça." },
+            { "id": "l4", "role": "you", "en": "Honestly, I think they change things way too often.", "fr": "Franchement, je trouve qu'ils changent les choses beaucoup trop souvent." },
+            { "id": "l5", "role": "partner", "en": "Maybe. But if nothing ever changed, we'd get bored of the [meta].", "fr": "Peut-être. Mais si rien ne changeait jamais, on s'ennuierait avec la même méta." },
+            { "id": "l6", "role": "you", "en": "Fair enough. So what do you think I should play now?", "fr": "Pas faux. Alors, à ton avis, je joue quoi maintenant ?" },
+            { "id": "l7", "role": "partner", "en": "Try a fire build. You'll have to learn to [kite] bosses, though.", "fr": "Essaie un build feu. Mais il faudra apprendre à kiter les boss." },
+            { "id": "l8", "role": "you", "en": "Ugh, I'm terrible at that. I always [pull aggro] from everything.", "fr": "Pff, je n'y arrive jamais. J'attire toujours tous les monstres." },
+            { "id": "l9", "role": "partner", "en": "Don't worry, [I've got your back]. We'll practice tonight.", "fr": "T'inquiète, je te couvre. On s'entraîne ce soir." },
+            { "id": "l10", "role": "you", "en": "Deal. But if we wipe ten times, we [call it a night].", "fr": "Marché conclu. Mais si on wipe dix fois, on s'arrête là pour ce soir." }
+          ]
+        },
+        {
+          "id": "best-run-story",
+          "title": "La partie de légende",
+          "setting": "Au téléphone, le lendemain, avec un ami du jeu",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "So, how did last night's run go? Tell me everything!", "fr": "Alors, ta partie d'hier soir ? Raconte !" },
+            { "id": "l2", "role": "you", "en": "You won't believe it. We [wiped] twice on the first boss.", "fr": "Tu ne vas pas me croire. On a wipe deux fois sur le premier boss." },
+            { "id": "l3", "role": "friend", "en": "Ouch. What went wrong?", "fr": "Aïe. Qu'est-ce qui n'allait pas ?" },
+            { "id": "l4", "role": "you", "en": "It took us a while to [figure out] its attack pattern.", "fr": "On a mis du temps à comprendre son pattern d'attaques." },
+            { "id": "l5", "role": "friend", "en": "Classic. And then?", "fr": "Classique. Et après ?" },
+            { "id": "l6", "role": "you", "en": "Then we decided to [go all in]. My partner was down to one health point.", "fr": "Après, on a décidé de tout donner. Mon binôme n'avait plus qu'un point de vie." },
+            { "id": "l7", "role": "friend", "en": "No way! Did you make it?", "fr": "Sans blague ! Vous avez réussi ?" },
+            { "id": "l8", "role": "you", "en": "Yes! I healed at the very last second. It was so [clutch]!", "fr": "Oui ! J'ai soigné à la toute dernière seconde. Ça s'est joué à rien !" },
+            { "id": "l9", "role": "friend", "en": "Nice! And what about the loot?", "fr": "Bien joué ! Et le loot ?" },
+            { "id": "l10", "role": "you", "en": "Two legendaries in a row. We were [on a roll] all night.", "fr": "Deux légendaires d'affilée. On a enchaîné toute la nuit." }
+          ]
+        },
+        {
+          "id": "cursed-chest",
+          "kind": "quest",
+          "title": "Le coffre maudit",
+          "setting": "Le fond d'un donjon, devant un coffre couvert de runes",
+          "roles": [
+            { "id": "partner", "name": "Partner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "partner", "en": "Look at that chest. It's covered in runes. What's your call?", "fr": "Regarde ce coffre. Il est couvert de runes. Tu en penses quoi ?", "choices": [
+                { "en": "Let's open it, the loot must be insane.", "fr": "On l'ouvre, le loot doit être énorme.", "next": "demon" },
+                { "en": "I don't trust it. It looks like a trap to me.", "fr": "Je ne le sens pas. Pour moi, c'est un piège.", "next": "lever-end" },
+                { "en": "Let's leave it and go back to town.", "fr": "On le laisse et on rentre en ville.", "next": "leave-end" }
+              ] },
+            { "id": "demon", "role": "partner", "en": "It's a trap! A huge demon just came out of it!", "fr": "C'est un piège ! Un énorme démon vient d'en sortir !", "choices": [
+                { "en": "Kite it around the pillars, I've got your back!", "fr": "Fais-le tourner autour des piliers, je te couvre !", "next": "kite-end" },
+                { "en": "Go all in, we can take it down!", "fr": "On donne tout, on peut le battre !", "next": "all-in-end" },
+                { "en": "Run! We'll come back with better gear.", "fr": "On file ! On reviendra avec un meilleur équipement.", "next": "run-end" }
+              ] },
+            { "id": "lever-end", "role": "partner", "en": "Good eye. There's a lever behind it… and a secret door just opened!", "fr": "Bien vu. Il y a un levier derrière… et une porte secrète vient de s'ouvrir !", "end": true, "ending": "Le levier ouvre un passage secret, rempli de trésors." },
+            { "id": "leave-end", "role": "partner", "en": "Fair enough. Better safe than sorry.", "fr": "D'accord. Prudence est mère de sûreté.", "end": true, "ending": "Vous rentrez en ville sans une égratignure, mais sans le loot." },
+            { "id": "kite-end", "role": "partner", "en": "It worked! It's stuck behind the pillar. Finish it off!", "fr": "Ça a marché ! Il est coincé derrière le pilier. Achève-le !", "end": true, "ending": "Le démon tombe, et le coffre maudit livre enfin son loot." },
+            { "id": "all-in-end", "role": "partner", "en": "We did it, but I'm out of potions. That was close!", "fr": "On l'a eu, mais je n'ai plus de potions. C'était juste !", "end": true, "ending": "Victoire au dernier moment, sans une potion en réserve." },
+            { "id": "run-end", "role": "partner", "en": "Good call. We'll be back, and stronger.", "fr": "Bonne idée. On reviendra, et en meilleure forme.", "ending": "Repli stratégique : le démon garde son coffre, pour l'instant." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about the most epic fight you've ever had in a game.", "fr": "Raconte-moi le combat le plus épique que tu aies vécu dans un jeu.", "hints": ["It all happened when…", "At the very last second…"] },
+        { "en": "What do you think about nerfs and patches?", "fr": "Qu'est-ce que tu penses des nerfs et des patchs ?", "hints": ["I think they're necessary because…", "It's annoying when…"] },
+        { "en": "Would you rather follow the meta or play your own build?", "fr": "Tu préfères suivre la méta ou jouer ton propre build ?", "hints": ["I'd rather… because…", "Honestly, it depends on…"] },
+        { "en": "What makes a good co-op partner, in your opinion?", "fr": "Pour toi, c'est quoi un bon partenaire de coop ?", "hints": ["A good partner always…", "The most important thing is…"] },
+        { "en": "If you could design your own class, what would it be like?", "fr": "Si tu pouvais inventer ta propre classe, elle ressemblerait à quoi ?", "hints": ["It would be a… who can…", "Its best skill would…"] },
+        { "en": "How do you deal with toxic players online?", "fr": "Comment tu réagis face aux joueurs toxiques en ligne ?", "hints": ["I usually just ignore them.", "I try to stay calm and…"] }
+      ],
+      "missions": [
+        { "id": "diablo-b1-words", "label": "Dis 8 expressions du thème Diablo 4", "type": "words_said", "target": 8 },
+        { "id": "diablo-b1-patch", "label": "Réussis la discussion sur le patch", "type": "dialogue_completed", "target": 1, "dialogueId": "patch-debate" },
+        { "id": "diablo-b1-story", "label": "Raconte ta partie de légende", "type": "scene_played", "target": 1, "dialogueId": "best-run-story" }
+      ],
+      "chats": [
+        {
+          "id": "clan-recruit",
+          "title": "Recrutement de clan",
+          "setting": "Deux joueurs d'un clan t'écrivent après ta meilleure partie",
+          "players": [ { "id": "vex", "name": "VexRunner" }, { "id": "pip", "name": "PixelPip" } ],
+          "messages": [
+            { "id": "hi", "player": "vex", "en": "hey, saw your run on the leaderboard. you're pretty good!", "fr": "Salut, j'ai vu ta partie dans le classement. Tu te débrouilles bien !", "delayMs": 500, "reply": { "keywords": [["thanks", "thank you", "ty"]], "sample": { "en": "Thanks! To be honest, my partner did most of the work.", "fr": "Merci ! Franchement, c'est surtout grâce à mon binôme." } }},
+            { "id": "recruit", "player": "vex", "en": "we're recruiting for our clan. we raid every friday night. interested?", "fr": "On recrute pour notre clan. On fait des raids tous les vendredis soir. Ça t'intéresse ?", "delayMs": 2500, "reply": { "keywords": [["yes", "yeah", "sure", "interested", "maybe", "depends", "what"]], "sample": { "en": "Maybe! What kind of players are you looking for?", "fr": "Peut-être ! Vous cherchez quel genre de joueurs ?" } }},
+            { "id": "chill", "player": "pip", "en": "chill people mostly. no toxic tryhards lol", "fr": "Surtout des gens cool. Pas de tryhards toxiques, mdr", "delayMs": 3000 },
+            { "id": "build", "player": "vex", "en": "what's your main build atm?", "fr": "C'est quoi ton build principal en ce moment ?", "delayMs": 2000, "reply": { "keywords": [["build", "play", "playing", "main", "fire", "ice", "poison", "summoner", "melee"]], "sample": { "en": "I've been playing a fire build since the last patch.", "fr": "Je joue un build feu depuis le dernier patch." } }},
+            { "id": "season", "player": "pip", "en": "nice, fire is strong rn. what do you think of the new season?", "fr": "Cool, le feu est fort en ce moment. Tu penses quoi de la nouvelle saison ?", "delayMs": 3000, "reply": { "keywords": [["think", "love", "like", "boring", "fun", "great", "better", "worse", "good", "bad"]], "sample": { "en": "I think it's fun, but the grind is a bit too long.", "fr": "Je la trouve sympa, mais le farm est un peu trop long." } }},
+            { "id": "invite", "player": "vex", "en": "same tbh. ok, i'll send you an invite. see you friday?", "fr": "Pareil, honnêtement. Bon, je t'envoie une invitation. À vendredi ?", "delayMs": 2500, "reply": { "keywords": [["see you", "cya", "friday", "yes", "sure", "count me in"]], "sample": { "en": "Count me in! See you on Friday.", "fr": "Compte sur moi ! À vendredi." } }}
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "lol", "short": "lol", "long": "laughing out loud", "fr": "mdr (mort de rire)", "pron": "èl-o-èl" },
+        { "id": "atm", "short": "atm", "long": "at the moment", "fr": "en ce moment", "pron": "é-ti-èm" },
+        { "id": "rn", "short": "rn", "long": "right now", "fr": "là, maintenant", "pron": "âr-èn" },
+        { "id": "tbh", "short": "tbh", "long": "to be honest", "fr": "honnêtement", "pron": "ti-bi-éïtch" }
+      ],
+      "couchMission": {
+        "activity": "Une soirée de jeu en coop, à deux sur le canapé",
+        "phrases": ["got-your-back", "go-all-in", "figure-out", "call-it-a-night", "on-a-roll", "kite", "pull-aggro"]
+      }
     }
   }
 }
