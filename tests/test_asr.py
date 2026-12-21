@@ -226,3 +226,84 @@ def test_real_model_transcribes_a_kokoro_file() -> None:
     settings = get_settings()
     [text] = WhisperTranscriber(settings.asr_model, settings.asr_threads).transcribe(audio)
     assert "map of the city" in text.lower()
+
+
+def _encode(container: str, codec: str, seconds: float, rate: int = 16_000) -> bytes:
+    """Encode `seconds` de son en mémoire (pour les cas que les navigateurs n'envoient pas)."""
+    import io
+
+    import av
+
+    buffer = io.BytesIO()
+    with av.open(buffer, "w", format=container) as out:
+        stream = out.add_stream(codec, rate=rate)
+        assert isinstance(stream, av.AudioStream)
+        samples = np.zeros((1, int(seconds * rate)), np.int16)
+        frame = av.AudioFrame.from_ndarray(samples, format="s16", layout="mono")
+        frame.sample_rate = rate
+        for packet in stream.encode(frame):
+            out.mux(packet)
+        for packet in stream.encode(None):
+            out.mux(packet)
+    return buffer.getvalue()
+
+
+async def test_container_is_imposed_by_the_declared_type(
+    learner: AsyncClient, fake: FakeTranscriber
+) -> None:
+    # Un WebM annoncé comme MP4 n'est pas lu : FFmpeg ne devine pas le format
+    response = await post_audio(learner, WEBM, "audio/mp4")
+    assert response.status_code == 422
+    assert fake.calls == []
+
+
+def test_refuses_codecs_outside_the_list() -> None:
+    from backend.services.asr import AudioFormatError, decode_audio
+
+    with pytest.raises(AudioFormatError, match="mp2"):
+        decode_audio(_encode("matroska", "mp2", 1.0), 15, "matroska")
+
+
+def test_long_audio_stops_decoding_early() -> None:
+    from backend.services.asr import AudioTooLongError, decode_audio
+
+    wav = _encode("wav", "pcm_s16le", 20.0)
+    assert decode_audio(wav, 25, "wav").size == 20 * SAMPLE_RATE
+    with pytest.raises(AudioTooLongError):
+        decode_audio(wav, 15, "wav")
+
+
+async def test_queue_slot_kept_until_the_work_really_ends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Une requête abandonnée (client parti) garde sa place tant que son travail tourne."""
+    import asyncio
+    import threading
+
+    from backend.services.asr import AsrBusyError, AsrService
+
+    started, release = threading.Event(), threading.Event()
+
+    class Slow:
+        def transcribe(self, audio: Audio) -> list[str]:
+            started.set()
+            release.wait(5)
+            return ["done"]
+
+    service = AsrService(Slow)
+    monkeypatch.setattr(get_settings(), "asr_max_queue", 1)
+    task = asyncio.create_task(service.transcribe(WEBM, "matroska"))
+    await asyncio.to_thread(started.wait, 5)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    # Le travail tourne encore : la place n'est pas rendue
+    with pytest.raises(AsrBusyError):
+        await service.transcribe(WEBM, "matroska")
+    release.set()
+    for _ in range(50):
+        if service._queued == 0:
+            break
+        await asyncio.sleep(0.02)
+    assert service._queued == 0
+    assert await service.transcribe(WEBM, "matroska") == ["done"]

@@ -9,17 +9,18 @@ passent une à une, pour que la mémoire reste bornée quel que soit le nombre d
 
 import asyncio
 import io
+import itertools
 import threading
 import time
 from collections import deque
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
 
 import av
 import numpy as np
 import numpy.typing as npt
 from av.audio.resampler import AudioResampler
-from starlette.concurrency import run_in_threadpool
 
 from backend.config import get_settings
 
@@ -47,22 +48,42 @@ class Transcriber(Protocol):
         ...
 
 
-def decode_audio(data: bytes, max_seconds: float) -> Audio:
-    """Décode `data` (WebM, Ogg, MP4, MP3, WAV…) en mono 16 kHz, depuis la mémoire.
+# Type MIME reçu -> démultiplexeur FFmpeg imposé : FFmpeg ne devine jamais le format lui-même.
+# Chrome enregistre en WebM/Opus, Firefox en Ogg/Opus, Safari en MP4/AAC ; MP3 et WAV servent
+# aux essais.
+CONTAINERS = {
+    "audio/webm": "matroska",
+    "audio/ogg": "ogg",
+    "audio/mp4": "mp4",
+    "audio/x-m4a": "mp4",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
+    "audio/x-wav": "wav",
+    "audio/wave": "wav",
+}
+# Codecs acceptés dans ces conteneurs (plus les PCM du WAV)
+CODECS = frozenset({"opus", "vorbis", "aac", "mp3", "mp3float"})
 
-    S'arrête dès que la durée dépasse `max_seconds` : un fichier trop long n'est pas décodé
-    en entier.
+
+def decode_audio(data: bytes, max_seconds: float, container_format: str | None = None) -> Audio:
+    """Décode `data` en mono 16 kHz, depuis la mémoire, dans le conteneur `container_format`.
+
+    Le décodage avance trame par trame et s'arrête dès que la durée dépasse `max_seconds` :
+    un fichier trop long n'est jamais décodé en entier.
     """
     limit = int(max_seconds * SAMPLE_RATE)
     pieces: list[Audio] = []
     total = 0
     try:
-        with av.open(io.BytesIO(data), mode="r") as container:
+        with av.open(io.BytesIO(data), mode="r", format=container_format) as container:
             if not container.streams.audio:
                 raise AudioFormatError("pas de piste audio")
+            stream = container.streams.audio[0]
+            codec = stream.codec_context.name
+            if codec not in CODECS and not codec.startswith("pcm_"):
+                raise AudioFormatError(f"codec {codec} refusé")
             resampler = AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
-            frames = container.decode(audio=0)
-            for frame in [*frames, None]:
+            for frame in itertools.chain(container.decode(stream), [None]):
                 for out in resampler.resample(frame):
                     piece = out.to_ndarray().reshape(-1).astype(np.float32, copy=False)
                     pieces.append(piece)
@@ -143,13 +164,19 @@ class RateLimiter:
 
 
 class AsrService:
-    """Point d'entrée unique : une transcription à la fois, une file d'attente bornée."""
+    """Point d'entrée unique : une transcription à la fois, une file d'attente bornée.
+
+    Le travail tourne dans un exécuteur à un seul thread : même si le client coupe la
+    connexion, la transcription en cours garde sa place jusqu'à sa vraie fin, et la suivante
+    ne démarre qu'après. Une place de la file n'est rendue qu'à la fin du travail.
+    """
 
     def __init__(self, factory: Callable[[], Transcriber]) -> None:
         self._factory = factory
         self._transcriber: Transcriber | None = None
-        self._lock = asyncio.Lock()
-        self._waiting = 0
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="asr")
+        self._count_lock = threading.Lock()
+        self._queued = 0
         self.limiter = RateLimiter()
 
     def set_transcriber(self, transcriber: Transcriber | None) -> None:
@@ -161,17 +188,24 @@ class AsrService:
             self._transcriber = self._factory()
         return self._transcriber
 
-    async def transcribe(self, data: bytes) -> list[str]:
+    def _work(self, data: bytes, max_seconds: float, container_format: str | None) -> list[str]:
+        audio = decode_audio(data, max_seconds, container_format)
+        return self._get().transcribe(audio)
+
+    def _release(self, _future: object) -> None:
+        with self._count_lock:
+            self._queued -= 1
+
+    async def transcribe(self, data: bytes, container_format: str | None = None) -> list[str]:
         settings = get_settings()
-        if self._waiting >= settings.asr_max_queue:
-            raise AsrBusyError
-        self._waiting += 1
-        try:
-            async with self._lock:
-                audio = await run_in_threadpool(decode_audio, data, settings.asr_max_seconds)
-                return await run_in_threadpool(self._get().transcribe, audio)
-        finally:
-            self._waiting -= 1
+        with self._count_lock:
+            if self._queued >= settings.asr_max_queue:
+                raise AsrBusyError
+            self._queued += 1
+        future = self._executor.submit(self._work, data, settings.asr_max_seconds, container_format)
+        # Rappelé à la fin réelle du travail, ou dès l'annulation d'un travail pas commencé
+        future.add_done_callback(self._release)
+        return await asyncio.wrap_future(future)
 
 
 def _whisper() -> Transcriber:

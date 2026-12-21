@@ -10,6 +10,7 @@ from backend.api.deps import CurrentUser
 from backend.config import get_settings
 from backend.schemas.asr import AsrResult
 from backend.services.asr import (
+    CONTAINERS,
     AsrBusyError,
     AudioFormatError,
     AudioTooLongError,
@@ -17,22 +18,6 @@ from backend.services.asr import (
 )
 
 router = APIRouter(prefix="/asr", tags=["asr"])
-
-# Formats des enregistreurs des navigateurs (Chrome : WebM/Opus, Firefox : Ogg/Opus,
-# Safari : MP4/AAC), plus MP3 et WAV pour les essais
-AUDIO_TYPES = frozenset(
-    {
-        "audio/webm",
-        "audio/ogg",
-        "audio/mp4",
-        "audio/x-m4a",
-        "audio/aac",
-        "audio/mpeg",
-        "audio/wav",
-        "audio/x-wav",
-        "audio/wave",
-    }
-)
 
 
 async def _read_body(request: Request, max_bytes: int) -> bytes:
@@ -55,7 +40,7 @@ async def recognize(request: Request, user: CurrentUser) -> AsrResult:
     if not settings.asr_enabled:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "reconnaissance désactivée")
     content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
-    if content_type not in AUDIO_TYPES:
+    if content_type not in CONTAINERS:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "format audio inconnu")
     wait = asr_service.limiter.acquire(user.id, settings.asr_per_minute)
     if wait:
@@ -68,7 +53,7 @@ async def recognize(request: Request, user: CurrentUser) -> AsrResult:
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "enregistrement vide")
     try:
-        alternatives = await asr_service.transcribe(data)
+        alternatives = await asr_service.transcribe(data, CONTAINERS[content_type])
     except AudioTooLongError as error:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, "enregistrement trop long"
