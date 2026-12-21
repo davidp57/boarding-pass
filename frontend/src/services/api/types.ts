@@ -57,3 +57,8 @@ export interface EventsPage {
   nextAfter: number
   hasMore: boolean
 }
+
+/** Réponse de `POST /asr` : alternatives reconnues, la plus probable d'abord. */
+export interface AsrResult {
+  alternatives: string[]
+}

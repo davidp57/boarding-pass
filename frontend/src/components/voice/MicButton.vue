@@ -3,8 +3,10 @@
 // écoute → analyse → réussi ou à refaire. Le repli « Je l'ai dit » apparaît dès que
 // `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
-// Pendant l'écoute, la voix est aussi enregistrée (en mémoire seulement) : après la tentative,
-// « Moi » la rejoue et « Modèle » lit la phrase, pour comparer.
+// Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
+// rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
+// c'est l'écoute elle-même qui enregistre (un seul micro ouvert) : un appui sur le micro arrête
+// la capture et envoie la phrase, et l'écran passe de « Je t'écoute… » à « J'analyse… ».
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
@@ -16,7 +18,14 @@ import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
 import { matchUtterance, type MatchResult } from '@/core/match'
-import { ASR_MESSAGES, AsrError, listenAndScore, stopListening } from '@/services/voice/asr'
+import {
+  ASR_MESSAGES,
+  AsrError,
+  finishListening,
+  listenAndScore,
+  stopListening,
+  usesServerRecognition,
+} from '@/services/voice/asr'
 import { playAudio, stopAudio } from '@/services/voice/audio'
 import {
   cancelRecording,
@@ -86,6 +95,8 @@ const errorMessage = ref<string | null>(null)
 /** URL `blob:` de la dernière tentative, pour « Moi ». */
 const mine = ref<string | null>(null)
 const comparing = ref<'me' | 'model' | null>(null)
+/** La tentative en cours passe par le serveur (relevé à chaque appui). */
+const viaServer = ref(false)
 
 const canRecord = computed(() => props.record && isRecordingAvailable())
 const asrAvailable = computed(() => voice.value.asrAvailable)
@@ -108,7 +119,7 @@ const title = computed(() => {
     case 'listen':
       return recordOnly.value ? "Je t'enregistre…" : "Je t'écoute…"
     case 'analyse':
-      return 'Je vérifie…'
+      return viaServer.value ? "J'analyse…" : 'Je vérifie…'
     case 'ok':
       return 'Parfait !'
     case 'retry':
@@ -170,10 +181,11 @@ function forgetMine(): void {
 async function onMic(): Promise<void> {
   if (busy.value) {
     if (recordOnly.value) await finishRecording(attempt)
-    else stopListening()
+    else finishListening()
     return
   }
   const turn = ++attempt
+  viaServer.value = !recordOnly.value && usesServerRecognition()
   forgetMine()
   // Une lecture (phrase modèle, « Moi ») qui joue encore se coupe avant d'ouvrir le micro
   stopSpeaking()
@@ -208,7 +220,8 @@ async function onMic(): Promise<void> {
       },
     },
   )
-  const recording = canRecord.value ? startRecording() : Promise.resolve(false)
+  // Par le serveur, l'écoute enregistre déjà : on ne rouvre pas le micro une seconde fois
+  const recording = canRecord.value && !viaServer.value ? startRecording() : Promise.resolve(false)
   try {
     const result = await listening
     await keepRecording(turn)
@@ -237,7 +250,7 @@ async function onMic(): Promise<void> {
 /** Arrête l'enregistrement de la tentative `turn` et le garde pour « Moi ». */
 async function keepRecording(turn: number): Promise<void> {
   if (!canRecord.value) return
-  // La garde de durée a pu arrêter l'enregistrement avant la fin de l'écoute
+  // La garde de durée, ou l'écoute par le serveur, a pu arrêter l'enregistrement avant
   const recording = (await stopRecording()) ?? lastRecording()
   if (turn === attempt) mine.value = recording?.url ?? null
 }

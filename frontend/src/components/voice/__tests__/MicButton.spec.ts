@@ -2,21 +2,26 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { resetListening } from '@/services/voice/asr'
+import { detectVoiceSupport, resetListening } from '@/services/voice/asr'
 import { resetAudioPlayer } from '@/services/voice/audio'
 import { MAX_RECORDING_MS, openTrackCount, STOP_TIMEOUT_MS } from '@/services/voice/recorder'
 import { getVoiceState, recordRecordingConflict, resetVoiceState } from '@/services/voice/state'
 import {
   FakeAudio,
+  FakeAudioContext,
   FakeMediaRecorder,
   FakeRecognition,
   FakeStream,
   FakeSynthesis,
   FakeUtterance,
+  memoryStorage,
   voice,
 } from '@/services/voice/__tests__/fakes'
 
 import MicButton from '../MicButton.vue'
+
+// Les bruitages passeraient par le double d'AudioContext du mode serveur : ils restent muets ici
+vi.mock('@/components/ui/sounds', () => ({ useSounds: () => ({ play: vi.fn() }) }))
 
 const EXPECTED = 'I have a reservation'
 
@@ -339,5 +344,76 @@ describe('MicButton : bouton suivant et réécoute', () => {
       await wrapper.get('.mic').trigger('click')
       expect(audio.paused).toBe(true)
     })
+  })
+})
+
+describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
+  let getUserMedia: ReturnType<typeof vi.fn>
+  let fetchMock: ReturnType<typeof vi.fn>
+  let respond: (body: unknown, status?: number) => void
+
+  beforeEach(() => {
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    vi.stubGlobal('localStorage', memoryStorage())
+    vi.stubGlobal('MediaRecorder', FakeMediaRecorder)
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    getUserMedia = vi.fn(async () => new FakeStream())
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1',
+      mediaDevices: { getUserMedia },
+    })
+    fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve, reject) => {
+          respond = (body, status = 200) =>
+            status === 0
+              ? reject(new TypeError('Failed to fetch'))
+              : resolve(new Response(JSON.stringify(body), { status }))
+        }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    detectVoiceSupport()
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('écoute, un appui envoie la phrase (« J’analyse… »), puis la réussite et « Moi »', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain("Je t'écoute…")
+    expect(wrapper.get('.mic').attributes('aria-label')).toBe("Arrêter l'écoute")
+
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('analyse')
+    expect(wrapper.text()).toContain("J'analyse…")
+    expect(fetchMock).toHaveBeenCalledOnce()
+
+    respond({ alternatives: ['I have a reservation'] })
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    expect(wrapper.emitted('result')?.[0]?.[0]).toMatchObject({ ok: true })
+    // Un seul micro ouvert : l'enregistrement envoyé est celui de « Moi »
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    expect(FakeRecognition.instances).toHaveLength(0)
+    expect(wrapper.findAll('.cmp').map((b) => b.text())).toEqual(['Moi', 'Modèle'])
+    expect(openTrackCount()).toBe(0)
+  })
+
+  it('hors ligne : « Je l’ai dit » apparaît tout de suite', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    respond(null, 0)
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('error')
+    expect(wrapper.find('.said').exists()).toBe(true)
+    expect(getVoiceState().networkError).toBe(true)
   })
 })

@@ -216,3 +216,54 @@ export class FakeMediaRecorder extends EventTarget {
     this.dispatchEvent(new Event('stop'))
   }
 }
+
+/**
+ * Double d'`AudioContext` pour la mesure du niveau : `FakeAudioContext.level` est le niveau
+ * (amplitude constante) que lit l'analyseur. Aucun nœud n'est relié à une sortie : rien ne sonne.
+ */
+export class FakeAudioContext {
+  static level = 0
+  static instances: FakeAudioContext[] = []
+  state: 'running' | 'suspended' = 'suspended'
+  connected = 0
+  constructor() {
+    FakeAudioContext.instances.push(this)
+  }
+  resume() {
+    this.state = 'running'
+    return Promise.resolve()
+  }
+  suspend() {
+    this.state = 'suspended'
+    return Promise.resolve()
+  }
+  createMediaStreamSource() {
+    return {
+      connect: () => void this.connected++,
+      disconnect: () => void this.connected--,
+    }
+  }
+  createAnalyser() {
+    return {
+      fftSize: 2048,
+      getFloatTimeDomainData(samples: Float32Array) {
+        samples.fill(FakeAudioContext.level)
+      },
+    }
+  }
+}
+
+/** Stockage en mémoire : Node n'offre pas `localStorage` sans fichier. */
+export function memoryStorage(): Storage {
+  const items = new Map<string, string>()
+  return {
+    get length() {
+      return items.size
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  }
+}
