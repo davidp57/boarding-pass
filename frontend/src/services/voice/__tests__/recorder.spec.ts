@@ -6,7 +6,11 @@ import {
   isRecording,
   isRecordingAvailable,
   lastRecording,
+  hasKeptStream,
   MAX_RECORDING_MS,
+  openTrackCount,
+  resetMicHold,
+  retainMic,
   startRecording,
   stopRecording,
 } from '../recorder'
@@ -41,6 +45,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await cancelRecording()
+  resetMicHold()
   discardRecording()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -136,5 +141,61 @@ describe('recorder', () => {
     await cancelRecording()
     expect(lastRecording()).toBeNull()
     expect(revoked).toEqual(['blob:test/0'])
+  })
+})
+
+describe('flux gardé (keep)', () => {
+  it('garde le flux entre deux enregistrements, le coupe au dernier micro relâché', async () => {
+    const release = retainMic()
+    expect(await startRecording(undefined, undefined, true)).toBe(true)
+    await stopRecording()
+    expect(await startRecording(undefined, undefined, true)).toBe(true)
+    await stopRecording()
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    expect(openTrackCount()).toBe(1)
+    release()
+    expect(openTrackCount()).toBe(0)
+  })
+
+  it('deux ouvertures qui se croisent ne laissent aucun flux orphelin', async () => {
+    retainMic()
+    const pending: ((stream: FakeStream) => void)[] = []
+    getUserMedia.mockImplementation(() => new Promise((resolve) => pending.push(resolve)))
+    const first = startRecording(undefined, undefined, true)
+    await Promise.resolve()
+    await cancelRecording()
+    const second = startRecording(undefined, undefined, true)
+    await Promise.resolve()
+    const [s1, s2] = [new FakeStream(), new FakeStream()]
+    pending[0]!(s1)
+    expect(await first).toBe(false)
+    pending[1]!(s2)
+    expect(await second).toBe(true)
+    // Le premier flux, annulé, est coupé ; seul le second reste ouvert, gardé
+    expect(s1.tracks[0]!.stopped).toBe(true)
+    expect(openTrackCount()).toBe(1)
+    await stopRecording()
+    expect(hasKeptStream()).toBe(true)
+    resetMicHold()
+    expect(openTrackCount()).toBe(0)
+  })
+
+  it('un flux gardé rendu muet par le système est rouvert', async () => {
+    retainMic()
+    await startRecording(undefined, undefined, true)
+    await stopRecording()
+    Object.assign(streams[0]!.tracks[0]!, { muted: true })
+    await startRecording(undefined, undefined, true)
+    expect(getUserMedia).toHaveBeenCalledTimes(2)
+    expect(streams[0]!.tracks[0]!.stopped).toBe(true)
+  })
+
+  it('sans keep (reconnaissance du navigateur), le flux gardé est coupé', async () => {
+    retainMic()
+    await startRecording(undefined, undefined, true)
+    await stopRecording()
+    await startRecording()
+    await stopRecording()
+    expect(openTrackCount()).toBe(0)
   })
 })

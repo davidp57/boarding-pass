@@ -7,7 +7,7 @@
 import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton } from '@/components/voice'
+import { MicButton, usePronunciation } from '@/components/voice'
 import {
   confirmChatReply,
   deliverMessage,
@@ -28,6 +28,8 @@ import { slangIn, slangSegments } from './slang'
 import { useLineVoice, wait } from './voice'
 
 const props = defineProps<{ theme: Theme; chat: ChatScenario }>()
+// Seuil de l'exigence de prononciation : un mot-clé écorché passe selon lui
+const { threshold } = usePronunciation()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
 const { fr, record, cheer, finale } = useActivity()
@@ -67,7 +69,13 @@ function tint(id: string): string {
 function judge(alternatives: string[]): MatchResult {
   // Une écoute relancée pendant la pause qui suit une réponse acceptée : plus rien à juger
   if (answered.value) return { ok: true, score: 1, missing: [] }
-  const { state: next, result } = replyToChat(props.chat, state.value, alternatives, slang)
+  const { state: next, result } = replyToChat(
+    props.chat,
+    state.value,
+    alternatives,
+    slang,
+    threshold.value,
+  )
   pending = result.ok ? next : null
   return { ok: result.ok, score: result.ok ? 1 : 0, missing: [] }
 }

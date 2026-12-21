@@ -1,5 +1,6 @@
 // Formes échangées avec l'API (voir docs/api.md), en camelCase comme le JSON.
 
+import type { PronunciationSetting } from '@/core/match'
 import type { Genre, RewardLike } from '@/core/state'
 
 export type Role = 'admin' | 'learner'
@@ -24,6 +25,8 @@ export interface Profile {
   slowSpeech: boolean
   genre: Genre
   soundsEnabled: boolean
+  /** Exigence de prononciation ; `auto` suit le niveau (`core/match.ts`). */
+  pronunciation: PronunciationSetting
   rewards: RewardLike[]
   /** Heure, avec fuseau, de la dernière modification ; le dernier qui écrit gagne. */
   updatedAt: string

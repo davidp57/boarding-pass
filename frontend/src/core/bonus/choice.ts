@@ -3,7 +3,7 @@
 // Une réplique nettement en tête est choisie ; deux répliques trop proches, ou un score moyen,
 // laissent un doute : l'interface propose alors les deux plus proches, à toucher.
 
-import { MATCH_THRESHOLD, matchUtterance } from '../match'
+import { DEFAULT_THRESHOLD, matchUtterance } from '../match'
 
 /** Sous ce score, aucune réplique ne ressemble à ce qui a été dit : il faut redire. */
 export const CHOICE_DOUBT_MIN = 0.4
@@ -22,9 +22,11 @@ export interface ChoiceResult {
   scores: number[]
 }
 
+/** `threshold` : seuil de validation de l'exigence de prononciation (`THRESHOLDS`). */
 export function pickChoice(
   choices: readonly { en: string }[],
   alternatives: readonly string[],
+  threshold: number = DEFAULT_THRESHOLD,
 ): ChoiceResult {
   const scores = choices.map((choice) => matchUtterance(choice.en, [...alternatives]).score)
   // Classement par score décroissant ; à égalité, l'ordre de la roue.
@@ -35,12 +37,11 @@ export function pickChoice(
   if (!best || best.score < CHOICE_DOUBT_MIN) return { pick: { kind: 'none' }, scores }
   if (!second) {
     return {
-      pick:
-        best.score >= MATCH_THRESHOLD ? { kind: 'picked', index: best.index } : { kind: 'none' },
+      pick: best.score >= threshold ? { kind: 'picked', index: best.index } : { kind: 'none' },
       scores,
     }
   }
-  if (best.score >= MATCH_THRESHOLD && best.score - second.score >= CHOICE_MARGIN) {
+  if (best.score >= threshold && best.score - second.score >= CHOICE_MARGIN) {
     return { pick: { kind: 'picked', index: best.index }, scores }
   }
   return { pick: { kind: 'doubt', candidates: [best.index, second.index] }, scores }

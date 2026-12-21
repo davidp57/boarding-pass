@@ -5,12 +5,15 @@
 // ne peut pas maintenir le doigt. Glisser hors du bouton puis relâcher annule, sans échec.
 // Espace et Entrée maintenus font la même chose. Pendant l'appui, le bouton grossit et une jauge
 // suit le niveau de la voix. Le bouton passe par les états écoute → analyse → réussi ou à refaire ;
-// une phrase refusée montre ce que l'app a entendu. Le repli « Je l'ai dit » apparaît dès que
+// une phrase refusée montre ce que l'app a entendu, une phrase validée avec des mots écorchés aussi
+// (« Validé ! »), ces mots mis en valeur. Le seuil suit l'exigence de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que
 // `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
-// c'est l'écoute elle-même qui enregistre (un seul micro ouvert).
+// c'est l'écoute elle-même qui enregistre (un seul micro ouvert), sur un flux gardé ouvert tant que
+// le bouton est monté (`retainMic`) : le micro capte dès l'appui suivant. Le bouton ne dit « Parle ! »
+// (couleur lagon, anneau) qu'une fois le micro vraiment ouvert ; avant, « Une seconde… ».
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
@@ -21,7 +24,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
-import { matchUtterance, type MatchResult } from '@/core/match'
+import { matchUtterance, type HeardWord, type MatchResult } from '@/core/match'
 import {
   ASR_MESSAGES,
   AsrError,
@@ -36,6 +39,7 @@ import {
   cancelRecording,
   isRecordingAvailable,
   lastRecording,
+  retainMic,
   startRecording,
   stopRecording,
 } from '@/services/voice/recorder'
@@ -48,6 +52,7 @@ import {
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
+import { usePronunciation } from './usePronunciation'
 import { useVoiceState } from './useVoiceState'
 
 export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error' | 'recorded'
@@ -98,6 +103,7 @@ const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>(
 const voice = useVoiceState()
 const sounds = useSounds()
 const profile = useProfileStore()
+const { threshold } = usePronunciation()
 const status = ref<MicStatus>('idle')
 const interim = ref('')
 const missing = ref<string[]>([])
@@ -116,8 +122,10 @@ const outside = ref(false)
 /** Niveau de la voix, de 0 à 1, pour la jauge ; `levelSeen` : une mesure est arrivée. */
 const level = ref(0)
 const levelSeen = ref(false)
-/** Ce que l'app a entendu à la dernière tentative jugée. */
-const heard = ref('')
+/** Ce que l'app a entendu à la dernière tentative jugée, mot à mot (écorchés marqués). */
+const heard = ref<HeardWord[]>([])
+/** Score de la dernière tentative jugée. */
+const lastScore = ref(0)
 const micEl = ref<HTMLButtonElement | null>(null)
 
 const canRecord = computed(() => props.record && isRecordingAvailable())
@@ -135,16 +143,23 @@ const busy = computed(() => status.value === 'listen' || status.value === 'analy
 const hasNext = computed(() => Boolean(props.next))
 const modelText = computed(() => props.model ?? (props.judge ? '' : props.expected))
 const showCompare = computed(() => mine.value !== null && !busy.value)
+/** Validée sans être parfaite : un mot écorché, manquant ou en trop. Retour sur l'accent. */
+const imperfect = computed(() => status.value === 'ok' && lastScore.value < 1)
+const hasClose = computed(() => heard.value.some((word) => word.close))
+const showHeard = computed(
+  () => (status.value === 'retry' || imperfect.value) && heard.value.length > 0,
+)
 
 const title = computed(() => {
   switch (status.value) {
     case 'listen':
-      if (held.value) return outside.value ? 'Relâche pour annuler' : 'Relâche pour envoyer'
-      return recordOnly.value ? "Je t'enregistre…" : "Je t'écoute…"
+      if (outside.value) return 'Relâche pour annuler'
+      // Le micro ne capte pas encore (ouverture, autorisation) : parler maintenant serait perdu
+      return capturing.value ? 'Parle !' : 'Une seconde…'
     case 'analyse':
       return "J'analyse…"
     case 'ok':
-      return 'Parfait !'
+      return imperfect.value ? 'Validé !' : 'Parfait !'
     case 'retry':
       return 'Presque !'
     case 'error':
@@ -160,15 +175,25 @@ const help = computed(() => {
   switch (status.value) {
     case 'listen':
       if (outside.value) return 'Rien ne sera envoyé.'
+      if (!capturing.value) return "J'ouvre le micro."
       if (interim.value) return `« ${interim.value} »`
       // Appui court : la capture continue, c'est un second appui qui l'arrête
       if (!held.value && recordOnly.value) return 'Touche le micro pour arrêter.'
       if (!held.value && viaServer.value) return 'Touche le micro pour envoyer.'
+      if (held.value) return recordOnly.value ? 'Relâche pour arrêter.' : 'Relâche pour envoyer.'
       return 'Lis la phrase à voix haute, tranquillement.'
     case 'analyse':
       return interim.value ? `« ${interim.value} »` : 'Un instant.'
     case 'ok':
-      return props.successHelp ?? 'Bien dit.'
+      if (props.successHelp) return props.successHelp
+      // Validée mais imparfaite : ce qui manquait, puis les mots écorchés
+      if (missing.value.length > 0) {
+        const lacking = `Il manquait « ${missing.value.join(' ')} »`
+        return hasClose.value
+          ? `${lacking} ; écoute le modèle pour les mots en couleur.`
+          : `${lacking}.`
+      }
+      return hasClose.value ? 'Écoute le modèle pour les mots en couleur.' : 'Bien dit.'
     case 'retry':
       return missing.value.length > 0
         ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
@@ -271,8 +296,13 @@ function clearSelection(): void {
   if (selection && selection.rangeCount > 0) selection.removeAllRanges()
 }
 
+// Le flux du micro reste ouvert tant qu'un bouton est monté (reconnaissance par le serveur) ;
+// quitter l'activité, la séance ou la page le coupe
+let releaseMic = () => {}
+
 onMounted(() => {
   micEl.value?.addEventListener('touchstart', onTouchStart, { passive: false })
+  releaseMic = retainMic()
 })
 
 watch(held, (value) => {
@@ -372,7 +402,8 @@ async function startAttempt(): Promise<void> {
   stopSpeaking()
   interim.value = ''
   missing.value = []
-  heard.value = ''
+  heard.value = []
+  lastScore.value = 0
   errorMessage.value = null
   levelSeen.value = false
   capturing.value = false
@@ -380,7 +411,7 @@ async function startAttempt(): Promise<void> {
   // Dans le geste : iOS laisse muet un contexte audio créé ou relancé plus tard
   if (canRecord.value && !viaServer.value) primeLevelMeter()
   if (recordOnly.value) {
-    // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de « Je t'enregistre »
+    // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de rester sur « Parle ! »
     const autoStop = () => {
       if (turn === attempt && status.value === 'listen') void finishRecording(turn)
     }
@@ -397,11 +428,16 @@ async function startAttempt(): Promise<void> {
     {
       key: props.expected,
       score: (alternatives) => {
-        // Ce que l'app a entendu, montré si la phrase est refusée (retour sur l'accent)
-        if (turn === attempt) heard.value = alternatives[0] ?? ''
-        return props.judge
+        const result = props.judge
           ? props.judge(alternatives)
-          : matchUtterance(props.expected, alternatives)
+          : matchUtterance(props.expected, alternatives, threshold.value)
+        // Ce que l'app a entendu, montré si la phrase est refusée ou imparfaite (retour sur
+        // l'accent) ; un juge qui ne compare pas de phrase laisse la première alternative
+        if (turn === attempt) {
+          heard.value = result.heard ?? plainWords(alternatives[0] ?? '')
+          lastScore.value = result.score
+        }
+        return result
       },
     },
     {
@@ -447,6 +483,14 @@ async function startAttempt(): Promise<void> {
     errorMessage.value = error instanceof Error ? error.message : ASR_MESSAGES.other
     status.value = 'error'
   }
+}
+
+/** Une alternative mot à mot, sans mot écorché marqué. */
+function plainWords(text: string): HeardWord[] {
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => ({ text: word, close: false }))
 }
 
 /** Arrête l'enregistrement de la tentative `turn` et le garde pour « Moi ». */
@@ -516,7 +560,8 @@ function reset(forgetFailures = false): void {
   status.value = 'idle'
   interim.value = ''
   missing.value = []
-  heard.value = ''
+  heard.value = []
+  lastScore.value = 0
   errorMessage.value = null
   if (forgetFailures) resetFailures()
 }
@@ -539,7 +584,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', clearSelection)
   meterOff()
   if (busy.value) stopListening()
-  void cancelRecording()
+  void cancelRecording().then(releaseMic)
   if (comparing.value === 'me') stopAudio()
   else if (comparing.value) stopSpeaking()
 })
@@ -553,13 +598,21 @@ defineExpose({ reset, status })
     :class="{ 'mic-zone--next': hasNext }"
     :data-mic="status"
     :data-level="levelSeen ? 'live' : undefined"
+    :data-capture="status === 'listen' && capturing ? 'on' : undefined"
     :style="{ '--level': level.toFixed(2) }"
   >
     <div aria-live="polite" class="mic-text">
       <p class="mic-state">{{ title }}</p>
       <p class="mic-help">{{ help }}</p>
-      <p v-if="status === 'retry' && heard" class="mic-heard">
-        J'ai entendu : <em lang="en">{{ heard }}</em>
+      <p v-if="showHeard" class="mic-heard">
+        J'ai entendu :
+        <em lang="en"
+          ><template v-for="(word, index) in heard" :key="index"
+            >{{ index > 0 ? ' ' : ''
+            }}<mark v-if="word.close" class="mic-close">{{ word.text }}</mark
+            ><template v-else>{{ word.text }}</template></template
+          ></em
+        >
       </p>
     </div>
     <div v-if="showCompare" class="compare" role="group" aria-label="Comparer">
@@ -711,12 +764,27 @@ defineExpose({ reset, status })
   opacity: 0;
 }
 
-[data-mic='listen'] .mic::before {
+/* Le micro ne capte pas encore : bouton éteint, sans anneau (« Une seconde… ») */
+[data-mic='listen']:not([data-capture]) .mic:not(.mic--outside) {
+  background: var(--sunk);
+  color: var(--muted);
+  box-shadow: 0 5px 0 var(--line);
+}
+
+/* Le micro capte : bouton lagon et anneau (« Parle ! ») */
+[data-mic='listen'][data-capture] .mic:not(.mic--outside) {
+  background: var(--lagoon);
+  color: var(--on-lagoon);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--lagoon) 60%, black);
+}
+
+[data-mic='listen'][data-capture] .mic::before {
+  border-color: var(--lagoon);
   animation: pulse 1.4s var(--ease-out) infinite;
 }
 
 /* Jauge : l'anneau suit le niveau de la voix dès qu'une mesure arrive (sinon, il pulse) */
-[data-mic='listen'][data-level='live'] .mic::before {
+[data-mic='listen'][data-capture][data-level='live'] .mic::before {
   animation: none;
   opacity: calc(0.35 + var(--level) * 0.65);
   scale: calc(1 + var(--level) * 0.3);
@@ -832,6 +900,15 @@ defineExpose({ reset, status })
 .mic-heard em {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* Mot écorché : en couleur et souligné d'une vague (la couleur seule ne suffit pas) */
+.mic-close {
+  background: none;
+  color: var(--tangerine-ink);
+  text-decoration: underline wavy var(--tangerine);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
 }
 
 .compare {

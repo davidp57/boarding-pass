@@ -75,3 +75,20 @@ describe('expandSlang', () => {
     expect(matchKeywords(groups, ['GG!']).ok).toBe(true)
   })
 })
+
+describe('tolérance des mots-clés', () => {
+  it('un mot-clé long écorché passe selon le seuil', () => {
+    expect(matchKeywords([['workout']], ['I did my walkout'], 0.6).ok).toBe(true)
+    expect(matchKeywords([['workout']], ['I did my walkout'], 0.9).ok).toBe(false)
+  })
+
+  it('un mot-clé long ne passe pas pour un mot d’une autre première lettre', () => {
+    expect(matchKeywords([['there']], ['where is it'], 0.6).ok).toBe(false)
+    expect(matchKeywords([['right']], ['good night'], 0.6).ok).toBe(false)
+  })
+
+  it('un mot-clé court doit être exact, ou un homophone', () => {
+    expect(matchKeywords([['yes']], ['yet'], 0.6).ok).toBe(false)
+    expect(matchKeywords([['gym']], ['the jim'], 0.9).ok).toBe(true)
+  })
+})

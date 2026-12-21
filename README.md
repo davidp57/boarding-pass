@@ -50,6 +50,10 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
 - Le micro se maintient pour parler : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer ; deux appuis courts marchent aussi ([détails](docs/architecture.md#maintenir-pour-parler)).
+  Le bouton dit « Parle ! » (et passe au bleu lagon) dès que le micro capte ; avant, « Une seconde… ».
+  Avec la reconnaissance du serveur, le micro reste ouvert pendant l'exercice, pour capter dès l'appui ; il se coupe en quittant l'activité ou quand l'app passe en arrière-plan ([détails](docs/architecture.md#micro-gardé-ouvert)).
+- Le réglage « Exigence de prononciation » (auto, souple, normale, stricte) dit à quel point un mot écorché passe encore ; en auto, il suit le niveau : souple pour un débutant ([détails](docs/architecture.md#vérification-vocale)).
+  Une phrase validée avec des mots écorchés affiche « Validé ! J'ai entendu : … », ces mots en couleur.
 
 ## État
 

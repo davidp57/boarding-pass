@@ -299,7 +299,7 @@ describe('listenAndMatch', () => {
       () => listenAndMatch(expected),
       (r) => r.final('I like coffee', 'I would like a coffee please'),
     )
-    expect(result).toEqual({ score: 1, ok: true, missing: [] })
+    expect(result).toMatchObject({ score: 1, ok: true, missing: [] })
     expect(getVoiceState().consecutiveFailures).toBe(0)
   })
 

@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toasts'
 import type { SegmentOption } from '@/components/ui/types'
 import SpeakButton from '@/components/voice/SpeakButton.vue'
 import { themes } from '@/content/themes'
+import { resolveStrictness, type PronunciationSetting, type Strictness } from '@/core/match'
 import type { Genre } from '@/core/state'
 import { NetworkError, type Level, type Profile, type Voice } from '@/services/api'
 import { canInstall, installed, isIos, promptInstall } from '@/services/pwa/install'
@@ -53,6 +54,17 @@ const ASR_MODES: SegmentOption<AsrMode>[] = [
   { value: 'browser', label: 'Navigateur' },
   { value: 'server', label: 'Serveur' },
 ]
+const PRONUNCIATIONS: SegmentOption<PronunciationSetting>[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'lenient', label: 'Souple' },
+  { value: 'normal', label: 'Normale' },
+  { value: 'strict', label: 'Stricte' },
+]
+const STRICTNESS_NAMES: Record<Strictness, string> = {
+  lenient: 'souple',
+  normal: 'normale',
+  strict: 'stricte',
+}
 const LEVELS: SegmentOption<Level>[] = [
   { value: 'beginner', label: 'Débutant' },
   { value: 'intermediate', label: 'Intermédiaire' },
@@ -79,6 +91,13 @@ const genre = bind('genre', 'neutre')
 const voice = bind('voice', 'en-US')
 const level = bind('level', 'beginner')
 const sounds = bind('soundsEnabled', true)
+const pronunciation = bind('pronunciation', 'auto')
+const pronunciationHint = computed(() => {
+  const name = STRICTNESS_NAMES[resolveStrictness(pronunciation.value, level.value)]
+  return pronunciation.value === 'auto'
+    ? `Selon ton niveau : ${name}. Un mot un peu écorché passe quand même, et je te le montre.`
+    : `Exigence ${name}, quel que soit ton niveau.`
+})
 const speed = computed<'normal' | 'slow'>({
   get: () => (profile.value?.slowSpeech ? 'slow' : 'normal'),
   set: (value) => void save({ slowSpeech: value === 'slow' }),
@@ -203,6 +222,15 @@ async function logout(): Promise<void> {
       <div class="setting">
         <p class="label">Niveau d'anglais</p>
         <SegmentedControl v-model="level" label="Niveau d'anglais" :options="LEVELS" />
+      </div>
+      <div class="setting">
+        <p class="label">Exigence de prononciation</p>
+        <p class="hint">{{ pronunciationHint }}</p>
+        <SegmentedControl
+          v-model="pronunciation"
+          label="Exigence de prononciation"
+          :options="PRONUNCIATIONS"
+        />
       </div>
     </section>
 
