@@ -53,8 +53,14 @@ export interface FakeResultEvent {
   results: { isFinal: boolean; length: number; [i: number]: { transcript: string } }[]
 }
 
+/**
+ * Double de la reconnaissance vocale. Avec `FakeRecognition.ios`, il reproduit deux défauts de
+ * Safari iOS : `abort()` n'émet `end` que plus tard (`end()` à appeler par le test), et une
+ * écoute démarrée avant le `end` de la précédente reste sourde (elle ne reçoit aucun texte).
+ */
 export class FakeRecognition {
   static instances: FakeRecognition[] = []
+  static ios = false
   lang = ''
   continuous = true
   interimResults = false
@@ -62,6 +68,15 @@ export class FakeRecognition {
   started = false
   stopped = false
   aborted = false
+  ended = false
+  /** Démarrée avant le `end` d'une autre : n'entend rien (mode `ios`). */
+  deaf = false
+  onstart: Handler<Event> = null
+  onsoundstart: Handler<Event> = null
+  onspeechstart: Handler<Event> = null
+  onsoundend: Handler<Event> = null
+  onaudioend: Handler<Event> = null
+  onnomatch: Handler<Event> = null
   onresult: Handler<FakeResultEvent> = null
   onerror: Handler<{ error: string }> = null
   onend: Handler<Event> = null
@@ -75,6 +90,9 @@ export class FakeRecognition {
     return FakeRecognition.instances[FakeRecognition.instances.length - 1]!
   }
   start() {
+    if (FakeRecognition.ios) {
+      this.deaf = FakeRecognition.instances.some((r) => r !== this && r.started && !r.ended)
+    }
     this.started = true
   }
   stop() {
@@ -83,7 +101,7 @@ export class FakeRecognition {
   abort() {
     this.aborted = true
     this.onerror?.({ error: 'aborted' })
-    this.onend?.(new Event('end'))
+    if (!FakeRecognition.ios) this.end()
   }
 
   /** Le micro commence à capter (après l'autorisation, au premier usage). */
@@ -92,6 +110,7 @@ export class FakeRecognition {
   }
   /** Résultat provisoire (affiché pendant que l'on parle). */
   interim(transcript: string) {
+    if (this.deaf) return
     this.onresult?.({
       resultIndex: 0,
       results: [{ isFinal: false, length: 1, 0: { transcript } }],
@@ -99,19 +118,22 @@ export class FakeRecognition {
   }
   /** Résultat final avec ses alternatives, puis fin de session. */
   final(...alternatives: string[]) {
+    if (this.deaf) return this.end()
     const result: FakeResultEvent['results'][number] = {
       isFinal: true,
       length: alternatives.length,
     }
     alternatives.forEach((transcript, i) => (result[i] = { transcript }))
     this.onresult?.({ resultIndex: 0, results: [result] })
-    this.onend?.(new Event('end'))
+    this.end()
   }
   error(code: string) {
     this.onerror?.({ error: code })
-    this.onend?.(new Event('end'))
+    this.end()
   }
   end() {
+    if (this.ended) return
+    this.ended = true
     this.onend?.(new Event('end'))
   }
 }
@@ -161,6 +183,9 @@ export class FakeAudio extends EventTarget {
 /** Doubles de `MediaStream` et `MediaRecorder` : rien n'est capté. */
 export class FakeTrack {
   stopped = false
+  get readyState(): 'live' | 'ended' {
+    return this.stopped ? 'ended' : 'live'
+  }
   stop() {
     this.stopped = true
   }

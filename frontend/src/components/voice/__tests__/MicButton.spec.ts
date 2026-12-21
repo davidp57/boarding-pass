@@ -2,8 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { resetListening } from '@/services/voice/asr'
 import { resetAudioPlayer } from '@/services/voice/audio'
-import { MAX_RECORDING_MS } from '@/services/voice/recorder'
+import { MAX_RECORDING_MS, openTrackCount, STOP_TIMEOUT_MS } from '@/services/voice/recorder'
 import { getVoiceState, recordRecordingConflict, resetVoiceState } from '@/services/voice/state'
 import {
   FakeAudio,
@@ -27,6 +28,7 @@ function mountMic() {
 
 beforeEach(() => {
   FakeRecognition.instances = []
+  resetListening()
   resetVoiceState()
   vi.stubGlobal('speechSynthesis', new FakeSynthesis())
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
@@ -258,5 +260,84 @@ describe('MicButton : bouton suivant et réécoute', () => {
     })
     await attempt(wrapper, EXPECTED)
     expect(wrapper.emitted('result')?.[0]?.[0]).toMatchObject({ ok: true })
+  })
+
+  describe('sur iOS (une écoute démarrée avant la fin de la précédente reste sourde)', () => {
+    beforeEach(() => {
+      FakeRecognition.ios = true
+    })
+    afterEach(() => {
+      FakeRecognition.ios = false
+      vi.useRealTimers()
+    })
+
+    it('trois tentatives de suite sur la même phrase sont toutes entendues', async () => {
+      const wrapper = mountMic()
+      const state = () => wrapper.get('.mic-zone').attributes('data-mic')
+
+      // 1. L'apprenant parle puis arrête l'écoute lui-même : iOS n'émet `end` qu'après coup
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      const first = FakeRecognition.last
+      first.audioStart()
+      first.interim('I have')
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(state()).toBe('idle')
+      expect(openTrackCount()).toBe(0)
+
+      // 2. Il retouche le micro aussitôt : la nouvelle écoute attend que la précédente rende le micro
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(FakeRecognition.instances).toHaveLength(1)
+      first.end()
+      await flushPromises()
+      const second = FakeRecognition.last
+      expect(second).not.toBe(first)
+      expect(second.deaf).toBe(false)
+      second.final('I have a reservation')
+      await flushPromises()
+      expect(state()).toBe('ok')
+      expect(openTrackCount()).toBe(0)
+
+      // 3. Encore une fois, sur la même phrase
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      const third = FakeRecognition.last
+      expect(third.deaf).toBe(false)
+      third.final('I have a reservation')
+      await flushPromises()
+      expect(state()).toBe('ok')
+      expect(FakeRecognition.instances.every((r) => !r.deaf)).toBe(true)
+      expect(openTrackCount()).toBe(0)
+    })
+
+    it("aucune piste ne reste ouverte quand l'enregistreur n'émet jamais `stop`", async () => {
+      vi.spyOn(FakeMediaRecorder.prototype, 'stop').mockImplementation(function (
+        this: FakeMediaRecorder,
+      ) {
+        this.state = 'inactive'
+      })
+      vi.useFakeTimers()
+      const wrapper = mountMic()
+      await wrapper.get('.mic').trigger('click')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(openTrackCount()).toBe(1)
+      FakeRecognition.last.final('I have a reservation')
+      await vi.advanceTimersByTimeAsync(STOP_TIMEOUT_MS)
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+      expect(openTrackCount()).toBe(0)
+    })
+
+    it('une lecture en cours se coupe avant que le micro s’ouvre', async () => {
+      const wrapper = mountMic()
+      await attempt(wrapper, 'I have a reservation')
+      await wrapper.get('.cmp').trigger('click')
+      const audio = FakeAudio.instances[0]!
+      audio.start()
+      expect(audio.paused).toBe(false)
+      await wrapper.get('.mic').trigger('click')
+      expect(audio.paused).toBe(true)
+    })
   })
 })

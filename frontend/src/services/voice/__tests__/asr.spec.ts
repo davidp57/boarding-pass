@@ -7,9 +7,13 @@ import {
   isAsrAvailable,
   listen,
   listenAndMatch,
+  isListeningOpen,
   listenAndScore,
+  END_WAIT_MS,
   LISTEN_TIMEOUT_MS,
   MAX_ALTERNATIVES,
+  resetListening,
+  SPEECH_END_GRACE_MS,
   START_TIMEOUT_MS,
   stopListening,
 } from '../asr'
@@ -18,6 +22,7 @@ import { FakeRecognition, FakeSynthesis, FakeUtterance } from './fakes'
 
 beforeEach(() => {
   FakeRecognition.instances = []
+  resetListening()
   resetVoiceState()
   vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
   vi.stubGlobal('speechSynthesis', new FakeSynthesis())
@@ -90,12 +95,27 @@ describe('listen', () => {
     expect(onInterim.mock.calls).toEqual([['I would'], ['I would like']])
   })
 
-  it("s'arrête au premier silence", async () => {
+  it("laisse le navigateur conclure seul après le silence, puis l'arrête s'il traîne", async () => {
+    vi.useFakeTimers()
     await withRecognition(listen, (r) => {
       r.onspeechend?.(new Event('speechend'))
+      // Couper une écoute peut rendre sourde la suivante sur iOS : on laisse d'abord finir
+      expect(r.stopped).toBe(false)
+      vi.advanceTimersByTime(SPEECH_END_GRACE_MS)
       expect(r.stopped).toBe(true)
       r.final('hello')
     })
+  })
+
+  it("s'arrête tout de suite au silence avec un délai nul", async () => {
+    await withRecognition(
+      () => listen({ speechEndGraceMs: 0 }),
+      (r) => {
+        r.onspeechend?.(new Event('speechend'))
+        expect(r.stopped).toBe(true)
+        r.final('hello')
+      },
+    )
   })
 
   it("prévient quand l'apprenant s'est tu, avant le résultat", async () => {
@@ -397,5 +417,93 @@ describe('listenAndScore', () => {
     stopListening()
     await expect(pending).rejects.toMatchObject({ code: 'aborted' })
     expect(getVoiceState().consecutiveFailures).toBe(0)
+  })
+})
+
+describe('sur iOS : une écoute ne démarre pas avant la fin de la précédente', () => {
+  beforeEach(() => {
+    FakeRecognition.ios = true
+  })
+  afterEach(() => {
+    FakeRecognition.ios = false
+  })
+
+  it('le double reproduit le défaut : une écoute lancée trop tôt ne reçoit rien', () => {
+    const first = new FakeRecognition()
+    first.start()
+    first.abort()
+    const second = new FakeRecognition()
+    second.start()
+    expect(second.deaf).toBe(true)
+  })
+
+  it('trois tentatives de suite sur le même mot, coupées par le délai, sont toutes entendues', async () => {
+    vi.useFakeTimers()
+    for (let turn = 1; turn <= 3; turn++) {
+      const count = FakeRecognition.instances.length
+      const pending = listenAndMatch('workout').catch((e: unknown) => e)
+      await vi.advanceTimersByTimeAsync(0)
+      // iOS émet le `end` de l'écoute coupée 300 ms plus tard : la nouvelle l'attend
+      expect(FakeRecognition.instances).toHaveLength(turn > 1 ? count : count + 1)
+      if (turn > 1) {
+        await vi.advanceTimersByTimeAsync(300)
+        FakeRecognition.last.end()
+        await vi.advanceTimersByTimeAsync(0)
+      }
+      expect(FakeRecognition.instances).toHaveLength(count + 1)
+      const recognition = FakeRecognition.last
+      expect(recognition.deaf).toBe(false)
+      recognition.audioStart()
+      recognition.interim('workout')
+      // Pas de résultat final : le délai coupe l'écoute, le texte provisoire compte
+      await vi.advanceTimersByTimeAsync(LISTEN_TIMEOUT_MS)
+      expect(await pending).toMatchObject({ ok: true })
+      expect(isListeningOpen()).toBe(true)
+    }
+    expect(FakeRecognition.instances).toHaveLength(3)
+  })
+
+  it('démarre quand même si la précédente ne rend jamais le micro', async () => {
+    vi.useFakeTimers()
+    const first = listen().catch((e: unknown) => e)
+    stopListening()
+    expect(await first).toMatchObject({ code: 'aborted' })
+    const second = listen()
+    expect(FakeRecognition.instances).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(END_WAIT_MS)
+    expect(FakeRecognition.instances).toHaveLength(2)
+    FakeRecognition.last.ended = false
+    FakeRecognition.last.deaf = false
+    FakeRecognition.last.final('hello')
+    await expect(second).resolves.toEqual(['hello'])
+  })
+
+  it("un arrêt pendant l'attente annule le départ", async () => {
+    vi.useFakeTimers()
+    void listen().catch(() => undefined)
+    stopListening()
+    const second = listen().catch((e: unknown) => e)
+    stopListening()
+    await vi.advanceTimersByTimeAsync(END_WAIT_MS)
+    expect(await second).toMatchObject({ code: 'aborted' })
+    expect(FakeRecognition.instances).toHaveLength(1)
+  })
+
+  it("dans le cas courant, l'écoute démarre tout de suite, dans le geste", async () => {
+    const first = listen()
+    FakeRecognition.last.final('hello')
+    await first
+    void listen().catch(() => undefined)
+    expect(FakeRecognition.instances).toHaveLength(2)
+    expect(FakeRecognition.last.started).toBe(true)
+    stopListening()
+  })
+
+  it('arrête la lecture audio en cours avant d’ouvrir le micro', () => {
+    const synth = globalThis.speechSynthesis as unknown as FakeSynthesis
+    const before = synth.cancels
+    void listen().catch(() => undefined)
+    expect(synth.cancels).toBe(before + 1)
+    stopListening()
   })
 })

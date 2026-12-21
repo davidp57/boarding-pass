@@ -175,6 +175,8 @@ async function onMic(): Promise<void> {
   }
   const turn = ++attempt
   forgetMine()
+  // Une lecture (phrase modèle, « Moi ») qui joue encore se coupe avant d'ouvrir le micro
+  stopSpeaking()
   interim.value = ''
   missing.value = []
   errorMessage.value = null
