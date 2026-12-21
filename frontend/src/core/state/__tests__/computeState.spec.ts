@@ -19,24 +19,32 @@ const travelWords = Array.from({ length: 12 }, (_, i) => ({ id: `w${i}` }))
 const catalog: Catalog = [
   {
     id: TRAVEL,
-    words: travelWords,
-    missions: [
-      { id: 'travel-say-5-words', label: 'Dis 5 mots du thème', type: 'words_said', target: 5 },
-      {
-        id: 'travel-check-in',
-        label: 'Réussis le check-in',
-        type: 'dialogue_completed',
-        target: 1,
-        dialogueId: 'seoul-check-in',
+    levels: {
+      beginner: {
+        words: travelWords,
+        missions: [
+          { id: 'travel-say-5-words', label: 'Dis 5 mots du thème', type: 'words_said', target: 5 },
+          {
+            id: 'travel-check-in',
+            label: 'Réussis le check-in',
+            type: 'dialogue_completed',
+            target: 1,
+            dialogueId: 'seoul-check-in',
+          },
+        ],
       },
-    ],
+    },
   },
   {
     id: 'sport',
-    words: [{ id: 'run' }, { id: 'jump' }],
-    missions: [
-      { id: 'sport-defi', label: 'Relève le défi', type: 'challenge_completed', target: 1 },
-    ],
+    levels: {
+      beginner: {
+        words: [{ id: 'run' }, { id: 'jump' }],
+        missions: [
+          { id: 'sport-defi', label: 'Relève le défi', type: 'challenge_completed', target: 1 },
+        ],
+      },
+    },
   },
 ]
 
@@ -391,6 +399,58 @@ describe('catalogue réel', () => {
     expect(state.xp.total).toBe(3)
     expect(state.dueReviews.map((w) => w.wordId)).toEqual(['hello'])
     expect(state.missions.length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('niveaux des thèmes', () => {
+  // Le thème de voyage gagne un niveau intermédiaire : deux mots et sa propre mission
+  const leveled: Catalog = [
+    {
+      id: TRAVEL,
+      levels: {
+        beginner: catalog[0]!.levels.beginner!,
+        intermediate: {
+          words: [{ id: 'i0' }, { id: 'i1' }],
+          missions: [
+            { id: 'travel-int', label: 'Mission intermédiaire', type: 'words_said', target: 2 },
+          ],
+        },
+      },
+    },
+  ]
+  const missionIds = (p: ProfileLike) =>
+    Array.from({ length: 30 }, (_, d) =>
+      drawMissions(p, leveled, `2026-11-${String(d + 1).padStart(2, '0')}`).map((m) => m.key),
+    ).flat()
+
+  it('tire les missions du niveau joué pour chaque thème', () => {
+    const beginner = missionIds(profile)
+    expect(beginner).toContain(`${TRAVEL}/travel-say-5-words`)
+    expect(beginner).not.toContain(`${TRAVEL}/travel-int`)
+    const intermediate = missionIds({ ...profile, level: 'intermediate' })
+    expect(intermediate).toContain(`${TRAVEL}/travel-int`)
+    expect(intermediate).not.toContain(`${TRAVEL}/travel-say-5-words`)
+    expect(missionIds({ ...profile, themeLevels: { [TRAVEL]: 'intermediate' } })).toContain(
+      `${TRAVEL}/travel-int`,
+    )
+  })
+
+  it('révise les mots de tous les niveaux', () => {
+    const events = [
+      said('w0', '2026-12-18T10:00:00+01:00'),
+      said('i0', '2026-12-18T10:00:00+01:00'),
+    ]
+    const state = computeState(events, profile, leveled, '2026-12-20')
+    expect(state.dueReviews.map((w) => w.wordId).sort()).toEqual(['i0', 'w0'])
+  })
+
+  it('donne « thème complet » quand tous les mots d’un niveau sont dits', () => {
+    const events = [
+      said('i0', '2026-12-18T10:00:00+01:00'),
+      said('i1', '2026-12-19T10:00:00+01:00'),
+    ]
+    const state = computeState(events, profile, leveled, '2026-12-20')
+    expect(state.badges).toContainEqual({ id: 'theme-complete', on: '2026-12-19' })
   })
 })
 

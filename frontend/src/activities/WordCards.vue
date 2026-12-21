@@ -7,13 +7,15 @@
 // mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro.
 import { computed, nextTick, ref } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
-import type { Theme, Word } from '@/types/generated/theme'
+import type { Word } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
-import { useActivity, type ActivityResult } from './shared'
+import { pronLevel, useActivity, type ActivityResult } from './shared'
 
 const props = withDefaults(
   defineProps<{
@@ -34,6 +36,8 @@ const { fr, record, cheer, finale } = useActivity()
 const list = computed(() => props.words ?? props.theme.words.slice(0, props.count))
 const index = ref(0)
 const word = computed(() => list.value[index.value]!)
+const level = computed(() => pronLevel(props.theme, word.value.id))
+const pronShown = computed(() => level.value === 'beginner')
 const flipped = ref(false)
 const said = ref(false)
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
@@ -103,7 +107,7 @@ async function next(): Promise<void> {
         <span class="face front">
           <span class="tag">Touche pour voir la traduction</span>
           <span class="en" lang="en">{{ word.en }}</span>
-          <span class="pron">{{ word.pron }}</span>
+          <PronText v-if="pronShown" :text="word.pron" :level="level" />
           <span class="hint"><BpIcon name="retry" :size="18" />Retourner</span>
         </span>
         <span class="face back">
@@ -116,6 +120,10 @@ async function next(): Promise<void> {
         </span>
       </span>
     </button>
+    <!-- En intermédiaire, la prononciation se demande hors de la carte : la carte est un bouton -->
+    <p v-if="!pronShown && word.pron" class="pron-out">
+      <PronText :text="word.pron" :level="level" />
+    </p>
 
     <div class="say thumb-foot">
       <div class="replay">
@@ -214,10 +222,15 @@ async function next(): Promise<void> {
   overflow-wrap: anywhere;
 }
 
-.pron {
+:deep(.pron) {
   font-size: 22px;
   font-weight: 600;
   margin-top: 6px;
+}
+
+.pron-out {
+  margin: 8px 0 0;
+  text-align: center;
 }
 
 .hint {

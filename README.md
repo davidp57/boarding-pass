@@ -9,7 +9,8 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 ## Principes
 
 - Audio partout : chaque mot et chaque phrase se lit à voix haute, en vitesse normale ou lente.
-- Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »).
+- Trois niveaux par thème, débutant (A1), intermédiaire (A2) et avancé (B1) ; l'app propose de monter quand un niveau est maîtrisé.
+- Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »), cachée par défaut en intermédiaire et absente en avancé.
 - Vérification au micro, avec un repli « Je l'ai dit » quand le micro manque.
 - Répétition espacée (Leitner) pour le vocabulaire.
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.
@@ -91,13 +92,21 @@ La première fois : `npx playwright install chromium`.
 
 ### Fichiers audio des thèmes
 
-Après un changement de texte anglais dans un thème, régénérer les fichiers audio, puis les commiter avec le thème :
+Les fichiers audio ne sont pas dans le dépôt : l'image Docker les génère à sa construction ([détails](docs/architecture.md#fichiers-audio)).
+Après un changement de texte anglais dans un thème, réécrire l'index et le commiter avec le thème (un test le vérifie) :
 
-```bash
-.venv/bin/pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
-.venv/bin/python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
+```powershell
+.venv\Scripts\python scripts/generate_audio.py --index-only
 ```
 
+Pour entendre les voix en local (`npm run dev`), générer les fichiers dans `frontend/public/audio/`, ignoré par git :
+
+```powershell
+.venv\Scripts\pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
+.venv\Scripts\python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
+```
+
+Sans ces fichiers, l'app lit les phrases avec la synthèse du navigateur.
 Le premier lancement télécharge le modèle (environ 340 Mo) dans `~/.cache/boarding-pass/kokoro`.
 Un mot mal prononcé se corrige par `speechFixes` dans le thème, sans changer le texte affiché.
 

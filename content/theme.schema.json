@@ -538,6 +538,83 @@
       "title": "SpeechFix",
       "type": "object"
     },
+    "ThemeLevel": {
+      "additionalProperties": false,
+      "description": "Contenu d'un niveau d'un thème : mots, dialogues, défi, missions, activités bonus.",
+      "properties": {
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "dialogues": {
+          "items": {
+            "$ref": "#/$defs/Dialogue"
+          },
+          "type": "array"
+        },
+        "challenge": {
+          "items": {
+            "$ref": "#/$defs/ChallengeQuestion"
+          },
+          "type": "array"
+        },
+        "missions": {
+          "items": {
+            "$ref": "#/$defs/Mission"
+          },
+          "type": "array"
+        },
+        "chains": {
+          "items": {
+            "$ref": "#/$defs/Chain"
+          },
+          "type": "array"
+        },
+        "chats": {
+          "items": {
+            "$ref": "#/$defs/ChatScenario"
+          },
+          "type": "array"
+        },
+        "slang": {
+          "items": {
+            "$ref": "#/$defs/Slang"
+          },
+          "type": "array"
+        },
+        "couchMission": {
+          "$ref": "#/$defs/CouchMission"
+        }
+      },
+      "required": [
+        "words",
+        "dialogues",
+        "challenge",
+        "missions"
+      ],
+      "title": "ThemeLevel",
+      "type": "object"
+    },
+    "ThemeLevels": {
+      "additionalProperties": false,
+      "description": "Un bloc par niveau ; un niveau pas encore écrit s'omet.",
+      "properties": {
+        "beginner": {
+          "$ref": "#/$defs/ThemeLevel"
+        },
+        "intermediate": {
+          "$ref": "#/$defs/ThemeLevel"
+        },
+        "advanced": {
+          "$ref": "#/$defs/ThemeLevel"
+        }
+      },
+      "title": "ThemeLevels",
+      "type": "object"
+    },
     "Word": {
       "additionalProperties": false,
       "properties": {
@@ -562,7 +639,7 @@
           "type": "string"
         },
         "pron": {
-          "description": "Prononciation approchée, écrite pour l'accent américain.",
+          "description": "Prononciation approchée, écrite pour l'accent américain ; obligatoire en débutant et en intermédiaire.",
           "minLength": 1,
           "type": "string"
         },
@@ -575,7 +652,6 @@
         "kind",
         "en",
         "fr",
-        "pron",
         "example"
       ],
       "title": "Word",
@@ -585,7 +661,7 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
-      "const": 1,
+      "const": 2,
       "description": "Version du format ; voir SCHEMA_VERSION.",
       "type": "integer"
     },
@@ -601,14 +677,6 @@
       "minLength": 1,
       "type": "string"
     },
-    "level": {
-      "enum": [
-        "beginner",
-        "intermediate",
-        "advanced"
-      ],
-      "type": "string"
-    },
     "tags": {
       "description": "Étiquettes libres, pour filtrer le catalogue.",
       "items": {
@@ -617,54 +685,12 @@
       },
       "type": "array"
     },
-    "words": {
-      "items": {
-        "$ref": "#/$defs/Word"
-      },
-      "minItems": 1,
-      "type": "array"
-    },
-    "dialogues": {
-      "items": {
-        "$ref": "#/$defs/Dialogue"
-      },
-      "type": "array"
-    },
-    "challenge": {
-      "items": {
-        "$ref": "#/$defs/ChallengeQuestion"
-      },
-      "type": "array"
-    },
-    "missions": {
-      "items": {
-        "$ref": "#/$defs/Mission"
-      },
-      "type": "array"
-    },
-    "chains": {
-      "items": {
-        "$ref": "#/$defs/Chain"
-      },
-      "type": "array"
-    },
-    "chats": {
-      "items": {
-        "$ref": "#/$defs/ChatScenario"
-      },
-      "type": "array"
-    },
-    "slang": {
-      "items": {
-        "$ref": "#/$defs/Slang"
-      },
-      "type": "array"
-    },
-    "couchMission": {
-      "$ref": "#/$defs/CouchMission"
+    "levels": {
+      "$ref": "#/$defs/ThemeLevels",
+      "description": "Contenu par niveau ; au moins un niveau."
     },
     "speechFixes": {
-      "description": "Corrections de prononciation, lues seulement par le générateur audio (scripts/generate_audio.py).",
+      "description": "Corrections de prononciation, lues seulement par le générateur audio (scripts/generate_audio.py) ; elles valent pour tous les niveaux.",
       "items": {
         "$ref": "#/$defs/SpeechFix"
       },
@@ -676,12 +702,8 @@
     "id",
     "title",
     "emoji",
-    "level",
     "tags",
-    "words",
-    "dialogues",
-    "challenge",
-    "missions"
+    "levels"
   ],
   "title": "Theme",
   "type": "object"

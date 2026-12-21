@@ -37,6 +37,12 @@ function statusLabel(row: DepartureRow): string {
   return row.on ? 'À bord' : 'Disponible'
 }
 
+/** « Niveaux : Débutant, Intermédiaire bientôt, Avancé bientôt » pour les lecteurs d'écran. */
+function levelsLabel(row: DepartureRow): string {
+  const names = (row.levels ?? []).map((l) => (l.off ? `${l.label} bientôt` : l.label))
+  return `Niveaux : ${names.join(', ')}`
+}
+
 function onToggle(row: DepartureRow): void {
   flapping.value = false
   emit('toggle', row.id)
@@ -59,6 +65,15 @@ function onToggle(row: DepartureRow): void {
           <span class="dest">
             <FlapText class="city" :text="row.city" :animate="animate && flapping" />
             <small>{{ row.sub }}</small>
+            <span v-if="row.levels?.length" class="levels" :aria-label="levelsLabel(row)">
+              <i
+                v-for="lvl in row.levels"
+                :key="lvl.code"
+                :class="{ off: lvl.off }"
+                aria-hidden="true"
+                >{{ lvl.code }}</i
+              >
+            </span>
           </span>
           <span class="go" aria-hidden="true">›</span>
         </RouterLink>
@@ -74,6 +89,15 @@ function onToggle(row: DepartureRow): void {
           <span class="dest">
             <FlapText class="city" :text="row.city" :animate="animate && flapping" />
             <small>{{ row.sub }}</small>
+            <span v-if="row.levels?.length" class="levels" :aria-label="levelsLabel(row)">
+              <i
+                v-for="lvl in row.levels"
+                :key="lvl.code"
+                :class="{ off: lvl.off }"
+                aria-hidden="true"
+                >{{ lvl.code }}</i
+              >
+            </span>
           </span>
           <span class="status" :class="row.soon ? 'st-wait' : row.on ? 'st-board' : 'st-on'">{{
             statusLabel(row)
@@ -178,6 +202,30 @@ function onToggle(row: DepartureRow): void {
 .dest small {
   color: var(--board-muted);
   font-size: 13px;
+}
+
+.levels {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.levels i {
+  font-style: normal;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: var(--on-bright);
+  background: var(--sun);
+}
+
+.levels i.off {
+  color: var(--board-muted);
+  background: transparent;
+  border: 1px dashed var(--board-muted);
 }
 
 .status {

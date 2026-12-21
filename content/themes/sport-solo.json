@@ -1,83 +1,86 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "sport-solo",
   "title": "Sport : salle, boxe, danse, gym",
   "emoji": "🥊",
-  "level": "beginner",
   "tags": ["sport"],
-  "words": [
-    { "id": "workout", "kind": "word", "en": "workout", "fr": "séance de sport", "pron": "weurk-aout",
-      "example": { "en": "My workout is one hour.", "fr": "Ma séance dure une heure." } },
-    { "id": "gym", "kind": "word", "en": "gym", "fr": "salle de sport", "pron": "djim",
-      "example": { "en": "I go to the gym on Monday.", "fr": "Je vais à la salle le lundi." } },
-    { "id": "weights", "kind": "word", "en": "weights", "fr": "poids, haltères", "pron": "wéïts",
-      "example": { "en": "I lift weights three times a week.", "fr": "Je soulève des poids trois fois par semaine." } },
-    { "id": "set", "kind": "word", "en": "set", "fr": "série", "pron": "sèt",
-      "example": { "en": "Let's do three sets.", "fr": "On fait trois séries." } },
-    { "id": "rep", "kind": "word", "en": "rep", "fr": "répétition", "pron": "rèp",
-      "example": { "en": "Ten reps, then rest.", "fr": "Dix répétitions, puis repos." } },
-    { "id": "stretch", "kind": "word", "en": "stretch", "fr": "s'étirer, étirement", "pron": "strètch",
-      "example": { "en": "I stretch after my workout.", "fr": "Je m'étire après ma séance." } },
-    { "id": "punch", "kind": "word", "en": "punch", "fr": "coup de poing, frapper", "pron": "peunch",
-      "example": { "en": "Punch with your right hand.", "fr": "Frappe avec la main droite." } },
-    { "id": "gloves", "kind": "word", "en": "gloves", "fr": "gants", "pron": "gleuvz",
-      "example": { "en": "Put on your gloves.", "fr": "Mets tes gants." } },
-    { "id": "dance", "kind": "word", "en": "dance", "fr": "danser, danse", "pron": "dènss",
-      "example": { "en": "I dance every Friday.", "fr": "Je danse tous les vendredis." } },
-    { "id": "step", "kind": "word", "en": "step", "fr": "pas (de danse)", "pron": "stèp",
-      "example": { "en": "This step is easy.", "fr": "Ce pas est facile." } },
-    { "id": "balance", "kind": "word", "en": "balance", "fr": "équilibre", "pron": "ba-leunss",
-      "example": { "en": "Keep your balance on one foot.", "fr": "Garde l'équilibre sur un pied." } },
-    { "id": "handstand", "kind": "word", "en": "handstand", "fr": "équilibre sur les mains, ATR", "pron": "hènd-stènd",
-      "example": { "en": "I can do a handstand.", "fr": "Je sais faire l'équilibre sur les mains." } },
-    { "id": "tired", "kind": "word", "en": "tired", "fr": "{fatigué|fatiguée|fatigué·e}", "pron": "taï-eurd",
-      "example": { "en": "I'm tired after boxing.", "fr": "{Je suis fatigué après la boxe.|Je suis fatiguée après la boxe.|La boxe me fatigue.}" } },
-    { "id": "strong", "kind": "word", "en": "strong", "fr": "{fort|forte|fort·e}", "pron": "strông",
-      "example": { "en": "You are strong!", "fr": "{Tu es fort|Tu es forte|Tu as de la force} !" } },
-    { "id": "im-sore", "kind": "phrase", "en": "I'm sore", "fr": "j'ai des courbatures", "pron": "aïm sôr",
-      "example": { "en": "I'm sore today. My legs hurt.", "fr": "J'ai des courbatures aujourd'hui. J'ai mal aux jambes." } },
-    { "id": "one-more", "kind": "phrase", "en": "one more!", "fr": "encore une !", "pron": "ouane môr",
-      "example": { "en": "Come on, one more!", "fr": "Allez, encore une !" } },
-    { "id": "lets-warm-up", "kind": "phrase", "en": "let's warm up", "fr": "on s'échauffe", "pron": "lèts wôrm eup",
-      "example": { "en": "Let's warm up for five minutes.", "fr": "On s'échauffe pendant cinq minutes." } },
-    { "id": "how-many-reps", "kind": "phrase", "en": "how many reps?", "fr": "combien de répétitions ?", "pron": "haou mè-ni rèps",
-      "example": { "en": "How many reps do I do?", "fr": "Je fais combien de répétitions ?" } }
-  ],
-  "dialogues": [
-    {
-      "id": "gym-coach",
-      "title": "Séance avec le coach",
-      "setting": "Une salle de sport, un soir de semaine",
-      "roles": [
-        { "id": "coach", "name": "Coach" },
-        { "id": "you", "learner": true }
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "workout", "kind": "word", "en": "workout", "fr": "séance de sport", "pron": "weurk-aout",
+          "example": { "en": "My workout is one hour.", "fr": "Ma séance dure une heure." } },
+        { "id": "gym", "kind": "word", "en": "gym", "fr": "salle de sport", "pron": "djim",
+          "example": { "en": "I go to the gym on Monday.", "fr": "Je vais à la salle le lundi." } },
+        { "id": "weights", "kind": "word", "en": "weights", "fr": "poids, haltères", "pron": "wéïts",
+          "example": { "en": "I lift weights three times a week.", "fr": "Je soulève des poids trois fois par semaine." } },
+        { "id": "set", "kind": "word", "en": "set", "fr": "série", "pron": "sèt",
+          "example": { "en": "Let's do three sets.", "fr": "On fait trois séries." } },
+        { "id": "rep", "kind": "word", "en": "rep", "fr": "répétition", "pron": "rèp",
+          "example": { "en": "Ten reps, then rest.", "fr": "Dix répétitions, puis repos." } },
+        { "id": "stretch", "kind": "word", "en": "stretch", "fr": "s'étirer, étirement", "pron": "strètch",
+          "example": { "en": "I stretch after my workout.", "fr": "Je m'étire après ma séance." } },
+        { "id": "punch", "kind": "word", "en": "punch", "fr": "coup de poing, frapper", "pron": "peunch",
+          "example": { "en": "Punch with your right hand.", "fr": "Frappe avec la main droite." } },
+        { "id": "gloves", "kind": "word", "en": "gloves", "fr": "gants", "pron": "gleuvz",
+          "example": { "en": "Put on your gloves.", "fr": "Mets tes gants." } },
+        { "id": "dance", "kind": "word", "en": "dance", "fr": "danser, danse", "pron": "dènss",
+          "example": { "en": "I dance every Friday.", "fr": "Je danse tous les vendredis." } },
+        { "id": "step", "kind": "word", "en": "step", "fr": "pas (de danse)", "pron": "stèp",
+          "example": { "en": "This step is easy.", "fr": "Ce pas est facile." } },
+        { "id": "balance", "kind": "word", "en": "balance", "fr": "équilibre", "pron": "ba-leunss",
+          "example": { "en": "Keep your balance on one foot.", "fr": "Garde l'équilibre sur un pied." } },
+        { "id": "handstand", "kind": "word", "en": "handstand", "fr": "équilibre sur les mains, ATR", "pron": "hènd-stènd",
+          "example": { "en": "I can do a handstand.", "fr": "Je sais faire l'équilibre sur les mains." } },
+        { "id": "tired", "kind": "word", "en": "tired", "fr": "{fatigué|fatiguée|fatigué·e}", "pron": "taï-eurd",
+          "example": { "en": "I'm tired after boxing.", "fr": "{Je suis fatigué après la boxe.|Je suis fatiguée après la boxe.|La boxe me fatigue.}" } },
+        { "id": "strong", "kind": "word", "en": "strong", "fr": "{fort|forte|fort·e}", "pron": "strông",
+          "example": { "en": "You are strong!", "fr": "{Tu es fort|Tu es forte|Tu as de la force} !" } },
+        { "id": "im-sore", "kind": "phrase", "en": "I'm sore", "fr": "j'ai des courbatures", "pron": "aïm sôr",
+          "example": { "en": "I'm sore today. My legs hurt.", "fr": "J'ai des courbatures aujourd'hui. J'ai mal aux jambes." } },
+        { "id": "one-more", "kind": "phrase", "en": "one more!", "fr": "encore une !", "pron": "ouane môr",
+          "example": { "en": "Come on, one more!", "fr": "Allez, encore une !" } },
+        { "id": "lets-warm-up", "kind": "phrase", "en": "let's warm up", "fr": "on s'échauffe", "pron": "lèts wôrm eup",
+          "example": { "en": "Let's warm up for five minutes.", "fr": "On s'échauffe pendant cinq minutes." } },
+        { "id": "how-many-reps", "kind": "phrase", "en": "how many reps?", "fr": "combien de répétitions ?", "pron": "haou mè-ni rèps",
+          "example": { "en": "How many reps do I do?", "fr": "Je fais combien de répétitions ?" } }
       ],
-      "lines": [
-        { "id": "l1", "role": "coach", "en": "Hi! Ready for your [workout]?", "fr": "Salut ! {Prêt pour ta séance ?|Prête pour ta séance ?|C'est parti pour ta séance ?}" },
-        { "id": "l2", "role": "you", "en": "Yes, but I'm a little [tired] today.", "fr": "Oui, mais {je suis un peu fatigué|je suis un peu fatiguée|je manque un peu d'énergie} aujourd'hui." },
-        { "id": "l3", "role": "coach", "en": "No problem. First, [let's warm up].", "fr": "Pas de souci. D'abord, on s'échauffe." },
-        { "id": "l4", "role": "you", "en": "Okay. Do we use [weights] today?", "fr": "D'accord. On prend des poids aujourd'hui ?" },
-        { "id": "l5", "role": "coach", "en": "Yes. Three [sets] of squats.", "fr": "Oui. Trois séries de squats." },
-        { "id": "l6", "role": "you", "en": "[How many reps]?", "fr": "Combien de répétitions ?" },
-        { "id": "l7", "role": "coach", "en": "Twelve [reps]. Keep your back straight.", "fr": "Douze répétitions. Garde le dos droit." },
-        { "id": "l8", "role": "you", "en": "This is hard! [I'm sore] from yesterday.", "fr": "C'est dur ! J'ai des courbatures d'hier." },
-        { "id": "l9", "role": "coach", "en": "You're [strong]. Come on, [one more]!", "fr": "{Tu es fort|Tu es forte|Tu as de la force}. Allez, encore une !" },
-        { "id": "l10", "role": "you", "en": "Done! Can I [stretch] now?", "fr": "Fini ! Je peux m'étirer maintenant ?" },
-        { "id": "l11", "role": "coach", "en": "Yes. Great job today!", "fr": "Oui. Super séance aujourd'hui !" }
+      "dialogues": [
+        {
+          "id": "gym-coach",
+          "title": "Séance avec le coach",
+          "setting": "Une salle de sport, un soir de semaine",
+          "roles": [
+            { "id": "coach", "name": "Coach" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "coach", "en": "Hi! Ready for your [workout]?", "fr": "Salut ! {Prêt pour ta séance ?|Prête pour ta séance ?|C'est parti pour ta séance ?}" },
+            { "id": "l2", "role": "you", "en": "Yes, but I'm a little [tired] today.", "fr": "Oui, mais {je suis un peu fatigué|je suis un peu fatiguée|je manque un peu d'énergie} aujourd'hui." },
+            { "id": "l3", "role": "coach", "en": "No problem. First, [let's warm up].", "fr": "Pas de souci. D'abord, on s'échauffe." },
+            { "id": "l4", "role": "you", "en": "Okay. Do we use [weights] today?", "fr": "D'accord. On prend des poids aujourd'hui ?" },
+            { "id": "l5", "role": "coach", "en": "Yes. Three [sets] of squats.", "fr": "Oui. Trois séries de squats." },
+            { "id": "l6", "role": "you", "en": "[How many reps]?", "fr": "Combien de répétitions ?" },
+            { "id": "l7", "role": "coach", "en": "Twelve [reps]. Keep your back straight.", "fr": "Douze répétitions. Garde le dos droit." },
+            { "id": "l8", "role": "you", "en": "This is hard! [I'm sore] from yesterday.", "fr": "C'est dur ! J'ai des courbatures d'hier." },
+            { "id": "l9", "role": "coach", "en": "You're [strong]. Come on, [one more]!", "fr": "{Tu es fort|Tu es forte|Tu as de la force}. Allez, encore une !" },
+            { "id": "l10", "role": "you", "en": "Done! Can I [stretch] now?", "fr": "Fini ! Je peux m'étirer maintenant ?" },
+            { "id": "l11", "role": "coach", "en": "Yes. Great job today!", "fr": "Oui. Super séance aujourd'hui !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What sports do you do?", "fr": "Quels sports tu pratiques ?", "hints": ["I do…", "I like boxing and…"] },
+        { "en": "How often do you go to the gym?", "fr": "Tu vas à la salle combien de fois ?", "hints": ["I go … times a week.", "I go every…"] },
+        { "en": "What is your favorite exercise?", "fr": "Quel est ton exercice préféré ?", "hints": ["My favorite exercise is…", "I love…"] },
+        { "en": "Do you like to dance?", "fr": "Tu aimes danser ?", "hints": ["Yes, I love to dance.", "I dance at home."] },
+        { "en": "Can you do a handstand?", "fr": "Tu sais faire l'équilibre sur les mains ?", "hints": ["Yes, I can.", "Not yet, but…"] },
+        { "en": "How do you feel after a workout?", "fr": "Comment tu te sens après une séance ?", "hints": ["I feel tired but happy.", "I feel strong."] }
+      ],
+      "missions": [
+        { "id": "sport-say-5-words", "label": "Dis 5 mots du thème Sport", "type": "words_said", "target": 5 },
+        { "id": "sport-coach-session", "label": "Termine la séance avec le coach", "type": "dialogue_completed", "target": 1, "dialogueId": "gym-coach" },
+        { "id": "sport-challenge", "label": "Relève le défi à deux sur le sport", "type": "challenge_completed", "target": 1 }
       ]
     }
-  ],
-  "challenge": [
-    { "en": "What sports do you do?", "fr": "Quels sports tu pratiques ?", "hints": ["I do…", "I like boxing and…"] },
-    { "en": "How often do you go to the gym?", "fr": "Tu vas à la salle combien de fois ?", "hints": ["I go … times a week.", "I go every…"] },
-    { "en": "What is your favorite exercise?", "fr": "Quel est ton exercice préféré ?", "hints": ["My favorite exercise is…", "I love…"] },
-    { "en": "Do you like to dance?", "fr": "Tu aimes danser ?", "hints": ["Yes, I love to dance.", "I dance at home."] },
-    { "en": "Can you do a handstand?", "fr": "Tu sais faire l'équilibre sur les mains ?", "hints": ["Yes, I can.", "Not yet, but…"] },
-    { "en": "How do you feel after a workout?", "fr": "Comment tu te sens après une séance ?", "hints": ["I feel tired but happy.", "I feel strong."] }
-  ],
-  "missions": [
-    { "id": "sport-say-5-words", "label": "Dis 5 mots du thème Sport", "type": "words_said", "target": 5 },
-    { "id": "sport-coach-session", "label": "Termine la séance avec le coach", "type": "dialogue_completed", "target": 1, "dialogueId": "gym-coach" },
-    { "id": "sport-challenge", "label": "Relève le défi à deux sur le sport", "type": "challenge_completed", "target": 1 }
-  ]
+  }
 }

@@ -23,6 +23,12 @@ def _unique(themes: list[str]) -> list[str]:
     return themes
 
 
+def _unique_dismissed(keys: list[str]) -> list[str]:
+    if len(set(keys)) != len(keys):
+        raise ValueError("proposition refusée en double")
+    return keys
+
+
 def _unique_ids(rewards: list["Reward"]) -> list["Reward"]:
     if len({r.id for r in rewards}) != len(rewards):
         raise ValueError("id de récompense en double")
@@ -30,6 +36,12 @@ def _unique_ids(rewards: list["Reward"]) -> list["Reward"]:
 
 
 ThemeId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
+Level = Literal["beginner", "intermediate", "advanced"]
+# Proposition de monter refusée : `<thème>:<niveau maîtrisé>`
+DismissedLevelUp = Annotated[
+    str,
+    StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}:(beginner|intermediate|advanced)$"),
+]
 
 
 class Reward(ApiModel):
@@ -44,7 +56,12 @@ class Reward(ApiModel):
 class ProfileData(ApiModel):
     display_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""
     timezone: Annotated[str, AfterValidator(_known_timezone)] = "Europe/Paris"
-    level: Literal["beginner", "intermediate", "advanced"] = "beginner"
+    level: Level = "beginner"
+    # Thèmes montés au-dessus du niveau du profil (proposition de monter, BIZ-024)
+    theme_levels: Annotated[dict[ThemeId, Level], Field(max_length=100)] = {}
+    dismissed_level_ups: Annotated[
+        list[DismissedLevelUp], Field(max_length=300), AfterValidator(_unique_dismissed)
+    ] = []
     active_themes: Annotated[list[ThemeId], Field(max_length=100), AfterValidator(_unique)] = []
     voice: Literal["en-US", "en-GB"] = "en-US"
     slow_speech: bool = False

@@ -40,11 +40,11 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance |
 | `PassportPage` | `shake`, `label` | Page lignée qui reçoit les tampons ; `shake` la fait trembler à l'impact |
 | `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
-| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème, que l'on touche pour la mettre à bord ; avec `link(row)`, toute la ligne ouvre une page (un « › » l'annonce) et rien ne bascule |
+| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème, que l'on touche pour la mettre à bord ; avec `link(row)`, toute la ligne ouvre une page (un « › » l'annonce) et rien ne bascule ; `row.levels` affiche les niveaux A1, A2, B1, grisés quand ils ne sont pas écrits |
 | `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
 | `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
 | `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
-| `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label }[]`) | Choix exclusif en pastilles |
+| `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label, disabled?, note? }[]`) | Choix exclusif en pastilles ; une option `disabled` est grisée, avec sa `note` en petit (« Bientôt ») |
 | `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
 | `ToastHost` | — | Déjà monté dans `App.vue` |
 
@@ -54,7 +54,17 @@ Fonctions :
 - `celebrate('small' | 'big')` : confettis aux couleurs de la maquette (`canvas-confetti`), rien sous « animations réduites ».
 - `useSounds().play(name)` : son court (`tap`, `ok`, `retry`, `xp`, `stamp`), synthétisé, coupé quand le profil désactive les sons.
   Le premier son doit partir d'un geste de l'apprenant.
-- `themeDepartures(themes, activeIds)` (`@/components/themes/departures`) : thèmes du catalogue en lignes du tableau des départs.
+- `themeDepartures(themes, activeIds)` (`@/components/themes/departures`) : thèmes du catalogue en lignes du tableau des départs, avec leurs niveaux.
+
+Composants de thème (`@/components/themes`) :
+
+| Composant | Props | Rôle |
+|---|---|---|
+| `PronText` | `text`, `level`, `sep` | Prononciation figurée selon le niveau du contenu : affichée en débutant ; en intermédiaire, un bouton « Prononciation » l'affiche (elle se recache au mot suivant) ; rien en avancé |
+| `LevelUpCard` | `offer` (`LevelUpOffer`) | Proposition de monter de niveau : « Passer ce thème en … », « Passer tout mon profil en … » quand le niveau maîtrisé est celui du profil, « Pas maintenant » |
+
+- `useLevelUps()` : propositions en cours pour les thèmes actifs, et les gestes qui y répondent (monter le thème, monter le profil, refuser), enregistrés dans le profil.
+- `useRouteTheme()` : le thème de la route au niveau demandé par `?level=`, ou au niveau joué du profil.
 
 ## Voix (`@/components/voice`)
 

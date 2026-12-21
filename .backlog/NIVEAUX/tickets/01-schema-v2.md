@@ -1,6 +1,6 @@
 # TEC-012 — Schéma des thèmes v2 : niveaux dans un thème
 
-Status: ⬜ ready
+Status: ✅ done
 Type: tech · P1
 Files: `backend/content/schema.py`, `content/theme.schema.json`, `content/themes/*.json`, `frontend/src/content/`, `frontend/src/core/`
 
@@ -13,5 +13,5 @@ Files: `backend/content/schema.py`, `content/theme.schema.json`, `content/themes
 
 ## Acceptance criteria
 
-- [ ] Les quatre thèmes passent le validateur en v2.
-- [ ] Un journal d'événements existant donne le même état avant et après la migration (test).
+- [x] Les quatre thèmes passent le validateur en v2.
+- [x] Un journal d'événements existant donne le même état avant et après la migration (test).

@@ -2,7 +2,7 @@
 // Progrès : chiffres clés, passeport de tampons, récompenses réelles, mots par boîte Leitner,
 // calendrier de série, records et fins des activités bonus, export JSON de la progression.
 // Tout se lit dans `useGameStore().state` ; l'export y ajoute le journal brut et le profil.
-import { computed, nextTick, onMounted, toRef } from 'vue'
+import { computed, nextTick, onMounted, ref, toRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import LeitnerBoxes from '@/components/progress/LeitnerBoxes.vue'
@@ -16,9 +16,12 @@ import {
   PassportPage,
   PassportStamp,
   ScreenHeader,
+  SegmentedControl,
   toast,
 } from '@/components/ui'
-import { getTheme } from '@/content/themes'
+import { getAllLevels, themes } from '@/content/themes'
+import { LEVEL_LABELS, LEVELS, levelsOf, playLevel, type LevelId } from '@/core/levels'
+import { dialoguesDone, levelMastery } from '@/core/mastery'
 import { BADGE_IDS } from '@/core/state'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
@@ -56,6 +59,57 @@ const locked = computed(() => {
 
 const wordCount = computed(() => Object.keys(state.value?.words ?? {}).length)
 
+// Mots par boîte : ceux d'un niveau (celui du profil au départ), ou tous
+type WordsFilter = LevelId | 'all'
+const WORDS_FILTERS: { value: WordsFilter; label: string }[] = [
+  ...LEVELS.map((value) => ({ value, label: LEVEL_LABELS[value] })),
+  { value: 'all', label: 'Tous' },
+]
+const wordsFilter = ref<WordsFilter>(profileStore.profile?.level ?? 'beginner')
+let filterPicked = false
+watch(
+  () => profileStore.profile?.level,
+  (level) => {
+    if (level && !filterPicked) wordsFilter.value = level
+  },
+)
+function pickFilter(value: WordsFilter): void {
+  filterPicked = true
+  wordsFilter.value = value
+}
+
+/**
+ * Niveaux des thèmes : chaque niveau écrit d'un thème actif, ou déjà commencé, avec sa maîtrise
+ * (`core/mastery.ts`). Un niveau maîtrisé reçoit son tampon.
+ */
+const levelRows = computed(() => {
+  const words = state.value?.words ?? {}
+  const done = dialoguesDone(game.events)
+  const profile = profileStore.profile ?? {}
+  const active = new Set(profileStore.profile?.activeThemes ?? [])
+  return themes.flatMap((file) =>
+    levelsOf(file).flatMap((level) => {
+      const content = file.levels[level]!
+      const started = content.words.some((w) => `${file.id}/${w.id}` in words)
+      const playing = active.has(file.id) && playLevel(file, profile) === level
+      if (!started && !playing) return []
+      const mastery = levelMastery(file.id, content, words, done)
+      return [{ key: `${file.id}/${level}`, title: file.title, level, ...mastery }]
+    }),
+  )
+})
+const masteredStamps = computed(() =>
+  levelRows.value
+    .filter((row) => row.mastered)
+    .map((row, i) => ({
+      key: row.key,
+      title: LEVEL_LABELS[row.level],
+      lines: [row.title.split(':')[0]!.trim()],
+      tone: TONES[i % TONES.length]!,
+      tilt: TILTS[(i + 1) % TILTS.length]!,
+    })),
+)
+
 const rewards = computed(() => state.value?.rewards)
 const fresh = useRewardReveal(
   rewards,
@@ -74,7 +128,7 @@ const sprints = computed(() =>
   Object.entries(state.value?.bonus.sprintRecords ?? {})
     .map(([key, record]) => {
       const [themeId = '', wordId = ''] = key.split('/')
-      const theme = getTheme(themeId)
+      const theme = getAllLevels(themeId)
       return {
         key,
         en: theme?.words.find((w) => w.id === wordId)?.en ?? wordId,
@@ -90,7 +144,7 @@ const sprints = computed(() =>
 const quests = computed(() =>
   Object.entries(state.value?.bonus.questEndings ?? {}).map(([key, found]) => {
     const [themeId = '', dialogueId = ''] = key.split('/')
-    const dialogue = getTheme(themeId)?.dialogues.find((d) => d.id === dialogueId)
+    const dialogue = getAllLevels(themeId)?.dialogues.find((d) => d.id === dialogueId)
     const endings = (dialogue?.lines ?? []).filter((line) => line.ending)
     return {
       key,
@@ -186,7 +240,50 @@ function exportProgress(): void {
 
     <section aria-labelledby="h-words">
       <h2 id="h-words">Mots par boîte</h2>
-      <LeitnerBoxes :words="state?.words ?? {}" :today="state?.today ?? ''" />
+      <SegmentedControl
+        class="filter"
+        :model-value="wordsFilter"
+        @update:model-value="pickFilter"
+        label="Niveau des mots"
+        :options="WORDS_FILTERS"
+      />
+      <LeitnerBoxes
+        :words="state?.words ?? {}"
+        :today="state?.today ?? ''"
+        :level="wordsFilter === 'all' ? undefined : wordsFilter"
+      />
+    </section>
+
+    <section v-if="levelRows.length" aria-labelledby="h-levels">
+      <h2 id="h-levels">Niveaux des thèmes</h2>
+      <PassportPage v-if="masteredStamps.length" label="Niveaux maîtrisés">
+        <PassportStamp
+          v-for="stamp in masteredStamps"
+          :key="stamp.key"
+          :title="stamp.title"
+          :lines="stamp.lines"
+          :tone="stamp.tone"
+          :tilt="stamp.tilt"
+          size="s"
+        />
+      </PassportPage>
+      <ul class="lines">
+        <li v-for="row in levelRows" :key="row.key">
+          <span
+            >{{ row.title }}<small>{{ LEVEL_LABELS[row.level] }}</small></span
+          >
+          <b v-if="row.mastered">Maîtrisé</b>
+          <b v-else
+            >{{ row.wordsMastered }}/{{ row.wordsTotal }} mots<template v-if="row.scenesTotal">
+              · {{ row.scenesDone }}/{{ row.scenesTotal }} scènes</template
+            ></b
+          >
+        </li>
+      </ul>
+      <p class="empty">
+        Un niveau est maîtrisé avec 80 % de ses mots en boîte 3 ou plus et toutes ses scènes
+        réussies.
+      </p>
     </section>
 
     <section v-if="state" aria-labelledby="h-streak">
@@ -265,6 +362,10 @@ h2 {
   font-size: 13px;
   color: var(--muted);
   font-weight: 600;
+}
+
+.filter {
+  margin-bottom: 10px;
 }
 
 .empty {

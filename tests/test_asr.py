@@ -218,10 +218,10 @@ def test_whisper_hears_without_being_told_the_sentence() -> None:
 
 @pytest.mark.slow
 def test_real_model_transcribes_a_kokoro_file() -> None:
-    """Vrai modèle, sur un MP3 Kokoro du dépôt : `pytest -m slow`."""
+    """Vrai modèle, sur un MP3 Kokoro gardé en fixture : `pytest -m slow`."""
     from backend.services.asr import decode_audio
 
-    data = (ROOT / "frontend/public/audio/10f9c67dbe97d95102b3.mp3").read_bytes()
+    data = (ROOT / "tests/fixtures/asr/kokoro-map.mp3").read_bytes()
     audio = decode_audio(data, max_seconds=15)
     settings = get_settings()
     [text] = WhisperTranscriber(settings.asr_model, settings.asr_threads).transcribe(audio)

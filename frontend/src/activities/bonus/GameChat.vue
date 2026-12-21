@@ -6,6 +6,7 @@
 // Fin : `chat_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
 import { nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, usePronunciation } from '@/components/voice'
 import {
@@ -20,7 +21,8 @@ import type { MatchResult } from '@/core/match'
 import { LEARNER_ROLE } from '@/core/scene'
 import { prefersReducedMotion } from '@/design/motion'
 import { stopSpeaking } from '@/services/voice/tts'
-import type { ChatMessage, ChatScenario, ExpectedReply, Theme } from '@/types/generated/theme'
+import type { ChatMessage, ChatScenario, ExpectedReply } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
 import { useActivity, type ActivityResult } from '../shared'
@@ -178,7 +180,17 @@ onBeforeUnmount(() => {
             <dt lang="en">{{ term.short }}</dt>
             <dd>
               <span lang="en">{{ term.long }}</span>
-              <small>{{ fr(term.fr) }} · se dit « {{ term.pron }} »</small>
+              <small
+                >{{ fr(term.fr)
+                }}<template v-if="theme.level === 'beginner'">
+                  · se dit « {{ term.pron }} »</template
+                ></small
+              >
+              <PronText
+                v-if="theme.level === 'intermediate'"
+                :text="term.pron"
+                :level="theme.level"
+              />
             </dd>
           </div>
         </dl>

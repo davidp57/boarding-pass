@@ -2,7 +2,7 @@
 // pendant l'activité. La carte se tire de façon déterministe : même profil, même jour, même thème,
 // même carte, sur tous les appareils.
 
-import type { Theme } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 import { drawSeeded } from './shuffle'
 

@@ -6,6 +6,7 @@
 // Événement : `shadowing_completed` par phrase (réussie, ou passée avec `ok: false`).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import {
@@ -18,10 +19,10 @@ import { drawSeeded } from '@/core/bonus/shuffle'
 import type { MatchResult } from '@/core/match'
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
-import type { Theme } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
-import { useActivity, type ActivityResult } from '../shared'
+import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { freshSeed } from '../text'
 import { PASS_PAUSE_MS, SHADOWING_COUNT } from './constants'
 
@@ -149,7 +150,9 @@ onBeforeUnmount(() => {
     <section :key="word.id" class="card" :data-word="word.id" aria-label="Phrase à répéter">
       <p class="tag">{{ help }}</p>
       <p class="big" lang="en">{{ word.en }}</p>
-      <p class="sub">{{ word.pron }} · {{ fr(word.fr) }}</p>
+      <p class="sub">
+        <PronText :text="word.pron" :level="pronLevel(theme, word.id)" sep />{{ fr(word.fr) }}
+      </p>
       <ol class="passes" aria-label="Passages">
         <li
           v-for="p in SHADOWING_PASSES"

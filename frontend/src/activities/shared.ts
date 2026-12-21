@@ -4,6 +4,8 @@
 import { computed } from 'vue'
 
 import { celebrate } from '@/components/ui/confetti'
+import { levelOfWord } from '@/content/themes'
+import type { LevelId, Theme } from '@/core/levels'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
 import type { EventType, PayloadByType } from '@/core/events'
@@ -50,4 +52,12 @@ export function useActivity() {
   }
 
   return { fr, record, cheer, finale, sounds }
+}
+
+/**
+ * Niveau qui règle l'affichage de la prononciation d'un mot : celui du mot dans son thème (une
+ * révision mêle les niveaux), à défaut celui du thème joué.
+ */
+export function pronLevel(theme: Pick<Theme, 'id' | 'level'>, wordId: string): LevelId {
+  return levelOfWord(theme.id, wordId) ?? theme.level
 }

@@ -142,7 +142,7 @@ def test_second_run_generates_nothing(tmp_path: Path) -> None:
 def test_changed_text_regenerates_only_it_and_removes_old_files(tmp_path: Path) -> None:
     _run([_theme()], tmp_path)
     changed = _theme()
-    changed["words"][0]["example"]["en"] = "Hello there!"
+    changed["levels"]["beginner"]["words"][0]["example"]["en"] = "Hello there!"
     synth, (created, removed) = _run([changed], tmp_path)
     assert sorted(text for text, _ in synth.calls) == ["Hello there!", "Hello there!"]
     assert (created, removed) == (2, 2)
@@ -163,3 +163,24 @@ def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert gen.main([*args, "--dry-run"]) == 0
     assert not out.exists()
     assert "à générer" in capsys.readouterr().out
+
+
+def test_index_only_writes_index_without_audio(tmp_path: Path) -> None:
+    themes = tmp_path / "themes"
+    themes.mkdir()
+    (themes / "minimal.json").write_text(json.dumps(_theme()), encoding="utf-8")
+    out, index = tmp_path / "audio", tmp_path / "index.json"
+    args = ["--themes", str(themes), "--out", str(out), "--index", str(index)]
+    assert gen.main([*args, "--index-only"]) == 0
+    assert not out.exists()
+    assert json.loads(index.read_text(encoding="utf-8"))["voices"]["en-US"]["Hello!"]
+
+
+def test_committed_index_follows_the_themes() -> None:
+    """L'index commité suit les thèmes : sinon `generate_audio.py --index-only`, puis commit.
+
+    L'image Docker génère les fichiers de cet index, et le front l'embarque : un index en retard
+    laisserait des textes sans fichier, lus par la synthèse du navigateur.
+    """
+    items = speech_items(gen.load_themes(), VOICES)
+    assert gen.INDEX_FILE.read_text(encoding="utf-8") == gen.index_text(items)

@@ -2,14 +2,21 @@
 // Les types de thème viennent du schéma (`@/types/generated/theme`, générés depuis le modèle
 // Pydantic) ; `computeState` n'en exige que les champs qu'il lit, pour garder des tests courts.
 // Le catalogue réel se passe tel quel : `computeState(events, profile, themes, today)`, avec
-// `themes` de `@/content/themes`.
+// `themes` de `@/content/themes` (les fichiers, tous niveaux).
 
-import type { Mission, Theme, Word } from '@/types/generated/theme'
+import type { Mission, Word } from '@/types/generated/theme'
+import type { LevelChoice, Leveled } from '@/core/levels'
 
 import type { Genre } from './accorder'
 
-/** Partie d'un thème que lit `computeState`. Un `Theme` complet convient. */
-export type CatalogTheme = Pick<Theme, 'id' | 'missions'> & { words: readonly Pick<Word, 'id'>[] }
+/** Partie d'un niveau que lit `computeState`. */
+export interface CatalogLevel {
+  words: readonly Pick<Word, 'id'>[]
+  missions: readonly Mission[]
+}
+
+/** Partie d'un thème que lit `computeState` : ses niveaux. Un fichier de thème convient. */
+export type CatalogTheme = Leveled<CatalogLevel>
 
 export type Catalog = readonly CatalogTheme[]
 
@@ -30,7 +37,7 @@ export interface RewardLike {
 
 // Le profil de l'API (`Profile`) convient tel quel, complété de l'`id` du compte : le store
 // `game` passe `{ ...profile, id: String(account.id) }`.
-export interface ProfileLike {
+export interface ProfileLike extends LevelChoice {
   id: string
   /** Fuseau IANA, par exemple `Europe/Paris`. */
   timezone: string

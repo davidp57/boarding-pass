@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Accueil : en-tête mandarine (salut, série), carte d'embarquement qui le chevauche (niveau,
 // titre, XP, joker), lancement de la séance, mes thèmes (accès direct à leurs exercices),
-// missions du jour, récompenses à portée.
+// missions du jour, récompenses à portée. Un thème maîtrisé à son niveau propose d'en monter
+// (une proposition à la fois, BIZ-024).
 // Tout vient de `useGameStore().state` : l'écran n'a aucune règle de jeu.
 import { computed, toRef } from 'vue'
 
@@ -10,6 +11,8 @@ import RewardList from '@/components/progress/RewardList.vue'
 import { destinationCode } from '@/components/progress/labels'
 import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { flightNumber, destination } from '@/components/themes/departures'
+import LevelUpCard from '@/components/themes/LevelUpCard.vue'
+import { useLevelUps } from '@/components/themes/levelUp'
 import {
   BoardingPass,
   BpButton,
@@ -19,7 +22,8 @@ import {
   toast,
   type PassCity,
 } from '@/components/ui'
-import { getTheme } from '@/content/themes'
+import { getThemeFile } from '@/content/themes'
+import { LEVEL_CODES, playLevel } from '@/core/levels'
 import { accorder, levelTitle } from '@/core/state'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
@@ -42,12 +46,22 @@ const ready = computed(() =>
 
 /** Thèmes à bord encore au catalogue, dans l'ordre du profil. */
 const myThemes = computed(() =>
-  (profile.value?.activeThemes ?? []).map(getTheme).filter((theme) => theme !== undefined),
+  (profile.value?.activeThemes ?? []).map(getThemeFile).filter((theme) => theme !== undefined),
 )
+
+const { activeOffers } = useLevelUps()
+/** Une proposition de monter à la fois : la première des thèmes à bord. */
+const offer = computed(() => activeOffers.value[0] ?? null)
+
+/** Niveau joué d'un thème à bord, en code européen (A1, A2, B1). */
+function levelCode(theme: NonNullable<ReturnType<typeof getThemeFile>>): string {
+  const level = playLevel(theme, profile.value ?? {})
+  return level ? LEVEL_CODES[level] : ''
+}
 
 /** Premier thème à bord : il donne le vol et la destination de la carte. */
 const mainTheme = computed(() =>
-  (profile.value?.activeThemes ?? []).map(getTheme).find((theme) => theme !== undefined),
+  (profile.value?.activeThemes ?? []).map(getThemeFile).find((theme) => theme !== undefined),
 )
 const flight = computed(() => `BP ${mainTheme.value ? flightNumber(mainTheme.value.id) : '100'}`)
 const from: PassCity = { code: 'FRA', name: 'Français' }
@@ -137,6 +151,8 @@ async function claim(id: string): Promise<void> {
   <div class="body">
     <BpButton :to="{ name: 'session' }">Lancer une séance de 10 minutes</BpButton>
 
+    <LevelUpCard v-if="offer" :offer="offer" />
+
     <section aria-labelledby="h-mine">
       <div class="head">
         <h2 id="h-mine">Mes thèmes</h2>
@@ -148,7 +164,7 @@ async function claim(id: string): Promise<void> {
             <span class="emoji" aria-hidden="true">{{ theme.emoji }}</span>
             <span class="txt"
               ><strong>{{ destination(theme.title) }}</strong
-              ><small>{{ theme.title }} · ses exercices</small></span
+              ><small>{{ theme.title }} · {{ levelCode(theme) }}</small></span
             >
             <span class="go" aria-hidden="true">›</span>
           </RouterLink>

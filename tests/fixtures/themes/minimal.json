@@ -1,34 +1,37 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "minimal",
   "title": "Thème minimal",
   "emoji": "🧪",
-  "level": "beginner",
   "tags": ["test"],
-  "words": [
-    { "id": "hello", "kind": "word", "en": "hello", "fr": "bonjour", "pron": "hè-lo-ou",
-      "example": { "en": "Hello!", "fr": "Bonjour !" } },
-    { "id": "ready", "kind": "word", "en": "ready", "fr": "{prêt|prête|prêt·e}", "pron": "rè-di",
-      "example": { "en": "Are you ready?", "fr": "Tu es {prêt|prête|prêt·e} ?" } }
-  ],
-  "dialogues": [
-    {
-      "id": "greeting",
-      "title": "Bonjour",
-      "setting": "Dans la rue",
-      "roles": [
-        { "id": "friend", "name": "Friend" },
-        { "id": "you", "learner": true }
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "hello", "kind": "word", "en": "hello", "fr": "bonjour", "pron": "hè-lo-ou",
+          "example": { "en": "Hello!", "fr": "Bonjour !" } },
+        { "id": "ready", "kind": "word", "en": "ready", "fr": "{prêt|prête|prêt·e}", "pron": "rè-di",
+          "example": { "en": "Are you ready?", "fr": "Tu es {prêt|prête|prêt·e} ?" } }
       ],
-      "lines": [
-        { "id": "l1", "role": "friend", "en": "[Hello]! Are you [ready]?", "fr": "Bonjour ! Tu es {prêt|prête|prêt·e} ?" },
-        { "id": "l2", "role": "you", "en": "[Hello]! Yes, I am.", "fr": "Bonjour ! Oui." }
+      "dialogues": [
+        {
+          "id": "greeting",
+          "title": "Bonjour",
+          "setting": "Dans la rue",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "[Hello]! Are you [ready]?", "fr": "Bonjour ! Tu es {prêt|prête|prêt·e} ?" },
+            { "id": "l2", "role": "you", "en": "[Hello]! Yes, I am.", "fr": "Bonjour ! Oui." }
+          ]
+        }
+      ],
+      "challenge": [ { "en": "Are you ready?", "fr": "Tu es {prêt|prête|prêt·e} ?", "hints": ["I am..."] } ],
+      "missions": [
+        { "id": "say-2-words", "label": "Dis 2 mots", "type": "words_said", "target": 2 },
+        { "id": "greet", "label": "Joue la scène", "type": "scene_played", "target": 1, "dialogueId": "greeting" }
       ]
     }
-  ],
-  "challenge": [ { "en": "Are you ready?", "fr": "Tu es {prêt|prête|prêt·e} ?", "hints": ["I am..."] } ],
-  "missions": [
-    { "id": "say-2-words", "label": "Dis 2 mots", "type": "words_said", "target": 2 },
-    { "id": "greet", "label": "Joue la scène", "type": "scene_played", "target": 1, "dialogueId": "greeting" }
-  ]
+  }
 }

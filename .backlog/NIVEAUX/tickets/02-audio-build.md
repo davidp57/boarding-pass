@@ -1,6 +1,6 @@
 # TEC-013 — Audio généré à la construction de l'image
 
-Status: ⬜ ready
+Status: ✅ done
 Type: tech · P1
 Files: `scripts/generate_audio.py`, `Dockerfile`, `.github/workflows/`, `frontend/public/audio/`
 
@@ -12,6 +12,6 @@ Le développement local garde un moyen simple de générer l'audio.
 
 ## Acceptance criteria
 
-- [ ] Plus aucun MP3 dans le dépôt ; `frontend/public/audio/` est ignoré par git.
-- [ ] Une construction de l'image sans changement de texte ne régénère rien (cache mesuré).
-- [ ] Le test de fumée Docker vérifie qu'un fichier audio est servi.
+- [x] Plus aucun MP3 dans le dépôt ; `frontend/public/audio/` est ignoré par git.
+- [x] Une construction de l'image sans changement de texte ne régénère rien (cache mesuré).
+- [x] Le test de fumée Docker vérifie qu'un fichier audio est servi.

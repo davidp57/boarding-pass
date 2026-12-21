@@ -2,23 +2,17 @@
 // Ajouter un thème = ajouter un fichier JSON, sans toucher au code.
 // La CI valide chaque fichier contre le schéma Pydantic (backend/content/schema.py),
 // d'où sont aussi générés les types : le contenu est donc sûr à l'exécution.
-import type { Theme } from '@/types/generated/theme'
+// Un fichier porte un bloc par niveau (schéma v2) ; voir `core/levels.ts` et `catalog.ts`.
+import type { Theme, ThemeFile } from '@/core/levels'
 
-export type { Theme }
+import { createCatalog } from './catalog'
 
-const modules = import.meta.glob<Theme>('@content/themes/*.json', {
+export type { Theme, ThemeFile }
+
+const modules = import.meta.glob<ThemeFile>('@content/themes/*.json', {
   eager: true,
   import: 'default',
 })
 
-/** Tous les thèmes, triés par identifiant. */
-export const themes: readonly Theme[] = Object.values(modules).sort((a, b) =>
-  a.id.localeCompare(b.id),
-)
-
-const byId = new Map(themes.map((theme) => [theme.id, theme]))
-
-/** Le thème d'identifiant `id`, ou `undefined` s'il n'existe pas (thème retiré du catalogue). */
-export function getTheme(id: string): Theme | undefined {
-  return byId.get(id)
-}
+export const { themes, getThemeFile, getTheme, getAllLevels, everyLevel, levelOfWord } =
+  createCatalog(Object.values(modules))

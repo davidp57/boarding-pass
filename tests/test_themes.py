@@ -46,8 +46,14 @@ def test_valid_fixtures(tmp_path: Path, name: str) -> None:
     assert validate_file(_write(tmp_path, _load(name))) == []
 
 
+def _level(d: Data) -> Data:
+    """Bloc débutant du thème : les fixtures n'ont que ce niveau."""
+    level: Data = d["levels"]["beginner"]
+    return level
+
+
 def _dialogue(d: Data) -> Data:
-    dialogue: Data = d["dialogues"][0]
+    dialogue: Data = _level(d)["dialogues"][0]
     return dialogue
 
 
@@ -62,7 +68,7 @@ def _set(path: list[str | int], value: Any) -> Callable[[Data], None]:
 
 
 def _append_word_copy(d: Data) -> None:
-    d["words"].append(copy.deepcopy(d["words"][0]))
+    _level(d)["words"].append(copy.deepcopy(_level(d)["words"][0]))
 
 
 def _two_learners(d: Data) -> None:
@@ -105,130 +111,150 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ),
     (
         "null au lieu d'omettre la clé",
-        _set(["dialogues", 0, "roles", 0, "name"], None),
-        "dialogues[0].roles[0]",
+        _set(["levels", "beginner", "dialogues", 0, "roles", 0, "name"], None),
+        "levels.beginner.dialogues[0].roles[0]",
         "null interdit",
     ),
-    ("version inconnue", _set(["schemaVersion"], 2), "schemaVersion", "Input should be 1"),
-    ("identifiant mal formé", _set(["words", 0, "id"], "Hello World"), "words[0].id", "pattern"),
-    ("id de mot en double", _append_word_copy, "words[2].id", "en double"),
+    ("version inconnue", _set(["schemaVersion"], 1), "schemaVersion", "Input should be 2"),
+    (
+        "identifiant mal formé",
+        _set(["levels", "beginner", "words", 0, "id"], "Hello World"),
+        "levels.beginner.words[0].id",
+        "pattern",
+    ),
+    ("id de mot en double", _append_word_copy, "levels.beginner.words[2].id", "en double"),
     (
         "id de ligne en double",
-        _set(["dialogues", 0, "lines", 1, "id"], "l1"),
-        "dialogues[0].lines[1].id",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 1, "id"], "l1"),
+        "levels.beginner.dialogues[0].lines[1].id",
         "en double",
     ),
     (
         "trou vide",
-        _set(["dialogues", 0, "lines", 0, "en"], "Say [ ]!"),
-        "dialogues[0].lines[0].en",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "en"], "Say [ ]!"),
+        "levels.beginner.dialogues[0].lines[0].en",
         "trou vide",
     ),
     (
         "trou avec espace au bord",
-        _set(["dialogues", 0, "lines", 0, "en"], "Say [ hello]!"),
-        "dialogues[0].lines[0].en",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "en"], "Say [ hello]!"),
+        "levels.beginner.dialogues[0].lines[0].en",
         "espace au bord",
     ),
     (
         "trou non fermé",
-        _set(["dialogues", 0, "lines", 0, "en"], "Say [hello!"),
-        "dialogues[0].lines[0].en",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "en"], "Say [hello!"),
+        "levels.beginner.dialogues[0].lines[0].en",
         "sans fermant",
     ),
     (
         "trou imbriqué",
-        _set(["dialogues", 0, "lines", 0, "en"], "Say [he[llo]]!"),
-        "dialogues[0].lines[0].en",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "en"], "Say [he[llo]]!"),
+        "levels.beginner.dialogues[0].lines[0].en",
         "imbriqué",
     ),
     (
         "trou hors réplique",
-        _set(["words", 0, "example", "en"], "[Hello]!"),
-        "words[0].example.en",
+        _set(["levels", "beginner", "words", 0, "example", "en"], "[Hello]!"),
+        "levels.beginner.words[0].example.en",
         "répliques",
     ),
     (
         "rôle non déclaré",
-        _set(["dialogues", 0, "lines", 0, "role"], "stranger"),
-        "dialogues[0].lines[0].role",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "role"], "stranger"),
+        "levels.beginner.dialogues[0].lines[0].role",
         "absent de roles",
     ),
-    ("deux rôles learner", _two_learners, "dialogues[0].roles", "un seul rôle learner"),
+    (
+        "deux rôles learner",
+        _two_learners,
+        "levels.beginner.dialogues[0].roles",
+        "un seul rôle learner",
+    ),
     (
         "learner mal nommé",
-        _set(["dialogues", 0, "roles", 1, "id"], "me"),
-        "dialogues[0].roles[1].id",
+        _set(["levels", "beginner", "dialogues", 0, "roles", 1, "id"], "me"),
+        "levels.beginner.dialogues[0].roles[1].id",
         "« you »",
     ),
     (
         "cible de next introuvable",
-        _set(["dialogues", 0, "lines", 0, "next"], "nowhere"),
-        "dialogues[0].lines[0].next",
+        _set(["levels", "beginner", "dialogues", 0, "lines", 0, "next"], "nowhere"),
+        "levels.beginner.dialogues[0].lines[0].next",
         "introuvable",
     ),
-    ("choices et next", _choices_and_next, "dialogues[0].lines[0]", "ni next ni end"),
-    ("boucle sans fin", _loop, "dialogues[0].lines[0]", "boucle sans fin"),
-    ("ligne jamais atteinte", _unreachable, "dialogues[0].lines[1]", "jamais atteinte"),
+    (
+        "choices et next",
+        _choices_and_next,
+        "levels.beginner.dialogues[0].lines[0]",
+        "ni next ni end",
+    ),
+    ("boucle sans fin", _loop, "levels.beginner.dialogues[0].lines[0]", "boucle sans fin"),
+    (
+        "ligne jamais atteinte",
+        _unreachable,
+        "levels.beginner.dialogues[0].lines[1]",
+        "jamais atteinte",
+    ),
     (
         "groupe à deux formes",
-        _set(["words", 1, "fr"], "{prêt|prête}"),
-        "words[1].fr",
+        _set(["levels", "beginner", "words", 1, "fr"], "{prêt|prête}"),
+        "levels.beginner.words[1].fr",
         "trois formes",
     ),
     (
         "groupe à forme vide",
-        _set(["words", 1, "fr"], "{prêt||prêt·e}"),
-        "words[1].fr",
+        _set(["levels", "beginner", "words", 1, "fr"], "{prêt||prêt·e}"),
+        "levels.beginner.words[1].fr",
         "trois formes",
     ),
     (
         "accolade non fermée",
-        _set(["words", 1, "fr"], "{prêt|prête|prêt·e"),
-        "words[1].fr",
+        _set(["levels", "beginner", "words", 1, "fr"], "{prêt|prête|prêt·e"),
+        "levels.beginner.words[1].fr",
         "sans fermante",
     ),
     (
         "accolade non ouverte",
-        _set(["words", 1, "fr"], "prêt}"),
-        "words[1].fr",
+        _set(["levels", "beginner", "words", 1, "fr"], "prêt}"),
+        "levels.beginner.words[1].fr",
         "sans ouvrante",
     ),
     (
         "groupe imbriqué",
-        _set(["words", 1, "fr"], "{a|{b|c|d}|e}"),
-        "words[1].fr",
+        _set(["levels", "beginner", "words", 1, "fr"], "{a|{b|c|d}|e}"),
+        "levels.beginner.words[1].fr",
         "imbriqué",
     ),
     (
         "groupe dans l'anglais",
-        _set(["challenge", 0, "en"], "Are you {ready|ready|ready}?"),
-        "challenge[0].en",
+        _set(["levels", "beginner", "challenge", 0, "en"], "Are you {ready|ready|ready}?"),
+        "levels.beginner.challenge[0].en",
         "texte anglais",
     ),
     (
         "dialogueId introuvable",
-        _set(["missions", 1, "dialogueId"], "nowhere"),
-        "missions[1].dialogueId",
+        _set(["levels", "beginner", "missions", 1, "dialogueId"], "nowhere"),
+        "levels.beginner.missions[1].dialogueId",
         "introuvable",
     ),
     (
         "dialogueId sur une mission de mots",
-        _set(["missions", 0, "dialogueId"], "greeting"),
-        "missions[0].dialogueId",
+        _set(["levels", "beginner", "missions", 0, "dialogueId"], "greeting"),
+        "levels.beginner.missions[0].dialogueId",
         "ne vise pas de dialogue",
     ),
     (
         "type de mission inconnu",
-        _set(["missions", 0, "type"], "words_written"),
-        "missions[0].type",
+        _set(["levels", "beginner", "missions", 0, "type"], "words_written"),
+        "levels.beginner.missions[0].type",
         "words_said",
     ),
 ]
 
 
 def _quest(d: Data) -> Data:
-    quest: Data = d["dialogues"][0]
+    quest: Data = _level(d)["dialogues"][0]
     return quest
 
 
@@ -256,105 +282,135 @@ def _ending_not_terminal(d: Data) -> None:
 
 
 def _chat_without_reply(d: Data) -> None:
-    for message in d["chats"][0]["messages"]:
+    for message in _level(d)["chats"][0]["messages"]:
         del message["reply"]
 
 
 def _second_slang_gg(d: Data) -> None:
-    d["slang"].append({**d["slang"][0], "id": "gg-bis"})
+    _level(d)["slang"].append({**_level(d)["slang"][0], "id": "gg-bis"})
 
 
 # (cas, mutation du thème bonus, chemin attendu, extrait du message)
 BONUS_CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
-    ("roue de deux répliques", _two_choices, "dialogues[0].lines[0].choices", "3 répliques"),
-    ("quête sans roue", _quest_without_wheel, "dialogues[0].lines", "roue de choix"),
-    ("fin de quête sans nom", _ending_missing, "dialogues[0].lines[2].ending", "porte son nom"),
-    ("ending hors quête", _ending_on_scene, "dialogues[0].lines[1].ending", "qu'aux quêtes"),
+    (
+        "roue de deux répliques",
+        _two_choices,
+        "levels.beginner.dialogues[0].lines[0].choices",
+        "3 répliques",
+    ),
+    (
+        "quête sans roue",
+        _quest_without_wheel,
+        "levels.beginner.dialogues[0].lines",
+        "roue de choix",
+    ),
+    (
+        "fin de quête sans nom",
+        _ending_missing,
+        "levels.beginner.dialogues[0].lines[2].ending",
+        "porte son nom",
+    ),
+    (
+        "ending hors quête",
+        _ending_on_scene,
+        "levels.beginner.dialogues[0].lines[1].ending",
+        "qu'aux quêtes",
+    ),
     (
         "ending sur une ligne qui continue",
         _ending_not_terminal,
-        "dialogues[0].lines[1].ending",
+        "levels.beginner.dialogues[0].lines[1].ending",
         "qui termine",
     ),
-    ("kind inconnu", _set(["dialogues", 0, "kind"], "battle"), "dialogues[0].kind", "scene"),
+    (
+        "kind inconnu",
+        _set(["levels", "beginner", "dialogues", 0, "kind"], "battle"),
+        "levels.beginner.dialogues[0].kind",
+        "scene",
+    ),
     (
         "mot-clé non normalisé",
-        _set(["chains", 0, "steps", 0, "reply", "keywords", 0, 0], "Hotel!"),
-        "chains[0].steps[0].reply.keywords[0][0]",
+        _set(["levels", "beginner", "chains", 0, "steps", 0, "reply", "keywords", 0, 0], "Hotel!"),
+        "levels.beginner.chains[0].steps[0].reply.keywords[0][0]",
         "pattern",
     ),
     (
         "groupe de mots-clés vide",
-        _set(["chains", 0, "steps", 0, "reply", "keywords", 0], []),
-        "chains[0].steps[0].reply.keywords[0]",
+        _set(["levels", "beginner", "chains", 0, "steps", 0, "reply", "keywords", 0], []),
+        "levels.beginner.chains[0].steps[0].reply.keywords[0]",
         "at least 1",
     ),
     (
         "réponse sans mot-clé",
-        _set(["chains", 0, "steps", 0, "reply", "keywords"], []),
-        "chains[0].steps[0].reply.keywords",
+        _set(["levels", "beginner", "chains", 0, "steps", 0, "reply", "keywords"], []),
+        "levels.beginner.chains[0].steps[0].reply.keywords",
         "at least 1",
     ),
     (
         "chaîne sans question",
-        _set(["chains", 0, "steps"], []),
-        "chains[0].steps",
+        _set(["levels", "beginner", "chains", 0, "steps"], []),
+        "levels.beginner.chains[0].steps",
         "at least 1",
     ),
     (
         "id d'étape en double",
-        _set(["chains", 0, "steps", 1, "id"], "where"),
-        "chains[0].steps[1].id",
+        _set(["levels", "beginner", "chains", 0, "steps", 1, "id"], "where"),
+        "levels.beginner.chains[0].steps[1].id",
         "en double",
     ),
     (
         "joueur inconnu",
-        _set(["chats", 0, "messages", 1, "player"], "ghost"),
-        "chats[0].messages[1].player",
+        _set(["levels", "beginner", "chats", 0, "messages", 1, "player"], "ghost"),
+        "levels.beginner.chats[0].messages[1].player",
         "absent de players",
     ),
     (
         "joueur nommé you",
-        _set(["chats", 0, "players", 0, "id"], "you"),
-        "chats[0].players[0].id",
+        _set(["levels", "beginner", "chats", 0, "players", 0, "id"], "you"),
+        "levels.beginner.chats[0].players[0].id",
         "apprenant",
     ),
-    ("chat sans réponse", _chat_without_reply, "chats[0].messages", "au moins une réponse"),
+    (
+        "chat sans réponse",
+        _chat_without_reply,
+        "levels.beginner.chats[0].messages",
+        "au moins une réponse",
+    ),
     (
         "délai trop long",
-        _set(["chats", 0, "messages", 1, "delayMs"], 60_000),
-        "chats[0].messages[1].delayMs",
+        _set(["levels", "beginner", "chats", 0, "messages", 1, "delayMs"], 60_000),
+        "levels.beginner.chats[0].messages[1].delayMs",
         "less than or equal",
     ),
     (
         "pseudo trop long",
-        _set(["chats", 0, "players", 0, "name"], "x" * 21),
-        "chats[0].players[0].name",
+        _set(["levels", "beginner", "chats", 0, "players", 0, "name"], "x" * 21),
+        "levels.beginner.chats[0].players[0].name",
         "at most 20",
     ),
-    ("forme courte en double", _second_slang_gg, "slang[1].short", "en double"),
+    ("forme courte en double", _second_slang_gg, "levels.beginner.slang[1].short", "en double"),
     (
         "forme courte avec espace",
-        _set(["slang", 0, "short"], "g g"),
-        "slang[0].short",
+        _set(["levels", "beginner", "slang", 0, "short"], "g g"),
+        "levels.beginner.slang[0].short",
         "pattern",
     ),
     (
         "phrase canapé inconnue",
-        _set(["couchMission", "phrases", 4], "sword"),
-        "couchMission.phrases[4]",
+        _set(["levels", "beginner", "couchMission", "phrases", 4], "sword"),
+        "levels.beginner.couchMission.phrases[4]",
         "absent de words",
     ),
     (
         "phrase canapé en double",
-        _set(["couchMission", "phrases", 4], "hello"),
-        "couchMission.phrases[4]",
+        _set(["levels", "beginner", "couchMission", "phrases", 4], "hello"),
+        "levels.beginner.couchMission.phrases[4]",
         "en double",
     ),
     (
         "carte canapé trop courte",
-        _set(["couchMission", "phrases"], ["hello", "taxi"]),
-        "couchMission.phrases",
+        _set(["levels", "beginner", "couchMission", "phrases"], ["hello", "taxi"]),
+        "levels.beginner.couchMission.phrases",
         "at least 5",
     ),
 ]
@@ -382,10 +438,10 @@ def test_invalid_bonus_content_names_file_and_field(
 
 
 def test_bonus_fields_are_optional() -> None:
-    """Un thème sans activité bonus reste valide en version 1 : pas de montée de version."""
+    """Un niveau sans activité bonus les omet."""
     data = _load("minimal")
     for key in ("chains", "chats", "slang", "couchMission"):
-        assert key not in data
+        assert key not in _level(data)
 
 
 @pytest.mark.parametrize(
@@ -426,10 +482,10 @@ def test_cli_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert main([str(THEMES_DIR)]) == 0
 
     data = _load("minimal")
-    data["words"][1]["fr"] = "{prêt|prête}"
+    _level(data)["words"][1]["fr"] = "{prêt|prête}"
     _write(tmp_path, data)
     assert main([str(tmp_path)]) == 1
-    assert "minimal.json: words[1].fr: " in capsys.readouterr().err
+    assert "minimal.json: levels.beginner.words[1].fr: " in capsys.readouterr().err
 
 
 def test_empty_directory(tmp_path: Path) -> None:
@@ -449,3 +505,78 @@ def test_speech_fix_on_a_word_of_the_theme_is_valid(tmp_path: Path) -> None:
     # Mot entier, casse ignorée : « Hello! » de l'exemple compte
     data["speechFixes"] = [{"match": "HELLO", "say": "heh low"}]
     assert validate_file(_write(tmp_path, data)) == []
+
+
+# ── Niveaux (schéma v2) ──────────────────────────────────────────────────────
+
+
+def _intermediate_copy(data: Data) -> Data:
+    """Bloc intermédiaire tiré du débutant, identifiants renommés pour rester uniques."""
+    level = copy.deepcopy(_level(data))
+    for key in ("words", "dialogues", "missions"):
+        for item in level[key]:
+            item["id"] = f"{item['id']}-b"
+    for mission in level["missions"]:
+        if "dialogueId" in mission:
+            mission["dialogueId"] = f"{mission['dialogueId']}-b"
+    return level
+
+
+def test_a_theme_can_carry_several_levels(tmp_path: Path) -> None:
+    data = _load("minimal")
+    data["levels"]["intermediate"] = _intermediate_copy(data)
+    assert validate_file(_write(tmp_path, data)) == []
+
+
+def test_a_level_can_be_missing_but_not_all(tmp_path: Path) -> None:
+    data = _load("minimal")
+    data["levels"] = {"advanced": data["levels"]["beginner"]}
+    assert validate_file(_write(tmp_path, data)) == []
+    data["levels"] = {}
+    _assert_problem(_write(tmp_path, data), "levels", "au moins un niveau")
+
+
+def test_unknown_level_is_refused(tmp_path: Path) -> None:
+    data = _load("minimal")
+    data["levels"]["expert"] = _intermediate_copy(data)
+    _assert_problem(_write(tmp_path, data), "levels.expert", "Extra inputs")
+
+
+@pytest.mark.parametrize("key", ["words", "dialogues", "missions"])
+def test_ids_are_unique_across_levels(tmp_path: Path, key: str) -> None:
+    """Le journal cite un mot ou un dialogue par thème et identifiant, sans niveau."""
+    data = _load("minimal")
+    level = _intermediate_copy(data)
+    level[key][0]["id"] = _level(data)[key][0]["id"]
+    if key == "dialogues":
+        for mission in level["missions"]:
+            mission.pop("dialogueId", None)
+    data["levels"]["intermediate"] = level
+    _assert_problem(
+        _write(tmp_path, data),
+        f"levels.intermediate.{key}[0].id",
+        f"en double (levels.beginner.{key}[0])",
+    )
+
+
+@pytest.mark.parametrize(("level_id", "required"), [("intermediate", True), ("advanced", False)])
+def test_pron_is_optional_only_in_advanced(tmp_path: Path, level_id: str, required: bool) -> None:
+    data = _load("minimal")
+    level = _intermediate_copy(data)
+    del level["words"][0]["pron"]
+    data["levels"][level_id] = level
+    file = _write(tmp_path, data)
+    if required:
+        _assert_problem(file, f"levels.{level_id}.words[0].pron", "prononciation obligatoire")
+    else:
+        assert validate_file(file) == []
+
+
+def test_mission_cannot_target_a_dialogue_of_another_level(tmp_path: Path) -> None:
+    data = _load("minimal")
+    level = _intermediate_copy(data)
+    level["missions"][1]["dialogueId"] = _level(data)["dialogues"][0]["id"]
+    data["levels"]["intermediate"] = level
+    _assert_problem(
+        _write(tmp_path, data), "levels.intermediate.missions[1].dialogueId", "introuvable"
+    )

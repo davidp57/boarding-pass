@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { themes } from '@/content/themes'
+import { everyLevel } from '@/content/themes'
 
 import { COUCH_CARD_SIZE, drawCouchCard } from '../couch'
 import { nextShadowingPass, isAutomaticPass } from '../shadowing'
 
 describe('carte de mission canapé', () => {
-  const withCouch = themes.filter((t) => t.couchMission)
+  const withCouch = everyLevel.filter((t) => t.couchMission)
 
   it('existe pour Diablo 4 et Voyage', () => {
     expect(withCouch.map((t) => t.id)).toEqual(

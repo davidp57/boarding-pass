@@ -18,7 +18,14 @@ from pydantic_core import PydanticCustomError, core_schema
 
 from backend.content.speech import english_texts, fix_pattern, speech_key
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+# Niveaux d'un thème, du plus facile au plus difficile (échelle européenne : A1, A2, B1).
+LevelId = Literal["beginner", "intermediate", "advanced"]
+LEVELS: tuple[LevelId, ...] = ("beginner", "intermediate", "advanced")
+# Niveaux où chaque mot porte sa prononciation approchée : affichée en débutant, affichable
+# d'un geste en intermédiaire. L'avancé n'en affiche pas, elle y est facultative.
+PRON_REQUIRED_LEVELS: frozenset[str] = frozenset({"beginner", "intermediate"})
 
 # Rôle de l'apprenant dans un dialogue : son prénom vient du profil, jamais du contenu.
 LEARNER_ROLE_ID = "you"
@@ -179,7 +186,13 @@ class Word(_Model):
     )
     en: EnglishText
     fr: FrenchText
-    pron: NonEmpty = Field(description="Prononciation approchée, écrite pour l'accent américain.")
+    pron: NonEmpty | None = Field(
+        default=None,
+        description=(
+            "Prononciation approchée, écrite pour l'accent américain ;"
+            " obligatoire en débutant et en intermédiaire."
+        ),
+    )
     example: Example
 
 
@@ -353,13 +366,9 @@ class SpeechFix(_Model):
     )
 
 
-class Theme(_Model):
-    schema_version: Literal[1] = Field(description="Version du format ; voir SCHEMA_VERSION.")
-    id: Identifier
-    title: FrenchText
-    emoji: NonEmpty
-    level: Literal["beginner", "intermediate", "advanced"]
-    tags: list[NonEmpty] = Field(description="Étiquettes libres, pour filtrer le catalogue.")
+class ThemeLevel(_Model):
+    """Contenu d'un niveau d'un thème : mots, dialogues, défi, missions, activités bonus."""
+
     words: list[Word] = Field(min_length=1)
     dialogues: list[Dialogue]
     challenge: list[ChallengeQuestion]
@@ -368,13 +377,39 @@ class Theme(_Model):
     chats: list[ChatScenario] = Field(default_factory=list)
     slang: list[Slang] = Field(default_factory=list)
     couch_mission: CouchMission | None = None
+
+
+class ThemeLevels(_Model):
+    """Un bloc par niveau ; un niveau pas encore écrit s'omet."""
+
+    beginner: ThemeLevel | None = None
+    intermediate: ThemeLevel | None = None
+    advanced: ThemeLevel | None = None
+
+
+class Theme(_Model):
+    schema_version: Literal[2] = Field(description="Version du format ; voir SCHEMA_VERSION.")
+    id: Identifier
+    title: FrenchText
+    emoji: NonEmpty
+    tags: list[NonEmpty] = Field(description="Étiquettes libres, pour filtrer le catalogue.")
+    levels: ThemeLevels = Field(description="Contenu par niveau ; au moins un niveau.")
     speech_fixes: list[SpeechFix] = Field(
         default_factory=list,
         description=(
             "Corrections de prononciation, lues seulement par le générateur audio"
-            " (scripts/generate_audio.py)."
+            " (scripts/generate_audio.py) ; elles valent pour tous les niveaux."
         ),
     )
+
+    def present_levels(self) -> list[tuple[LevelId, ThemeLevel]]:
+        """Niveaux écrits, du plus facile au plus difficile."""
+        present: list[tuple[LevelId, ThemeLevel]] = []
+        for level_id in LEVELS:
+            level = getattr(self.levels, level_id)
+            if level is not None:
+                present.append((level_id, level))
+        return present
 
     @model_validator(mode="after")
     def _check_rules(self) -> Theme:
@@ -549,48 +584,78 @@ def _chat_issues(chat: ChatScenario, path: str) -> list[Issue]:
     return issues
 
 
-def theme_issues(theme: Theme) -> list[Issue]:
-    """Règles qui dépassent les types ; chaque problème porte le chemin du champ."""
+def _level_issues(level: ThemeLevel, level_id: str, path: str) -> list[Issue]:
+    """Règles internes à un niveau ; `path` préfixe chaque chemin (`levels.beginner`)."""
     issues: list[Issue] = []
-    _duplicates([w.id for w in theme.words], "words", issues)
-    _duplicates([d.id for d in theme.dialogues], "dialogues", issues)
-    _duplicates([m.id for m in theme.missions], "missions", issues)
-    for i, dialogue in enumerate(theme.dialogues):
-        issues.extend(_dialogue_issues(dialogue, f"dialogues[{i}]"))
+    if level_id in PRON_REQUIRED_LEVELS:
+        for i, word in enumerate(level.words):
+            if word.pron is None:
+                issues.append(
+                    (f"{path}.words[{i}].pron", f"prononciation obligatoire au niveau {level_id}")
+                )
+    for i, dialogue in enumerate(level.dialogues):
+        issues.extend(_dialogue_issues(dialogue, f"{path}.dialogues[{i}]"))
 
-    dialogue_ids = {d.id for d in theme.dialogues}
-    for i, mission in enumerate(theme.missions):
+    dialogue_ids = {d.id for d in level.dialogues}
+    for i, mission in enumerate(level.missions):
         if mission.dialogue_id is None:
             continue
-        path = f"missions[{i}].dialogueId"
+        mission_path = f"{path}.missions[{i}].dialogueId"
         if mission.type not in DIALOGUE_MISSION_TYPES:
-            issues.append((path, f"une mission {mission.type} ne vise pas de dialogue"))
+            issues.append((mission_path, f"une mission {mission.type} ne vise pas de dialogue"))
         elif mission.dialogue_id not in dialogue_ids:
-            issues.append((path, f"dialogue « {mission.dialogue_id} » introuvable"))
+            issues.append((mission_path, f"dialogue « {mission.dialogue_id} » introuvable"))
 
-    _duplicates([c.id for c in theme.chains], "chains", issues)
-    for i, chain in enumerate(theme.chains):
-        _duplicates([s.id for s in chain.steps], f"chains[{i}].steps", issues)
-    _duplicates([c.id for c in theme.chats], "chats", issues)
-    for i, chat in enumerate(theme.chats):
-        issues.extend(_chat_issues(chat, f"chats[{i}]"))
-    _duplicates([s.id for s in theme.slang], "slang", issues)
+    for i, chain in enumerate(level.chains):
+        _duplicates([s.id for s in chain.steps], f"{path}.chains[{i}].steps", issues)
+    for i, chat in enumerate(level.chats):
+        issues.extend(_chat_issues(chat, f"{path}.chats[{i}]"))
+    _duplicates([s.id for s in level.slang], f"{path}.slang", issues)
     seen_short: set[str] = set()
-    for i, slang in enumerate(theme.slang):
+    for i, slang in enumerate(level.slang):
         if slang.short in seen_short:
-            issues.append((f"slang[{i}].short", f"forme courte « {slang.short} » en double"))
+            issues.append((f"{path}.slang[{i}].short", f"forme courte « {slang.short} » en double"))
         seen_short.add(slang.short)
 
-    if theme.couch_mission is not None:
-        word_ids = {w.id for w in theme.words}
+    if level.couch_mission is not None:
+        word_ids = {w.id for w in level.words}
         seen: set[str] = set()
-        for i, phrase in enumerate(theme.couch_mission.phrases):
-            phrase_path = f"couchMission.phrases[{i}]"
+        for i, phrase in enumerate(level.couch_mission.phrases):
+            phrase_path = f"{path}.couchMission.phrases[{i}]"
             if phrase in seen:
                 issues.append((phrase_path, f"phrase « {phrase} » en double"))
             elif phrase not in word_ids:
                 issues.append((phrase_path, f"mot « {phrase} » absent de words"))
             seen.add(phrase)
+    return issues
+
+
+# Listes dont les identifiants sont uniques dans tout le thème, tous niveaux confondus :
+# le journal d'événements les cite par thème et identifiant, sans niveau.
+_THEME_WIDE_IDS = ("words", "dialogues", "missions", "chains", "chats")
+
+
+def theme_issues(theme: Theme) -> list[Issue]:
+    """Règles qui dépassent les types ; chaque problème porte le chemin du champ."""
+    issues: list[Issue] = []
+    levels = theme.present_levels()
+    if not levels:
+        issues.append(("levels", "un thème a au moins un niveau"))
+
+    first_seen: dict[tuple[str, str], str] = {}
+    for level_id, level in levels:
+        path = f"levels.{level_id}"
+        for key in _THEME_WIDE_IDS:
+            for i, item in enumerate(getattr(level, key)):
+                item_path = f"{path}.{key}[{i}]"
+                previous = first_seen.get((key, item.id))
+                if previous is not None:
+                    issues.append(
+                        (f"{item_path}.id", f"identifiant « {item.id} » en double ({previous})")
+                    )
+                else:
+                    first_seen[(key, item.id)] = item_path
+        issues.extend(_level_issues(level, level_id, path))
 
     if theme.speech_fixes:
         texts = [speech_key(t) for t in english_texts(theme.model_dump(by_alias=True))]

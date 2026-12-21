@@ -13,7 +13,7 @@ import { plural } from '@/components/progress/labels'
 import { destination } from '@/components/themes/departures'
 import { BpButton, IconButton } from '@/components/ui'
 import { useMicHold } from '@/components/voice'
-import { getTheme, themes } from '@/content/themes'
+import { getAllLevels, getTheme, getThemeFile, themes } from '@/content/themes'
 import {
   buildSession,
   eventsSince,
@@ -79,10 +79,16 @@ let startDay: string | null = null
 let landing = false
 
 const step = computed(() => plan.value?.steps[index.value])
-const theme = computed(() => (step.value ? getTheme(step.value.themeId) : undefined))
+// Les révisions portent sur tous les niveaux ; le reste vient du niveau joué du thème
+const theme = computed(() => {
+  const s = step.value
+  if (!s) return undefined
+  const level = plan.value?.level
+  return s.kind === 'review' || !level ? getAllLevels(s.themeId) : getTheme(s.themeId, {}, level)
+})
 const mainTheme = computed(() => {
   const id = (plan.value ?? preview.value)?.themeId
-  return id ? getTheme(id) : undefined
+  return id ? getThemeFile(id) : undefined
 })
 const place = computed(() => (mainTheme.value ? destination(mainTheme.value.title) : ''))
 const labels = computed(() => (plan.value?.steps ?? []).map((s) => STEP_LABELS[s.kind]))
@@ -94,13 +100,13 @@ function minutes(seconds: number): string {
 
 function wordsOf(s: SessionStep): Word[] {
   if (!('wordIds' in s)) return []
-  const words = getTheme(s.themeId)?.words ?? []
+  const words = getAllLevels(s.themeId)?.words ?? []
   return s.wordIds.flatMap((id) => words.find((w) => w.id === id) ?? [])
 }
 
 function dialogueOf(s: SessionStep) {
   if (!('dialogueId' in s)) return undefined
-  return getTheme(s.themeId)?.dialogues.find((d) => d.id === s.dialogueId)
+  return getAllLevels(s.themeId)?.dialogues.find((d) => d.id === s.dialogueId)
 }
 
 function stepLine(s: SessionStep): string {

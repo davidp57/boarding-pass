@@ -8,6 +8,7 @@ import {
   SESSION_SECONDS,
   sessionReport,
   stepXp,
+  type SessionLevel,
   type SessionPlan,
   type SessionTheme,
 } from '../session'
@@ -16,15 +17,19 @@ import type { GameState, WordProgress } from '../state'
 const TODAY = '2026-12-20'
 const profile = { id: 'profil-test', activeThemes: ['travel'] }
 
-function theme(id: string, words: number, gaps = true): SessionTheme {
+function level(id: string, words: number, gaps = true): SessionLevel {
   return {
-    id,
     words: Array.from({ length: words }, (_, i) => ({ id: `${id}-w${i}` })),
     dialogues: [
       { id: `${id}-quest`, kind: 'quest', lines: [{ en: 'Go [north]' }] },
       { id: `${id}-scene`, lines: [{ en: gaps ? 'A [room], please' : 'A room, please' }] },
     ],
   }
+}
+
+/** Thème au seul niveau débutant. */
+function theme(id: string, words: number, gaps = true): SessionTheme {
+  return { id, levels: { beginner: level(id, words, gaps) } }
 }
 
 const catalog = [theme('travel', 12), theme('sport', 6)]
@@ -113,6 +118,7 @@ describe('buildSession', () => {
   it('reste vide sans thème actif, ou quand les thèmes actifs ont quitté le catalogue', () => {
     expect(buildSession(state(), catalog, { ...profile, activeThemes: [] }, TODAY)).toEqual({
       themeId: null,
+      level: null,
       exhausted: false,
       steps: [],
       seconds: 0,
@@ -124,7 +130,9 @@ describe('buildSession', () => {
 
   it('fait réviser les mots les plus anciens d’un thème épuisé', () => {
     const sport = catalog[1]!
-    const seen = sport.words.map((w, i) => progress('sport', w.id, `2026-12-1${9 - i}`))
+    const seen = sport.levels.beginner!.words.map((w, i) =>
+      progress('sport', w.id, `2026-12-1${9 - i}`),
+    )
     const plan = buildSession(state(seen), catalog, { ...profile, activeThemes: ['sport'] }, TODAY)
     expect(plan.exhausted).toBe(true)
     expect(kinds(plan)).not.toContain('words')
@@ -135,7 +143,7 @@ describe('buildSession', () => {
 
   it('préfère un thème actif qui a encore des mots neufs', () => {
     const sport = catalog[1]!
-    const seen = sport.words.map((w) => progress('sport', w.id))
+    const seen = sport.levels.beginner!.words.map((w) => progress('sport', w.id))
     for (let n = 0; n < 10; n++) {
       const plan = buildSession(
         state(seen),
@@ -173,7 +181,8 @@ describe('buildSession', () => {
 
   it('tient dans les 10 minutes sur chaque thème du catalogue', () => {
     for (const real of themes) {
-      const due = real.words.slice(0, 8).map((w) => progress(real.id, w.id))
+      const words = real.levels.beginner!.words
+      const due = words.slice(0, 8).map((w) => progress(real.id, w.id))
       const plan = buildSession(
         state(due, due),
         themes,
@@ -183,6 +192,59 @@ describe('buildSession', () => {
       expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
       expect(kinds(plan)).toEqual(['review', 'words', 'quiz', expect.any(String), 'final'])
     }
+  })
+})
+
+describe('buildSession, par niveau', () => {
+  // Un thème à deux niveaux : 6 mots débutants, 6 intermédiaires, chacun sa scène
+  const leveled: SessionTheme = {
+    id: 'travel',
+    levels: { beginner: level('beg', 6), intermediate: level('int', 6) },
+  }
+  const words = (plan: SessionPlan) => step(plan, 'words').wordIds
+
+  it('tire mots nouveaux, quiz et dialogue du niveau du profil', () => {
+    const beginner = buildSession(state(), [leveled], profile, TODAY)
+    expect(beginner.level).toBe('beginner')
+    expect(words(beginner).every((id) => id.startsWith('beg-'))).toBe(true)
+
+    const intermediate = buildSession(
+      state(),
+      [leveled],
+      { ...profile, level: 'intermediate' },
+      TODAY,
+    )
+    expect(intermediate.level).toBe('intermediate')
+    expect(words(intermediate).every((id) => id.startsWith('int-'))).toBe(true)
+    expect(step(intermediate, 'quiz').wordIds.every((id) => id.startsWith('int-'))).toBe(true)
+    const dialogue = intermediate.steps.find((s) => s.kind === 'gaps' || s.kind === 'scene')
+    expect(dialogue).toMatchObject({ dialogueId: 'int-scene' })
+  })
+
+  it('suit un thème monté au-dessus du profil', () => {
+    const plan = buildSession(
+      state(),
+      [leveled],
+      { ...profile, level: 'beginner', themeLevels: { travel: 'intermediate' } },
+      TODAY,
+    )
+    expect(plan.level).toBe('intermediate')
+  })
+
+  it('se rabat sur le niveau écrit le plus proche', () => {
+    const plan = buildSession(state(), [leveled], { ...profile, level: 'advanced' }, TODAY)
+    expect(plan.level).toBe('intermediate')
+  })
+
+  it('garde les révisions dues de tous les niveaux', () => {
+    const due = [progress('travel', 'beg-w0'), progress('travel', 'int-w0')]
+    const plan = buildSession(
+      state(due, due),
+      [leveled],
+      { ...profile, level: 'intermediate' },
+      TODAY,
+    )
+    expect(step(plan, 'review').wordIds).toEqual(['beg-w0', 'int-w0'])
   })
 })
 

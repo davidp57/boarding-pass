@@ -19,7 +19,10 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-const route = { params: { themeId: TRAVEL } as Record<string, string> }
+const route = {
+  params: { themeId: TRAVEL } as Record<string, string>,
+  query: {} as Record<string, string>,
+}
 vi.mock('vue-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-router')>()),
   useRoute: () => route,

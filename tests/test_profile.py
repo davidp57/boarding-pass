@@ -39,6 +39,8 @@ async def test_profil_par_defaut(api: AsyncClient) -> None:
     assert data["pronunciation"] == "auto"
     assert data["activeThemes"] == []
     assert data["rewards"] == []
+    assert data["themeLevels"] == {}
+    assert data["dismissedLevelUps"] == []
     assert "updatedAt" in data
 
 
@@ -109,6 +111,10 @@ async def test_valeurs_invalides_422(api: AsyncClient) -> None:
         {"pronunciation": "parfaite"},
         {"activeThemes": ["Travel Hotel"]},
         {"activeThemes": ["kdramas", "kdramas"]},
+        {"themeLevels": {"kdramas": "expert"}},
+        {"themeLevels": {"Kdramas": "advanced"}},
+        {"dismissedLevelUps": ["kdramas"]},
+        {"dismissedLevelUps": ["kdramas:beginner", "kdramas:beginner"]},
         {"rewards": [{"id": "r1", "label": "", "xp": 10}]},
         {"rewards": [{"id": "r1", "label": "Resto", "xp": 0}]},
         {"rewards": [{"label": "Resto", "xp": 10}]},
@@ -147,3 +153,31 @@ async def test_premier_put_gagne_meme_avec_une_horloge_en_retard(api: AsyncClien
         "/api/profile", json=_profile(displayName="Onboarding", updatedAt=late.isoformat())
     )
     assert response.json()["displayName"] == "Onboarding"
+
+
+async def test_niveaux_par_theme_et_refus(api: AsyncClient) -> None:
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    body = _profile(
+        themeLevels={"kdramas": "intermediate"},
+        dismissedLevelUps=["sport-solo:beginner", "kdramas:intermediate"],
+    )
+    await api.put("/api/profile", json=body)
+    data = (await api.get("/api/profile")).json()
+    assert data["themeLevels"] == {"kdramas": "intermediate"}
+    assert data["dismissedLevelUps"] == ["sport-solo:beginner", "kdramas:intermediate"]
+
+
+async def test_ancienne_app_ne_vide_pas_les_niveaux_par_theme(api: AsyncClient) -> None:
+    """Une app d'avant le lot NIVEAUX n'envoie pas ces champs : ils restent tels quels."""
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    await api.put(
+        "/api/profile",
+        json=_profile(themeLevels={"kdramas": "advanced"}, dismissedLevelUps=["kdramas:beginner"]),
+    )
+    old = _profile(displayName="Ancienne app")
+    response = await api.put("/api/profile", json=old)
+    assert response.json()["displayName"] == "Ancienne app"
+    assert response.json()["themeLevels"] == {"kdramas": "advanced"}
+    assert response.json()["dismissedLevelUps"] == ["kdramas:beginner"]

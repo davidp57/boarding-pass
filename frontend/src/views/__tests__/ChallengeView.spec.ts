@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { themes } from '@/content/themes'
+import { getTheme } from '@/content/themes'
 import type { Profile } from '@/services/api'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
@@ -12,7 +12,7 @@ vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 
 import ChallengeView from '../ChallengeView.vue'
 
-const theme = themes.find((t) => t.id === 'travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel')!
 const record = vi.fn()
 
 async function mountChallenge(themeId = theme.id) {

@@ -1,0 +1,1397 @@
+{
+ "today": "2026-12-20",
+ "xp": {
+  "total": 1766,
+  "today": 0
+ },
+ "level": {
+  "number": 18,
+  "title": "Ambassadrice 13",
+  "xpInLevel": 66,
+  "xpPerLevel": 100
+ },
+ "streak": {
+  "current": 18,
+  "activeToday": false,
+  "jokerAvailable": false,
+  "jokerDays": [
+   "2026-12-19"
+  ],
+  "activeDays": [
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-13",
+   "2026-12-14",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18"
+  ]
+ },
+ "words": {
+  "diablo4-coop/health-potion": {
+   "themeId": "diablo4-coop",
+   "wordId": "health-potion",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  "diablo4-coop/spider": {
+   "themeId": "diablo4-coop",
+   "wordId": "spider",
+   "box": 2,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-03"
+  },
+  "diablo4-coop/skill": {
+   "themeId": "diablo4-coop",
+   "wordId": "skill",
+   "box": 2,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-06"
+  },
+  "diablo4-coop/behind-you": {
+   "themeId": "diablo4-coop",
+   "wordId": "behind-you",
+   "box": 2,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-04"
+  },
+  "diablo4-coop/loot": {
+   "themeId": "diablo4-coop",
+   "wordId": "loot",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  "diablo4-coop/attack": {
+   "themeId": "diablo4-coop",
+   "wordId": "attack",
+   "box": 3,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-09"
+  },
+  "diablo4-coop/quest": {
+   "themeId": "diablo4-coop",
+   "wordId": "quest",
+   "box": 3,
+   "lastSeen": "2026-12-04",
+   "due": "2026-12-07"
+  },
+  "diablo4-coop/follow-me": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  "diablo4-coop/nice-loot": {
+   "themeId": "diablo4-coop",
+   "wordId": "nice-loot",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  "diablo4-coop/im-almost-dead": {
+   "themeId": "diablo4-coop",
+   "wordId": "im-almost-dead",
+   "box": 2,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-04"
+  },
+  "diablo4-coop/dungeon": {
+   "themeId": "diablo4-coop",
+   "wordId": "dungeon",
+   "box": 2,
+   "lastSeen": "2026-12-04",
+   "due": "2026-12-05"
+  },
+  "diablo4-coop/wait-for-me": {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  "diablo4-coop/lets-go": {
+   "themeId": "diablo4-coop",
+   "wordId": "lets-go",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "kdramas/i-love-you": {
+   "themeId": "kdramas",
+   "wordId": "i-love-you",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  "diablo4-coop/i-need-a-potion": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "box": 2,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-06"
+  },
+  "kdramas/i-miss-you": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  "diablo4-coop/gg": {
+   "themeId": "diablo4-coop",
+   "wordId": "gg",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  "kdramas/lets-eat": {
+   "themeId": "kdramas",
+   "wordId": "lets-eat",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  "diablo4-coop/heal": {
+   "themeId": "diablo4-coop",
+   "wordId": "heal",
+   "box": 3,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-09"
+  },
+  "diablo4-coop/monster": {
+   "themeId": "diablo4-coop",
+   "wordId": "monster",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "kdramas/angry": {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "kdramas/sad": {
+   "themeId": "kdramas",
+   "wordId": "sad",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "diablo4-coop/level-up": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  "kdramas/wait": {
+   "themeId": "kdramas",
+   "wordId": "wait",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  "diablo4-coop/watch-out": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "box": 3,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-12"
+  },
+  "kdramas/are-you-okay": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  "diablo4-coop/help": {
+   "themeId": "diablo4-coop",
+   "wordId": "help",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  "kdramas/boyfriend": {
+   "themeId": "kdramas",
+   "wordId": "boyfriend",
+   "box": 3,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-10"
+  },
+  "diablo4-coop/boss": {
+   "themeId": "diablo4-coop",
+   "wordId": "boss",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  "kdramas/surprised": {
+   "themeId": "kdramas",
+   "wordId": "surprised",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  "kdramas/im-so-happy": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "box": 2,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-08"
+  },
+  "kdramas/girlfriend": {
+   "themeId": "kdramas",
+   "wordId": "girlfriend",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  "kdramas/family": {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  "sport-solo/stretch": {
+   "themeId": "sport-solo",
+   "wordId": "stretch",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  "kdramas/im-sorry": {
+   "themeId": "kdramas",
+   "wordId": "im-sorry",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  "sport-solo/one-more": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  "sport-solo/workout": {
+   "themeId": "sport-solo",
+   "wordId": "workout",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  "diablo4-coop/ready": {
+   "themeId": "diablo4-coop",
+   "wordId": "ready",
+   "box": 1,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-07"
+  },
+  "kdramas/friend": {
+   "themeId": "kdramas",
+   "wordId": "friend",
+   "box": 3,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-15"
+  },
+  "sport-solo/punch": {
+   "themeId": "sport-solo",
+   "wordId": "punch",
+   "box": 3,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-13"
+  },
+  "kdramas/really": {
+   "themeId": "kdramas",
+   "wordId": "really",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  "sport-solo/balance": {
+   "themeId": "sport-solo",
+   "wordId": "balance",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  "sport-solo/handstand": {
+   "themeId": "sport-solo",
+   "wordId": "handstand",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  "sport-solo/lets-warm-up": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  "kdramas/its-not-your-fault": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  "sport-solo/gym": {
+   "themeId": "sport-solo",
+   "wordId": "gym",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  "sport-solo/weights": {
+   "themeId": "sport-solo",
+   "wordId": "weights",
+   "box": 2,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-11"
+  },
+  "sport-solo/gloves": {
+   "themeId": "sport-solo",
+   "wordId": "gloves",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  "sport-solo/tired": {
+   "themeId": "sport-solo",
+   "wordId": "tired",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  "kdramas/dont-go": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  "travel-airport-hotel/hello": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  "travel-airport-hotel/address": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  "sport-solo/dance": {
+   "themeId": "sport-solo",
+   "wordId": "dance",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  "travel-airport-hotel/ticket": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  "travel-airport-hotel/subway": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  "kdramas/its-okay": {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "box": 1,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-10"
+  },
+  "sport-solo/strong": {
+   "themeId": "sport-solo",
+   "wordId": "strong",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  "travel-airport-hotel/where-is": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  "sport-solo/rep": {
+   "themeId": "sport-solo",
+   "wordId": "rep",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  "travel-airport-hotel/please": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "please",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  "travel-airport-hotel/first-time": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  },
+  "sport-solo/step": {
+   "themeId": "sport-solo",
+   "wordId": "step",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  },
+  "travel-airport-hotel/suitcase": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "box": 3,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-16"
+  },
+  "sport-solo/im-sore": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  "travel-airport-hotel/room": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  "travel-airport-hotel/key": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "key",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  "travel-airport-hotel/how-much-is-it": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  "sport-solo/set": {
+   "themeId": "sport-solo",
+   "wordId": "set",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  "travel-airport-hotel/thank-you": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "box": 2,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-14"
+  },
+  "travel-airport-hotel/here-you-go": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "box": 2,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-14"
+  },
+  "travel-airport-hotel/flight": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "flight",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  "travel-airport-hotel/night": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "box": 1,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-14"
+  },
+  "travel-airport-hotel/taxi": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  },
+  "travel-airport-hotel/floor": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "floor",
+   "box": 1,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-13"
+  },
+  "travel-airport-hotel/gate": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  "sport-solo/how-many-reps": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "box": 1,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-13"
+  },
+  "travel-airport-hotel/breakfast": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "breakfast",
+   "box": 2,
+   "lastSeen": "2026-12-17",
+   "due": "2026-12-18"
+  },
+  "travel-airport-hotel/hotel": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hotel",
+   "box": 1,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-14"
+  },
+  "travel-airport-hotel/passport": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  "travel-airport-hotel/reservation": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "reservation",
+   "box": 3,
+   "lastSeen": "2026-12-18",
+   "due": "2026-12-21"
+  },
+  "travel-airport-hotel/elevator": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  "travel-airport-hotel/excuse-me": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "box": 1,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-15"
+  },
+  "travel-airport-hotel/map": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "box": 1,
+   "lastSeen": "2026-12-16",
+   "due": "2026-12-16"
+  },
+  "travel-airport-hotel/i-would-like": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "box": 1,
+   "lastSeen": "2026-12-16",
+   "due": "2026-12-16"
+  },
+  "theme-retire/mot": {
+   "themeId": "theme-retire",
+   "wordId": "mot",
+   "box": 1,
+   "lastSeen": "2026-12-17",
+   "due": "2026-12-17"
+  }
+ },
+ "dueReviews": [
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "nice-loot",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "health-potion",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "spider",
+   "box": 2,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-03"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "behind-you",
+   "box": 2,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-04"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "im-almost-dead",
+   "box": 2,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-04"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "dungeon",
+   "box": 2,
+   "lastSeen": "2026-12-04",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "lets-go",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "monster",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "sad",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "boss",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "box": 2,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "skill",
+   "box": 2,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "girlfriend",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "help",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "loot",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "quest",
+   "box": 3,
+   "lastSeen": "2026-12-04",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "ready",
+   "box": 1,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "i-love-you",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "wait",
+   "box": 2,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-07"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "box": 2,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-08"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "surprised",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "balance",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "handstand",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "attack",
+   "box": 3,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "gg",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "heal",
+   "box": 3,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "lets-eat",
+   "box": 2,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "gloves",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "workout",
+   "box": 1,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-09"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "boyfriend",
+   "box": 3,
+   "lastSeen": "2026-12-07",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "box": 1,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "really",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "box": 2,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "tired",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "weights",
+   "box": 2,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-11"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "key",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "box": 3,
+   "lastSeen": "2026-12-09",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "im-sorry",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "dance",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "set",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "stretch",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "box": 2,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "flight",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "gym",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "box": 1,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "punch",
+   "box": 3,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "rep",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "floor",
+   "box": 1,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "box": 2,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-13"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "box": 2,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-14"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hotel",
+   "box": 1,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-14"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "box": 1,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-14"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "box": 2,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-14"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "friend",
+   "box": 3,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "strong",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "box": 1,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "box": 2,
+   "lastSeen": "2026-12-14",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "box": 1,
+   "lastSeen": "2026-12-16",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "box": 1,
+   "lastSeen": "2026-12-16",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "please",
+   "box": 2,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "box": 3,
+   "lastSeen": "2026-12-13",
+   "due": "2026-12-16"
+  },
+  {
+   "themeId": "sport-solo",
+   "wordId": "step",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "breakfast",
+   "box": 2,
+   "lastSeen": "2026-12-17",
+   "due": "2026-12-18"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "box": 3,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-18"
+  }
+ ],
+ "missions": [
+  {
+   "id": "play-scene",
+   "label": "Joue une scène",
+   "type": "scene_played",
+   "target": 1,
+   "progress": 0,
+   "done": false
+  },
+  {
+   "id": "kdramas/kdramas-cafe-reunion",
+   "label": "Joue la scène des retrouvailles au café",
+   "type": "scene_played",
+   "target": 1,
+   "themeId": "kdramas",
+   "progress": 0,
+   "done": false
+  },
+  {
+   "id": "finish-quiz",
+   "label": "Termine un quiz",
+   "type": "quiz_completed",
+   "target": 1,
+   "progress": 0,
+   "done": false
+  },
+  {
+   "id": "travel-airport-hotel/travel-quiz",
+   "label": "Termine un quiz d'écoute sur le voyage",
+   "type": "quiz_completed",
+   "target": 1,
+   "themeId": "travel-airport-hotel",
+   "progress": 0,
+   "done": false
+  }
+ ],
+ "badges": [
+  {
+   "id": "first-word",
+   "on": "2026-12-01"
+  },
+  {
+   "id": "quiz-perfect",
+   "on": "2026-12-02"
+  },
+  {
+   "id": "words-10",
+   "on": "2026-12-02"
+  },
+  {
+   "id": "streak-3",
+   "on": "2026-12-03"
+  },
+  {
+   "id": "xp-500",
+   "on": "2026-12-05"
+  },
+  {
+   "id": "theme-complete",
+   "on": "2026-12-07"
+  },
+  {
+   "id": "streak-7",
+   "on": "2026-12-07"
+  },
+  {
+   "id": "xp-1000",
+   "on": "2026-12-09"
+  },
+  {
+   "id": "words-50",
+   "on": "2026-12-09"
+  },
+  {
+   "id": "check-in",
+   "on": "2026-12-10"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "glace",
+   "label": "Une glace",
+   "xp": 30,
+   "unlockedOn": "2026-12-01",
+   "claimedOn": "2026-12-16"
+  }
+ ],
+ "bonus": {
+  "sprintRecords": {
+   "diablo4-coop/level-up": {
+    "ms": 2000,
+    "on": "2026-12-06"
+   },
+   "diablo4-coop/wait-for-me": {
+    "ms": 1900,
+    "on": "2026-12-06"
+   },
+   "diablo4-coop/i-need-a-potion": {
+    "ms": 1800,
+    "on": "2026-12-06"
+   },
+   "diablo4-coop/watch-out": {
+    "ms": 1700,
+    "on": "2026-12-06"
+   },
+   "diablo4-coop/follow-me": {
+    "ms": 1600,
+    "on": "2026-12-06"
+   },
+   "kdramas/i-miss-you": {
+    "ms": 2000,
+    "on": "2026-12-09"
+   },
+   "kdramas/are-you-okay": {
+    "ms": 1900,
+    "on": "2026-12-09"
+   },
+   "kdramas/im-so-happy": {
+    "ms": 1800,
+    "on": "2026-12-09"
+   },
+   "kdramas/dont-go": {
+    "ms": 1700,
+    "on": "2026-12-09"
+   },
+   "kdramas/its-not-your-fault": {
+    "ms": 1600,
+    "on": "2026-12-09"
+   },
+   "sport-solo/lets-warm-up": {
+    "ms": 1800,
+    "on": "2026-12-12"
+   },
+   "sport-solo/how-many-reps": {
+    "ms": 1700,
+    "on": "2026-12-12"
+   },
+   "sport-solo/im-sore": {
+    "ms": 2000,
+    "on": "2026-12-12"
+   },
+   "sport-solo/one-more": {
+    "ms": 1900,
+    "on": "2026-12-12"
+   },
+   "travel-airport-hotel/thank-you": {
+    "ms": 2000,
+    "on": "2026-12-15"
+   },
+   "travel-airport-hotel/excuse-me": {
+    "ms": 1900,
+    "on": "2026-12-15"
+   },
+   "travel-airport-hotel/where-is": {
+    "ms": 1800,
+    "on": "2026-12-15"
+   },
+   "travel-airport-hotel/how-much-is-it": {
+    "ms": 1700,
+    "on": "2026-12-15"
+   },
+   "travel-airport-hotel/i-would-like": {
+    "ms": 1600,
+    "on": "2026-12-15"
+   }
+  },
+  "questEndings": {
+   "diablo4-coop/village-cellar": [
+    "win-end"
+   ],
+   "travel-airport-hotel/room-not-ready": [
+    "map-end"
+   ]
+  },
+  "couchDoneToday": []
+ }
+}

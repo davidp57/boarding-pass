@@ -3,20 +3,21 @@
 // de conversation. Elle sert de support à deux personnes ; la feuille de style d'impression la
 // tient sur une page A4 (Voyage : 26 mots, 6 questions).
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
 import { shareLink } from '@/components/sheet/share'
 import BpButton from '@/components/ui/BpButton.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import { toast } from '@/components/ui/toasts'
-import { getTheme } from '@/content/themes'
+import { useRouteTheme } from '@/components/themes/useRouteTheme'
+import { pronDisplay } from '@/core/levels'
 import { accorder } from '@/core/state'
 import { useProfileStore } from '@/stores/profile'
 
-const route = useRoute()
 const profile = useProfileStore()
 
-const theme = computed(() => getTheme(String(route.params.themeId)))
+const { theme } = useRouteTheme()
+// Fiche imprimée : pas de geste pour révéler, la prononciation y figure jusqu'en intermédiaire
+const withPron = computed(() => !!theme.value && pronDisplay(theme.value.level) !== 'none')
 const genre = computed(() => profile.profile?.genre ?? 'neutre')
 
 function print(): void {
@@ -49,7 +50,7 @@ async function share(): Promise<void> {
       <ul class="words">
         <li v-for="word in theme.words" :key="word.id">
           <strong lang="en">{{ word.en }}</strong>
-          <span class="pron">{{ word.pron }}</span>
+          <span v-if="withPron && word.pron" class="pron">{{ word.pron }}</span>
           <span class="fr">{{ accorder(word.fr, genre) }}</span>
         </li>
       </ul>

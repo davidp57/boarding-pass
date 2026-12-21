@@ -15,13 +15,16 @@ import { E2E_ADMIN } from '../playwright.config'
 
 const TRAVEL = 'travel-airport-hotel'
 
-interface ThemeFile {
+interface ThemeLevel {
   words: { en: string; example: { en: string } }[]
   dialogues: { id: string; kind?: string; lines: { en: string }[] }[]
 }
-const theme = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, '../../content/themes', `${TRAVEL}.json`), 'utf8'),
-) as ThemeFile
+/** Le niveau débutant, celui que joue un profil neuf. */
+const theme = (
+  JSON.parse(
+    readFileSync(resolve(import.meta.dirname, '../../content/themes', `${TRAVEL}.json`), 'utf8'),
+  ) as { levels: { beginner: ThemeLevel } }
+).levels.beginner
 
 const GAP = /\[([^\]]+)\]/g
 const plain = (en: string) => en.replace(GAP, '$1')

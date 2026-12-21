@@ -22,7 +22,8 @@ import {
 import { prefersReducedMotion } from '@/design/motion'
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
-import type { Choice, Dialogue, Line, Theme } from '@/types/generated/theme'
+import type { Choice, Dialogue, Line } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from './constants'
 import { useActivity, type ActivityResult } from './shared'

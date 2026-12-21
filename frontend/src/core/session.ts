@@ -4,9 +4,10 @@
 // l'apprenant voit le français et dit l'anglais). Chaque étape a une durée estimée ; le total ne
 // dépasse pas 10 minutes. Pur : ni Vue ni navigateur.
 
-import type { Dialogue, Line, Theme, Word } from '@/types/generated/theme'
+import type { Dialogue, Line, Word } from '@/types/generated/theme'
 
 import { drawSeeded } from './bonus/shuffle'
+import { playLevel, type LevelId, type Leveled } from './levels'
 import type { GameEvent, PayloadByType } from './events'
 import type { GameState, ProfileLike } from './state'
 
@@ -34,11 +35,17 @@ export const DURATION = {
   dialogue: 150,
 } as const
 
-/** Ce que la séance lit d'un thème. Un `Theme` complet convient. */
-export type SessionTheme = Pick<Theme, 'id'> & {
+/** Ce que la séance lit d'un niveau d'un thème. */
+export interface SessionLevel {
   words: readonly Pick<Word, 'id'>[]
   dialogues: readonly (Pick<Dialogue, 'id' | 'kind'> & { lines: readonly Pick<Line, 'en'>[] })[]
 }
+
+/** Ce que la séance lit d'un thème : ses niveaux. Un fichier de thème convient. */
+export type SessionTheme = Leveled<SessionLevel>
+
+/** Un thème au niveau joué : ce dont la séance tire ses nouveautés. */
+type PlayedTheme = SessionLevel & { id: string; level: LevelId }
 
 export type SessionStep =
   | { kind: 'review'; themeId: string; wordIds: string[]; seconds: number }
@@ -52,6 +59,8 @@ export type SessionStepKind = SessionStep['kind']
 export interface SessionPlan {
   /** Thème des nouveautés, du quiz, du dialogue et de la fin ; `null` sans thème actif. */
   themeId: string | null
+  /** Niveau joué de ce thème : les étapes autres que les révisions y prennent leur contenu. */
+  level: LevelId | null
   /** Le thème n'a plus de mot jamais dit : la séance fait réviser ses mots les plus anciens. */
   exhausted: boolean
   steps: SessionStep[]
@@ -72,17 +81,24 @@ export interface SessionOptions {
 export function buildSession(
   state: Pick<GameState, 'dueReviews' | 'words'>,
   catalog: readonly SessionTheme[],
-  profile: Pick<ProfileLike, 'id' | 'activeThemes'>,
+  profile: Pick<ProfileLike, 'id' | 'activeThemes' | 'level' | 'themeLevels'>,
   today: string,
   options: SessionOptions = {},
 ): SessionPlan {
   const seed = options.seed ?? `${profile.id}/${today}`
   const byId = new Map(catalog.map((theme) => [theme.id, theme]))
-  const active = profile.activeThemes.flatMap((id) => byId.get(id) ?? [])
-  if (active.length === 0) return { themeId: null, exhausted: false, steps: [], seconds: 0 }
+  // Chaque thème actif au niveau joué (celui du profil, ou le plus proche écrit)
+  const active = profile.activeThemes.flatMap((id): PlayedTheme[] => {
+    const file = byId.get(id)
+    const level = file ? playLevel(file, profile) : undefined
+    const content = level ? file!.levels[level] : undefined
+    return content && level ? [{ id, level, ...content }] : []
+  })
+  if (active.length === 0)
+    return { themeId: null, level: null, exhausted: false, steps: [], seconds: 0 }
 
-  const seen = (theme: SessionTheme, wordId: string) => `${theme.id}/${wordId}` in state.words
-  const unseen = (theme: SessionTheme) => theme.words.filter((w) => !seen(theme, w.id))
+  const seen = (theme: PlayedTheme, wordId: string) => `${theme.id}/${wordId}` in state.words
+  const unseen = (theme: PlayedTheme) => theme.words.filter((w) => !seen(theme, w.id))
 
   // Thème des nouveautés : un thème actif qui a encore des mots neufs, tiré au sort
   const fresh = active.filter((theme) => unseen(theme).length > 0)
@@ -178,7 +194,7 @@ export function buildSession(
     else break
     steps = compose()
   }
-  return { themeId: theme.id, exhausted, steps, seconds: total(steps) }
+  return { themeId: theme.id, level: theme.level, exhausted, steps, seconds: total(steps) }
 }
 
 function total(steps: readonly SessionStep[]): number {
@@ -187,7 +203,7 @@ function total(steps: readonly SessionStep[]): number {
 
 /** Dialogue de la séance : une scène du thème (pas une quête), en trous ou jouée. */
 function pickDialogue(
-  theme: SessionTheme,
+  theme: PlayedTheme,
   seed: string,
 ): { id: string; kind: 'gaps' | 'scene' } | null {
   const scenes = theme.dialogues.filter((d) => (d.kind ?? 'scene') === 'scene')
