@@ -1,0 +1,182 @@
+"""Reconnaissance vocale sur le serveur : faster-whisper, sur CPU, en anglais.
+
+Voir docs/architecture.md, « Reconnaissance sur le serveur ».
+L'audio reste en mémoire du début à la fin : il est décodé depuis un tampon, jamais écrit sur
+disque, et ni lui ni le texte reconnu ne passent dans le journal.
+Le modèle n'est chargé qu'au premier appel, une seule fois par processus ; les transcriptions
+passent une à une, pour que la mémoire reste bornée quel que soit le nombre de requêtes.
+"""
+
+import asyncio
+import io
+import threading
+import time
+from collections import deque
+from collections.abc import Callable
+from typing import Protocol
+
+import av
+import numpy as np
+import numpy.typing as npt
+from av.audio.resampler import AudioResampler
+from starlette.concurrency import run_in_threadpool
+
+from backend.config import get_settings
+
+# Whisper travaille sur du mono à 16 kHz, en flottants
+SAMPLE_RATE = 16_000
+
+Audio = npt.NDArray[np.float32]
+
+
+class AudioFormatError(Exception):
+    """Le fichier n'est pas un audio lisible."""
+
+
+class AudioTooLongError(Exception):
+    """L'audio dépasse la durée maximale."""
+
+
+class AsrBusyError(Exception):
+    """Trop de requêtes attendent déjà leur tour."""
+
+
+class Transcriber(Protocol):
+    def transcribe(self, audio: Audio) -> list[str]:
+        """Renvoie les alternatives reconnues, la plus probable d'abord ; vide sans parole."""
+        ...
+
+
+def decode_audio(data: bytes, max_seconds: float) -> Audio:
+    """Décode `data` (WebM, Ogg, MP4, MP3, WAV…) en mono 16 kHz, depuis la mémoire.
+
+    S'arrête dès que la durée dépasse `max_seconds` : un fichier trop long n'est pas décodé
+    en entier.
+    """
+    limit = int(max_seconds * SAMPLE_RATE)
+    pieces: list[Audio] = []
+    total = 0
+    try:
+        with av.open(io.BytesIO(data), mode="r") as container:
+            if not container.streams.audio:
+                raise AudioFormatError("pas de piste audio")
+            resampler = AudioResampler(format="flt", layout="mono", rate=SAMPLE_RATE)
+            frames = container.decode(audio=0)
+            for frame in [*frames, None]:
+                for out in resampler.resample(frame):
+                    piece = out.to_ndarray().reshape(-1).astype(np.float32, copy=False)
+                    pieces.append(piece)
+                    total += piece.size
+                    if total > limit:
+                        raise AudioTooLongError
+    except (AudioFormatError, AudioTooLongError):
+        raise
+    except (av.FFmpegError, ValueError, IndexError) as error:
+        raise AudioFormatError(type(error).__name__) from error
+    if total == 0:
+        raise AudioFormatError("audio vide")
+    return np.concatenate(pieces)
+
+
+class WhisperTranscriber:
+    """faster-whisper chargé au premier appel. Aucun texte attendu n'est donné au modèle."""
+
+    def __init__(self, model: str, threads: int) -> None:
+        self._model_name = model
+        self._threads = threads
+        self._model: object | None = None
+        self._loading = threading.Lock()
+
+    def _get_model(self) -> object:
+        with self._loading:
+            if self._model is None:
+                from faster_whisper import WhisperModel
+
+                self._model = WhisperModel(
+                    self._model_name,
+                    device="cpu",
+                    compute_type="int8",
+                    cpu_threads=self._threads,
+                )
+            return self._model
+
+    def transcribe(self, audio: Audio) -> list[str]:
+        model = self._get_model()
+        # Pas d'`initial_prompt` ni de `hotwords` : donner la phrase attendue ferait entendre au
+        # modèle ce qu'il devait entendre, pas ce qui a été dit (voir docs/architecture.md).
+        segments, _info = model.transcribe(  # type: ignore[attr-defined]
+            audio,
+            language="en",
+            beam_size=5,
+            without_timestamps=True,
+            condition_on_previous_text=False,
+            # Le silence seul fait inventer à Whisper un « Thank you. » : la détection de voix
+            # (Silero, fournie avec faster-whisper) le retire avant.
+            vad_filter=True,
+        )
+        text = " ".join(segment.text.strip() for segment in segments).strip()
+        # faster-whisper ne rend que la meilleure hypothèse : une seule alternative
+        return [text] if text else []
+
+
+class RateLimiter:
+    """Nombre de requêtes par compte, sur une fenêtre glissante d'une minute, en mémoire."""
+
+    def __init__(self) -> None:
+        self._hits: dict[int, deque[float]] = {}
+
+    def acquire(self, user_id: int, per_minute: int) -> int:
+        """Réserve une requête et renvoie 0, ou renvoie les secondes à attendre."""
+        now = time.monotonic()
+        hits = self._hits.setdefault(user_id, deque())
+        while hits and hits[0] <= now - 60:
+            hits.popleft()
+        if len(hits) >= per_minute:
+            return int(hits[0] + 60 - now) + 1
+        hits.append(now)
+        for key in [k for k, v in self._hits.items() if not v or v[-1] <= now - 60]:
+            del self._hits[key]
+        return 0
+
+    def reset(self) -> None:
+        self._hits.clear()
+
+
+class AsrService:
+    """Point d'entrée unique : une transcription à la fois, une file d'attente bornée."""
+
+    def __init__(self, factory: Callable[[], Transcriber]) -> None:
+        self._factory = factory
+        self._transcriber: Transcriber | None = None
+        self._lock = asyncio.Lock()
+        self._waiting = 0
+        self.limiter = RateLimiter()
+
+    def set_transcriber(self, transcriber: Transcriber | None) -> None:
+        """Remplace le modèle (tests) ; None revient au modèle réel."""
+        self._transcriber = transcriber
+
+    def _get(self) -> Transcriber:
+        if self._transcriber is None:
+            self._transcriber = self._factory()
+        return self._transcriber
+
+    async def transcribe(self, data: bytes) -> list[str]:
+        settings = get_settings()
+        if self._waiting >= settings.asr_max_queue:
+            raise AsrBusyError
+        self._waiting += 1
+        try:
+            async with self._lock:
+                audio = await run_in_threadpool(decode_audio, data, settings.asr_max_seconds)
+                return await run_in_threadpool(self._get().transcribe, audio)
+        finally:
+            self._waiting -= 1
+
+
+def _whisper() -> Transcriber:
+    settings = get_settings()
+    return WhisperTranscriber(settings.asr_model, settings.asr_threads)
+
+
+asr_service = AsrService(_whisper)
