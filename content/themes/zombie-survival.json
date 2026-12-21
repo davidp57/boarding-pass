@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 2,
+  "id": "zombie-survival",
+  "title": "Survie zombie",
+  "emoji": "🧟",
+  "tags": ["survie"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "run", "kind": "phrase", "en": "run!", "fr": "cours !", "pron": "reunn",
+          "example": { "en": "Run! They're coming!", "fr": "Cours ! Ils arrivent !" } },
+        { "id": "behind-you", "kind": "phrase", "en": "behind you!", "fr": "derrière toi !", "pron": "bi-haïnd iou",
+          "example": { "en": "Watch out! Behind you!", "fr": "Attention ! Derrière toi !" } },
+        { "id": "hide", "kind": "phrase", "en": "hide!", "fr": "cache-toi !", "pron": "haïd",
+          "example": { "en": "Quick, hide under the table!", "fr": "Vite, cache-toi sous la table !" } },
+        { "id": "be-quiet", "kind": "phrase", "en": "be quiet!", "fr": "chut, silence !", "pron": "bi kwaï-eut",
+          "example": { "en": "Be quiet! I hear something.", "fr": "Chut ! J'entends quelque chose." } },
+        { "id": "close-the-door", "kind": "phrase", "en": "close the door!", "fr": "ferme la porte !", "pron": "klo-ouz zeu dôr",
+          "example": { "en": "Close the door, fast!", "fr": "Ferme la porte, vite !" } },
+        { "id": "this-way", "kind": "phrase", "en": "this way!", "fr": "par ici !", "pron": "zis wéï",
+          "example": { "en": "Follow me, this way!", "fr": "Suis-moi, par ici !" } },
+        { "id": "hurry-up", "kind": "phrase", "en": "hurry up!", "fr": "dépêche-toi !", "pron": "heu-ri eup",
+          "example": { "en": "Hurry up! It's getting dark!", "fr": "Dépêche-toi ! La nuit tombe !" } },
+        { "id": "stop", "kind": "word", "en": "stop!", "fr": "stop, arrête !", "pron": "stâp",
+          "example": { "en": "Stop! Look at the road!", "fr": "Stop ! Regarde la route !" } },
+        { "id": "dont-move", "kind": "phrase", "en": "don't move", "fr": "ne bouge pas", "pron": "do-ount mouv",
+          "example": { "en": "Don't move. It can't see you.", "fr": "Ne bouge pas. Il ne te voit pas." } },
+        { "id": "help-me", "kind": "phrase", "en": "help me!", "fr": "aide-moi !", "pron": "hèlp mi",
+          "example": { "en": "Help me with this box!", "fr": "Aide-moi avec cette caisse !" } },
+        { "id": "zombie", "kind": "word", "en": "zombie", "fr": "zombie", "pron": "zâm-bi",
+          "example": { "en": "Is that a zombie?", "fr": "C'est un zombie, ça ?" } },
+        { "id": "food", "kind": "word", "en": "food", "fr": "nourriture, à manger", "pron": "foud",
+          "example": { "en": "We need food.", "fr": "On a besoin de nourriture." } },
+        { "id": "water", "kind": "word", "en": "water", "fr": "eau", "pron": "wâ-teur",
+          "example": { "en": "Do you have water?", "fr": "Tu as de l'eau ?" } },
+        { "id": "cans", "kind": "word", "en": "cans", "fr": "boîtes de conserve", "pron": "kannz",
+          "example": { "en": "Three cans of beans! Yes!", "fr": "Trois boîtes de haricots ! Ouais !" } },
+        { "id": "flashlight", "kind": "word", "en": "flashlight", "fr": "lampe de poche", "pron": "flach-laït",
+          "example": { "en": "Where is my flashlight?", "fr": "Où est ma lampe de poche ?" } },
+        { "id": "safe", "kind": "word", "en": "safe", "fr": "en sécurité", "pron": "séïf",
+          "example": { "en": "Are we safe here?", "fr": "On est en sécurité ici ?" } },
+        { "id": "im-okay", "kind": "phrase", "en": "I'm okay", "fr": "ça va, je n'ai rien", "pron": "aïm o-ou-kéï",
+          "example": { "en": "Don't worry, I'm okay.", "fr": "T'inquiète, je n'ai rien." } },
+        { "id": "lets-go", "kind": "phrase", "en": "let's go", "fr": "on y va", "pron": "lèts go-ou",
+          "example": { "en": "Okay, let's go!", "fr": "Bon, on y va !" } },
+        { "id": "barricade", "kind": "word", "en": "barricade", "fr": "barricader, barricade", "pron": "ba-ri-kéïd",
+          "example": { "en": "Let's barricade the door!", "fr": "Barricadons la porte !" } },
+        { "id": "roof", "kind": "word", "en": "roof", "fr": "toit", "pron": "rouf",
+          "example": { "en": "Go up on the roof!", "fr": "Monte sur le toit !" } },
+        { "id": "car-keys", "kind": "phrase", "en": "car keys", "fr": "clés de voiture", "pron": "kâr kiiz",
+          "example": { "en": "Where are the car keys?", "fr": "Où sont les clés de la voiture ?" } },
+        { "id": "friend", "kind": "word", "en": "friend", "fr": "ami, amie", "pron": "frènd",
+          "example": { "en": "Friend or zombie?", "fr": "Ami ou zombie ?" } }
+      ],
+      "dialogues": [
+        {
+          "id": "supermarket-run",
+          "title": "Les courses de l'apocalypse",
+          "setting": "Un supermarché désert, lampe de poche à la main",
+          "roles": [
+            { "id": "survivor", "name": "Survivor" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "survivor", "en": "Okay. We need [food] and [water]. Fast.", "fr": "Bon. Il nous faut de la nourriture et de l'eau. Vite." },
+            { "id": "l2", "role": "you", "en": "Look! [Cans]! Lots of [cans]!", "fr": "Regarde ! Des conserves ! Plein de conserves !" },
+            { "id": "l3", "role": "survivor", "en": "Great. Take the bag. And [be quiet]…", "fr": "Super. Prends le sac. Et chut…" },
+            { "id": "l4", "role": "you", "en": "Why? What is it?", "fr": "Pourquoi ? Qu'est-ce qu'il y a ?" },
+            { "id": "l5", "role": "survivor", "en": "I hear something. [Don't move].", "fr": "J'entends quelque chose. Ne bouge pas." },
+            { "id": "l6", "role": "you", "en": "Oh no, my [flashlight]! It's off!", "fr": "Oh non, ma lampe de poche ! Elle s'est éteinte !" },
+            { "id": "l7", "role": "survivor", "en": "[Behind you]! A [zombie]!", "fr": "Derrière toi ! Un zombie !" },
+            { "id": "l8", "role": "you", "en": "[Run]!", "fr": "Cours !" },
+            { "id": "l9", "role": "survivor", "en": "[This way]! To the door!", "fr": "Par ici ! Vers la porte !" },
+            { "id": "l10", "role": "you", "en": "[Hurry up]! [Close the door]!", "fr": "Dépêche-toi ! Ferme la porte !" },
+            { "id": "l11", "role": "survivor", "en": "Done! Are you okay?", "fr": "C'est fait ! Ça va ?" },
+            { "id": "l12", "role": "you", "en": "[I'm okay]. And I have the cans!", "fr": "Je n'ai rien. Et j'ai les conserves !" },
+            { "id": "l13", "role": "survivor", "en": "Ha! Good job. Now we're [safe].", "fr": "Ha ! Bravo. Maintenant, on est en sécurité." }
+          ]
+        },
+        {
+          "id": "the-pharmacy",
+          "kind": "quest",
+          "title": "La pharmacie",
+          "setting": "La nuit tombe. Ton coéquipier a de la fièvre, et la pharmacie est au bout de la rue",
+          "roles": [
+            { "id": "survivor", "name": "Survivor" },
+            { "id": "stranger", "name": "Stranger" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "survivor", "en": "The pharmacy is there. But the door is open… and it's dark. What do we do?", "fr": "La pharmacie est là. Mais la porte est ouverte… et il fait noir. On fait quoi ?", "choices": [
+                { "en": "Let's go in. Quietly.", "fr": "On entre. Sans bruit.", "next": "inside" },
+                { "en": "Wait. I see a light on the roof.", "fr": "Attends. Je vois une lumière sur le toit.", "next": "roof" },
+                { "en": "It's too dangerous. Let's go home.", "fr": "C'est trop dangereux. On rentre.", "next": "home-end" }
+              ] },
+            { "id": "inside", "role": "survivor", "en": "Shh… I hear a noise behind the counter.", "fr": "Chut… j'entends un bruit derrière le comptoir.", "choices": [
+                { "en": "Hello? Friend or zombie?", "fr": "Il y a quelqu'un ? Ami ou zombie ?", "next": "stranger" },
+                { "en": "Run! Run to the door!", "fr": "Cours ! Cours vers la porte !", "next": "cat-end" },
+                { "en": "Take the medicine and be quiet.", "fr": "Prends les médicaments, et pas un bruit.", "next": "medicine-end" }
+              ] },
+            { "id": "roof", "role": "stranger", "en": "Hey, you! Down there! Are you bitten?", "fr": "Hé, vous ! En bas ! Vous êtes mordus ?", "choices": [
+                { "en": "No! We need medicine. Can you help us?", "fr": "Non ! On a besoin de médicaments. Vous pouvez nous aider ?", "next": "ally-end" },
+                { "en": "Yes, but only a little.", "fr": "Oui, mais juste un peu.", "next": "bitten-end" },
+                { "en": "Who are you? Come down here!", "fr": "Qui êtes-vous ? Descendez !", "next": "stranger" }
+              ] },
+            { "id": "stranger", "role": "stranger", "en": "Friend! Friend! I'm not a zombie! I only want food.", "fr": "Ami ! Ami ! Je ne suis pas un zombie ! Je veux juste à manger.", "choices": [
+                { "en": "Here, take a can. Where is the medicine?", "fr": "Tiens, prends une conserve. Où sont les médicaments ?", "next": "trade-end" },
+                { "en": "Come with us. We have food at home.", "fr": "Viens avec nous. On a à manger à la maison.", "next": "new-friend-end" },
+                { "en": "No food for you. Go away!", "fr": "Pas de nourriture pour toi. Va-t'en !", "next": "alone-end" }
+              ] },
+            { "id": "home-end", "role": "survivor", "en": "Okay… but no medicine tonight.", "fr": "D'accord… mais pas de médicaments ce soir.", "end": true, "ending": "Retour bredouille" },
+            { "id": "cat-end", "role": "survivor", "en": "Wait! Ha ha! It's a cat! Only a cat!", "fr": "Attends ! Ha ha ! C'est un chat ! Juste un chat !", "end": true, "ending": "La terreur… d'un chat" },
+            { "id": "medicine-end", "role": "survivor", "en": "I have it! Now, let's go home. Quietly.", "fr": "Je les ai ! Maintenant, on rentre. Sans bruit.", "end": true, "ending": "Mission silencieuse réussie" },
+            { "id": "ally-end", "role": "stranger", "en": "Okay. Catch! And come to the roof tomorrow. We have food.", "fr": "D'accord. Attrapez ! Et venez sur le toit demain. On a à manger.", "end": true, "ending": "Des alliés sur le toit" },
+            { "id": "bitten-end", "role": "stranger", "en": "A little?! Go away! Go away!", "fr": "Un peu ?! Partez ! Partez !", "end": true, "ending": "Mauvaise réponse" },
+            { "id": "trade-end", "role": "stranger", "en": "Thank you! The medicine is in the red box. Good luck!", "fr": "Merci ! Les médicaments sont dans la boîte rouge. Bonne chance !", "end": true, "ending": "Une conserve contre des médicaments" },
+            { "id": "new-friend-end", "role": "stranger", "en": "Really? Thank you, thank you! I can cook, you know.", "fr": "C'est vrai ? Merci, merci ! Je sais cuisiner, tu sais.", "end": true, "ending": "Un survivant de plus dans le groupe" },
+            { "id": "alone-end", "role": "stranger", "en": "Okay… But they're coming. Good luck.", "fr": "D'accord… Mais ils arrivent. Bonne chance.", "end": true, "ending": "Chacun pour soi" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Are you ready for a zombie attack?", "fr": "Tu es {prêt|prête|paré·e} pour une attaque de zombies ?", "hints": ["Yes! I have a plan!", "No, not at all!"] },
+        { "en": "What is in your bag?", "fr": "Qu'est-ce qu'il y a dans ton sac ?", "hints": ["Water, food and a flashlight.", "My phone and chocolate!"] },
+        { "en": "Where do you hide?", "fr": "Où est-ce que tu te caches ?", "hints": ["On the roof!", "In the supermarket."] },
+        { "en": "Can you run fast?", "fr": "Tu cours vite ?", "hints": ["Yes, very fast!", "No, I'm slow."] },
+        { "en": "Who is in your team?", "fr": "Qui est dans ton équipe ?", "hints": ["My best friend and my cat.", "My family."] },
+        { "en": "What is your favorite food in a can?", "fr": "Quelle est ta conserve préférée ?", "hints": ["Beans!", "Peaches!"] }
+      ],
+      "missions": [
+        { "id": "zombie-say-5-words", "label": "Dis 5 mots de survie", "type": "words_said", "target": 5 },
+        { "id": "zombie-supermarket-scene", "label": "Joue la scène du supermarché", "type": "scene_played", "target": 1, "dialogueId": "supermarket-run" },
+        { "id": "zombie-challenge", "label": "Relève le défi à deux de la survie zombie", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Un film de zombies à deux, sur le canapé",
+        "phrases": ["run", "behind-you", "hide", "be-quiet", "dont-move", "hurry-up", "this-way", "close-the-door", "help-me", "im-okay"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "running-out-of", "kind": "phrase", "en": "we're running out of…", "fr": "on n'a presque plus de…", "pron": "wir reu-ning aout ov",
+          "example": { "en": "We're running out of water, so we need to leave tomorrow.", "fr": "On n'a presque plus d'eau, alors il faut partir demain." } },
+        { "id": "supplies", "kind": "word", "en": "supplies", "fr": "provisions", "pron": "seu-plaïz",
+          "example": { "en": "We found enough supplies for a whole week.", "fr": "On a trouvé des provisions pour une semaine entière." } },
+        { "id": "can-we-trust", "kind": "phrase", "en": "can we trust them?", "fr": "on peut leur faire confiance ?", "pron": "kènn wi treust zèm",
+          "example": { "en": "They seem friendly, but can we trust them?", "fr": "Ils ont l'air sympas, mais on peut leur faire confiance ?" } },
+        { "id": "its-a-deal", "kind": "phrase", "en": "it's a deal", "fr": "marché conclu", "pron": "its eu diil",
+          "example": { "en": "Two bottles of water for your batteries? It's a deal.", "fr": "Deux bouteilles d'eau contre tes piles ? Marché conclu." } },
+        { "id": "in-exchange-for", "kind": "phrase", "en": "in exchange for", "fr": "en échange de", "pron": "inn iks-tchéïndj fôr",
+          "example": { "en": "I'll give you medicine in exchange for gas.", "fr": "Je te donne des médicaments en échange d'essence." } },
+        { "id": "board-up", "kind": "phrase", "en": "board up the windows", "fr": "condamner les fenêtres avec des planches", "pron": "bôrd eup zeu winn-do-ouz",
+          "example": { "en": "Help me board up the windows before it gets dark.", "fr": "Aide-moi à condamner les fenêtres avant la nuit." } },
+        { "id": "take-turns", "kind": "phrase", "en": "take turns", "fr": "se relayer", "pron": "téïk teurnz",
+          "example": { "en": "Tonight, we'll take turns sleeping.", "fr": "Cette nuit, on se relaiera pour dormir." } },
+        { "id": "keep-watch", "kind": "phrase", "en": "keep watch", "fr": "monter la garde", "pron": "kiip wâtch",
+          "example": { "en": "Can you keep watch while I sleep?", "fr": "Tu peux monter la garde pendant que je dors ?" } },
+        { "id": "get-in-the-car", "kind": "phrase", "en": "get in the car!", "fr": "monte dans la voiture !", "pron": "guèt inn zeu kâr",
+          "example": { "en": "Get in the car, now! They're coming!", "fr": "Monte dans la voiture, tout de suite ! Ils arrivent !" } },
+        { "id": "out-of-gas", "kind": "phrase", "en": "out of gas", "fr": "en panne d'essence", "pron": "aout ov gass",
+          "example": { "en": "We can't go any further, we're out of gas.", "fr": "On ne peut pas aller plus loin, on est en panne d'essence." } },
+        { "id": "safe-zone", "kind": "phrase", "en": "safe zone", "fr": "zone sûre", "pron": "séïf zo-oun",
+          "example": { "en": "I heard on the radio that there's a safe zone in the north.", "fr": "J'ai entendu à la radio qu'il y a une zone sûre au nord." } },
+        { "id": "nobody-is-bitten", "kind": "phrase", "en": "nobody is bitten", "fr": "personne n'est mordu", "pron": "no-ou-bâ-di iz bi-teun",
+          "example": { "en": "Check everyone. Nobody is bitten, right?", "fr": "Vérifie tout le monde. Personne n'est mordu, hein ?" } },
+        { "id": "keep-your-voice-down", "kind": "phrase", "en": "keep your voice down", "fr": "parle moins fort", "pron": "kiip iôr voïss daoun",
+          "example": { "en": "Keep your voice down, they can hear us.", "fr": "Parle moins fort, ils peuvent nous entendre." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-gas-station",
+          "title": "La station-service",
+          "setting": "Une station-service abandonnée, et deux survivants qui n'ont pas l'air commodes",
+          "roles": [
+            { "id": "trader", "name": "Trader" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "trader", "en": "Stop right there! What do you want?", "fr": "Pas un pas de plus ! Qu'est-ce que vous voulez ?" },
+            { "id": "l2", "role": "you", "en": "Easy! We're not here to fight. Our car is [out of gas].", "fr": "Doucement ! On n'est pas là pour se battre. Notre voiture est en panne d'essence." },
+            { "id": "l3", "role": "trader", "en": "Gas is expensive these days. What can you give us?", "fr": "L'essence coûte cher, ces temps-ci. Qu'est-ce que vous nous donnez ?" },
+            { "id": "l4", "role": "you", "en": "We have [supplies]: cans, batteries and some medicine.", "fr": "On a des provisions : des conserves, des piles et quelques médicaments." },
+            { "id": "l5", "role": "trader", "en": "Medicine? We're [running out of] it. My brother has a fever.", "fr": "Des médicaments ? On n'en a presque plus. Mon frère a de la fièvre." },
+            { "id": "l6", "role": "you", "en": "Okay. Two boxes of medicine [in exchange for] a full tank.", "fr": "D'accord. Deux boîtes de médicaments en échange d'un plein." },
+            { "id": "l7", "role": "trader", "en": "Half a tank. Final offer.", "fr": "Un demi-plein. Dernière offre." },
+            { "id": "l8", "role": "you", "en": "Half a tank and a map. [It's a deal]?", "fr": "Un demi-plein et une carte. Marché conclu ?" },
+            { "id": "l9", "role": "trader", "en": "Deal. By the way, where are you going?", "fr": "Marché conclu. Au fait, vous allez où ?" },
+            { "id": "l10", "role": "you", "en": "North. We heard there's a [safe zone] near the mountains.", "fr": "Vers le nord. On a entendu dire qu'il y a une zone sûre près des montagnes." },
+            { "id": "l11", "role": "trader", "en": "Be careful. Last week, a group went there and never came back.", "fr": "Faites attention. La semaine dernière, un groupe y est allé et n'est jamais revenu." },
+            { "id": "l12", "role": "you", "en": "Thanks for the warning. [Keep your voice down], I think something is moving.", "fr": "Merci de nous prévenir. Parlez moins fort, je crois que quelque chose bouge." },
+            { "id": "l13", "role": "trader", "en": "[Get in the car]! Go, go, go!", "fr": "Montez dans la voiture ! Allez, allez, allez !" }
+          ]
+        },
+        {
+          "id": "knock-at-the-door",
+          "kind": "quest",
+          "title": "On frappe à la porte",
+          "setting": "Votre refuge, trois heures du matin. Quelqu'un frappe",
+          "roles": [
+            { "id": "voice", "name": "Voice outside" },
+            { "id": "survivor", "name": "Survivor" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "voice", "en": "Please! Open the door! I'm alone and they're right behind me!", "fr": "Pitié ! Ouvrez la porte ! Je suis seul, et ils sont juste derrière moi !", "choices": [
+                { "en": "Who are you? Prove you're not bitten.", "fr": "Qui êtes-vous ? Prouvez que vous n'êtes pas mordu.", "next": "prove" },
+                { "en": "Quick, come in! Hurry up!", "fr": "Vite, entrez ! Dépêchez-vous !", "next": "inside" },
+                { "en": "Sorry, we can't open. Go to the church.", "fr": "Pardon, on ne peut pas ouvrir. Allez à l'église.", "next": "church" }
+              ] },
+            { "id": "prove", "role": "voice", "en": "Look through the window! See? No bites. And I brought food!", "fr": "Regardez par la fenêtre ! Vous voyez ? Aucune morsure. Et j'ai apporté à manger !", "choices": [
+                { "en": "Okay, come in. But we'll keep an eye on you.", "fr": "D'accord, entrez. Mais on vous a à l'œil.", "next": "watched-end" },
+                { "en": "Leave the food at the door and go away.", "fr": "Laissez la nourriture devant la porte et partez.", "next": "bitter-end" },
+                { "en": "Wait. Why is your bag moving?", "fr": "Attendez. Pourquoi votre sac bouge ?", "next": "dog-end" }
+              ] },
+            { "id": "inside", "role": "survivor", "en": "Have you lost your mind? We don't know this person! Okay, they're in. Now what?", "fr": "Tu as perdu la tête ? On ne connaît pas cette personne ! Bon, elle est entrée. Et maintenant ?", "choices": [
+                { "en": "Now we board up the door. They're coming.", "fr": "Maintenant, on barricade la porte. Ils arrivent.", "next": "door-end" },
+                { "en": "Let's check if they're bitten.", "fr": "Vérifions si cette personne est mordue.", "next": "scratch-end" },
+                { "en": "We'll take turns keeping watch tonight.", "fr": "On se relaiera pour monter la garde cette nuit.", "next": "watch-end" }
+              ] },
+            { "id": "church", "role": "voice", "en": "The church? It's on the other side of town! Please!", "fr": "L'église ? C'est à l'autre bout de la ville ! Pitié !", "choices": [
+                { "en": "Okay, okay. Come in, quickly!", "fr": "D'accord, d'accord. Entrez, vite !", "next": "inside" },
+                { "en": "Take my flashlight. You can make it.", "fr": "Prenez ma lampe de poche. Vous allez y arriver.", "next": "flashlight-end" },
+                { "en": "No. We can't take that risk. Good luck.", "fr": "Non. On ne peut pas prendre ce risque. Bonne chance.", "next": "closed-end" }
+              ] },
+            { "id": "watched-end", "role": "voice", "en": "Fair enough. Thank you… you just saved my life.", "fr": "C'est normal. Merci… vous venez de me sauver la vie.", "end": true, "ending": "Un survivant de plus, sous surveillance" },
+            { "id": "bitter-end", "role": "voice", "en": "Seriously? …Fine. But one day, you'll need help too.", "fr": "Sérieusement ? … Très bien. Mais un jour, vous aussi, vous aurez besoin d'aide.", "end": true, "ending": "Un repas au goût amer" },
+            { "id": "dog-end", "role": "voice", "en": "Oh, that's just Biscuit, my dog. Can he come in too?", "fr": "Oh, c'est juste Biscuit, mon chien. Il peut entrer aussi ?", "end": true, "ending": "Un chien dans l'équipe" },
+            { "id": "door-end", "role": "survivor", "en": "Everyone, help me! Push! …Done. The door is holding.", "fr": "Tout le monde, aidez-moi ! Poussez ! … C'est bon. La porte tient.", "end": true, "ending": "La porte a tenu" },
+            { "id": "scratch-end", "role": "survivor", "en": "Their arm… it's just a scratch from a fence. Phew.", "fr": "Son bras… ce n'est qu'une égratignure de grillage. Ouf.", "end": true, "ending": "Fausse alerte, vrai soulagement" },
+            { "id": "watch-end", "role": "survivor", "en": "Good idea. I'll take the first turn. Get some sleep.", "fr": "Bonne idée. Je prends le premier tour. Va dormir.", "end": true, "ending": "Une nuit à monter la garde" },
+            { "id": "flashlight-end", "role": "voice", "en": "…Thank you. If I make it, I'll find you.", "fr": "… Merci. Si je m'en sors, je vous retrouverai.", "end": true, "ending": "Une lampe dans la nuit" },
+            { "id": "closed-end", "role": "voice", "en": "Please… please…", "fr": "Pitié… pitié…", "end": true, "ending": "La porte reste fermée" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "If you had to leave home tonight, what three things would you take?", "fr": "Si tu devais quitter ta maison ce soir, quelles trois choses emporterais-tu ?", "hints": ["I'd take…", "First water, then…"] },
+        { "en": "Have you ever watched a zombie movie? Did you like it?", "fr": "Tu as déjà vu un film de zombies ? Il t'a plu ?", "hints": ["Yes, I watched one last year…", "No, I'm too scared!"] },
+        { "en": "Where would you hide in your town?", "fr": "Où te cacherais-tu dans ta ville ?", "hints": ["I'd go to…", "Maybe the supermarket, because…"] },
+        { "en": "Who will you call first when the zombies arrive?", "fr": "Qui appelleras-tu en premier quand les zombies arriveront ?", "hints": ["I'll call my…", "My best friend, of course."] },
+        { "en": "How can you help the group?", "fr": "Comment peux-tu aider le groupe ?", "hints": ["I can cook.", "I'm good at fixing cars."] },
+        { "en": "Would you open the door to a stranger? Why?", "fr": "Tu ouvrirais la porte à un inconnu ? Pourquoi ?", "hints": ["Yes, because…", "No, it's too risky."] }
+      ],
+      "missions": [
+        { "id": "zombie-a2-words", "label": "Dis 5 expressions de survivant", "type": "words_said", "target": 5 },
+        { "id": "zombie-gas-station", "label": "Complète la scène de la station-service", "type": "dialogue_completed", "target": 1, "dialogueId": "the-gas-station" },
+        { "id": "zombie-a2-challenge", "label": "Relève le défi à deux : ton plan de survie", "type": "challenge_completed", "target": 1 }
+      ],
+      "chats": [
+        {
+          "id": "radio-channel",
+          "title": "Le canal radio des survivants",
+          "setting": "Un talkie-walkie qui grésille, et des survivants en difficulté",
+          "players": [ { "id": "rooftop", "name": "Rooftop" }, { "id": "convoy", "name": "Convoy7" } ],
+          "messages": [
+            { "id": "anyone", "player": "rooftop", "en": "Anyone out there? This is Rooftop. Do you copy?", "fr": "Il y a quelqu'un ? Ici le Toit. Vous me recevez ?", "delayMs": 500, "reply": { "keywords": [["yes", "copy", "here", "hear"]], "sample": { "en": "Yes, I copy! I'm here.", "fr": "Oui, je vous reçois ! Je suis là." } } },
+            { "id": "gate", "player": "rooftop", "en": "Zombies at the north gate. Need help asap!", "fr": "Des zombies à la porte nord. Besoin d'aide au plus vite !", "delayMs": 2000, "reply": { "keywords": [["omw", "coming", "help", "okay", "ok"]], "sample": { "en": "omw! Hold on!", "fr": "J'arrive ! Tenez bon !" } } },
+            { "id": "convoy-eta", "player": "convoy", "en": "Convoy here. We can help too. Eta ten minutes.", "fr": "Ici le convoi. On peut aider aussi. Arrivée dans dix minutes.", "delayMs": 2500 },
+            { "id": "water", "player": "rooftop", "en": "Thanks! Bring water if you can. We're running out.", "fr": "Merci ! Apportez de l'eau si vous pouvez. On n'en a presque plus.", "delayMs": 2000, "reply": { "keywords": [["water", "bring", "bottles", "yes", "okay", "ok"]], "sample": { "en": "Okay, I'll bring two bottles of water.", "fr": "D'accord, j'apporte deux bouteilles d'eau." } } },
+            { "id": "bridge", "player": "convoy", "en": "Watch out, the main road is blocked. Take the bridge.", "fr": "Attention, la route principale est bloquée. Passez par le pont.", "delayMs": 2500, "reply": { "keywords": [["bridge", "thanks", "thank you", "okay", "ok"]], "sample": { "en": "Thanks, I'll take the bridge.", "fr": "Merci, je passe par le pont." } } },
+            { "id": "inside-gate", "player": "rooftop", "en": "They're inside the gate! Hurry!", "fr": "Ils ont passé la porte ! Vite !", "delayMs": 2000, "reply": { "keywords": [["eta", "minutes", "coming", "almost", "omw"]], "sample": { "en": "Almost there! Eta two minutes!", "fr": "J'y suis presque ! Arrivée dans deux minutes !" } } },
+            { "id": "truck", "player": "convoy", "en": "We see you! Get on the roof, we'll block the gate with the truck.", "fr": "On vous voit ! Montez sur le toit, on bloque la porte avec le camion.", "delayMs": 3000, "reply": { "keywords": [["roof", "thanks", "thank you", "okay", "ok", "go"]], "sample": { "en": "Thanks! Going up to the roof now!", "fr": "Merci ! Je monte sur le toit !" } } },
+            { "id": "over", "player": "rooftop", "en": "We made it. Thank you, friend. Over and out.", "fr": "On s'en est sortis. Merci, {l'ami|l'amie|à toi}. Terminé.", "delayMs": 2500 }
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "asap", "short": "asap", "long": "as soon as possible", "fr": "au plus vite", "pron": "éï-èss-éï-pi" },
+        { "id": "omw", "short": "omw", "long": "on my way", "fr": "j'arrive, je suis en route", "pron": "o-ou-èm-deu-beul-iou" },
+        { "id": "eta", "short": "eta", "long": "estimated time of arrival", "fr": "heure d'arrivée prévue", "pron": "i-ti-éï" }
+      ],
+      "couchMission": {
+        "activity": "Un film de zombies à deux, sur le canapé",
+        "phrases": ["running-out-of", "can-we-trust", "its-a-deal", "get-in-the-car", "keep-your-voice-down", "nobody-is-bitten", "keep-watch", "out-of-gas"]
+      }
+    },
+    "advanced": {
+      "words": [
+        { "id": "make-a-run-for-it", "kind": "phrase", "en": "make a run for it", "fr": "prendre ses jambes à son cou",
+          "example": { "en": "When the fence gave way, we made a run for it.", "fr": "Quand la clôture a cédé, on a pris nos jambes à notre cou." } },
+        { "id": "hold-out", "kind": "phrase", "en": "hold out", "fr": "tenir le coup",
+          "example": { "en": "We can hold out here for three days, maybe four.", "fr": "On peut tenir ici trois jours, peut-être quatre." } },
+        { "id": "scavenge", "kind": "word", "en": "scavenge", "fr": "fouiller pour récupérer",
+          "example": { "en": "We scavenged the whole mall for batteries.", "fr": "On a fouillé tout le centre commercial pour trouver des piles." } },
+        { "id": "stick-together", "kind": "phrase", "en": "stick together", "fr": "rester ensemble, se serrer les coudes",
+          "example": { "en": "Whatever happens, we stick together.", "fr": "Quoi qu'il arrive, on reste ensemble." } },
+        { "id": "close-call", "kind": "phrase", "en": "close call", "fr": "on l'a échappé belle",
+          "example": { "en": "That was a close call. One more second and they'd have caught us.", "fr": "On l'a échappé belle. Une seconde de plus, et ils nous attrapaient." } },
+        { "id": "pull-your-weight", "kind": "phrase", "en": "pull your weight", "fr": "faire sa part",
+          "example": { "en": "Everyone in this camp has to pull their weight.", "fr": "Dans ce camp, chacun doit faire sa part." } },
+        { "id": "long-shot", "kind": "phrase", "en": "long shot", "fr": "pari risqué",
+          "example": { "en": "Reaching the coast is a long shot, but it's our only hope.", "fr": "Atteindre la côte, c'est un pari risqué, mais c'est notre seul espoir." } },
+        { "id": "safe-and-sound", "kind": "phrase", "en": "safe and sound", "fr": "sain et sauf, saine et sauve",
+          "example": { "en": "Everyone made it back safe and sound.", "fr": "Tout le monde est rentré sain et sauf." } },
+        { "id": "take-the-lead", "kind": "phrase", "en": "take the lead", "fr": "prendre la tête",
+          "example": { "en": "Someone has to take the lead, so I'll do it.", "fr": "Il faut que quelqu'un prenne la tête, alors je m'en charge." } },
+        { "id": "coast-is-clear", "kind": "phrase", "en": "the coast is clear", "fr": "la voie est libre",
+          "example": { "en": "Wait for my signal… Okay, the coast is clear!", "fr": "Attends mon signal… C'est bon, la voie est libre !" } },
+        { "id": "better-safe", "kind": "phrase", "en": "better safe than sorry", "fr": "prudence est mère de sûreté",
+          "example": { "en": "Let's check the basement too. Better safe than sorry.", "fr": "Vérifions aussi la cave. Prudence est mère de sûreté." } },
+        { "id": "gut-feeling", "kind": "phrase", "en": "gut feeling", "fr": "pressentiment, intuition",
+          "example": { "en": "I have a bad gut feeling about that convoy.", "fr": "J'ai un mauvais pressentiment à propos de ce convoi." } },
+        { "id": "last-resort", "kind": "phrase", "en": "as a last resort", "fr": "en dernier recours",
+          "example": { "en": "We'll only use the boat as a last resort.", "fr": "On ne prendra le bateau qu'en dernier recours." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-camp-meeting",
+          "title": "Le conseil du camp",
+          "setting": "Autour du feu, le soir : faut-il quitter le camp ?",
+          "roles": [
+            { "id": "leader", "name": "Leader" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "leader", "en": "Alright, everyone's here. We need to decide: do we stay, or do we head for the coast?", "fr": "Bon, tout le monde est là. Il faut décider : on reste, ou on part vers la côte ?" },
+            { "id": "l2", "role": "you", "en": "In my opinion, we can't [hold out] much longer. We're down to ten cans.", "fr": "À mon avis, on ne pourra plus tenir très longtemps. Il ne nous reste que dix conserves." },
+            { "id": "l3", "role": "leader", "en": "But the coast is two hundred miles away. It's a [long shot].", "fr": "Mais la côte est à plus de trois cents kilomètres. C'est un pari risqué." },
+            { "id": "l4", "role": "you", "en": "I know. But staying here is riskier. Remember last night? That was a [close call].", "fr": "Je sais. Mais rester ici, c'est encore plus risqué. Tu te souviens d'hier soir ? On l'a échappé belle." },
+            { "id": "l5", "role": "leader", "en": "True. The fence won't survive another attack. So who's going to [take the lead]?", "fr": "C'est vrai. La clôture ne tiendra pas une autre attaque. Alors, qui va prendre la tête ?" },
+            { "id": "l6", "role": "you", "en": "I will. I know the back roads, and I have a [gut feeling] the highway is a trap.", "fr": "Moi. Je connais les petites routes, et j'ai le pressentiment que l'autoroute est un piège." },
+            { "id": "l7", "role": "leader", "en": "Okay. But we [stick together], no matter what. Nobody wanders off alone.", "fr": "D'accord. Mais on reste ensemble, quoi qu'il arrive. Personne ne s'éloigne tout seul." },
+            { "id": "l8", "role": "you", "en": "Agreed. And everyone [pulls their weight]: drivers, lookouts, cooks.", "fr": "D'accord. Et chacun fait sa part : conducteurs, guetteurs, cuisiniers." },
+            { "id": "l9", "role": "leader", "en": "What about the boat at the lake?", "fr": "Et le bateau, au lac ?" },
+            { "id": "l10", "role": "you", "en": "Only [as a last resort]. It leaks.", "fr": "Seulement en dernier recours. Il prend l'eau." },
+            { "id": "l11", "role": "leader", "en": "Ha! Fair point. We leave at dawn, then.", "fr": "Ha ! Bien vu. On part à l'aube, alors." },
+            { "id": "l12", "role": "you", "en": "At dawn. But let's check the basement for supplies first. [Better safe than sorry].", "fr": "À l'aube. Mais vérifions d'abord la cave, pour les provisions. Prudence est mère de sûreté." }
+          ]
+        },
+        {
+          "id": "the-convoy",
+          "kind": "quest",
+          "title": "Le convoi",
+          "setting": "Sur la route de la côte, un camion militaire vous barre le passage",
+          "roles": [
+            { "id": "soldier", "name": "Soldier" },
+            { "id": "leader", "name": "Leader" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "soldier", "en": "Stop the vehicle! This road is closed. Where are you heading?", "fr": "Arrêtez le véhicule ! Cette route est fermée. Où allez-vous ?", "choices": [
+                { "en": "To the coast. We heard there's a safe zone there.", "fr": "Vers la côte. On a entendu dire qu'il y a une zone sûre là-bas.", "next": "coast" },
+                { "en": "Who's asking? I don't see any badges on those uniforms.", "fr": "Qui demande ? Je ne vois aucun insigne sur ces uniformes.", "next": "badges" },
+                { "en": "Nowhere. We're just passing through, we don't want trouble.", "fr": "Nulle part. On ne fait que passer, on ne veut pas d'ennuis.", "next": "passing" }
+              ] },
+            { "id": "coast", "role": "soldier", "en": "The coast fell two weeks ago. But we have a camp nearby: walls, food, hot showers. You can come with us.", "fr": "La côte est tombée il y a deux semaines. Mais on a un camp tout près : des murs, de la nourriture, des douches chaudes. Vous pouvez venir avec nous.", "choices": [
+                { "en": "Hot showers? Sold. Lead the way!", "fr": "Des douches chaudes ? Vendu. On vous suit !", "next": "camp-end" },
+                { "en": "What's the catch? Nothing's free these days.", "fr": "Où est le piège ? Rien n'est gratuit, de nos jours.", "next": "catch" },
+                { "en": "Thanks, but we'd rather see the coast for ourselves.", "fr": "Merci, mais on préfère aller voir la côte par nous-mêmes.", "next": "coast-end" }
+              ] },
+            { "id": "catch", "role": "soldier", "en": "…Smart. The camp needs workers. You'd scavenge for us, outside the walls, every day.", "fr": "… Pas bête. Le camp a besoin de bras. Vous iriez fouiller pour nous, hors des murs, tous les jours.", "choices": [
+                { "en": "In exchange for walls and food? That's fair. Deal.", "fr": "En échange de murs et de nourriture ? C'est honnête. Marché conclu.", "next": "deal-end" },
+                { "en": "So we'd be your free labor. No thanks.", "fr": "Donc on serait votre main-d'œuvre gratuite. Non merci.", "next": "refuse-end" },
+                { "en": "Let me talk to my group first.", "fr": "Laissez-moi d'abord en parler à mon groupe.", "next": "group" }
+              ] },
+            { "id": "group", "role": "leader", "en": "I don't like this. My gut says these aren't real soldiers. What do we do?", "fr": "Ça ne me plaît pas. Mon intuition me dit que ce ne sont pas de vrais soldats. On fait quoi ?", "choices": [
+                { "en": "We play along, then make a run for it tonight.", "fr": "On joue le jeu, et cette nuit, on file.", "next": "escape-end" },
+                { "en": "We trust them. We don't have a better option.", "fr": "On leur fait confiance. On n'a pas de meilleure option.", "next": "trust-end" },
+                { "en": "We vote. Everyone gets a say.", "fr": "On vote. Chacun a son mot à dire.", "next": "vote-end" }
+              ] },
+            { "id": "badges", "role": "soldier", "en": "…You've got sharp eyes. Fine. We're not army, we just found the truck. Are you joining us or not?", "fr": "… Vous avez l'œil. Bon. On n'est pas de l'armée, on a juste trouvé le camion. Vous nous rejoignez, oui ou non ?", "choices": [
+                { "en": "Join a group that lies from the start? No way.", "fr": "Rejoindre un groupe qui ment dès le départ ? Hors de question.", "next": "refuse-end" },
+                { "en": "Honest answer. Okay, we'll stick together for now.", "fr": "Réponse honnête. D'accord, on fait route ensemble pour l'instant.", "next": "alliance-end" },
+                { "en": "How about a trade instead? Fuel for medicine.", "fr": "Et si on faisait plutôt un échange ? De l'essence contre des médicaments.", "next": "trade-end" }
+              ] },
+            { "id": "passing", "role": "soldier", "en": "Nobody just passes through. Open the trunk.", "fr": "Personne ne fait que passer. Ouvrez le coffre.", "choices": [
+                { "en": "Sure, go ahead. It's just cans and blankets.", "fr": "Bien sûr, allez-y. Il n'y a que des conserves et des couvertures.", "next": "trunk-end" },
+                { "en": "Not a chance. Floor it!", "fr": "Pas question. Plein gaz !", "next": "floor-it-end" },
+                { "en": "Only if you tell us who you really are.", "fr": "Seulement si vous nous dites qui vous êtes vraiment.", "next": "badges" }
+              ] },
+            { "id": "camp-end", "role": "soldier", "en": "Welcome aboard. You'll have to pull your weight, of course.", "fr": "Bienvenue. Il faudra faire votre part, bien sûr.", "end": true, "ending": "Le camp aux douches chaudes" },
+            { "id": "coast-end", "role": "soldier", "en": "Suit yourselves. Don't say I didn't warn you.", "fr": "Comme vous voudrez. Ne dites pas que je ne vous ai pas prévenus.", "end": true, "ending": "Cap sur la côte, coûte que coûte" },
+            { "id": "deal-end", "role": "soldier", "en": "Then follow the truck. Dinner is at seven.", "fr": "Alors suivez le camion. Le dîner est à dix-neuf heures.", "end": true, "ending": "Un toit contre du travail" },
+            { "id": "refuse-end", "role": "soldier", "en": "Then turn around. And don't come back.", "fr": "Alors faites demi-tour. Et ne revenez pas.", "end": true, "ending": "Libres, mais seuls" },
+            { "id": "escape-end", "role": "leader", "en": "Risky… but I like it. Tonight, then.", "fr": "Risqué… mais ça me plaît. Cette nuit, alors.", "end": true, "ending": "L'évasion de minuit" },
+            { "id": "trust-end", "role": "leader", "en": "Alright. I just hope you're right about this.", "fr": "D'accord. J'espère seulement que tu as raison.", "end": true, "ending": "Le pari de la confiance" },
+            { "id": "vote-end", "role": "leader", "en": "Six to two: we keep going. Democracy has spoken.", "fr": "Six contre deux : on continue. La démocratie a parlé.", "end": true, "ending": "La démocratie de l'apocalypse" },
+            { "id": "alliance-end", "role": "soldier", "en": "Good. There's strength in numbers.", "fr": "Bien. L'union fait la force.", "end": true, "ending": "Une alliance de faux soldats" },
+            { "id": "trade-end", "role": "soldier", "en": "Now you're talking. Deal.", "fr": "Là, on se comprend. Marché conclu.", "end": true, "ending": "Le marché de la route" },
+            { "id": "trunk-end", "role": "soldier", "en": "…Fine. You can go. And keep your eyes open out there.", "fr": "… Bon. Vous pouvez passer. Et ouvrez l'œil, dehors.", "end": true, "ending": "Le coffre sans histoire" },
+            { "id": "floor-it-end", "role": "soldier", "en": "Hey! Stop! …Great. They're gone.", "fr": "Hé ! Arrêtez ! … Génial. Ils sont partis.", "end": true, "ending": "La fuite plein gaz" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "During a zombie outbreak, would you rather stay in a city or head for the countryside? Why?", "fr": "Pendant une invasion de zombies, tu préférerais rester en ville ou partir à la campagne ? Pourquoi ?", "hints": ["I'd rather… because…", "The countryside, obviously: fewer people, fewer zombies."] },
+        { "en": "Tell me about a close call you had in real life.", "fr": "Raconte-moi une fois où tu l'as échappé belle dans la vraie vie.", "hints": ["Once, I almost…", "It was a close call because…"] },
+        { "en": "What skill would make you useful in a group of survivors?", "fr": "Quel talent te rendrait utile dans un groupe de survivants ?", "hints": ["I'd be useful because I can…", "Honestly, I'd probably just…"] },
+        { "en": "Do you trust your gut feeling? Give me an example.", "fr": "Tu fais confiance à ton intuition ? Donne-moi un exemple.", "hints": ["Usually, yes. For instance…", "Not always. Once…"] },
+        { "en": "Who would you choose to take the lead in your group, and why?", "fr": "Qui choisirais-tu pour prendre la tête de ton groupe, et pourquoi ?", "hints": ["I'd choose… because…", "Definitely not me, because…"] },
+        { "en": "Are zombie stories just entertainment, or do they say something about us?", "fr": "Les histoires de zombies, c'est juste du divertissement, ou ça dit quelque chose de nous ?", "hints": ["I think they show…", "For me, it's just fun, but…"] }
+      ],
+      "missions": [
+        { "id": "zombie-b1-words", "label": "Dis 6 expressions de chef de groupe", "type": "words_said", "target": 6 },
+        { "id": "zombie-camp-meeting", "label": "Joue le conseil du camp", "type": "scene_played", "target": 1, "dialogueId": "the-camp-meeting" },
+        { "id": "zombie-b1-challenge", "label": "Relève le défi à deux : défends tes choix de survie", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Un film de zombies à deux, sur le canapé",
+        "phrases": ["close-call", "coast-is-clear", "stick-together", "make-a-run-for-it", "better-safe", "gut-feeling", "long-shot", "safe-and-sound"]
+      }
+    }
+  }
+}

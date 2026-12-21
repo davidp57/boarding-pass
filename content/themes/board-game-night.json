@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 2,
+  "id": "board-game-night",
+  "title": "Soirée jeux de société",
+  "emoji": "🎲",
+  "tags": ["jeu de société"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "dice", "kind": "word", "en": "dice", "fr": "dés", "pron": "daïss",
+          "example": { "en": "I have the dice!", "fr": "C'est moi qui ai les dés !" } },
+        { "id": "roll-the-dice", "kind": "phrase", "en": "roll the dice", "fr": "lancer les dés", "pron": "rôl zeu daïss",
+          "example": { "en": "Roll the dice, please.", "fr": "Lance les dés, s'il te plaît." } },
+        { "id": "your-turn", "kind": "phrase", "en": "your turn", "fr": "à toi (de jouer)", "pron": "iôr teurn",
+          "example": { "en": "Come on, it's your turn!", "fr": "Allez, c'est à toi !" } },
+        { "id": "my-turn", "kind": "phrase", "en": "my turn", "fr": "à moi (de jouer)", "pron": "maï teurn",
+          "example": { "en": "Wait, it's my turn!", "fr": "Attends, c'est à moi !" } },
+        { "id": "card", "kind": "word", "en": "card", "fr": "carte", "pron": "kârd",
+          "example": { "en": "I have a good card.", "fr": "J'ai une bonne carte." } },
+        { "id": "draw-a-card", "kind": "phrase", "en": "draw a card", "fr": "piocher une carte", "pron": "drâ eu kârd",
+          "example": { "en": "Now, draw a card.", "fr": "Maintenant, pioche une carte." } },
+        { "id": "board", "kind": "word", "en": "board", "fr": "plateau", "pron": "bôrd",
+          "example": { "en": "The board is on the table.", "fr": "Le plateau est sur la table." } },
+        { "id": "rules", "kind": "word", "en": "rules", "fr": "règles", "pron": "roulz",
+          "example": { "en": "What are the rules?", "fr": "C'est quoi, les règles ?" } },
+        { "id": "cheat", "kind": "word", "en": "cheat", "fr": "tricher", "pron": "tchiit",
+          "example": { "en": "Don't cheat!", "fr": "Ne triche pas !" } },
+        { "id": "no-cheating", "kind": "phrase", "en": "no cheating!", "fr": "on ne triche pas !", "pron": "no-ou tchii-ting",
+          "example": { "en": "Two cards? No cheating!", "fr": "Deux cartes ? On ne triche pas !" } },
+        { "id": "i-win", "kind": "phrase", "en": "I win!", "fr": "j'ai gagné !", "pron": "aï ouinn",
+          "example": { "en": "Yes! I win!", "fr": "Oui ! J'ai gagné !" } },
+        { "id": "you-lose", "kind": "phrase", "en": "you lose", "fr": "tu as perdu", "pron": "iou louz",
+          "example": { "en": "Ha ha, you lose!", "fr": "Ha ha, tu as perdu !" } },
+        { "id": "lucky", "kind": "word", "en": "lucky", "fr": "chanceux, chanceuse", "pron": "leu-ki",
+          "example": { "en": "Double six? You're so lucky!", "fr": "Double six ? Tu as trop de chance !" } },
+        { "id": "good-move", "kind": "phrase", "en": "good move", "fr": "bien joué", "pron": "goud mouv",
+          "example": { "en": "Oh, good move!", "fr": "Oh, bien joué !" } },
+        { "id": "one-more-game", "kind": "phrase", "en": "one more game", "fr": "encore une partie", "pron": "ouann môr guéïm",
+          "example": { "en": "One more game, please!", "fr": "Encore une partie, s'il te plaît !" } },
+        { "id": "come-on", "kind": "phrase", "en": "come on!", "fr": "allez !", "pron": "keum ônn",
+          "example": { "en": "Come on, play!", "fr": "Allez, joue !" } },
+        { "id": "score", "kind": "word", "en": "score", "fr": "score", "pron": "skôr",
+          "example": { "en": "What's the score?", "fr": "On en est à combien ?" } },
+        { "id": "team", "kind": "word", "en": "team", "fr": "équipe", "pron": "tiim",
+          "example": { "en": "We are a good team!", "fr": "On fait une bonne équipe !" } },
+        { "id": "bluff", "kind": "word", "en": "bluff", "fr": "bluffer", "pron": "bleuf",
+          "example": { "en": "Ha! You're bluffing!", "fr": "Ha ! Tu bluffes !" } },
+        { "id": "snacks", "kind": "word", "en": "snacks", "fr": "de quoi grignoter", "pron": "snaks",
+          "example": { "en": "Who wants snacks?", "fr": "Qui veut grignoter ?" } },
+        { "id": "pass", "kind": "word", "en": "pass", "fr": "passer (son tour)", "pron": "pass",
+          "example": { "en": "I pass.", "fr": "Je passe." } }
+      ],
+      "dialogues": [
+        {
+          "id": "game-night-rules",
+          "title": "Les règles du jeu",
+          "setting": "Chez des amis, un jeu tout neuf sur la table basse",
+          "roles": [
+            { "id": "host", "name": "Host" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "host", "en": "Okay, this is the [board]. Do you know the [rules]?", "fr": "Bon, voilà le plateau. Tu connais les règles ?" },
+            { "id": "l2", "role": "you", "en": "No, I don't. Is it easy?", "fr": "Non. C'est facile ?" },
+            { "id": "l3", "role": "host", "en": "Very easy. You [roll the dice] and you move.", "fr": "Très facile. Tu lances les dés et tu avances." },
+            { "id": "l4", "role": "you", "en": "Okay. Is it [my turn]?", "fr": "D'accord. C'est à moi ?" },
+            { "id": "l5", "role": "host", "en": "Yes, it's [your turn]. Go!", "fr": "Oui, c'est à toi. Vas-y !" },
+            { "id": "l6", "role": "you", "en": "Five and six! Eleven!", "fr": "Cinq et six ! Onze !" },
+            { "id": "l7", "role": "host", "en": "Wow, you're so [lucky]!", "fr": "Waouh, tu as trop de chance !" },
+            { "id": "l8", "role": "you", "en": "Now I [draw a card]?", "fr": "Maintenant, je pioche une carte ?" },
+            { "id": "l9", "role": "host", "en": "Yes. Hey… two cards? [No cheating]!", "fr": "Oui. Hé… deux cartes ? On ne triche pas !" },
+            { "id": "l10", "role": "you", "en": "Oops! Sorry! One card.", "fr": "Oups ! Pardon ! Une carte." },
+            { "id": "l11", "role": "host", "en": "Ha ha. Okay, what's the [score]?", "fr": "Ha ha. Bon, on en est à combien ?" },
+            { "id": "l12", "role": "you", "en": "Ten for me, one for you. [I win]!", "fr": "Dix pour moi, un pour toi. J'ai gagné !" },
+            { "id": "l13", "role": "host", "en": "What? [One more game]!", "fr": "Quoi ? Encore une partie !" },
+            { "id": "l14", "role": "you", "en": "Okay! [Come on], [roll the dice]!", "fr": "D'accord ! Allez, lance les dés !" }
+          ]
+        },
+        {
+          "id": "last-turn",
+          "kind": "quest",
+          "title": "Le dernier tour",
+          "setting": "Minuit passé, tout se joue sur un dernier tour",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "friend", "en": "Last turn! I have nine points. You have eight. Your turn!", "fr": "Dernier tour ! J'ai neuf points. Toi, tu en as huit. À toi !", "choices": [
+                { "en": "I roll the dice.", "fr": "Je lance les dés.", "next": "roll" },
+                { "en": "I want to draw a card.", "fr": "Je veux piocher une carte.", "next": "card" },
+                { "en": "Wait, I need snacks first.", "fr": "Attends, il me faut d'abord de quoi grignoter.", "next": "snacks" }
+              ] },
+            { "id": "roll", "role": "friend", "en": "A six! Now you have fourteen points. Wow!", "fr": "Un six ! Maintenant, tu as quatorze points. Waouh !", "choices": [
+                { "en": "I win! Thank you, dice!", "fr": "J'ai gagné ! Merci, les dés !", "next": "dishes-end" },
+                { "en": "You lose! Ha ha ha!", "fr": "Tu as perdu ! Ha ha ha !", "next": "gloat-end" },
+                { "en": "One more game, please!", "fr": "Encore une partie, s'il te plaît !", "next": "revenge-end" }
+              ] },
+            { "id": "card", "role": "friend", "en": "Okay. Read the card. What does it say?", "fr": "D'accord. Lis la carte. Qu'est-ce qu'elle dit ?", "choices": [
+                { "en": "Lose three points.", "fr": "Perds trois points.", "next": "cursed-end" },
+                { "en": "Take two points from a player.", "fr": "Prends deux points à un joueur.", "next": "steal-end" },
+                { "en": "Hmm… it says I win.", "fr": "Euh… elle dit que j'ai gagné.", "next": "fake-end" }
+              ] },
+            { "id": "snacks", "role": "friend", "en": "Snacks? Now? It's the last turn!", "fr": "Grignoter ? Maintenant ? C'est le dernier tour !", "choices": [
+                { "en": "Okay, okay. I roll the dice.", "fr": "Bon, d'accord. Je lance les dés.", "next": "roll" },
+                { "en": "Chips first, game later.", "fr": "D'abord les chips, le jeu après.", "next": "chips-end" },
+                { "en": "Do you want some cookies?", "fr": "Tu veux des cookies ?", "next": "cookie-end" }
+              ] },
+            { "id": "dishes-end", "role": "friend", "en": "Well played. And now, the winner does the dishes!", "fr": "Bien joué. Et maintenant, qui gagne fait la vaisselle !", "end": true, "ending": "Victoire… et vaisselle" },
+            { "id": "gloat-end", "role": "friend", "en": "Okay, champion. Next time, I win. And you clean the table.", "fr": "D'accord, {champion|championne|champion·ne}. La prochaine fois, c'est moi qui gagne. Et toi, tu ranges la table.", "end": true, "ending": "{Champion|Championne|Champion·ne} du chambrage" },
+            { "id": "revenge-end", "role": "friend", "en": "Yes! Revenge time! Give me the dice!", "fr": "Oui ! L'heure de la revanche ! Donne-moi les dés !", "end": true, "ending": "La revanche commence" },
+            { "id": "cursed-end", "role": "friend", "en": "Three points? Ha ha! Five for you, nine for me. I win!", "fr": "Trois points ? Ha ha ! Cinq pour toi, neuf pour moi. J'ai gagné !", "end": true, "ending": "La carte maudite" },
+            { "id": "steal-end", "role": "friend", "en": "Nooo! Ten for you, seven for me. You win!", "fr": "Nooon ! Dix pour toi, sept pour moi. Tu as gagné !", "end": true, "ending": "Le vol parfait" },
+            { "id": "fake-end", "role": "friend", "en": "Show me the card. Hey, it's empty! No cheating!", "fr": "Montre-moi la carte. Hé, elle est vide ! On ne triche pas !", "end": true, "ending": "Pris la main dans le sac" },
+            { "id": "chips-end", "role": "friend", "en": "Okay. You eat, I play. One, two, three… I win!", "fr": "D'accord. Toi, tu manges, moi, je joue. Un, deux, trois… J'ai gagné !", "end": true, "ending": "Perdu pour des chips" },
+            { "id": "cookie-end", "role": "friend", "en": "Cookies? Yes, please! Game over, we eat!", "fr": "Des cookies ? Oui, avec plaisir ! Fin de la partie, on mange !", "end": true, "ending": "Partie suspendue pour cookies" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What is your favorite board game?", "fr": "Quel est ton jeu de société préféré ?", "hints": ["My favorite game is…", "I love…"] },
+        { "en": "Do you like to win?", "fr": "Tu aimes gagner ?", "hints": ["Yes, I love to win!", "Not really, I like to play."] },
+        { "en": "Do you cheat sometimes?", "fr": "Il t'arrive de tricher ?", "hints": ["Never!", "Sometimes, a little…"] },
+        { "en": "Who is the best player in your family?", "fr": "Qui est le meilleur joueur de ta famille ?", "hints": ["It's me, of course!", "My… is the best."] },
+        { "en": "Dice games or card games?", "fr": "Jeux de dés ou jeux de cartes ?", "hints": ["Dice games!", "I like card games."] },
+        { "en": "What snacks do you want for game night?", "fr": "Qu'est-ce que tu veux grignoter pour la soirée jeux ?", "hints": ["Chips, please!", "I want cookies."] }
+      ],
+      "missions": [
+        { "id": "games-say-5-words", "label": "Dis 5 mots de la soirée jeux", "type": "words_said", "target": 5 },
+        { "id": "games-rules-scene", "label": "Joue la scène des règles du jeu", "type": "scene_played", "target": 1, "dialogueId": "game-night-rules" },
+        { "id": "games-challenge", "label": "Relève le défi à deux de la soirée jeux", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Une partie de jeu de société, à deux",
+        "phrases": ["your-turn", "my-turn", "roll-the-dice", "no-cheating", "i-win", "good-move", "one-more-game", "come-on", "lucky", "bluff"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "explain-the-rules", "kind": "phrase", "en": "explain the rules", "fr": "expliquer les règles", "pron": "ik-spléïn zeu roulz",
+          "example": { "en": "Can you explain the rules one more time?", "fr": "Tu peux m'expliquer les règles encore une fois ?" } },
+        { "id": "skip-a-turn", "kind": "phrase", "en": "skip a turn", "fr": "passer son tour", "pron": "skip eu teurn",
+          "example": { "en": "If you land on a red space, you skip a turn.", "fr": "Si tu tombes sur une case rouge, tu passes ton tour." } },
+        { "id": "whose-turn", "kind": "phrase", "en": "whose turn is it?", "fr": "c'est à qui ?", "pron": "houz teurn iz it",
+          "example": { "en": "Wait, whose turn is it now? I forgot.", "fr": "Attends, c'est à qui maintenant ? J'ai oublié." } },
+        { "id": "move-forward", "kind": "phrase", "en": "move forward", "fr": "avancer", "pron": "mouv fôr-weurd",
+          "example": { "en": "Roll the dice and move forward three spaces.", "fr": "Lance les dés et avance de trois cases." } },
+        { "id": "shuffle-the-cards", "kind": "phrase", "en": "shuffle the cards", "fr": "mélanger les cartes", "pron": "cheu-feul zeu kârdz",
+          "example": { "en": "Who's going to shuffle the cards this time?", "fr": "Qui va mélanger les cartes cette fois ?" } },
+        { "id": "deal-the-cards", "kind": "phrase", "en": "deal the cards", "fr": "distribuer les cartes", "pron": "diil zeu kârdz",
+          "example": { "en": "I'll deal the cards, and everyone gets five.", "fr": "Je distribue les cartes, cinq chacun." } },
+        { "id": "you-cheated", "kind": "phrase", "en": "you cheated!", "fr": "tu as triché !", "pron": "iou tchii-tid",
+          "example": { "en": "You took two cards, I saw it. You cheated!", "fr": "Tu as pris deux cartes, je l'ai vu. Tu as triché !" } },
+        { "id": "its-a-tie", "kind": "phrase", "en": "it's a tie", "fr": "égalité", "pron": "its eu taï",
+          "example": { "en": "Twelve points each? It's a tie!", "fr": "Douze points chacun ? Égalité !" } },
+        { "id": "team-up", "kind": "phrase", "en": "team up", "fr": "faire équipe", "pron": "tiim eup",
+          "example": { "en": "Let's team up and beat the others.", "fr": "On fait équipe pour battre les autres." } },
+        { "id": "trade", "kind": "word", "en": "trade", "fr": "échanger", "pron": "tréïd",
+          "example": { "en": "Do you want to trade? My red card for your blue one.", "fr": "Tu veux échanger ? Ma carte rouge contre ta bleue." } },
+        { "id": "bad-loser", "kind": "phrase", "en": "bad loser", "fr": "mauvais perdant, mauvaise perdante", "pron": "bad lou-zeur",
+          "example": { "en": "My uncle is a bad loser: he always blames the dice.", "fr": "Mon oncle est mauvais perdant : c'est toujours la faute des dés." } },
+        { "id": "going-to-win", "kind": "phrase", "en": "I'm going to win", "fr": "je vais gagner", "pron": "aïm go-ing tou ouinn",
+          "example": { "en": "This time, I'm going to win, I promise.", "fr": "Cette fois, je vais gagner, promis." } },
+        { "id": "last-round", "kind": "phrase", "en": "last round", "fr": "dernière manche", "pron": "lâst raound",
+          "example": { "en": "It's the last round, so be careful.", "fr": "C'est la dernière manche, alors fais attention." } },
+        { "id": "rematch", "kind": "word", "en": "rematch", "fr": "revanche", "pron": "rii-match",
+          "example": { "en": "You won yesterday, so tonight I want a rematch.", "fr": "Tu as gagné hier, alors ce soir, je veux ma revanche." } }
+      ],
+      "dialogues": [
+        {
+          "id": "new-player",
+          "title": "La nouvelle recrue",
+          "setting": "Une soirée jeux, et quelqu'un qui n'a jamais joué à ce jeu",
+          "roles": [
+            { "id": "newcomer", "name": "Newcomer" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "newcomer", "en": "Hi! I've never played this game before. Is it hard?", "fr": "Salut ! Je n'ai jamais joué à ce jeu. C'est difficile ?" },
+            { "id": "l2", "role": "you", "en": "Not at all. Let me [explain the rules].", "fr": "Pas du tout. Je vais t'expliquer les règles." },
+            { "id": "l3", "role": "newcomer", "en": "Great. So how does it start?", "fr": "Super. Alors, ça commence comment ?" },
+            { "id": "l4", "role": "you", "en": "First, I [shuffle the cards] and I [deal] five to everyone.", "fr": "D'abord, je mélange les cartes et j'en distribue cinq à chacun." },
+            { "id": "l5", "role": "newcomer", "en": "And then? Do I roll the dice?", "fr": "Et ensuite ? Je lance les dés ?" },
+            { "id": "l6", "role": "you", "en": "Yes, you roll and you [move forward]. On a red space, you [skip a turn].", "fr": "Oui, tu lances et tu avances. Sur une case rouge, tu passes ton tour." },
+            { "id": "l7", "role": "newcomer", "en": "Can I [trade] cards with the other players?", "fr": "Je peux échanger des cartes avec les autres joueurs ?" },
+            { "id": "l8", "role": "you", "en": "Yes, but only on your turn. That's really important.", "fr": "Oui, mais seulement pendant ton tour. C'est très important." },
+            { "id": "l9", "role": "newcomer", "en": "Got it. And how do I win?", "fr": "Compris. Et comment on gagne ?" },
+            { "id": "l10", "role": "you", "en": "The first player with ten gold coins wins the game.", "fr": "Le premier joueur qui a dix pièces d'or gagne la partie." },
+            { "id": "l11", "role": "newcomer", "en": "Sounds easy. [Whose turn is it]?", "fr": "Ça a l'air facile. C'est à qui ?" },
+            { "id": "l12", "role": "you", "en": "Yours! But be careful: last week, I won every game.", "fr": "À toi ! Mais fais attention : la semaine dernière, j'ai gagné toutes les parties." },
+            { "id": "l13", "role": "newcomer", "en": "Oh really? Then tonight, [I'm going to win].", "fr": "Ah oui ? Alors ce soir, c'est moi qui vais gagner." }
+          ]
+        },
+        {
+          "id": "lucky-dice",
+          "kind": "quest",
+          "title": "Les dés pipés",
+          "setting": "Dernière manche, et ton voisin de table fait double six pour la troisième fois",
+          "roles": [
+            { "id": "player", "name": "Player" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "player", "en": "Double six again! That's three times tonight. I'm so lucky, right?", "fr": "Encore un double six ! Ça fait trois fois ce soir. J'ai de la chance, hein ?", "choices": [
+                { "en": "Can I look at your dice for a second?", "fr": "Je peux regarder tes dés une seconde ?", "next": "dice" },
+                { "en": "You cheated, I saw it under the table!", "fr": "Tu as triché, j'ai vu ça sous la table !", "next": "accuse" },
+                { "en": "Lucky you. Let's team up for the last round.", "fr": "Quelle chance. On fait équipe pour la dernière manche ?", "next": "team-end" }
+              ] },
+            { "id": "dice", "role": "player", "en": "My dice? Why? They're normal dice… Okay, here they are.", "fr": "Mes dés ? Pourquoi ? Ce sont des dés normaux… Bon, les voilà.", "choices": [
+                { "en": "This one is heavier than the other one.", "fr": "Celui-ci est plus lourd que l'autre.", "next": "heavy-end" },
+                { "en": "They look fine. Sorry, my mistake.", "fr": "Ils ont l'air normaux. Pardon, je me suis {trompé|trompée|trompé·e}.", "next": "sorry-end" },
+                { "en": "I'll roll them ten times to check.", "fr": "Je vais les lancer dix fois pour vérifier.", "next": "test-end" }
+              ] },
+            { "id": "accuse", "role": "player", "en": "What? Under the table? I was only looking for a chip!", "fr": "Quoi ? Sous la table ? Je cherchais juste une chips !", "choices": [
+                { "en": "Then empty your pockets, please.", "fr": "Alors vide tes poches, s'il te plaît.", "next": "pockets-end" },
+                { "en": "Okay, I was wrong. Let's keep playing.", "fr": "Bon, j'avais tort. On continue.", "next": "peace-end" },
+                { "en": "I'm going to tell everyone at the table.", "fr": "Je vais le dire à toute la table.", "next": "silence-end" }
+              ] },
+            { "id": "team-end", "role": "player", "en": "Team up? Sure! Together, we'll destroy them.", "fr": "Faire équipe ? Bien sûr ! Ensemble, on va les écraser.", "end": true, "ending": "Alliance avec le tricheur" },
+            { "id": "heavy-end", "role": "player", "en": "Okay, okay! I bought them online. I'm sorry!", "fr": "Bon, d'accord ! Je les ai achetés sur Internet. Pardon !", "end": true, "ending": "Les dés pipés démasqués" },
+            { "id": "sorry-end", "role": "player", "en": "No problem! Now watch: double six again!", "fr": "Pas de problème ! Et maintenant, regarde : encore double six !", "end": true, "ending": "Le doute profite au tricheur" },
+            { "id": "test-end", "role": "player", "en": "Ten double sixes… Okay, you got me. I'll do the dishes tonight.", "fr": "Dix doubles six… Bon, tu m'as eu. Je fais la vaisselle ce soir.", "end": true, "ending": "La preuve par dix" },
+            { "id": "pockets-end", "role": "player", "en": "Fine… Yes, there are three more dice in my pocket.", "fr": "Bon… Oui, il y a trois autres dés dans ma poche.", "end": true, "ending": "Les poches pleines de dés" },
+            { "id": "peace-end", "role": "player", "en": "Thank you! You're a good friend. Double six, by the way.", "fr": "Merci ! Tu es quelqu'un de bien. Double six, au fait.", "end": true, "ending": "La paix… et encore un double six" },
+            { "id": "silence-end", "role": "player", "en": "Shh! Okay, you can have my points. Just don't tell anyone!", "fr": "Chut ! D'accord, je te donne mes points. Mais ne dis rien à personne !", "end": true, "ending": "Le silence a un prix" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What game did you play last weekend?", "fr": "À quel jeu as-tu joué le week-end dernier ?", "hints": ["Last weekend, I played…", "I didn't play, but I…"] },
+        { "en": "Who usually wins when you play with your family?", "fr": "Qui gagne d'habitude quand tu joues en famille ?", "hints": ["My… usually wins.", "I always win, of course!"] },
+        { "en": "Have you ever cheated at a game?", "fr": "Tu as déjà triché à un jeu ?", "hints": ["Yes, once, I…", "Never! I'm an honest player."] },
+        { "en": "What will you bring to the next game night?", "fr": "Qu'est-ce que tu apporteras à la prochaine soirée jeux ?", "hints": ["I'll bring…", "Maybe a new game and some chips."] },
+        { "en": "Can you explain the rules of your favorite game?", "fr": "Tu peux expliquer les règles de ton jeu préféré ?", "hints": ["First, you…", "To win, you have to…"] },
+        { "en": "Are you a good loser or a bad loser?", "fr": "Tu sais perdre, ou pas du tout ?", "hints": ["I'm a good loser, but…", "Honestly, I'm a bad loser."] }
+      ],
+      "missions": [
+        { "id": "games-a2-words", "label": "Dis 5 expressions de la soirée jeux", "type": "words_said", "target": 5 },
+        { "id": "games-new-player", "label": "Complète la scène de la nouvelle recrue", "type": "dialogue_completed", "target": 1, "dialogueId": "new-player" },
+        { "id": "games-a2-challenge", "label": "Relève le défi à deux : souvenirs de parties", "type": "challenge_completed", "target": 1 }
+      ],
+      "chats": [
+        {
+          "id": "game-night-group",
+          "title": "Le groupe de la soirée jeux",
+          "setting": "Le groupe de discussion des amis, trois jours avant la soirée",
+          "players": [ { "id": "dice-queen", "name": "DiceQueen" }, { "id": "snack-boss", "name": "SnackBoss" }, { "id": "table-flip", "name": "TableFlip" } ],
+          "messages": [
+            { "id": "invite", "player": "dice-queen", "en": "Game night at my place on Friday! Who's coming?", "fr": "Soirée jeux chez moi vendredi ! Qui vient ?", "delayMs": 500, "reply": { "keywords": [["coming", "yes", "me", "in"]], "sample": { "en": "I'm coming! What time?", "fr": "Je viens ! À quelle heure ?" } } },
+            { "id": "time", "player": "dice-queen", "en": "Eight o'clock. Can you bring snacks?", "fr": "Vingt heures. Tu peux apporter de quoi grignoter ?", "delayMs": 2000, "reply": { "keywords": [["chips", "snacks", "cookies", "pizza", "bring", "sure", "yes"]], "sample": { "en": "Sure, I'll bring chips and cookies.", "fr": "Bien sûr, j'apporte des chips et des cookies." } } },
+            { "id": "snack-joke", "player": "snack-boss", "en": "lol I always bring the snacks. idk why", "fr": "Mdr, c'est toujours moi qui apporte à grignoter. Je sais pas pourquoi", "delayMs": 1500 },
+            { "id": "which-game", "player": "table-flip", "en": "btw which game are we playing? Not the long one again pls", "fr": "Au fait, on joue à quoi ? Pas encore le jeu interminable, stp", "delayMs": 2500, "reply": { "keywords": [["game", "play", "cards", "dice"]], "sample": { "en": "Let's play a new card game!", "fr": "Et si on jouait à un nouveau jeu de cartes ?" } } },
+            { "id": "no-flip", "player": "dice-queen", "en": "And no table flipping this time, TableFlip!", "fr": "Et cette fois, on ne renverse pas la table, TableFlip !", "delayMs": 2000 },
+            { "id": "excuse", "player": "table-flip", "en": "I lost five games in a row last time! It was the dice", "fr": "J'ai perdu cinq parties de suite la dernière fois ! C'était la faute des dés", "delayMs": 2500, "reply": { "keywords": [["dice", "innocent", "lol", "luck", "loser"]], "sample": { "en": "lol, the dice are innocent!", "fr": "Mdr, les dés n'y sont pour rien !" } } },
+            { "id": "see-you", "player": "snack-boss", "en": "ok see you Friday! I'll bring cookies too", "fr": "Ok, à vendredi ! J'apporte des cookies aussi", "delayMs": 1500, "reply": { "keywords": [["see you", "bye", "friday", "cya"]], "sample": { "en": "See you on Friday!", "fr": "À vendredi !" } } }
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "lol", "short": "lol", "long": "laughing out loud", "fr": "mdr (mort de rire)", "pron": "èl-o-ou-èl" },
+        { "id": "idk", "short": "idk", "long": "I don't know", "fr": "je sais pas", "pron": "aï-di-kéï" },
+        { "id": "btw", "short": "btw", "long": "by the way", "fr": "au fait", "pron": "bi-ti-deu-beul-iou" },
+        { "id": "pls", "short": "pls", "long": "please", "fr": "stp (s'il te plaît)", "pron": "pliiz" }
+      ],
+      "couchMission": {
+        "activity": "Une partie de jeu de société, à deux",
+        "phrases": ["whose-turn", "skip-a-turn", "you-cheated", "its-a-tie", "going-to-win", "last-round", "rematch", "team-up", "trade"]
+      }
+    },
+    "advanced": {
+      "words": [
+        { "id": "poker-face", "kind": "phrase", "en": "poker face", "fr": "visage impassible (poker face)",
+          "example": { "en": "Keep a poker face, or they'll know you have the best card.", "fr": "Garde un visage impassible, sinon ils vont deviner que tu as la meilleure carte." } },
+        { "id": "call-a-bluff", "kind": "phrase", "en": "call someone's bluff", "fr": "mettre quelqu'un au défi de prouver son bluff",
+          "example": { "en": "You say you have three kings? I'm calling your bluff.", "fr": "Tu dis que tu as trois rois ? Chiche, montre-les." } },
+        { "id": "sore-loser", "kind": "phrase", "en": "sore loser", "fr": "mauvais perdant, mauvaise perdante",
+          "example": { "en": "My uncle is such a sore loser that nobody plays with him anymore.", "fr": "Mon oncle est tellement mauvais perdant que plus personne ne joue avec lui." } },
+        { "id": "beginners-luck", "kind": "phrase", "en": "beginner's luck", "fr": "la chance du débutant",
+          "example": { "en": "You won your very first game? That's just beginner's luck.", "fr": "Tu as gagné ta toute première partie ? C'est la chance du débutant." } },
+        { "id": "rub-it-in", "kind": "phrase", "en": "rub it in", "fr": "en rajouter, retourner le couteau dans la plaie",
+          "example": { "en": "Okay, you won. No need to rub it in!", "fr": "Bon, tu as gagné. Pas la peine d'en rajouter !" } },
+        { "id": "up-your-sleeve", "kind": "phrase", "en": "have something up your sleeve", "fr": "avoir un atout dans sa manche",
+          "example": { "en": "Don't relax yet, I still have something up my sleeve.", "fr": "Ne te détends pas trop vite, j'ai encore un atout dans ma manche." } },
+        { "id": "turn-the-tables", "kind": "phrase", "en": "turn the tables", "fr": "renverser la situation",
+          "example": { "en": "I was behind all night, but I turned the tables in the last round.", "fr": "J'étais derrière toute la soirée, mais j'ai renversé la situation à la dernière manche." } },
+        { "id": "fair-and-square", "kind": "phrase", "en": "fair and square", "fr": "à la loyale",
+          "example": { "en": "I won fair and square, so stop complaining.", "fr": "J'ai gagné à la loyale, alors arrête de râler." } },
+        { "id": "play-by-the-rules", "kind": "phrase", "en": "play by the rules", "fr": "respecter les règles",
+          "example": { "en": "If nobody plays by the rules, it isn't fun anymore.", "fr": "Si personne ne respecte les règles, ce n'est plus drôle." } },
+        { "id": "bring-it-on", "kind": "phrase", "en": "bring it on!", "fr": "chiche ! viens, je t'attends !",
+          "example": { "en": "You want a rematch? Bring it on!", "fr": "Tu veux ta revanche ? Viens, je t'attends !" } },
+        { "id": "let-someone-win", "kind": "phrase", "en": "let someone win", "fr": "laisser gagner quelqu'un",
+          "example": { "en": "Be honest: did you let me win?", "fr": "Sois honnête : tu m'as laissé gagner ?" } },
+        { "id": "give-up", "kind": "phrase", "en": "give up", "fr": "abandonner",
+          "example": { "en": "Never give up: one good roll can change everything.", "fr": "N'abandonne jamais : un bon lancer peut tout changer." } },
+        { "id": "wipe-the-floor", "kind": "phrase", "en": "wipe the floor with someone", "fr": "mettre une raclée à quelqu'un",
+          "example": { "en": "Last time, my grandmother wiped the floor with all of us.", "fr": "La dernière fois, ma grand-mère nous a mis une raclée à tous." } }
+      ],
+      "dialogues": [
+        {
+          "id": "after-the-game",
+          "title": "Le débat d'après-partie",
+          "setting": "La partie est finie, on range les pions et on refait le match",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "So, be honest. Did you [let me win] tonight?", "fr": "Alors, sois {franc|franche|honnête}. Tu m'as laissé gagner ce soir ?" },
+            { "id": "l2", "role": "you", "en": "No way! You won [fair and square]. I just had terrible dice.", "fr": "Pas du tout ! Tu as gagné à la loyale. J'ai juste eu des dés horribles." },
+            { "id": "l3", "role": "friend", "en": "Come on, you had [something up your sleeve] the whole game.", "fr": "Arrête, tu avais un atout dans ta manche pendant toute la partie." },
+            { "id": "l4", "role": "you", "en": "Well, I was saving my best card, but you [called my bluff] way too early.", "fr": "Bon, je gardais ma meilleure carte, mais tu as vu clair dans mon bluff bien trop tôt." },
+            { "id": "l5", "role": "friend", "en": "That's because you can't keep a [poker face]. You were grinning!", "fr": "C'est parce que tu n'arrives pas à garder un visage impassible. Tu souriais jusqu'aux oreilles !" },
+            { "id": "l6", "role": "you", "en": "Fair enough. But I [turned the tables] in the last round, didn't I?", "fr": "C'est vrai. Mais j'ai renversé la situation à la dernière manche, non ?" },
+            { "id": "l7", "role": "friend", "en": "For about two minutes! Then I [wiped the floor with] everyone.", "fr": "Pendant deux minutes ! Ensuite, j'ai mis une raclée à tout le monde." },
+            { "id": "l8", "role": "you", "en": "Alright, no need to [rub it in]. I'm not a [sore loser], you know.", "fr": "Bon, pas la peine d'en rajouter. Je ne suis pas {mauvais perdant|mauvaise perdante|du genre à mal perdre}, tu sais." },
+            { "id": "l9", "role": "friend", "en": "Then prove it. Same time next week?", "fr": "Alors prouve-le. Même heure la semaine prochaine ?" },
+            { "id": "l10", "role": "you", "en": "[Bring it on]! And this time, I'm not going to [give up] so easily.", "fr": "Chiche ! Et cette fois, je ne vais pas abandonner aussi facilement." }
+          ]
+        },
+        {
+          "id": "the-big-bluff",
+          "kind": "quest",
+          "title": "Le grand bluff",
+          "setting": "Un jeu de bluff, il ne reste que vous deux, et tout le monde te regarde",
+          "roles": [
+            { "id": "rival", "name": "Rival" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "rival", "en": "Everyone's out except us. You claim you've got the golden crown card. I don't believe a word of it.", "fr": "Tout le monde est éliminé sauf nous. Tu prétends avoir la carte de la couronne d'or. Je n'en crois pas un mot.", "choices": [
+                { "en": "Go ahead and call my bluff, if you dare.", "fr": "Vas-y, dis que je bluffe, si tu l'oses.", "next": "dare" },
+                { "en": "Fine, I'll admit it: I don't have it.", "fr": "Bon, je l'avoue : je ne l'ai pas.", "next": "confess-end" },
+                { "en": "Why would I lie to you? Look into my eyes.", "fr": "Pourquoi je te mentirais ? Regarde-moi dans les yeux.", "next": "eyes" }
+              ] },
+            { "id": "dare", "role": "rival", "en": "Bold move. Last chance to change your mind before I call it.", "fr": "Audacieux. Dernière chance de changer d'avis avant que je vérifie.", "choices": [
+                { "en": "I'm not backing down. Show me what you've got.", "fr": "Je ne recule pas. Montre-moi ce que tu as.", "next": "bold-end" },
+                { "en": "Wait, wait! I take it back!", "fr": "Attends, attends ! Je retire ce que j'ai dit !", "next": "panic-end" },
+                { "en": "Let's split the points and call it a draw.", "fr": "Partageons les points, et on dit match nul.", "next": "draw-end" }
+              ] },
+            { "id": "eyes", "role": "rival", "en": "Hmm… your left eye is twitching. You always do that when you bluff.", "fr": "Hum… ton œil gauche cligne. Tu fais toujours ça quand tu bluffes.", "choices": [
+                { "en": "That's just the light. Make your move.", "fr": "C'est juste la lumière. À toi de jouer.", "next": "crown-end" },
+                { "en": "You know me too well. I give up.", "fr": "Tu me connais trop bien. J'abandonne.", "next": "eye-end" },
+                { "en": "Fine, but you've been bluffing all night too!", "fr": "D'accord, mais toi aussi, tu bluffes depuis le début de la soirée !", "next": "liars-end" }
+              ] },
+            { "id": "confess-end", "role": "rival", "en": "Honesty! I respect that. Too bad honesty doesn't win games.", "fr": "De l'honnêteté ! Je respecte. Dommage que l'honnêteté ne fasse pas gagner.", "end": true, "ending": "Franchise perdante" },
+            { "id": "bold-end", "role": "rival", "en": "I fold… Wait, you had nothing? Nothing at all? Unbelievable!", "fr": "Je me couche… Attends, tu n'avais rien ? Rien du tout ? Incroyable !", "end": true, "ending": "Le bluff du siècle" },
+            { "id": "panic-end", "role": "rival", "en": "Too late! Turn your card over… a plain old two. I win!", "fr": "Trop tard ! Retourne ta carte… un petit deux de rien du tout. J'ai gagné !", "end": true, "ending": "La panique de la dernière seconde" },
+            { "id": "draw-end", "role": "rival", "en": "A draw? …Deal. But I know you were bluffing.", "fr": "Match nul ? … Marché conclu. Mais je sais que tu bluffais.", "end": true, "ending": "Match nul diplomatique" },
+            { "id": "crown-end", "role": "rival", "en": "Okay, I fold. Show me… The golden crown? You weren't bluffing at all!", "fr": "Bon, je me couche. Montre… La couronne d'or ? Tu ne bluffais pas du tout !", "end": true, "ending": "La couronne était bien là" },
+            { "id": "eye-end", "role": "rival", "en": "Ha! Betrayed by your own eye. Better luck next time.", "fr": "Ha ! {Trahi|Trahie|Trahi·e} par ton propre œil. Tu feras mieux la prochaine fois.", "end": true, "ending": "Trahison oculaire" },
+            { "id": "liars-end", "role": "rival", "en": "Guilty. Shall we start over, with no lies this time?", "fr": "Coupable. On recommence, sans mensonges cette fois ?", "end": true, "ending": "Deux menteurs, une revanche" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Do you think cheating is ever okay in a game?", "fr": "Selon toi, tricher à un jeu, c'est parfois acceptable ?", "hints": ["I think it's okay when…", "In my opinion, never, because…"] },
+        { "en": "Tell me about a game you lost badly.", "fr": "Raconte-moi une partie que tu as perdue lamentablement.", "hints": ["Once, I lost…", "It was so bad that…"] },
+        { "en": "Are cooperative games better than competitive ones?", "fr": "Les jeux coopératifs sont-ils meilleurs que les jeux où l'on s'affronte ?", "hints": ["I prefer… because…", "It depends on who you play with."] },
+        { "en": "How do you react when someone rubs it in?", "fr": "Comment tu réagis quand quelqu'un en rajoute après avoir gagné ?", "hints": ["I usually laugh, but…", "Honestly, it drives me crazy when…"] },
+        { "en": "What makes a game night a success?", "fr": "Qu'est-ce qui fait une soirée jeux réussie ?", "hints": ["For me, the key is…", "You need good snacks and…"] },
+        { "en": "Would you rather win by luck or by strategy?", "fr": "Tu préfères gagner par chance ou par stratégie ?", "hints": ["I'd rather win by… because…", "Strategy, obviously. Luck doesn't count!"] }
+      ],
+      "missions": [
+        { "id": "games-b1-words", "label": "Dis 6 expressions de joueur aguerri", "type": "words_said", "target": 6 },
+        { "id": "games-after-game", "label": "Joue le débat d'après-partie", "type": "scene_played", "target": 1, "dialogueId": "after-the-game" },
+        { "id": "games-b1-challenge", "label": "Relève le défi à deux : donne ton avis sur les jeux", "type": "challenge_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "game-night-interview",
+          "title": "L'interview du joueur",
+          "setting": "Un ami te pose ses questions pendant qu'on installe le jeu",
+          "steps": [
+            { "id": "best-game", "speaker": "Friend", "en": "What's the best board game you've ever played?", "fr": "Quel est le meilleur jeu de société auquel tu aies joué ?",
+              "reply": { "keywords": [["game", "games"]], "sample": { "en": "The best one is a cooperative game about pirates.", "fr": "Le meilleur, c'est un jeu coopératif sur les pirates." } } },
+            { "id": "why", "speaker": "Friend", "en": "Why do you like it so much?", "fr": "Pourquoi tu l'aimes autant ?",
+              "reply": { "keywords": [["because", "like", "love", "fun"]], "sample": { "en": "Because we all play together, so there's no sore loser.", "fr": "Parce qu'on joue tous ensemble, alors il n'y a pas de mauvais perdant." } } },
+            { "id": "cheater", "speaker": "Friend", "en": "Who's the worst cheater you know?", "fr": "Qui est le pire tricheur que tu connaisses ?",
+              "reply": { "keywords": [["my", "me", "brother", "sister", "cousin", "uncle", "aunt", "friend", "nobody"]], "sample": { "en": "My cousin. He literally hides cards up his sleeve!", "fr": "Mon cousin. Il cache des cartes dans sa manche, au sens propre !" } } },
+            { "id": "strategy", "speaker": "Friend", "en": "What's your secret strategy to win?", "fr": "C'est quoi, ta stratégie secrète pour gagner ?",
+              "reply": { "keywords": [["poker face", "bluff", "never", "always", "patient", "wait", "luck"]], "sample": { "en": "I keep a poker face and I never play my best card too early.", "fr": "Je garde un visage impassible, et je ne joue jamais ma meilleure carte trop tôt." } } },
+            { "id": "rematch", "speaker": "Friend", "en": "So, rematch next Friday?", "fr": "Alors, revanche vendredi prochain ?",
+              "reply": { "keywords": [["yes", "bring it on", "sure", "friday", "okay", "deal"]], "sample": { "en": "Bring it on! I'll bring the snacks.", "fr": "Chiche ! J'apporte de quoi grignoter." } } }
+          ]
+        }
+      ],
+      "couchMission": {
+        "activity": "Une partie de jeu de société, à deux",
+        "phrases": ["poker-face", "sore-loser", "beginners-luck", "rub-it-in", "bring-it-on", "fair-and-square", "turn-the-tables", "up-your-sleeve", "let-someone-win"]
+      }
+    }
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 2,
+  "id": "murder-mystery",
+  "title": "Enquête au manoir",
+  "emoji": "🔎",
+  "tags": ["enquête"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "detective", "kind": "word", "en": "detective", "fr": "détective", "pron": "di-tèk-tiv",
+          "example": { "en": "I am the detective here.", "fr": "Ici, c'est moi qui mène l'enquête." } },
+        { "id": "clue", "kind": "word", "en": "clue", "fr": "indice", "pron": "klou",
+          "example": { "en": "Look! A clue under the table!", "fr": "Regarde ! Un indice sous la table !" } },
+        { "id": "suspect", "kind": "word", "en": "suspect", "fr": "suspect", "pron": "seus-pèkt",
+          "example": { "en": "There are three suspects in this house.", "fr": "Il y a trois suspects dans cette maison." } },
+        { "id": "where-were-you", "kind": "phrase", "en": "where were you?", "fr": "où étiez-vous ?", "pron": "wèr weur iou",
+          "example": { "en": "Where were you at ten o'clock?", "fr": "Où étiez-vous à dix heures ?" } },
+        { "id": "dark", "kind": "word", "en": "dark", "fr": "sombre, il fait noir", "pron": "dârk",
+          "example": { "en": "It's very dark in here!", "fr": "Il fait très noir ici !" } },
+        { "id": "diamond", "kind": "word", "en": "diamond", "fr": "diamant", "pron": "daï-meund",
+          "example": { "en": "This diamond is very big.", "fr": "Ce diamant est très gros." } },
+        { "id": "gone", "kind": "word", "en": "gone", "fr": "disparu", "pron": "gônn",
+          "example": { "en": "My necklace is gone!", "fr": "Mon collier a disparu !" } },
+        { "id": "butler", "kind": "word", "en": "butler", "fr": "majordome", "pron": "beut-leur",
+          "example": { "en": "The butler is very quiet.", "fr": "Le majordome est très silencieux." } },
+        { "id": "cook", "kind": "word", "en": "cook", "fr": "cuisinier, cuisinière", "pron": "kouk",
+          "example": { "en": "The cook is in the kitchen.", "fr": "La cuisinière est dans la cuisine." } },
+        { "id": "nephew", "kind": "word", "en": "nephew", "fr": "neveu", "pron": "nè-fiou",
+          "example": { "en": "The nephew needs money.", "fr": "Le neveu a besoin d'argent." } },
+        { "id": "who-did-it", "kind": "phrase", "en": "who did it?", "fr": "qui a fait le coup ?", "pron": "hou did it",
+          "example": { "en": "The diamond is gone. Who did it?", "fr": "Le diamant a disparu. Qui a fait le coup ?" } },
+        { "id": "i-know-who", "kind": "phrase", "en": "I know who did it", "fr": "je sais qui a fait le coup", "pron": "aï no-ou hou did it",
+          "example": { "en": "Everybody, sit down. I know who did it!", "fr": "Asseyez-vous, tout le monde. Je sais qui a fait le coup !" } },
+        { "id": "youre-lying", "kind": "phrase", "en": "you're lying", "fr": "vous mentez", "pron": "iôr laï-ing",
+          "example": { "en": "You're lying! I see it in your eyes.", "fr": "Vous mentez ! Je le vois dans vos yeux." } },
+        { "id": "key", "kind": "word", "en": "key", "fr": "clé", "pron": "kii",
+          "example": { "en": "Who has the key to this room?", "fr": "Qui a la clé de cette pièce ?" } },
+        { "id": "locked", "kind": "word", "en": "locked", "fr": "fermé à clé", "pron": "lâkt",
+          "example": { "en": "The door is locked.", "fr": "La porte est fermée à clé." } },
+        { "id": "footprints", "kind": "word", "en": "footprints", "fr": "traces de pas", "pron": "fout-prints",
+          "example": { "en": "There are footprints on the floor.", "fr": "Il y a des traces de pas par terre." } },
+        { "id": "glove", "kind": "word", "en": "glove", "fr": "gant", "pron": "gleuv",
+          "example": { "en": "A white glove? Interesting…", "fr": "Un gant blanc ? Intéressant…" } },
+        { "id": "window", "kind": "word", "en": "window", "fr": "fenêtre", "pron": "winn-do-ou",
+          "example": { "en": "The window is open!", "fr": "La fenêtre est ouverte !" } },
+        { "id": "scream", "kind": "word", "en": "scream", "fr": "cri, crier", "pron": "skriim",
+          "example": { "en": "Listen! A scream!", "fr": "Écoute ! Un cri !" } },
+        { "id": "nobody-move", "kind": "phrase", "en": "nobody move!", "fr": "que personne ne bouge !", "pron": "no-ou-bâ-di mouv",
+          "example": { "en": "Lights on! Nobody move!", "fr": "Lumière ! Que personne ne bouge !" } },
+        { "id": "strange", "kind": "word", "en": "strange", "fr": "bizarre, étrange", "pron": "stréïndj",
+          "example": { "en": "This is very strange.", "fr": "C'est très bizarre." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-missing-diamond",
+          "title": "Le diamant disparu",
+          "setting": "Le grand salon du manoir de Hollowmere, juste après une panne de courant",
+          "roles": [
+            { "id": "countess", "name": "Countess" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "countess", "en": "Help! My [diamond]! It's [gone]!", "fr": "Au secours ! Mon diamant ! Il a disparu !" },
+            { "id": "l2", "role": "you", "en": "[Nobody move]! I am a [detective].", "fr": "Que personne ne bouge ! Je suis détective." },
+            { "id": "l3", "role": "countess", "en": "Oh, thank goodness! It's so [dark] in here…", "fr": "Oh, Dieu merci ! Il fait tellement noir ici…" },
+            { "id": "l4", "role": "you", "en": "Is the [window] open?", "fr": "La fenêtre est ouverte ?" },
+            { "id": "l5", "role": "countess", "en": "No. And the door is [locked].", "fr": "Non. Et la porte est fermée à clé." },
+            { "id": "l6", "role": "you", "en": "So the thief is here, in this room.", "fr": "Donc le voleur est ici, dans cette pièce." },
+            { "id": "l7", "role": "countess", "en": "But who? The [butler]? The [cook]? My [nephew]?", "fr": "Mais qui ? Le majordome ? La cuisinière ? Mon neveu ?" },
+            { "id": "l8", "role": "you", "en": "Look! A [clue]. A white [glove].", "fr": "Regardez ! Un indice. Un gant blanc." },
+            { "id": "l9", "role": "countess", "en": "The butler has white gloves!", "fr": "Le majordome a des gants blancs !" },
+            { "id": "l10", "role": "you", "en": "Yes… but this glove is very small. It's [strange].", "fr": "Oui… mais ce gant est tout petit. C'est bizarre." },
+            { "id": "l11", "role": "countess", "en": "So, detective, [who did it]?", "fr": "Alors, détective, qui a fait le coup ?" },
+            { "id": "l12", "role": "you", "en": "Not now. First, I want to talk to every [suspect].", "fr": "Pas maintenant. D'abord, je veux parler à chaque suspect." }
+          ]
+        },
+        {
+          "id": "who-took-the-diamond",
+          "kind": "quest",
+          "title": "Qui a pris le diamant ?",
+          "setting": "Le salon du manoir : trois suspects, un petit gant blanc, et toi",
+          "roles": [
+            { "id": "countess", "name": "Countess" },
+            { "id": "butler", "name": "Butler" },
+            { "id": "cook", "name": "Cook" },
+            { "id": "nephew", "name": "Nephew" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "countess", "en": "Detective, the three suspects are here. Who do you want to talk to?", "fr": "Détective, les trois suspects sont là. À qui voulez-vous parler ?", "choices": [
+                { "en": "The butler, please.", "fr": "Au majordome, s'il vous plaît.", "next": "butler" },
+                { "en": "The cook. Where is she?", "fr": "À la cuisinière. Où est-elle ?", "next": "cook" },
+                { "en": "Your nephew. Now!", "fr": "À votre neveu. Tout de suite !", "next": "nephew" }
+              ] },
+            { "id": "butler", "role": "butler", "en": "Me? I was in the kitchen, with the cook. And look: my gloves are very big.", "fr": "Moi ? J'étais dans la cuisine, avec la cuisinière. Et regardez : mes gants sont très grands.", "choices": [
+                { "en": "Okay. Now I want to talk to the cook.", "fr": "D'accord. Maintenant, je veux parler à la cuisinière.", "next": "cook" },
+                { "en": "You're lying! You have the diamond!", "fr": "Vous mentez ! C'est vous qui avez le diamant !", "next": "butler-end" },
+                { "en": "And the nephew? Where is he?", "fr": "Et le neveu ? Où est-il ?", "next": "nephew" }
+              ] },
+            { "id": "cook", "role": "cook", "en": "I was in the kitchen with the butler. But the nephew… he has very small hands.", "fr": "J'étais dans la cuisine avec le majordome. Mais le neveu… il a de toutes petites mains.", "choices": [
+                { "en": "Thank you. Nephew, come here!", "fr": "Merci. Le neveu, venez ici !", "next": "nephew" },
+                { "en": "You have small hands too. It's you!", "fr": "Vous aussi, vous avez de petites mains. C'est vous !", "next": "cook-end" },
+                { "en": "Hmm. I want to see the butler.", "fr": "Hum. Je veux voir le majordome.", "next": "butler" }
+              ] },
+            { "id": "nephew", "role": "nephew", "en": "I need money, yes. But I'm not a thief! And my aunt has only one glove. Strange, no?", "fr": "J'ai besoin d'argent, c'est vrai. Mais je ne suis pas un voleur ! Et ma tante n'a qu'un seul gant. Bizarre, non ?", "choices": [
+                { "en": "Countess, show me your hands, please.", "fr": "Comtesse, montrez-moi vos mains, s'il vous plaît.", "next": "countess" },
+                { "en": "You need money. You took it!", "fr": "Vous avez besoin d'argent. C'est vous qui l'avez pris !", "next": "nephew-end" },
+                { "en": "Hmm. Let me talk to the cook.", "fr": "Hum. Je vais parler à la cuisinière.", "next": "cook" }
+              ] },
+            { "id": "countess", "role": "countess", "en": "My hands? Why? …Oh. Yes, I have only one glove. So what?", "fr": "Mes mains ? Pourquoi ? … Ah. Oui, je n'ai qu'un seul gant. Et alors ?", "choices": [
+                { "en": "The other glove is here. You took your own diamond!", "fr": "L'autre gant est ici. Vous avez pris votre propre diamant !", "next": "countess-end" },
+                { "en": "Sorry, Countess. My mistake.", "fr": "Pardon, comtesse. Je me suis {trompé|trompée|trompé·e}.", "next": "sorry-end" },
+                { "en": "Interesting… Butler, call the police!", "fr": "Intéressant… Majordome, appelez la police !", "next": "police-end" }
+              ] },
+            { "id": "butler-end", "role": "butler", "en": "Me? With these big gloves? Detective, the real thief is laughing at you.", "fr": "Moi ? Avec ces grands gants ? Détective, le vrai voleur se moque de vous.", "end": true, "ending": "Le majordome, coupable idéal… et innocent" },
+            { "id": "cook-end", "role": "cook", "en": "Look at my hands: flour, not diamonds! You're wrong, detective.", "fr": "Regardez mes mains : de la farine, pas des diamants ! Vous vous trompez, détective.", "end": true, "ending": "La cuisinière accusée à tort" },
+            { "id": "nephew-end", "role": "nephew", "en": "Me? Check my pockets! Nothing! Now the thief is far away.", "fr": "Moi ? Fouillez mes poches ! Rien ! Maintenant, le voleur est loin.", "end": true, "ending": "Le neveu au mauvais endroit" },
+            { "id": "countess-end", "role": "countess", "en": "Yes… The diamond is fake. I need the insurance money.", "fr": "Oui… Le diamant est faux. J'ai besoin de l'argent de l'assurance.", "end": true, "ending": "Affaire résolue : la comtesse et son faux diamant" },
+            { "id": "sorry-end", "role": "countess", "en": "No problem, detective. Good night! And thank you.", "fr": "Pas de problème, détective. Bonne nuit ! Et merci.", "end": true, "ending": "Une comtesse très soulagée" },
+            { "id": "police-end", "role": "countess", "en": "The police? No, no, please! Okay… it's me. It's my diamond, and it's a fake.", "fr": "La police ? Non, non, s'il vous plaît ! Bon… c'est moi. C'est mon diamant, et c'est un faux.", "end": true, "ending": "La comtesse craque" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Are you a good detective?", "fr": "Tu es {un bon détective|une bonne détective|doué·e pour les enquêtes} ?", "hints": ["Yes, I see everything!", "No, I never know who did it."] },
+        { "en": "Where were you last night?", "fr": "Où étais-tu hier soir ?", "hints": ["I was at home.", "I was in the kitchen."] },
+        { "en": "Who is the thief: the butler, the cook or the nephew?", "fr": "Qui est le voleur : le majordome, la cuisinière ou le neveu ?", "hints": ["The butler!", "I think it's the cook."] },
+        { "en": "Describe a suspect.", "fr": "Décris un suspect.", "hints": ["He is tall.", "She has a small bag."] },
+        { "en": "Do you like mystery movies?", "fr": "Tu aimes les films policiers ?", "hints": ["Yes, I love them!", "No, they're scary."] },
+        { "en": "What is in your pocket?", "fr": "Qu'est-ce que tu as dans la poche ?", "hints": ["My keys and my phone.", "Nothing! I promise!"] }
+      ],
+      "missions": [
+        { "id": "mystery-say-5-words", "label": "Dis 5 mots de l'enquête", "type": "words_said", "target": 5 },
+        { "id": "mystery-diamond-scene", "label": "Joue la scène du diamant disparu", "type": "scene_played", "target": 1, "dialogueId": "the-missing-diamond" },
+        { "id": "mystery-challenge", "label": "Relève le défi à deux de l'enquête", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Un film policier à deux, sur le canapé : devinez le coupable",
+        "phrases": ["who-did-it", "i-know-who", "youre-lying", "nobody-move", "strange", "clue", "suspect", "where-were-you"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "alibi", "kind": "word", "en": "alibi", "fr": "alibi", "pron": "a-li-baï",
+          "example": { "en": "Do you have an alibi for last night?", "fr": "Vous avez un alibi pour hier soir ?" } },
+        { "id": "where-were-you-at", "kind": "phrase", "en": "where were you at…?", "fr": "où étiez-vous à… ?", "pron": "wèr weur iou at",
+          "example": { "en": "Where were you at ten o'clock last night?", "fr": "Où étiez-vous hier soir à vingt-deux heures ?" } },
+        { "id": "witness", "kind": "word", "en": "witness", "fr": "témoin", "pron": "wit-neuss",
+          "example": { "en": "Did any witness see the gardener in the hallway?", "fr": "Un témoin a-t-il vu le jardinier dans le couloir ?" } },
+        { "id": "murder-weapon", "kind": "phrase", "en": "murder weapon", "fr": "arme du crime", "pron": "meur-deur wè-peun",
+          "example": { "en": "The police never found the murder weapon.", "fr": "La police n'a jamais retrouvé l'arme du crime." } },
+        { "id": "poison", "kind": "word", "en": "poison", "fr": "poison", "pron": "poï-zeun",
+          "example": { "en": "Someone put poison in his tea.", "fr": "Quelqu'un a mis du poison dans son thé." } },
+        { "id": "motive", "kind": "word", "en": "motive", "fr": "mobile", "pron": "mo-ou-tiv",
+          "example": { "en": "Everyone in this house had a motive.", "fr": "Dans cette maison, tout le monde avait un mobile." } },
+        { "id": "heard-a-noise", "kind": "phrase", "en": "I heard a noise", "fr": "j'ai entendu un bruit", "pron": "aï heurd eu noïz",
+          "example": { "en": "I heard a noise in the hallway around midnight.", "fr": "J'ai entendu un bruit dans le couloir vers minuit." } },
+        { "id": "prove-it", "kind": "phrase", "en": "prove it", "fr": "prouvez-le", "pron": "prouv it",
+          "example": { "en": "You say you were asleep? Prove it.", "fr": "Vous dites que vous dormiez ? Prouvez-le." } },
+        { "id": "last-to-see", "kind": "phrase", "en": "the last person to see him", "fr": "la dernière personne à l'avoir vu", "pron": "zeu lâst peur-seun tou si him",
+          "example": { "en": "You were the last person to see him alive.", "fr": "Vous êtes la dernière personne à l'avoir vu vivant." } },
+        { "id": "hiding-something", "kind": "phrase", "en": "hide something", "fr": "cacher quelque chose", "pron": "haïd seum-thing",
+          "example": { "en": "Why are you so nervous? Are you hiding something?", "fr": "Pourquoi cette nervosité ? Vous cachez quelque chose ?" } },
+        { "id": "suspicious", "kind": "word", "en": "suspicious", "fr": "louche, suspect", "pron": "seus-pi-cheuss",
+          "example": { "en": "The gardener's story sounds suspicious to me.", "fr": "L'histoire du jardinier me paraît louche." } },
+        { "id": "arrest", "kind": "word", "en": "arrest", "fr": "arrêter", "pron": "eu-rèst",
+          "example": { "en": "Tomorrow, the police will arrest the guilty person.", "fr": "Demain, la police arrêtera le coupable." } },
+        { "id": "will", "kind": "word", "en": "will", "fr": "testament", "pron": "wil",
+          "example": { "en": "In his will, he left everything to his cat.", "fr": "Dans son testament, il a tout laissé à son chat." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-gardeners-alibi",
+          "title": "L'alibi du jardinier",
+          "setting": "La cuisine du manoir, le lendemain du drame : Lord Hollowmere a bu un thé empoisonné",
+          "roles": [
+            { "id": "gardener", "name": "Gardener" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "you", "en": "Good evening. I have a few questions about last night.", "fr": "Bonsoir. J'ai quelques questions sur hier soir." },
+            { "id": "l2", "role": "gardener", "en": "Of course, detective. But I didn't do anything.", "fr": "Bien sûr, détective. Mais je n'ai rien fait." },
+            { "id": "l3", "role": "you", "en": "[Where were you at] ten o'clock last night?", "fr": "Où étiez-vous hier soir à vingt-deux heures ?" },
+            { "id": "l4", "role": "gardener", "en": "In my little house, behind the greenhouse. I was reading.", "fr": "Dans ma petite maison, derrière la serre. Je lisais." },
+            { "id": "l5", "role": "you", "en": "Alone? Do you have an [alibi]?", "fr": "Seul ? Vous avez un alibi ?" },
+            { "id": "l6", "role": "gardener", "en": "No… but my dog was with me the whole time!", "fr": "Non… mais mon chien était avec moi tout le temps !" },
+            { "id": "l7", "role": "you", "en": "A dog isn't a [witness]. The cook [heard a noise] near the study at ten.", "fr": "Un chien n'est pas un témoin. La cuisinière a entendu un bruit près du bureau à vingt-deux heures." },
+            { "id": "l8", "role": "gardener", "en": "That wasn't me! Maybe it was the doctor. He visited the old lord every evening.", "fr": "Ce n'était pas moi ! C'était peut-être le docteur. Il rendait visite au vieux lord tous les soirs." },
+            { "id": "l9", "role": "you", "en": "Interesting. And did you have a [motive]?", "fr": "Intéressant. Et vous, vous aviez un mobile ?" },
+            { "id": "l10", "role": "gardener", "en": "He wanted to fire me, yes. But I would never use [poison]!", "fr": "Il voulait me renvoyer, c'est vrai. Mais je n'utiliserais jamais de poison !" },
+            { "id": "l11", "role": "you", "en": "Who said anything about poison?", "fr": "Qui a parlé de poison ?" },
+            { "id": "l12", "role": "gardener", "en": "I… everybody knows! The whole house is talking about it!", "fr": "Je… tout le monde le sait ! Toute la maison en parle !" },
+            { "id": "l13", "role": "you", "en": "Hmm. Your story is [suspicious]. Don't leave the manor tonight.", "fr": "Hum. Votre histoire est louche. Ne quittez pas le manoir cette nuit." }
+          ]
+        },
+        {
+          "id": "the-poisoned-tea",
+          "kind": "quest",
+          "title": "Le thé empoisonné",
+          "setting": "Le salon, minuit : tous les suspects sont réunis, à toi de désigner le coupable",
+          "roles": [
+            { "id": "inspector", "name": "Inspector" },
+            { "id": "cook", "name": "Cook" },
+            { "id": "doctor", "name": "Doctor" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "inspector", "en": "Detective, everyone is here. Someone poisoned the tea at ten o'clock. Where do you want to start?", "fr": "Détective, tout le monde est là. Quelqu'un a empoisonné le thé à vingt-deux heures. Par où voulez-vous commencer ?", "choices": [
+                { "en": "Who made the tea last night?", "fr": "Qui a préparé le thé hier soir ?", "next": "cook" },
+                { "en": "I'd like to read Lord Hollowmere's will.", "fr": "J'aimerais lire le testament de Lord Hollowmere.", "next": "will" },
+                { "en": "The gardener did it. Arrest him now!", "fr": "C'est le jardinier. Arrêtez-le tout de suite !", "next": "gardener-end" }
+              ] },
+            { "id": "cook", "role": "cook", "en": "I made it, yes. But I didn't take it upstairs. The doctor wanted to bring it to him himself.", "fr": "C'est moi qui l'ai préparé, oui. Mais je ne l'ai pas monté. Le docteur a voulu le lui apporter lui-même.", "choices": [
+                { "en": "Doctor, can I look inside your bag?", "fr": "Docteur, je peux regarder dans votre sacoche ?", "next": "bag" },
+                { "en": "You made the tea, so you're the killer!", "fr": "Vous avez préparé le thé, donc c'est vous la coupable !", "next": "cook-end" },
+                { "en": "Let's read the will first.", "fr": "Lisons d'abord le testament.", "next": "will" }
+              ] },
+            { "id": "will", "role": "inspector", "en": "Here it is. He left everything to… the doctor. And to his cat.", "fr": "Le voici. Il a tout laissé… au docteur. Et à son chat.", "choices": [
+                { "en": "The doctor? That's a strong motive.", "fr": "Au docteur ? Voilà un sacré mobile.", "next": "doctor" },
+                { "en": "The cat! It was the cat all along!", "fr": "Le chat ! C'était le chat depuis le début !", "next": "cat-end" },
+                { "en": "And who brought him his tea?", "fr": "Et qui lui a apporté son thé ?", "next": "cook" }
+              ] },
+            { "id": "doctor", "role": "doctor", "en": "A motive? Detective, he was my friend for thirty years. I would never hurt him.", "fr": "Un mobile ? Détective, nous étions amis depuis trente ans. Je ne lui aurais jamais fait de mal.", "choices": [
+                { "en": "Then show me what's inside your bag.", "fr": "Alors montrez-moi ce qu'il y a dans votre sacoche.", "next": "bag" },
+                { "en": "I believe you. Sorry, doctor.", "fr": "Je vous crois. Pardon, docteur.", "next": "free-end" },
+                { "en": "It was you, I'm sure of it. Inspector, arrest him!", "fr": "C'est vous, j'en suis {sûr|sûre|certain·e}. Inspecteur, arrêtez-le !", "next": "no-proof-end" }
+              ] },
+            { "id": "bag", "role": "doctor", "en": "My bag? Very well. Medicine, a stethoscope… and an empty little bottle. That proves nothing!", "fr": "Ma sacoche ? Très bien. Des médicaments, un stéthoscope… et un petit flacon vide. Ça ne prouve rien !", "choices": [
+                { "en": "Empty? Then where is the poison that was in it?", "fr": "Vide ? Alors où est le poison qu'il contenait ?", "next": "solved-end" },
+                { "en": "You're right, it proves nothing. Sorry.", "fr": "Vous avez raison, ça ne prouve rien. Pardon.", "next": "free-end" },
+                { "en": "Inspector, please send this bottle to the lab.", "fr": "Inspecteur, envoyez ce flacon au laboratoire, s'il vous plaît.", "next": "lab-end" }
+              ] },
+            { "id": "gardener-end", "role": "inspector", "en": "The gardener? His dog was with him all night. The real killer must be laughing at us.", "fr": "Le jardinier ? Son chien était avec lui toute la nuit. Le vrai coupable doit bien rire de nous.", "end": true, "ending": "Le jardinier, coupable idéal… et innocent" },
+            { "id": "cook-end", "role": "cook", "en": "Me? I've cooked for this family for twenty years! You're wrong, detective.", "fr": "Moi ? Je cuisine pour cette famille depuis vingt ans ! Vous vous trompez, détective.", "end": true, "ending": "La cuisinière accusée à tort" },
+            { "id": "cat-end", "role": "inspector", "en": "The cat? Detective… I think you need some sleep.", "fr": "Le chat ? Détective… je crois que vous avez besoin de dormir.", "end": true, "ending": "Le chat héritier, suspect numéro un" },
+            { "id": "free-end", "role": "doctor", "en": "Thank you, detective. Good night, everyone.", "fr": "Merci, détective. Bonne nuit à tous.", "end": true, "ending": "Le coupable s'en va en souriant" },
+            { "id": "no-proof-end", "role": "inspector", "en": "Arrest him? With what proof? I'm sorry, detective.", "fr": "L'arrêter ? Avec quelle preuve ? Je suis navré, détective.", "end": true, "ending": "Le bon coupable, sans preuve" },
+            { "id": "solved-end", "role": "doctor", "en": "…In the tea. I needed that money. It's over.", "fr": "… Dans le thé. J'avais besoin de cet argent. C'est fini.", "end": true, "ending": "Affaire résolue : le docteur et son flacon vide" },
+            { "id": "lab-end", "role": "inspector", "en": "The lab says it was poison. Doctor, you're under arrest.", "fr": "Le laboratoire confirme : c'était du poison. Docteur, vous êtes en état d'arrestation.", "end": true, "ending": "La science a parlé" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Where were you last night at nine o'clock?", "fr": "Où étais-tu hier soir à vingt et une heures ?", "hints": ["At nine o'clock, I was…", "I was at home, watching TV."] },
+        { "en": "Have you ever read a mystery novel?", "fr": "Tu as déjà lu un roman policier ?", "hints": ["Yes, I read one last summer…", "No, but I watched a detective series."] },
+        { "en": "Who do you think is guilty: the gardener or the doctor? Why?", "fr": "À ton avis, qui est coupable : le jardinier ou le docteur ? Pourquoi ?", "hints": ["I think it's the… because…", "The doctor, because of the will."] },
+        { "en": "What did you eat yesterday? Prove it!", "fr": "Qu'est-ce que tu as mangé hier ? Prouve-le !", "hints": ["I had… and my… was with me.", "I took a photo of my plate!"] },
+        { "en": "Describe a suspicious person you saw recently.", "fr": "Décris une personne louche que tu as vue récemment.", "hints": ["He was wearing…", "She had a big bag and she looked nervous."] },
+        { "en": "What will you do if you find the killer?", "fr": "Qu'est-ce que tu feras si tu trouves le coupable ?", "hints": ["I'll call the police.", "I'll tell everyone at dinner."] }
+      ],
+      "missions": [
+        { "id": "mystery-a2-words", "label": "Dis 5 expressions de l'enquête", "type": "words_said", "target": 5 },
+        { "id": "mystery-alibi-scene", "label": "Complète la scène de l'alibi du jardinier", "type": "dialogue_completed", "target": 1, "dialogueId": "the-gardeners-alibi" },
+        { "id": "mystery-a2-challenge", "label": "Relève le défi à deux : ton alibi", "type": "challenge_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "you-are-the-suspect",
+          "title": "C'est toi le suspect",
+          "setting": "L'inspecteur a des doutes… sur toi",
+          "steps": [
+            { "id": "where", "speaker": "Inspector", "en": "Where were you at ten o'clock last night?", "fr": "Où étiez-vous hier soir à vingt-deux heures ?",
+              "reply": { "keywords": [["i was", "room", "kitchen", "garden", "bed", "home", "reading", "asleep"]], "sample": { "en": "I was in my room. I was reading.", "fr": "J'étais dans ma chambre. Je lisais." } } },
+            { "id": "anybody", "speaker": "Inspector", "en": "Did anybody see you?", "fr": "Il y a un témoin ?",
+              "reply": { "keywords": [["no", "yes", "nobody", "alone", "saw", "cat", "dog"]], "sample": { "en": "No, nobody. Well, the cat saw me.", "fr": "Non, personne. Enfin, le chat était là." } } },
+            { "id": "heard", "speaker": "Inspector", "en": "Did you hear anything strange?", "fr": "Vous avez entendu quelque chose de bizarre ?",
+              "reply": { "keywords": [["heard", "noise", "door", "scream", "steps", "nothing"]], "sample": { "en": "Yes, I heard a door close around ten.", "fr": "Oui, j'ai entendu une porte se fermer vers vingt-deux heures." } } },
+            { "id": "shoes", "speaker": "Inspector", "en": "Then why are your shoes wet?", "fr": "Alors pourquoi vos chaussures sont-elles mouillées ?",
+              "reply": { "keywords": [["because", "rain", "garden", "walk", "outside", "went"]], "sample": { "en": "Because I went for a walk in the garden after dinner.", "fr": "Parce que j'ai fait une promenade dans le jardin après le dîner." } } },
+            { "id": "who", "speaker": "Inspector", "en": "One last question: who do you think did it?", "fr": "Une dernière question : à votre avis, qui a fait le coup ?",
+              "reply": { "keywords": [["think", "doctor", "gardener", "cook", "butler", "nephew", "countess", "cat"]], "sample": { "en": "I think it was the doctor.", "fr": "Je pense que c'est le docteur." } } }
+          ]
+        }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "get-away-with", "kind": "phrase", "en": "get away with it", "fr": "s'en tirer, rester impuni",
+          "example": { "en": "The killer almost got away with it.", "fr": "Le coupable a bien failli s'en tirer." } },
+        { "id": "cover-up", "kind": "phrase", "en": "cover up", "fr": "étouffer, dissimuler",
+          "example": { "en": "Someone tried to cover up the truth by burning the letters.", "fr": "Quelqu'un a essayé d'étouffer la vérité en brûlant les lettres." } },
+        { "id": "red-herring", "kind": "phrase", "en": "red herring", "fr": "fausse piste",
+          "example": { "en": "The muddy boots were just a red herring.", "fr": "Les bottes boueuses n'étaient qu'une fausse piste." } },
+        { "id": "frame", "kind": "word", "en": "frame someone", "fr": "faire accuser quelqu'un à tort",
+          "example": { "en": "Someone framed the gardener by hiding the bottle in his shed.", "fr": "Quelqu'un a fait accuser le jardinier en cachant le flacon dans sa cabane." } },
+        { "id": "two-and-two", "kind": "phrase", "en": "put two and two together", "fr": "faire le rapprochement",
+          "example": { "en": "When I saw the empty bottle, I put two and two together.", "fr": "Quand j'ai vu le flacon vide, j'ai fait le rapprochement." } },
+        { "id": "doesnt-add-up", "kind": "phrase", "en": "it doesn't add up", "fr": "ça ne colle pas",
+          "example": { "en": "Your story doesn't add up: there was no train that night.", "fr": "Votre histoire ne colle pas : il n'y avait pas de train cette nuit-là." } },
+        { "id": "come-clean", "kind": "phrase", "en": "come clean", "fr": "tout avouer",
+          "example": { "en": "It's time to come clean. Where were you really?", "fr": "Il est temps de tout avouer. Où étiez-vous vraiment ?" } },
+        { "id": "smoking-gun", "kind": "phrase", "en": "smoking gun", "fr": "preuve irréfutable",
+          "example": { "en": "This letter is the smoking gun we were looking for.", "fr": "Cette lettre, c'est la preuve irréfutable qu'on cherchait." } },
+        { "id": "behind-closed-doors", "kind": "phrase", "en": "behind closed doors", "fr": "en secret, à huis clos",
+          "example": { "en": "The family settled everything behind closed doors.", "fr": "La famille a tout réglé en secret." } },
+        { "id": "skeletons-in-the-closet", "kind": "phrase", "en": "skeletons in the closet", "fr": "des cadavres dans le placard",
+          "example": { "en": "Every family in this manor has a few skeletons in the closet.", "fr": "Chaque famille de ce manoir a quelques cadavres dans le placard." } },
+        { "id": "beyond-doubt", "kind": "phrase", "en": "beyond a reasonable doubt", "fr": "au-delà de tout doute raisonnable",
+          "example": { "en": "We need to prove it beyond a reasonable doubt.", "fr": "Il faut le prouver au-delà de tout doute raisonnable." } },
+        { "id": "tip-off", "kind": "word", "en": "tip-off", "fr": "tuyau, renseignement",
+          "example": { "en": "An anonymous tip-off led us to the old chapel.", "fr": "Un tuyau anonyme nous a conduits à la vieille chapelle." } },
+        { "id": "lie-low", "kind": "phrase", "en": "lie low", "fr": "se faire oublier",
+          "example": { "en": "After the dinner, the nephew decided to lie low for a while.", "fr": "Après le dîner, le neveu a décidé de se faire oublier quelque temps." } }
+      ],
+      "dialogues": [
+        {
+          "id": "the-detectives-theory",
+          "title": "La théorie du détective",
+          "setting": "Au petit matin, dans le bureau du lord, avec un inspecteur épuisé",
+          "roles": [
+            { "id": "inspector", "name": "Inspector" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "inspector", "en": "Alright, detective. The doctor confessed. Case closed, isn't it?", "fr": "Bon, détective. Le docteur a avoué. Affaire classée, non ?" },
+            { "id": "l2", "role": "you", "en": "I'm not so sure. Something [doesn't add up].", "fr": "Je n'en suis pas si {sûr|sûre|certain·e}. Il y a quelque chose qui ne colle pas." },
+            { "id": "l3", "role": "inspector", "en": "What do you mean? We found the bottle in his bag!", "fr": "Comment ça ? On a trouvé le flacon dans sa sacoche !" },
+            { "id": "l4", "role": "you", "en": "Exactly. Who keeps an empty bottle of poison? Either he's a fool, or someone [framed] him.", "fr": "Justement. Qui garde un flacon de poison vide ? Soit c'est un imbécile, soit quelqu'un l'a fait accuser à tort." },
+            { "id": "l5", "role": "inspector", "en": "So the bottle was a [red herring]?", "fr": "Donc le flacon était une fausse piste ?" },
+            { "id": "l6", "role": "you", "en": "I think so. And last night I got an anonymous [tip-off]: someone was burning papers in the chapel.", "fr": "Je pense, oui. Et cette nuit, j'ai reçu un tuyau anonyme : quelqu'un brûlait des papiers dans la chapelle." },
+            { "id": "l7", "role": "inspector", "en": "Papers? You think someone's trying to [cover up] something?", "fr": "Des papiers ? Vous pensez que quelqu'un essaie d'étouffer quelque chose ?" },
+            { "id": "l8", "role": "you", "en": "I'm sure of it. I found this half-burnt letter. It's our [smoking gun].", "fr": "J'en suis {sûr|sûre|certain·e}. J'ai trouvé cette lettre à moitié brûlée. C'est notre preuve irréfutable." },
+            { "id": "l9", "role": "inspector", "en": "Let me see… 'Meet me at midnight. Burn this.' Signed with a single letter: N.", "fr": "Faites voir… « Rendez-vous à minuit. Brûle cette lettre. » Signé d'une seule lettre : N." },
+            { "id": "l10", "role": "you", "en": "N, as in nephew. The moment I read it, I [put two and two together].", "fr": "N, comme le neveu. Dès que je l'ai lue, j'ai fait le rapprochement." },
+            { "id": "l11", "role": "inspector", "en": "But the nephew has been [lying low] since the dinner.", "fr": "Mais le neveu se fait oublier depuis le dîner." },
+            { "id": "l12", "role": "you", "en": "Exactly. Innocent people don't hide. Tonight, we give him a chance to [come clean].", "fr": "Justement. Les innocents ne se cachent pas. Ce soir, on lui laisse une chance de tout avouer." }
+          ]
+        },
+        {
+          "id": "midnight-in-the-chapel",
+          "kind": "quest",
+          "title": "Minuit à la chapelle",
+          "setting": "La vieille chapelle du domaine, minuit, une bougie et une silhouette",
+          "roles": [
+            { "id": "nephew", "name": "Nephew" },
+            { "id": "countess", "name": "Countess" },
+            { "id": "lord", "name": "Lord Hollowmere" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "nephew", "en": "Detective? What are you doing here? I… I was just praying.", "fr": "Détective ? Qu'est-ce que vous faites ici ? Je… je priais, c'est tout.", "choices": [
+                { "en": "At midnight, with a box of matches? Come clean.", "fr": "À minuit, avec une boîte d'allumettes ? Avouez tout.", "next": "matches" },
+                { "en": "I know about the letter. Who were you meeting?", "fr": "Je suis au courant pour la lettre. Vous aviez rendez-vous avec qui ?", "next": "letter" },
+                { "en": "Relax, I'm just taking a look around.", "fr": "Du calme, je jette juste un coup d'œil.", "next": "look" }
+              ] },
+            { "id": "matches", "role": "nephew", "en": "Fine! I burned my uncle's new will. He was going to leave everything to the doctor. But I didn't kill anyone!", "fr": "Bon, d'accord ! J'ai brûlé le nouveau testament de mon oncle. Il voulait tout laisser au docteur. Mais je n'ai tué personne !", "choices": [
+                { "en": "Then who did? You'd better tell me now.", "fr": "Alors qui ? Vous feriez mieux de me le dire maintenant.", "next": "letter" },
+                { "en": "Burning a will is a crime too. You're under arrest.", "fr": "Brûler un testament, c'est aussi un délit. Vous êtes en état d'arrestation.", "next": "will-end" },
+                { "en": "You framed the doctor to get the money, didn't you?", "fr": "Vous avez fait accuser le docteur pour toucher l'argent, n'est-ce pas ?", "next": "framed-end" }
+              ] },
+            { "id": "letter", "role": "nephew", "en": "That letter isn't mine! Look at the handwriting: it's my aunt's.", "fr": "Cette lettre n'est pas de moi ! Regardez l'écriture : c'est celle de ma tante.", "choices": [
+                { "en": "Countess, you can come out from behind that pillar.", "fr": "Comtesse, vous pouvez sortir de derrière ce pilier.", "next": "aunt" },
+                { "en": "Nice try. Now you're framing your own aunt.", "fr": "Bien essayé. Voilà que vous faites accuser votre propre tante.", "next": "nephew-end" },
+                { "en": "Then let's hide and see who shows up.", "fr": "Alors cachons-nous, et voyons qui arrive.", "next": "alive" }
+              ] },
+            { "id": "look", "role": "nephew", "en": "A look around? At midnight? …Fine. Then I'll go back to bed.", "fr": "Un coup d'œil ? À minuit ? … Bon. Alors je retourne me coucher.", "choices": [
+                { "en": "Not so fast. What's in your pocket?", "fr": "Pas si vite. Qu'est-ce que vous avez dans la poche ?", "next": "matches" },
+                { "en": "Good night. Sleep well.", "fr": "Bonne nuit. Dormez bien.", "next": "sleep-end" },
+                { "en": "Wait. Did you hear footsteps behind the altar?", "fr": "Attendez. Vous avez entendu des pas derrière l'autel ?", "next": "alive" }
+              ] },
+            { "id": "aunt", "role": "countess", "en": "How dare you! …Oh, very well. I wrote that letter. I've been meeting my brother here every night.", "fr": "Comment osez-vous ! … Oh, très bien. C'est moi qui ai écrit cette lettre. Je retrouve mon frère ici toutes les nuits.", "choices": [
+                { "en": "Your brother is dead. So who have you been meeting?", "fr": "Votre frère est mort. Alors, qui retrouvez-vous ?", "next": "alive" },
+                { "en": "You poisoned him and framed the doctor. Admit it.", "fr": "Vous l'avez empoisonné, et vous avez fait accuser le docteur. Avouez.", "next": "countess-end" },
+                { "en": "And the diamond? Was that your brother's idea too?", "fr": "Et le diamant ? C'était aussi une idée de votre frère ?", "next": "alive" }
+              ] },
+            { "id": "alive", "role": "lord", "en": "Good evening, detective. As you can see, I'm in excellent health.", "fr": "Bonsoir, détective. Comme vous le voyez, je me porte à merveille.", "choices": [
+                { "en": "You faked your own death? Why on earth would you do that?", "fr": "Vous avez simulé votre propre mort ? Mais pourquoi donc ?", "next": "why-end" },
+                { "en": "Then who drank the poisoned tea?", "fr": "Alors qui a bu le thé empoisonné ?", "next": "wax-end" },
+                { "en": "Fine. I'm arresting all three of you for wasting my time.", "fr": "Très bien. Je vous arrête tous les trois pour m'avoir fait perdre mon temps.", "next": "station-end" }
+              ] },
+            { "id": "will-end", "role": "nephew", "en": "For a piece of paper? You're making a big mistake, detective.", "fr": "Pour un bout de papier ? Vous faites une grosse erreur, détective.", "end": true, "ending": "Le neveu, coupable… d'autre chose" },
+            { "id": "framed-end", "role": "nephew", "en": "…Yes. I hid the bottle in his bag. But I swear the poison wasn't mine.", "fr": "… Oui. J'ai caché le flacon dans sa sacoche. Mais je vous jure que le poison n'était pas à moi.", "end": true, "ending": "Le piège du neveu" },
+            { "id": "nephew-end", "role": "nephew", "en": "Fine! I wrote it. I wanted the money, but I never wanted him dead!", "fr": "Bon, d'accord ! C'est moi qui l'ai écrite. Je voulais l'argent, mais jamais sa mort !", "end": true, "ending": "Le neveu craque" },
+            { "id": "sleep-end", "role": "nephew", "en": "Good night, detective. Sweet dreams.", "fr": "Bonne nuit, détective. Faites de beaux rêves.", "end": true, "ending": "Le suspect file dans la nuit" },
+            { "id": "countess-end", "role": "countess", "en": "Prove it beyond a reasonable doubt, detective. You can't.", "fr": "Prouvez-le au-delà de tout doute raisonnable, détective. Vous n'y arriverez pas.", "end": true, "ending": "La comtesse s'en tire, une fois de plus" },
+            { "id": "why-end", "role": "lord", "en": "To find out who in my family wanted me dead. And now I know: all of them.", "fr": "Pour découvrir qui, dans ma famille, voulait ma mort. Et maintenant, je sais : tout le monde.", "end": true, "ending": "Le mort se porte bien" },
+            { "id": "wax-end", "role": "lord", "en": "Nobody. The body was a wax dummy, and the doctor played along. You've been chasing a ghost.", "fr": "Personne. Le corps était un mannequin de cire, et le docteur a joué le jeu. Vous avez couru après un fantôme.", "end": true, "ending": "Le mannequin de cire" },
+            { "id": "station-end", "role": "lord", "en": "Ha! Fair enough, detective. Fair enough.", "fr": "Ha ! C'est de bonne guerre, détective. C'est de bonne guerre.", "end": true, "ending": "Tout le monde au poste" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What makes a good detective, in your opinion?", "fr": "Selon toi, qu'est-ce qui fait un bon détective ?", "hints": ["In my opinion, a good detective…", "You need to notice small details, like…"] },
+        { "en": "Tell me about a mystery you solved in real life.", "fr": "Raconte-moi un mystère que tu as résolu dans la vraie vie.", "hints": ["Once, my keys disappeared and…", "It turned out that…"] },
+        { "en": "At a murder party, would you rather be the detective or the killer? Why?", "fr": "Dans une murder party, tu préfères être le détective ou le coupable ? Pourquoi ?", "hints": ["I'd rather be… because…", "The killer, obviously: I have a great poker face."] },
+        { "en": "Have you ever been blamed for something you didn't do?", "fr": "On t'a déjà reproché quelque chose que tu n'avais pas fait ?", "hints": ["Yes, once at school…", "Luckily, I was able to prove…"] },
+        { "en": "Do you prefer mysteries with a happy ending or with a big twist?", "fr": "Tu préfères les enquêtes qui finissent bien, ou celles qui ont un gros rebondissement ?", "hints": ["I love a good twist because…", "I prefer… because…"] },
+        { "en": "If you organized a murder party, what would the story be?", "fr": "Si tu organisais une murder party, quelle serait l'histoire ?", "hints": ["It would take place in…", "The victim would be…"] }
+      ],
+      "missions": [
+        { "id": "mystery-b1-words", "label": "Dis 6 expressions de détective", "type": "words_said", "target": 6 },
+        { "id": "mystery-theory-scene", "label": "Joue la théorie du détective", "type": "scene_played", "target": 1, "dialogueId": "the-detectives-theory" },
+        { "id": "mystery-b1-challenge", "label": "Relève le défi à deux : raconte et argumente", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Un film policier à deux, sur le canapé : devinez le coupable",
+        "phrases": ["doesnt-add-up", "red-herring", "two-and-two", "get-away-with", "smoking-gun", "come-clean", "frame", "cover-up"]
+      }
+    }
+  }
+}
