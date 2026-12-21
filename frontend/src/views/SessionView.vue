@@ -12,6 +12,7 @@ import { GapDialogue, ListeningQuiz, PlayScene, WordCards, type ActivityResult }
 import { plural } from '@/components/progress/labels'
 import { destination } from '@/components/themes/departures'
 import { BpButton, IconButton } from '@/components/ui'
+import { useMicHold } from '@/components/voice'
 import { getTheme, themes } from '@/content/themes'
 import {
   buildSession,
@@ -64,6 +65,8 @@ const preview = computed<SessionPlan | null>(() => {
   return buildSession(state, themes, profile, game.today, { seed: seed.value })
 })
 const phase = ref<'board' | 'flight' | 'summary'>('board')
+// Le flux du micro reste ouvert pendant tout le vol, d'une activité à l'autre, jusqu'au bilan
+useMicHold(() => phase.value === 'flight')
 const plan = ref<SessionPlan | null>(null)
 const index = ref(0)
 const fraction = ref(0)

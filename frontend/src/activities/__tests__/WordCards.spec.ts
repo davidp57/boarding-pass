@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
+import { openTrackCount } from '@/services/voice/recorder'
 
 import WordCards from '../WordCards.vue'
 import {
@@ -11,6 +12,8 @@ import {
   THEME,
   withoutRecognition,
   withRecognition,
+  withServerRecognition,
+  type ServerVoice,
 } from './helpers'
 
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
@@ -19,7 +22,10 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 const words = THEME.words.slice(2, 4) // ready, key
 
@@ -29,7 +35,6 @@ describe('WordCards avec le micro', () => {
   it('un mot dit au micro produit word_said, puis la dernière carte termine', async () => {
     const { wrapper, record } = mountActivity(WordCards, { theme: THEME, words })
     expect(wrapper.text()).toContain('ready')
-    await buttons(wrapper, 'À toi')[0]!.trigger('click')
     await wrapper.get('.mic').trigger('click')
     FakeRecognition.last.final('ready')
     await flushPromises()
@@ -39,7 +44,6 @@ describe('WordCards avec le micro', () => {
 
     await buttons(wrapper, 'Mot suivant')[0]!.trigger('click')
     expect(wrapper.text()).toContain('key')
-    await buttons(wrapper, 'À toi')[0]!.trigger('click')
     await wrapper.get('.mic').trigger('click')
     FakeRecognition.last.final('key')
     await flushPromises()
@@ -55,7 +59,6 @@ describe('WordCards avec le micro', () => {
     const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
     for (const word of ['ready', 'key']) {
       expect(wrapper.text()).toContain(word)
-      await buttons(wrapper, 'À toi')[0]!.trigger('click')
       await wrapper.get('.mic').trigger('click')
       FakeRecognition.last.final(word)
       await flushPromises()
@@ -73,7 +76,6 @@ describe('WordCards avec le micro', () => {
 
   it("un échec n'enregistre rien ; en révision, le mot raté puis dit compte comme raté", async () => {
     const { wrapper, record } = mountActivity(WordCards, { theme: THEME, words, review: true })
-    await buttons(wrapper, 'À toi')[0]!.trigger('click')
     await wrapper.get('.mic').trigger('click')
     FakeRecognition.last.final('banana split')
     await flushPromises()
@@ -92,7 +94,6 @@ describe('WordCards sans reconnaissance vocale', () => {
 
   it("« Je l'ai dit » produit word_said auto-évalué", async () => {
     const { wrapper, record } = mountActivity(WordCards, { theme: THEME, words })
-    await buttons(wrapper, 'À toi')[0]!.trigger('click')
     await wrapper.get('.said').trigger('click')
     await flushPromises()
     expect(recorded(record)).toEqual([
@@ -109,5 +110,67 @@ describe('WordCards sans reconnaissance vocale', () => {
     expect(feminine.wrapper.get('.fr').text()).toBe('prête')
     const neutral = mountActivity(WordCards, { theme: THEME, words }, { genre: 'neutre' })
     expect(neutral.wrapper.get('.fr').text()).toBe('prêt·e')
+  })
+})
+
+describe('WordCards : micro direct, sans étape intermédiaire', () => {
+  beforeEach(withRecognition)
+
+  it('le micro est là dès la carte, sous « Écouter » et « Lentement », sans bouton « À toi »', () => {
+    const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
+    expect(buttons(wrapper, 'À toi')).toHaveLength(0)
+    expect(wrapper.find('.mic').exists()).toBe(true)
+    expect(wrapper.get('.mic-state').text()).toBe('Maintiens pour parler')
+    expect(wrapper.findAll('.replay .speak')).toHaveLength(2)
+  })
+
+  it('au mot suivant, le micro est le même bouton, remis au départ', async () => {
+    const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
+    const before = wrapper.get('.mic').element
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final('ready')
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    await buttons(wrapper, 'Mot suivant')[0]!.trigger('click')
+    expect(wrapper.get('.mic').element).toBe(before)
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('idle')
+    expect(wrapper.find('.next').exists()).toBe(false)
+  })
+})
+
+describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
+  let server: ServerVoice
+
+  beforeEach(() => {
+    server = withServerRecognition()
+  })
+
+  async function say(wrapper: ReturnType<typeof mountActivity>['wrapper'], text: string) {
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    server.respond([text])
+    await flushPromises()
+  }
+
+  it('cinq mots de suite n’ouvrent le micro qu’une fois ; quitter l’activité le coupe', async () => {
+    const five = THEME.words.slice(0, 5)
+    const { wrapper } = mountActivity(WordCards, { theme: THEME, words: five })
+    for (const [n, word] of five.entries()) {
+      expect(wrapper.get('.en').text()).toBe(word.en)
+      await say(wrapper, word.en)
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+      await buttons(wrapper, n === five.length - 1 ? 'Terminer' : 'Mot suivant')[0]!.trigger(
+        'click',
+      )
+    }
+    expect(wrapper.emitted('done')?.[0]).toEqual([{ summary: '5 mots dits' }])
+    expect(server.getUserMedia).toHaveBeenCalledTimes(1)
+    expect(openTrackCount()).toBe(1)
+
+    wrapper.unmount()
+    await flushPromises()
+    expect(openTrackCount()).toBe(0)
   })
 })

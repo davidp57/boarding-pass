@@ -9,8 +9,17 @@ import type { Component } from 'vue'
 
 import type { Genre } from '@/core/state'
 import type { Profile } from '@/services/api'
-import { FakeRecognition } from '@/services/voice/__tests__/fakes'
-import { resetListening } from '@/services/voice/asr'
+import {
+  FakeAudioContext,
+  FakeMediaRecorder,
+  FakeRecognition,
+  FakeStream,
+  FakeSynthesis,
+  FakeUtterance,
+  memoryStorage,
+} from '@/services/voice/__tests__/fakes'
+import { detectVoiceSupport, resetListening } from '@/services/voice/asr'
+import { resetMicHold } from '@/services/voice/recorder'
 import { resetVoiceState } from '@/services/voice/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
@@ -54,6 +63,51 @@ export function withRecognition(): void {
 }
 
 /** Navigateur sans reconnaissance : « Je l'ai dit » s'affiche d'emblée. */
+export interface ServerVoice {
+  /** Ouverture du micro, comptée. */
+  getUserMedia: Mock
+  /** Répond à la dernière requête de reconnaissance envoyée au serveur. */
+  respond: (alternatives: string[]) => void
+}
+
+/**
+ * Reconnaissance par le serveur, comme sur iPhone : Safari d'iOS, enregistreur, micro et
+ * `fetch` simulés. Tout reste muet (synthèse vocale remplacée par un double).
+ */
+export function withServerRecognition(): ServerVoice {
+  FakeRecognition.instances = []
+  resetMicHold()
+  resetListening()
+  resetVoiceState()
+  vi.stubGlobal('speechSynthesis', new FakeSynthesis())
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance)
+  vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+  vi.stubGlobal('localStorage', memoryStorage())
+  vi.stubGlobal('MediaRecorder', FakeMediaRecorder)
+  vi.stubGlobal('AudioContext', FakeAudioContext)
+  const getUserMedia = vi.fn(async () => new FakeStream())
+  vi.stubGlobal('navigator', {
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1',
+    mediaDevices: { getUserMedia },
+  })
+  let pending: ((response: Response) => void) | null = null
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>((resolve) => (pending = resolve))),
+  )
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+  detectVoiceSupport()
+  return {
+    getUserMedia,
+    respond: (alternatives) => {
+      pending?.(new Response(JSON.stringify({ alternatives }), { status: 200 }))
+      pending = null
+    },
+  }
+}
+
 export function withoutRecognition(): void {
   resetVoiceState()
   vi.stubGlobal('webkitSpeechRecognition', undefined)

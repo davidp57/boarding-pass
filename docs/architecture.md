@@ -501,9 +501,14 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
 - **Avec la reconnaissance du serveur**, le flux du micro reste ouvert pendant tout un exercice (`retainMic`, `services/voice/recorder.ts`).
   Il s'ouvre au premier appui, pas avant : pas de témoin d'enregistrement tant que l'apprenant n'a rien demandé.
   Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
-- **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe (on quitte l'activité, la séance, la page de l'app).
+- **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe.
+  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol.
+  Un micro qui disparaît entre deux étapes (réplique de l'autre personnage, activité suivante de la séance, manche suivante) ne coupe donc plus le flux.
+  Le flux se coupe au bilan, ou quand on quitte la page.
   L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
   Un flux coupé ou rendu muet par le système (appel, autre app) est rouvert à l'appui suivant.
+- **Pas d'étape avant le micro** : une activité montre le micro directement, prêt à être maintenu, jamais derrière un bouton « À toi ».
+  Quand l'activité passe au mot suivant, elle garde le même `MicButton` et le remet au départ (`reset`, ou une nouvelle `expected`), sans le recréer.
 - **Avec la reconnaissance du navigateur** (Chrome Android, ordinateur), rien ne change : les pistes se coupent à chaque fin de tentative, ce qui protège du bug WebKit, et le flux gardé est coupé si un réglage change en cours d'exercice.
 - **Risque à vérifier sur iPhone** : tant qu'un flux micro est ouvert, iOS passe la session audio en lecture et enregistrement.
   Il peut alors envoyer la lecture vers l'écouteur du haut, ou baisser le volume de « Modèle » et des voix.
@@ -541,7 +546,8 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Les activités bonus côté jeu y passent aussi : `couch` (mission canapé), `chat` avec `?chat=<id>` (par défaut, le premier chat du thème) et `quest` avec `?dialogue=<id>` (par défaut, la première quête).
   Un thème sans ce contenu affiche un refus ; la page du thème ne montre le lien que si le contenu existe.
   L'écran `PlayView` montre à la fin le bilan, l'XP gagnée (écart de `xp.total` entre le début et la fin) et un tampon.
-- **Mots** : un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
+- **Mots** : sous la carte, « Écouter », « Lentement », puis le micro, prêt à être maintenu ; après une réponse, « Mot suivant » prend la place du micro.
+  Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.

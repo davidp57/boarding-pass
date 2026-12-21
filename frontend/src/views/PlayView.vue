@@ -24,6 +24,7 @@ import {
 import BpButton from '@/components/ui/BpButton.vue'
 import FlapText from '@/components/ui/FlapText.vue'
 import IconButton from '@/components/ui/IconButton.vue'
+import { useMicHold } from '@/components/voice'
 import PassportPage from '@/components/ui/PassportPage.vue'
 import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
@@ -126,6 +127,8 @@ const round = ref(0)
 // l'XP de départ se recalcule donc à la fin, sur les événements antérieurs au lancement
 let startedAt = Date.now()
 const gained = ref<number | null>(null)
+// Le flux du micro reste ouvert d'une étape et d'une manche à l'autre, jusqu'au bilan
+useMicHold(() => !problem.value && !result.value)
 
 function xpBefore(instant: number): number | null {
   const profile = profileStore.profile
