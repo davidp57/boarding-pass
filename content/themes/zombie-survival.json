@@ -89,7 +89,7 @@
           ],
           "lines": [
             { "id": "start", "role": "survivor", "en": "The pharmacy is there. But the door is open… and it's dark. What do we do?", "fr": "La pharmacie est là. Mais la porte est ouverte… et il fait noir. On fait quoi ?", "choices": [
-                { "en": "We go in. Quietly.", "fr": "On entre. Sans bruit.", "next": "inside" },
+                { "en": "Let's go in. Quietly.", "fr": "On entre. Sans bruit.", "next": "inside" },
                 { "en": "Wait. I see a light on the roof.", "fr": "Attends. Je vois une lumière sur le toit.", "next": "roof" },
                 { "en": "It's too dangerous. Let's go home.", "fr": "C'est trop dangereux. On rentre.", "next": "home-end" }
               ] },

@@ -71,7 +71,7 @@
             { "id": "l9", "role": "countess", "en": "The butler has white gloves!", "fr": "Le majordome a des gants blancs !" },
             { "id": "l10", "role": "you", "en": "Yes… but this glove is very small. It's [strange].", "fr": "Oui… mais ce gant est tout petit. C'est bizarre." },
             { "id": "l11", "role": "countess", "en": "So, detective, [who did it]?", "fr": "Alors, détective, qui a fait le coup ?" },
-            { "id": "l12", "role": "you", "en": "Not now. First, I talk to every [suspect].", "fr": "Pas maintenant. D'abord, je parle à chaque suspect." }
+            { "id": "l12", "role": "you", "en": "Not now. First, I want to talk to every [suspect].", "fr": "Pas maintenant. D'abord, je veux parler à chaque suspect." }
           ]
         },
         {
@@ -93,7 +93,7 @@
                 { "en": "Your nephew. Now!", "fr": "À votre neveu. Tout de suite !", "next": "nephew" }
               ] },
             { "id": "butler", "role": "butler", "en": "Me? I was in the kitchen, with the cook. And look: my gloves are very big.", "fr": "Moi ? J'étais dans la cuisine, avec la cuisinière. Et regardez : mes gants sont très grands.", "choices": [
-                { "en": "Okay. Now I talk to the cook.", "fr": "D'accord. Maintenant, je parle à la cuisinière.", "next": "cook" },
+                { "en": "Okay. Now I want to talk to the cook.", "fr": "D'accord. Maintenant, je veux parler à la cuisinière.", "next": "cook" },
                 { "en": "You're lying! You have the diamond!", "fr": "Vous mentez ! C'est vous qui avez le diamant !", "next": "butler-end" },
                 { "en": "And the nephew? Where is he?", "fr": "Et le neveu ? Où est-il ?", "next": "nephew" }
               ] },

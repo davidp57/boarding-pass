@@ -97,7 +97,7 @@
                 { "en": "One more game, please!", "fr": "Encore une partie, s'il te plaît !", "next": "revenge-end" }
               ] },
             { "id": "card", "role": "friend", "en": "Okay. Read the card. What does it say?", "fr": "D'accord. Lis la carte. Qu'est-ce qu'elle dit ?", "choices": [
-                { "en": "Go back to start.", "fr": "Retourne au départ.", "next": "start-end" },
+                { "en": "Lose three points.", "fr": "Perds trois points.", "next": "cursed-end" },
                 { "en": "Take two points from a player.", "fr": "Prends deux points à un joueur.", "next": "steal-end" },
                 { "en": "Hmm… it says I win.", "fr": "Euh… elle dit que j'ai gagné.", "next": "fake-end" }
               ] },
@@ -109,7 +109,7 @@
             { "id": "dishes-end", "role": "friend", "en": "Well played. And now, the winner does the dishes!", "fr": "Bien joué. Et maintenant, qui gagne fait la vaisselle !", "end": true, "ending": "Victoire… et vaisselle" },
             { "id": "gloat-end", "role": "friend", "en": "Okay, champion. Next time, I win. And you clean the table.", "fr": "D'accord, {champion|championne|champion·ne}. La prochaine fois, c'est moi qui gagne. Et toi, tu ranges la table.", "end": true, "ending": "{Champion|Championne|Champion·ne} du chambrage" },
             { "id": "revenge-end", "role": "friend", "en": "Yes! Revenge time! Give me the dice!", "fr": "Oui ! L'heure de la revanche ! Donne-moi les dés !", "end": true, "ending": "La revanche commence" },
-            { "id": "start-end", "role": "friend", "en": "Back to start? Ha ha! Sorry, I win!", "fr": "Retour au départ ? Ha ha ! Pardon, mais j'ai gagné !", "end": true, "ending": "Retour à la case départ" },
+            { "id": "cursed-end", "role": "friend", "en": "Three points? Ha ha! Five for you, nine for me. I win!", "fr": "Trois points ? Ha ha ! Cinq pour toi, neuf pour moi. J'ai gagné !", "end": true, "ending": "La carte maudite" },
             { "id": "steal-end", "role": "friend", "en": "Nooo! Ten for you, seven for me. You win!", "fr": "Nooon ! Dix pour toi, sept pour moi. Tu as gagné !", "end": true, "ending": "Le vol parfait" },
             { "id": "fake-end", "role": "friend", "en": "Show me the card. Hey, it's empty! No cheating!", "fr": "Montre-moi la carte. Hé, elle est vide ! On ne triche pas !", "end": true, "ending": "Pris la main dans le sac" },
             { "id": "chips-end", "role": "friend", "en": "Okay. You eat, I play. One, two, three… I win!", "fr": "D'accord. Toi, tu manges, moi, je joue. Un, deux, trois… J'ai gagné !", "end": true, "ending": "Perdu pour des chips" },

@@ -60,7 +60,7 @@
             { "id": "you", "learner": true }
           ],
           "lines": [
-            { "id": "l1", "role": "date", "en": "Hi! Is it you? Yes! [Nice to meet you]!", "fr": "Salut ! C'est toi ? Oui ! Ça me fait plaisir de te rencontrer !" },
+            { "id": "l1", "role": "date", "en": "Hi! It's you, right? [Nice to meet you]!", "fr": "Salut ! C'est toi, hein ? Ça me fait plaisir de te rencontrer !" },
             { "id": "l2", "role": "you", "en": "[Nice to meet you] too! [You look great].", "fr": "{Enchanté|Enchantée|Moi aussi, ça me fait plaisir} ! Tu es superbe." },
             { "id": "l3", "role": "date", "en": "Oh, thank you! You too. I'm a little [nervous].", "fr": "Oh, merci ! Toi aussi. J'ai un peu le trac." },
             { "id": "l4", "role": "you", "en": "[Me too]! [Can I get you a drink]?", "fr": "Moi aussi ! Je t'offre un verre ?" },
@@ -211,7 +211,7 @@
                 { "en": "I'll make you my famous pasta. Last chance!", "fr": "Je te ferai mes fameuses pâtes. Dernière chance !", "next": "friends-end" }
               ] },
             { "id": "dance", "role": "date", "en": "Dancing? I'm a terrible dancer… but okay, why not!", "fr": "Danser ? Je danse très mal… mais d'accord, pourquoi pas !", "choices": [
-                { "en": "Same here! We'll be terrible together.", "fr": "Pareil pour moi ! On sera nuls ensemble.", "next": "duo-end" },
+                { "en": "Same here! We'll be terrible together.", "fr": "Pareil pour moi ! On dansera mal ensemble.", "next": "duo-end" },
                 { "en": "Don't worry, I'll teach you a few moves.", "fr": "T'inquiète pas, je vais t'apprendre quelques pas.", "next": "teach-end" },
                 { "en": "Actually, I'm tired. Maybe next time.", "fr": "En fait, je suis {fatigué|fatiguée|à plat}. La prochaine fois, peut-être.", "next": "tired-end" }
               ] },
@@ -221,7 +221,7 @@
             { "id": "wait-end", "role": "date", "en": "Ha ha! Okay, okay, yes! How about Friday?", "fr": "Ha ha ! D'accord, d'accord, oui ! Vendredi, ça te va ?", "end": true, "ending": "Deuxième rendez-vous, à cinq secondes près" },
             { "id": "joke-end", "role": "date", "en": "Wait, I was joking! Of course I'd like to see you again!", "fr": "Attends, je plaisantais ! Bien sûr que j'ai envie de te revoir !", "end": true, "ending": "Le faux râteau" },
             { "id": "friends-end", "role": "date", "en": "Your famous pasta? Hmm… Sorry. I think we're better as friends.", "fr": "Tes fameuses pâtes ? Hum… Pardon, mais je crois qu'on est mieux en amis.", "end": true, "ending": "Le râteau, version amitié" },
-            { "id": "duo-end", "role": "date", "en": "Look at us! Worst dancers in the room, and the happiest.", "fr": "Regarde-nous ! Les pires danseurs de la salle, et les plus heureux.", "end": true, "ending": "Le pire duo de la piste" },
+            { "id": "duo-end", "role": "date", "en": "Look at us! The worst dancers in the room, and the happiest.", "fr": "Regarde-nous ! Le pire duo de la salle, et le plus heureux.", "end": true, "ending": "Le pire duo de la piste" },
             { "id": "teach-end", "role": "date", "en": "You're a great teacher. Same time next week for lesson two?", "fr": "Tu expliques super bien. Même heure la semaine prochaine pour la deuxième leçon ?", "end": true, "ending": "Premier cours, deuxième rendez-vous" },
             { "id": "tired-end", "role": "date", "en": "Oh… okay. Good night, then. Text me?", "fr": "Ah… d'accord. Bonne nuit, alors. Tu m'écris ?", "end": true, "ending": "La soirée s'arrête là" }
           ]
@@ -378,7 +378,7 @@
         { "en": "In your opinion, who should make the first move?", "fr": "À ton avis, qui devrait faire le premier pas ?", "hints": ["In my opinion, whoever…", "It doesn't matter, as long as…"] },
         { "en": "What's the best way to break the ice?", "fr": "Quelle est la meilleure façon de briser la glace ?", "hints": ["I think a good joke…", "Asking a weird question works for me."] },
         { "en": "Is ghosting someone ever okay?", "fr": "Disparaître sans prévenir, c'est parfois acceptable ?", "hints": ["I think it's never okay, because…", "Maybe when…"] },
-        { "en": "How did you meet your partner, or your best friend?", "fr": "Comment as-tu rencontré la personne qui partage ta vie, ou ton meilleur ami ?", "hints": ["We met at…", "It's a funny story: …"] }
+        { "en": "How did you meet your partner, or your best friend?", "fr": "Comment as-tu rencontré la personne qui partage ta vie, ou ton meilleur ami, ta meilleure amie ?", "hints": ["We met at…", "It's a funny story: …"] }
       ],
       "missions": [
         { "id": "date-b1-words", "label": "Dis 6 expressions du cœur", "type": "words_said", "target": 6 },
