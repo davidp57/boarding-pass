@@ -2,7 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { detectVoiceSupport, resetListening } from '@/services/voice/asr'
+import { detectVoiceSupport, LISTEN_TIMEOUT_MS, resetListening } from '@/services/voice/asr'
+import { resetLevelMeter } from '@/services/voice/level'
 import { resetAudioPlayer } from '@/services/voice/audio'
 import { MAX_RECORDING_MS, openTrackCount, STOP_TIMEOUT_MS } from '@/services/voice/recorder'
 import { getVoiceState, recordRecordingConflict, resetVoiceState } from '@/services/voice/state'
@@ -280,19 +281,21 @@ describe('MicButton : bouton suivant et réécoute', () => {
       const wrapper = mountMic()
       const state = () => wrapper.get('.mic-zone').attributes('data-mic')
 
-      // 1. L'apprenant parle puis arrête l'écoute lui-même : iOS n'émet `end` qu'après coup
-      await wrapper.get('.mic').trigger('click')
+      // 1. L'apprenant parle puis annule en glissant hors du micro : iOS n'émet `end` qu'après coup
+      await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 1 })
       await flushPromises()
       const first = FakeRecognition.last
       first.audioStart()
       first.interim('I have')
-      await wrapper.get('.mic').trigger('click')
+      await wrapper.get('.mic').trigger('pointermove', { clientX: 500, clientY: 500 })
+      await wrapper.get('.mic').trigger('pointerup')
       await flushPromises()
       expect(state()).toBe('idle')
       expect(openTrackCount()).toBe(0)
 
       // 2. Il retouche le micro aussitôt : la nouvelle écoute attend que la précédente rende le micro
-      await wrapper.get('.mic').trigger('click')
+      await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 2 })
+      await wrapper.get('.mic').trigger('pointerup')
       await flushPromises()
       expect(FakeRecognition.instances).toHaveLength(1)
       first.end()
@@ -306,9 +309,11 @@ describe('MicButton : bouton suivant et réécoute', () => {
       expect(openTrackCount()).toBe(0)
 
       // 3. Encore une fois, sur la même phrase
-      await wrapper.get('.mic').trigger('click')
+      await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 3 })
+      await wrapper.get('.mic').trigger('pointerup')
       await flushPromises()
       const third = FakeRecognition.last
+      expect(third).not.toBe(second)
       expect(third.deaf).toBe(false)
       third.final('I have a reservation')
       await flushPromises()
@@ -415,5 +420,274 @@ describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('error')
     expect(wrapper.find('.said').exists()).toBe(true)
     expect(getVoiceState().networkError).toBe(true)
+  })
+})
+
+describe('MicButton : maintenir pour parler', () => {
+  type Wrapper = ReturnType<typeof mountMic>
+  const state = (wrapper: Wrapper) => wrapper.get('.mic-zone').attributes('data-mic')
+  const title = (wrapper: Wrapper) => wrapper.get('.mic-state').text()
+
+  async function down(wrapper: Wrapper) {
+    await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 1 })
+    await flushPromises()
+  }
+
+  async function up(wrapper: Wrapper, afterMs: number) {
+    vi.setSystemTime(Date.now() + afterMs)
+    await wrapper.get('.mic').trigger('pointerup')
+    // Le navigateur tire un `click` après le relâcher : il ne doit rien changer
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+  })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('maintenu : « Relâche pour envoyer », le bouton grossit ; relâché : la phrase part', async () => {
+    const wrapper = mountMic()
+    expect(title(wrapper)).toBe('Maintiens pour parler')
+    await down(wrapper)
+    expect(state(wrapper)).toBe('listen')
+    expect(title(wrapper)).toBe('Relâche pour envoyer')
+    expect(wrapper.get('.mic').classes()).toContain('mic--held')
+    const recognition = FakeRecognition.last
+    recognition.audioStart()
+    recognition.interim('I have a')
+
+    await up(wrapper, 1200)
+    expect(recognition.stopped).toBe(true)
+    expect(recognition.aborted).toBe(false)
+    expect(state(wrapper)).toBe('analyse')
+    expect(title(wrapper)).toBe("J'analyse…")
+    expect(wrapper.get('.mic').classes()).not.toContain('mic--held')
+
+    recognition.final('I have a reservation')
+    await flushPromises()
+    expect(state(wrapper)).toBe('ok')
+    expect(wrapper.emitted('result')).toHaveLength(1)
+  })
+
+  it('appui court : l’écoute continue, un second appui envoie', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    const recognition = FakeRecognition.last
+    recognition.audioStart()
+    await up(wrapper, 150)
+    expect(state(wrapper)).toBe('listen')
+    expect(recognition.stopped).toBe(false)
+    expect(title(wrapper)).toBe("Je t'écoute…")
+
+    await down(wrapper)
+    expect(recognition.stopped).toBe(true)
+    expect(state(wrapper)).toBe('analyse')
+    // Le relâcher de ce second appui ne relance rien
+    await up(wrapper, 100)
+    expect(FakeRecognition.instances).toHaveLength(1)
+  })
+
+  it('relâché avant que le micro capte (autorisation au premier usage) : l’écoute continue', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    // Le doigt se lève pour toucher « Autoriser » : rien n'est encore capté
+    await up(wrapper, 2000)
+    const recognition = FakeRecognition.last
+    expect(recognition.aborted).toBe(false)
+    expect(recognition.stopped).toBe(false)
+    expect(state(wrapper)).toBe('listen')
+    // Le micro capte ; un appui envoie, comme après un appui court
+    recognition.audioStart()
+    await down(wrapper)
+    expect(recognition.stopped).toBe(true)
+  })
+
+  it('glisser hors du bouton puis relâcher annule, sans compter d’échec', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    FakeRecognition.last.audioStart()
+    await wrapper.get('.mic').trigger('pointermove', { clientX: 400, clientY: -300 })
+    expect(title(wrapper)).toBe('Relâche pour annuler')
+    expect(wrapper.get('.mic').classes()).toContain('mic--outside')
+    // Revenir sur le bouton rend l'envoi possible…
+    await wrapper.get('.mic').trigger('pointermove', { clientX: 0, clientY: 0 })
+    expect(title(wrapper)).toBe('Relâche pour envoyer')
+    // … ressortir puis relâcher annule
+    await wrapper.get('.mic').trigger('pointermove', { clientX: 400, clientY: -300 })
+    await up(wrapper, 1500)
+    expect(FakeRecognition.last.aborted).toBe(true)
+    expect(state(wrapper)).toBe('idle')
+    expect(wrapper.emitted('result')).toBeUndefined()
+    expect(getVoiceState().consecutiveFailures).toBe(0)
+  })
+
+  it('un appui interrompu par le système (pointercancel) annule', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    await wrapper.get('.mic').trigger('pointercancel')
+    await flushPromises()
+    expect(FakeRecognition.last.aborted).toBe(true)
+    expect(state(wrapper)).toBe('idle')
+  })
+
+  it('clavier : Espace ou Entrée maintenus font la même chose', async () => {
+    const wrapper = mountMic()
+    for (const key of [' ', 'Enter']) {
+      await wrapper.get('.mic').trigger('keydown', { key })
+      await flushPromises()
+      expect(title(wrapper)).toBe('Relâche pour envoyer')
+      const recognition = FakeRecognition.last
+      recognition.audioStart()
+      // La répétition de la touche maintenue ne relance rien
+      await wrapper.get('.mic').trigger('keydown', { key, repeat: true })
+      vi.setSystemTime(Date.now() + 800)
+      await wrapper.get('.mic').trigger('keyup', { key })
+      await flushPromises()
+      expect(recognition.stopped).toBe(true)
+      recognition.final('I have a reservation')
+      await flushPromises()
+      expect(state(wrapper)).toBe('ok')
+    }
+    expect(FakeRecognition.instances).toHaveLength(2)
+  })
+
+  it('clavier : Échap pendant l’appui annule', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('keydown', { key: ' ' })
+    await wrapper.get('.mic').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(FakeRecognition.last.aborted).toBe(true)
+    expect(state(wrapper)).toBe('idle')
+  })
+
+  it('un `click` seul (lecteur d’écran) bascule : un pour commencer, un pour envoyer', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    FakeRecognition.last.audioStart()
+    await wrapper.get('.mic').trigger('click')
+    expect(FakeRecognition.last.stopped).toBe(true)
+  })
+
+  it('phrase refusée : « J’ai entendu » montre ce que l’app a compris', async () => {
+    const wrapper = mountMic()
+    await down(wrapper)
+    FakeRecognition.last.final('I love the evolution')
+    await flushPromises()
+    expect(state(wrapper)).toBe('retry')
+    expect(wrapper.get('.mic-heard').text()).toBe("J'ai entendu : I love the evolution")
+    expect(wrapper.get('.mic-heard em').attributes('lang')).toBe('en')
+    // Rien de tel après une réussite, ni au départ de la tentative suivante
+    await up(wrapper, 100)
+    await down(wrapper)
+    expect(wrapper.find('.mic-heard').exists()).toBe(false)
+    FakeRecognition.last.final('I have a reservation')
+    await flushPromises()
+    expect(wrapper.find('.mic-heard').exists()).toBe(false)
+  })
+
+  it('avec un juge, « J’ai entendu » apparaît aussi sur un refus', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const wrapper = mount(MicButton, {
+      props: {
+        expected: 'question-1',
+        judge: () => ({ ok: false, score: 0, missing: [] }),
+      },
+      global: { plugins: [pinia] },
+    })
+    await down(wrapper)
+    FakeRecognition.last.final('walkout')
+    await flushPromises()
+    expect(wrapper.get('.mic-heard').text()).toBe("J'ai entendu : walkout")
+  })
+})
+
+describe('MicButton : maintenir pour parler, par le serveur', () => {
+  let fetchMock: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+    })
+    FakeAudioContext.instances = []
+    FakeAudioContext.level = 0
+    resetLevelMeter()
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+    vi.stubGlobal('localStorage', memoryStorage())
+    vi.stubGlobal('MediaRecorder', FakeMediaRecorder)
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    vi.stubGlobal('navigator', {
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1',
+      mediaDevices: { getUserMedia: vi.fn(async () => new FakeStream()) },
+    })
+    fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ alternatives: ['I have a reservation'] })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    detectVoiceSupport()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('le silence ne coupe rien ; la jauge suit la voix ; le relâcher envoie', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    FakeAudioContext.level = 0.2
+    await vi.advanceTimersByTimeAsync(600)
+    const zone = wrapper.get('.mic-zone')
+    expect(zone.attributes('data-level')).toBe('live')
+    expect(Number(zone.attributes('style')?.match(/--level:\s*([\d.]+)/)?.[1])).toBeGreaterThan(0.5)
+    FakeAudioContext.level = 0
+    // Trois secondes de silence, doigt toujours posé : rien ne part
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(zone.attributes('data-mic')).toBe('listen')
+
+    await wrapper.get('.mic').trigger('pointerup')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetchMock).toHaveBeenCalledOnce()
+    await flushPromises()
+    expect(zone.attributes('data-mic')).toBe('ok')
+    expect(zone.attributes('style')).toContain('--level: 0.00')
+  })
+
+  it(`doigt toujours posé, le butoir de ${LISTEN_TIMEOUT_MS / 1000} s envoie la phrase`, async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 1 })
+    await vi.advanceTimersByTimeAsync(LISTEN_TIMEOUT_MS - 100)
+    expect(fetchMock).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(fetchMock).toHaveBeenCalledOnce()
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    // Le relâcher, bien après, ne relance rien
+    await wrapper.get('.mic').trigger('pointerup')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+  })
+
+  it('appui court : « Touche le micro pour envoyer », puis un second appui envoie', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 1 })
+    await vi.advanceTimersByTimeAsync(100)
+    await wrapper.get('.mic').trigger('pointerup')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(wrapper.get('.mic-help').text()).toBe('Touche le micro pour envoyer.')
+    expect(fetchMock).not.toHaveBeenCalled()
+    await wrapper.get('.mic').trigger('pointerdown', { button: 0, pointerId: 2 })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetchMock).toHaveBeenCalledOnce()
   })
 })

@@ -1,12 +1,13 @@
 // Écoute par le serveur (voir docs/architecture.md, « Reconnaissance sur le serveur ») : le
-// téléphone enregistre la phrase, repère la fin de la parole au niveau sonore, puis envoie
+// téléphone enregistre la phrase tant que l'apprenant maintient le micro, puis envoie
 // l'enregistrement à `/api/asr`, où Whisper le transcrit. Un seul `getUserMedia` par écoute :
-// l'enregistrement de « Moi » est celui-là même.
+// l'enregistrement de « Moi » est celui-là même. Le téléphone ne cherche pas la fin de la parole :
+// c'est l'apprenant qui la donne, en relâchant le micro.
 
 import { ApiError, asrApi, NetworkError } from '@/services/api'
 
 import { AsrError, LISTEN_TIMEOUT_MS, type AsrEventName, type ListenOptions } from './asr'
-import { rms, SpeechEndpoint } from './endpoint'
+import { primeLevelMeter, startLevelMeter } from './level'
 import {
   cancelRecording,
   lastStartError,
@@ -14,9 +15,6 @@ import {
   startRecording,
   stopRecording,
 } from './recorder'
-
-/** Intervalle entre deux mesures du niveau sonore. */
-export const LEVEL_INTERVAL_MS = 50
 
 interface Handle {
   /** Fin de la capture : l'enregistrement part au serveur. */
@@ -26,14 +24,13 @@ interface Handle {
 }
 
 let current: Handle | null = null
-let context: AudioContext | null = null
 
 /** Une écoute par le serveur est en cours (capture ou transcription). */
 export function isServerListening(): boolean {
   return current !== null
 }
 
-/** Arrête la capture et envoie ce qui a été dit (appui sur le micro). */
+/** Arrête la capture et envoie ce qui a été dit (micro relâché). */
 export function finishServerListening(): void {
   current?.finish()
 }
@@ -41,54 +38,6 @@ export function finishServerListening(): void {
 /** Abandonne l'écoute en cours : rien n'est envoyé. */
 export function cancelServerListening(): void {
   current?.cancel()
-}
-
-/**
- * Contexte audio de la mesure du niveau, créé et relancé dans le geste (iOS laisse muet un
- * contexte créé hors geste). Il n'est relié à aucune sortie : rien n'est joué.
- */
-function audioContext(): AudioContext | null {
-  const Ctor =
-    globalThis.AudioContext ??
-    (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (!Ctor) return null
-  try {
-    context ??= new Ctor()
-    void context.resume().catch(() => {})
-    return context
-  } catch {
-    return null
-  }
-}
-
-/** Mesure le niveau du micro et signale le début et la fin de la parole. */
-function startMeter(
-  ctx: AudioContext,
-  stream: MediaStream,
-  onEvent: (event: 'speechstart' | 'speechend') => void,
-): () => void {
-  let source: MediaStreamAudioSourceNode
-  try {
-    source = ctx.createMediaStreamSource(stream)
-  } catch {
-    return () => {}
-  }
-  const analyser = ctx.createAnalyser()
-  analyser.fftSize = 1024
-  source.connect(analyser)
-  const samples = new Float32Array(analyser.fftSize)
-  const endpoint = new SpeechEndpoint()
-  const timer = setInterval(() => {
-    analyser.getFloatTimeDomainData(samples)
-    const event = endpoint.feed(rms(samples), performance.now())
-    if (event) onEvent(event)
-  }, LEVEL_INTERVAL_MS)
-  // Le contexte reste actif entre deux écoutes : un `suspend()` qui finirait après le `resume()`
-  // de l'écoute suivante laisserait l'analyseur muet
-  return () => {
-    clearInterval(timer)
-    source.disconnect()
-  }
 }
 
 function toAsrError(error: unknown): AsrError {
@@ -103,13 +52,14 @@ function toAsrError(error: unknown): AsrError {
 
 /**
  * Écoute une phrase et la fait transcrire par le serveur. À appeler depuis le geste.
- * La capture s'arrête au premier silence d'une seconde après la parole, à l'appui suivant sur
- * le micro (`finishServerListening`), ou au bout de `timeoutMs`. L'enregistrement reste
- * disponible par `lastRecording()`, pour « Moi ».
+ * La capture s'arrête quand l'apprenant relâche le micro (`finishServerListening`), ou au bout de
+ * `timeoutMs`. Pendant la capture, `options.onLevel` reçoit le niveau sonore (jauge du bouton).
+ * L'enregistrement reste disponible par `lastRecording()`, pour « Moi ».
  */
 export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
   current?.cancel()
-  const ctx = audioContext()
+  // Dans le geste : iOS laisse muet un contexte audio créé ou relancé plus tard
+  if (options.onLevel) primeLevelMeter()
   const emit = (name: AsrEventName, detail?: string, ms?: number) =>
     options.onEvent?.({ name, detail, ms })
 
@@ -143,11 +93,7 @@ export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
     const started = await startRecording(
       () => handle.finish(),
       (stream) => {
-        if (!ctx) return
-        stopMeter = startMeter(ctx, stream, (event) => {
-          emit(event)
-          if (event === 'speechend') handle.finish()
-        })
+        if (options.onLevel) stopMeter = startLevelMeter(stream, options.onLevel)
       },
     )
     if (aborted) {

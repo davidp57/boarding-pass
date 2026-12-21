@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from backend.config import get_settings
 from backend.main import create_app
 
 
@@ -28,8 +29,26 @@ async def client(dist: Path) -> AsyncGenerator[AsyncClient]:
 async def test_health_répond_ok(client: AsyncClient) -> None:
     response = await client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["version"]
+    assert body["commit"] == "dev"
+
     assert "no-store" in response.headers["cache-control"]
+
+
+async def test_health_donne_le_commit_de_l_image(
+    dist: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_SHA", "0123456789abcdef")
+    get_settings.cache_clear()
+    try:
+        transport = ASGITransport(app=create_app(frontend_dist=dist))
+        async with AsyncClient(transport=transport, base_url="http://test") as c:
+            response = await c.get("/api/health")
+    finally:
+        get_settings.cache_clear()
+    assert response.json()["commit"] == "0123456789abcdef"
 
 
 async def test_accueil_servi_sans_cache(client: AsyncClient) -> None:

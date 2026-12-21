@@ -49,6 +49,7 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
 - La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
+- Le micro se maintient pour parler : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer ; deux appuis courts marchent aussi ([détails](docs/architecture.md#maintenir-pour-parler)).
 
 ## État
 
@@ -128,7 +129,9 @@ Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, l
 Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 170 Mo de plus (estimé d'après la mesure sur PC, pas mesuré dans l'image) : prévoir alors 768 Mo.
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
-Son état de santé se lit sur `GET /api/health`.
+Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.1.0", "commit": "…"}`).
+Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
+Les Réglages montrent la version et le commit à côté du compte (« Version 0.1.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
 
 ## Licence
 

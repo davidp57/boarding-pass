@@ -91,7 +91,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
 
     @app.get("/api/health", tags=["health"])
     async def health() -> dict[str, str]:
-        return {"status": "ok"}
+        return {"status": "ok", "version": cfg.app_version, "commit": cfg.git_sha}
 
     for module in (auth, admin, profile, events, asr):
         app.include_router(module.router, prefix="/api")

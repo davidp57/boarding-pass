@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
           <MicButton
             :expected="wheelKey"
             :judge="judge"
-            idle-help="Touche le micro, puis dis la réplique que tu choisis."
+            idle-help="Garde le doigt sur le micro et dis la réplique que tu choisis."
             success-help="Réplique choisie."
             @result="onWheelResult"
             @said="touch = true"

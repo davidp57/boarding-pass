@@ -10,6 +10,7 @@ import {
   isListeningOpen,
   listenAndScore,
   END_WAIT_MS,
+  finishListening,
   LISTEN_TIMEOUT_MS,
   MAX_ALTERNATIVES,
   resetListening,
@@ -105,6 +106,27 @@ describe('listen', () => {
       expect(r.stopped).toBe(true)
       r.final('hello')
     })
+  })
+
+  it('micro relâché : le navigateur conclut avec ce qu’il a entendu (`stop`, pas `abort`)', async () => {
+    const result = await withRecognition(listen, (r) => {
+      r.audioStart()
+      r.interim('I have a')
+      finishListening()
+      expect(r.stopped).toBe(true)
+      expect(r.aborted).toBe(false)
+      r.final('I have a reservation')
+    })
+    expect(result).toEqual(['I have a reservation'])
+  })
+
+  it('micro relâché avant que le micro capte : l’écoute s’interrompt, sans échec', async () => {
+    const pending = listenAndMatch('I have a reservation')
+    await Promise.resolve()
+    finishListening()
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
+    expect(FakeRecognition.last.aborted).toBe(true)
+    expect(getVoiceState().consecutiveFailures).toBe(0)
   })
 
   it("s'arrête tout de suite au silence avec un délai nul", async () => {

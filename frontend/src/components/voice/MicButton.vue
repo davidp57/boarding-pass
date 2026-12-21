@@ -1,12 +1,16 @@
 <script setup lang="ts">
-// Micro de 104 px : l'apprenant touche, dit `expected`, et le bouton passe par les états
-// écoute → analyse → réussi ou à refaire. Le repli « Je l'ai dit » apparaît dès que
+// Micro de 104 px, à maintenir pour parler (voir docs/architecture.md, « Maintenir pour parler ») :
+// l'apprenant garde le doigt dessus, dit `expected`, puis relâche pour envoyer. Un appui court
+// (moins de `HOLD_MS`) garde l'ancien mode, un appui pour commencer et un pour envoyer, pour qui
+// ne peut pas maintenir le doigt. Glisser hors du bouton puis relâcher annule, sans échec.
+// Espace et Entrée maintenus font la même chose. Pendant l'appui, le bouton grossit et une jauge
+// suit le niveau de la voix. Le bouton passe par les états écoute → analyse → réussi ou à refaire ;
+// une phrase refusée montre ce que l'app a entendu. Le repli « Je l'ai dit » apparaît dès que
 // `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
-// c'est l'écoute elle-même qui enregistre (un seul micro ouvert) : un appui sur le micro arrête
-// la capture et envoie la phrase, et l'écran passe de « Je t'écoute… » à « J'analyse… ».
+// c'est l'écoute elle-même qui enregistre (un seul micro ouvert).
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
@@ -27,6 +31,7 @@ import {
   usesServerRecognition,
 } from '@/services/voice/asr'
 import { playAudio, stopAudio } from '@/services/voice/audio'
+import { primeLevelMeter, startLevelMeter } from '@/services/voice/level'
 import {
   cancelRecording,
   isRecordingAvailable,
@@ -46,6 +51,11 @@ import { useProfileStore } from '@/stores/profile'
 import { useVoiceState } from './useVoiceState'
 
 export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error' | 'recorded'
+
+/** En deçà, un appui est un appui court : l'écoute continue après le relâcher. */
+const HOLD_MS = 300
+/** Marge autour du bouton avant qu'un doigt qui glisse soit « dehors » (annulation). */
+const OUTSIDE_MARGIN_PX = 24
 
 const props = withDefaults(
   defineProps<{
@@ -73,7 +83,7 @@ const props = withDefaults(
     record?: boolean
   }>(),
   {
-    idleHelp: 'Touche le micro, puis lis la phrase à voix haute, tranquillement.',
+    idleHelp: 'Garde le doigt sur le micro et lis la phrase à voix haute, tranquillement.',
     successHelp: undefined,
     judge: undefined,
     allowSaid: true,
@@ -97,6 +107,18 @@ const mine = ref<string | null>(null)
 const comparing = ref<'me' | 'model' | null>(null)
 /** La tentative en cours passe par le serveur (relevé à chaque appui). */
 const viaServer = ref(false)
+/** Le doigt (ou la touche) tient le micro depuis le début de la tentative. */
+const held = ref(false)
+/** Le micro capte (après l'autorisation, au premier usage) : un relâcher a de quoi envoyer. */
+const capturing = ref(false)
+/** Le doigt a glissé hors du bouton : le relâcher annulera. */
+const outside = ref(false)
+/** Niveau de la voix, de 0 à 1, pour la jauge ; `levelSeen` : une mesure est arrivée. */
+const level = ref(0)
+const levelSeen = ref(false)
+/** Ce que l'app a entendu à la dernière tentative jugée. */
+const heard = ref('')
+const micEl = ref<HTMLButtonElement | null>(null)
 
 const canRecord = computed(() => props.record && isRecordingAvailable())
 const asrAvailable = computed(() => voice.value.asrAvailable)
@@ -117,9 +139,10 @@ const showCompare = computed(() => mine.value !== null && !busy.value)
 const title = computed(() => {
   switch (status.value) {
     case 'listen':
+      if (held.value) return outside.value ? 'Relâche pour annuler' : 'Relâche pour envoyer'
       return recordOnly.value ? "Je t'enregistre…" : "Je t'écoute…"
     case 'analyse':
-      return viaServer.value ? "J'analyse…" : 'Je vérifie…'
+      return "J'analyse…"
     case 'ok':
       return 'Parfait !'
     case 'retry':
@@ -129,15 +152,19 @@ const title = computed(() => {
     case 'recorded':
       return 'Écoute-toi'
     default:
-      return asrAvailable.value ? 'À toi !' : 'Dis-le à voix haute'
+      return micEnabled.value ? 'Maintiens pour parler' : 'Dis-le à voix haute'
   }
 })
 
 const help = computed(() => {
   switch (status.value) {
     case 'listen':
-      if (recordOnly.value) return 'Dis la phrase, puis touche le micro pour arrêter.'
-      return interim.value ? `« ${interim.value} »` : 'Lis la phrase à voix haute, tranquillement.'
+      if (outside.value) return 'Rien ne sera envoyé.'
+      if (interim.value) return `« ${interim.value} »`
+      // Appui court : la capture continue, c'est un second appui qui l'arrête
+      if (!held.value && recordOnly.value) return 'Touche le micro pour arrêter.'
+      if (!held.value && viaServer.value) return 'Touche le micro pour envoyer.'
+      return 'Lis la phrase à voix haute, tranquillement.'
     case 'analyse':
       return interim.value ? `« ${interim.value} »` : 'Un instant.'
     case 'ok':
@@ -153,7 +180,7 @@ const help = computed(() => {
         ? "Compare avec le modèle, puis touche « Je l'ai dit »."
         : "Réécoute-toi, puis touche « Je l'ai dit »."
     default:
-      if (recordOnly.value) return 'Touche le micro, dis la phrase, puis touche-le pour arrêter.'
+      if (recordOnly.value) return 'Garde le doigt sur le micro pendant que tu dis la phrase.'
       return asrAvailable.value ? props.idleHelp : ASR_MESSAGES.unavailable
   }
 })
@@ -178,12 +205,137 @@ function forgetMine(): void {
   mine.value = null
 }
 
-async function onMic(): Promise<void> {
-  if (busy.value) {
-    if (recordOnly.value) await finishRecording(attempt)
-    else finishListening()
+// ── Appui sur le micro ───────────────────────────────────────────────────────────────────────
+// Un appui commence la tentative ; son relâcher l'envoie s'il a duré au moins `HOLD_MS`, sinon
+// la tentative continue jusqu'à l'appui suivant. Le `click` qui suit un appui au doigt ou au
+// clavier est ignoré ; un `click` seul (lecteur d'écran, contrôle de sélection) bascule.
+
+let pressedAt = 0
+let pressTurn = 0
+let pressKey: string | null = null
+// Le `click` que le navigateur tire d'un appui déjà traité : avalé s'il suit de près le relâcher
+let swallowClick = false
+let swallowUntil = 0
+let stopMeter = () => {}
+
+function press(): void {
+  swallowClick = true
+  if (!micEnabled.value || status.value === 'analyse') return
+  // Second appui d'un appui court : on envoie (ou on arrête l'enregistrement) tout de suite
+  if (busy.value) return finishAttempt()
+  void startAttempt()
+  held.value = true
+  outside.value = false
+  pressedAt = Date.now()
+  pressTurn = attempt
+}
+
+function release(cancel: boolean): void {
+  swallowUntil = Date.now() + 1000
+  if (!held.value) return
+  held.value = false
+  const wasOutside = outside.value
+  outside.value = false
+  // Le butoir a pu arrêter la capture, ou l'écoute a pu conclure seule, pendant l'appui
+  if (pressTurn !== attempt || status.value !== 'listen') return
+  if (cancel || wasOutside) reset()
+  // Relâché avant que le micro capte (le doigt s'est levé pour autoriser le micro, au premier
+  // usage) : rien à envoyer encore, la tentative continue comme après un appui court
+  else if (Date.now() - pressedAt >= HOLD_MS && capturing.value) finishAttempt()
+}
+
+function onPointerDown(event: PointerEvent): void {
+  if (event.button !== 0) return
+  // Le doigt reste « au bouton » même s'il glisse : le relâcher arrive ici, où qu'il soit
+  try {
+    micEl.value?.setPointerCapture(event.pointerId)
+  } catch {
+    // Pointeur déjà relâché : rien à capturer
+  }
+  press()
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (!held.value || !micEl.value) return
+  const box = micEl.value.getBoundingClientRect()
+  outside.value =
+    event.clientX < box.left - OUTSIDE_MARGIN_PX ||
+    event.clientX > box.right + OUTSIDE_MARGIN_PX ||
+    event.clientY < box.top - OUTSIDE_MARGIN_PX ||
+    event.clientY > box.bottom + OUTSIDE_MARGIN_PX
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && held.value) {
+    event.preventDefault()
+    pressKey = null
+    return release(true)
+  }
+  if (event.key !== ' ' && event.key !== 'Enter') return
+  // Sans ça, le navigateur transformerait la touche en `click`
+  event.preventDefault()
+  if (event.repeat || pressKey) return
+  pressKey = event.key
+  press()
+}
+
+function onKeyUp(event: KeyboardEvent): void {
+  if (event.key !== pressKey) return
+  event.preventDefault()
+  pressKey = null
+  release(false)
+}
+
+function onBlur(): void {
+  // Le focus part pendant l'appui au clavier : la touche relâchée ailleurs ne reviendra pas
+  if (pressKey) {
+    pressKey = null
+    release(true)
+  }
+}
+
+function onClick(): void {
+  if (swallowClick) {
+    swallowClick = false
+    if (held.value || Date.now() < swallowUntil) return
+  }
+  if (!micEnabled.value || status.value === 'analyse') return
+  if (busy.value) finishAttempt()
+  else void startAttempt()
+}
+
+/** L'apprenant a fini sa phrase : elle part être jugée, ou l'enregistrement s'arrête. */
+function finishAttempt(): void {
+  if (status.value !== 'listen') return
+  if (recordOnly.value) {
+    void finishRecording(attempt)
     return
   }
+  finishListening()
+  // Le navigateur conclut sans prévenir que la parole est finie : l'écran passe à l'analyse
+  // (une écoute qui n'avait pas encore capté s'interrompt, et l'écran revient au départ)
+  if (status.value === 'listen') status.value = 'analyse'
+}
+
+/** Reçoit le niveau de la voix (jauge). */
+function onLevel(value: number): void {
+  level.value = value
+  if (value > 0) levelSeen.value = true
+}
+
+/** Jauge branchée sur le flux de l'enregistrement (la reconnaissance du navigateur n'en donne pas). */
+function meterOn(stream: MediaStream): void {
+  stopMeter()
+  stopMeter = startLevelMeter(stream, onLevel)
+}
+
+function meterOff(): void {
+  stopMeter()
+  stopMeter = () => {}
+  level.value = 0
+}
+
+async function startAttempt(): Promise<void> {
   const turn = ++attempt
   viaServer.value = !recordOnly.value && usesServerRecognition()
   forgetMine()
@@ -191,14 +343,21 @@ async function onMic(): Promise<void> {
   stopSpeaking()
   interim.value = ''
   missing.value = []
+  heard.value = ''
   errorMessage.value = null
+  levelSeen.value = false
+  capturing.value = false
   status.value = 'listen'
+  // Dans le geste : iOS laisse muet un contexte audio créé ou relancé plus tard
+  if (canRecord.value && !viaServer.value) primeLevelMeter()
   if (recordOnly.value) {
     // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de « Je t'enregistre »
     const autoStop = () => {
       if (turn === attempt && status.value === 'listen') void finishRecording(turn)
     }
-    if (!(await startRecording(autoStop)) && turn === attempt) {
+    const started = await startRecording(autoStop, meterOn)
+    if (started && turn === attempt) capturing.value = true
+    if (!started && turn === attempt) {
       errorMessage.value = "Je n'arrive pas à enregistrer ta voix. Touche « Je l'ai dit »."
       status.value = 'error'
     }
@@ -208,8 +367,13 @@ async function onMic(): Promise<void> {
   const listening = listenAndScore(
     {
       key: props.expected,
-      score: (alternatives) =>
-        props.judge ? props.judge(alternatives) : matchUtterance(props.expected, alternatives),
+      score: (alternatives) => {
+        // Ce que l'app a entendu, montré si la phrase est refusée (retour sur l'accent)
+        if (turn === attempt) heard.value = alternatives[0] ?? ''
+        return props.judge
+          ? props.judge(alternatives)
+          : matchUtterance(props.expected, alternatives)
+      },
     },
     {
       onInterim: (text) => {
@@ -218,10 +382,19 @@ async function onMic(): Promise<void> {
       onSpeechEnd: () => {
         if (turn === attempt) status.value = 'analyse'
       },
+      onLevel: (value) => {
+        if (turn === attempt) onLevel(value)
+      },
+      onEvent: (event) => {
+        if (event.name === 'audiostart' && turn === attempt) capturing.value = true
+      },
     },
   )
   // Par le serveur, l'écoute enregistre déjà : on ne rouvre pas le micro une seconde fois
-  const recording = canRecord.value && !viaServer.value ? startRecording() : Promise.resolve(false)
+  const recording =
+    canRecord.value && !viaServer.value
+      ? startRecording(undefined, (stream) => turn === attempt && meterOn(stream))
+      : Promise.resolve(false)
   try {
     const result = await listening
     await keepRecording(turn)
@@ -308,12 +481,21 @@ function reset(forgetFailures = false): void {
   if (busy.value) stopListening()
   void cancelRecording()
   forgetMine()
+  meterOff()
+  held.value = false
+  outside.value = false
   status.value = 'idle'
   interim.value = ''
   missing.value = []
+  heard.value = ''
   errorMessage.value = null
   if (forgetFailures) resetFailures()
 }
+
+// La jauge ne suit la voix que pendant la capture
+watch(status, (value) => {
+  if (value !== 'listen') meterOff()
+})
 
 // Nouvelle phrase : on repart de l'état de départ et de zéro échec, sinon « Je l'ai dit »
 // resterait affiché d'emblée après deux échecs sur la phrase précédente
@@ -324,6 +506,7 @@ watch(
 
 onBeforeUnmount(() => {
   attempt += 1
+  meterOff()
   if (busy.value) stopListening()
   void cancelRecording()
   if (comparing.value === 'me') stopAudio()
@@ -334,10 +517,19 @@ defineExpose({ reset, status })
 </script>
 
 <template>
-  <div class="mic-zone" :class="{ 'mic-zone--next': hasNext }" :data-mic="status">
+  <div
+    class="mic-zone"
+    :class="{ 'mic-zone--next': hasNext }"
+    :data-mic="status"
+    :data-level="levelSeen ? 'live' : undefined"
+    :style="{ '--level': level.toFixed(2) }"
+  >
     <div aria-live="polite" class="mic-text">
       <p class="mic-state">{{ title }}</p>
       <p class="mic-help">{{ help }}</p>
+      <p v-if="status === 'retry' && heard" class="mic-heard">
+        J'ai entendu : <em lang="en">{{ heard }}</em>
+      </p>
     </div>
     <div v-if="showCompare" class="compare" role="group" aria-label="Comparer">
       <button
@@ -361,12 +553,22 @@ defineExpose({ reset, status })
     </div>
     <div class="dock">
       <button
+        ref="micEl"
         type="button"
         class="mic"
+        :class="{ 'mic--held': held, 'mic--outside': outside }"
         :aria-label="micLabel"
         :aria-pressed="busy"
         :disabled="!micEnabled"
-        @click="onMic"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="release(false)"
+        @pointercancel="release(true)"
+        @keydown="onKeyDown"
+        @keyup="onKeyUp"
+        @blur="onBlur"
+        @click="onClick"
+        @contextmenu.prevent
       >
         <BpIcon v-if="status === 'ok'" name="check" :size="48" />
         <BpIcon v-else-if="status === 'retry'" name="retry" :size="44" />
@@ -416,6 +618,12 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   transform-origin: left center;
+  /* Pendant l'appui : ni défilement, ni sélection, ni menu, ni loupe d'iOS */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     left var(--t-mid) var(--ease-out),
     scale var(--t-mid) var(--ease-out),
@@ -435,6 +643,23 @@ defineExpose({ reset, status })
   box-shadow: 0 1px 0 var(--tangerine-deep);
 }
 
+/* Le doigt tient le micro : il grossit, sous le doigt */
+.mic--held {
+  scale: 1.12;
+  transform-origin: center;
+}
+
+.mic-zone--next .mic--held {
+  scale: 0.68;
+  transform-origin: left center;
+}
+
+/* Doigt sorti du bouton : le relâcher annule */
+.mic--outside {
+  background: var(--sunk);
+  color: var(--muted);
+}
+
 .mic:disabled {
   background: var(--sunk);
   color: var(--muted);
@@ -452,6 +677,16 @@ defineExpose({ reset, status })
 
 [data-mic='listen'] .mic::before {
   animation: pulse 1.4s var(--ease-out) infinite;
+}
+
+/* Jauge : l'anneau suit le niveau de la voix dès qu'une mesure arrive (sinon, il pulse) */
+[data-mic='listen'][data-level='live'] .mic::before {
+  animation: none;
+  opacity: calc(0.35 + var(--level) * 0.65);
+  scale: calc(1 + var(--level) * 0.3);
+  transition:
+    scale 80ms linear,
+    opacity 80ms linear;
 }
 
 [data-mic='analyse'] .mic::before {
@@ -549,6 +784,18 @@ defineExpose({ reset, status })
   color: var(--muted);
   font-size: 15px;
   max-width: 32ch;
+}
+
+/* Ce que l'app a entendu : un retour sur l'accent, sans jugement */
+.mic-heard {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 32ch;
+}
+
+.mic-heard em {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .compare {
