@@ -1,6 +1,6 @@
 # Lot CONTENU-2 — Douze thèmes à trois niveaux
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche par groupe de thèmes → develop
 
 ## Problem Statement
