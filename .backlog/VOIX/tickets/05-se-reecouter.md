@@ -1,6 +1,6 @@
 # BIZ-019 — Se réécouter
 
-Status: 🧑 waiting-human
+Status: ✅ done — validé sur iPhone le 2026-12-21
 Type: feature · P1
 Files: `frontend/src/services/voice/recorder.ts`, `frontend/src/components/voice/MicButton.vue`, `docs/architecture.md`, `docs/design-system.md`
 

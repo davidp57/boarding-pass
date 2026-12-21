@@ -1,6 +1,6 @@
 # Lot VOIX — Une voix qui sonne juste, et s'entendre soi-même
 
-Status: 🧑 waiting-human
+Status: ✅ done
 Branch: claude/voix-86a221 → develop
 
 ## Problem Statement

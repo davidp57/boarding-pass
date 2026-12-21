@@ -20,7 +20,7 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [JEU](JEU/PRD.md) — services voix, comparateur, calcul de l'état, 6 activités, séance de 10 minutes, écrans et récompenses : fin du MVP (TEC-005→007, BIZ-003→007 ; reste BIZ-006, la séance) | 🔄 |
 | [CONTENU](CONTENU/PRD.md) — thèmes Sport, Diablo 4, K-dramas (BIZ-008→010) | ✅ |
 | [BONUS](BONUS/PRD.md) — phrase la plus rapide, shadowing, mission canapé, chaîne question-réponse, chat de jeu, dialogue de RPG (BIZ-011→016 ; schéma, contenu et logique faits, interfaces à faire) | 🔄 |
-| [VOIX](VOIX/PRD.md) — voix Kokoro en fichiers, réécoute, Whisper sur le serveur, push-to-talk, tolérance selon le niveau (BIZ-017→022, TEC-008→011 ; reste BIZ-019 « Moi » à confirmer sur iPhone) | 🔄 |
+| [VOIX](VOIX/PRD.md) — voix Kokoro en fichiers, réécoute, Whisper sur le serveur, push-to-talk, tolérance selon le niveau (BIZ-017→022, TEC-008→011) | ✅ |
 
 ## Prochains numéros libres
 
