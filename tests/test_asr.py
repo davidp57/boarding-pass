@@ -48,8 +48,8 @@ def fake() -> Generator[FakeTranscriber]:
 
 @pytest.fixture
 async def learner(api: AsyncClient) -> AsyncClient:
-    await add_user("ada")
-    await login(api, "ada")
+    await add_user("apprenant")
+    await login(api, "apprenant")
     return api
 
 
@@ -138,9 +138,9 @@ async def test_rate_limit_per_account(
     assert 1 <= int(refused.headers["Retry-After"]) <= 61
     assert len(fake.calls) == 2
     # Un autre compte a son propre compteur
-    await add_user("bob")
+    await add_user("voisin")
     async with await make_client() as other:
-        await login(other, "bob")
+        await login(other, "voisin")
         assert (await post_audio(other, WEBM)).status_code == 200
 
 
