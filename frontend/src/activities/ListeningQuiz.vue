@@ -8,6 +8,7 @@
 // Chaque réponse produit `quiz_answered`, la fin `quiz_completed` (`correct`, `total`).
 import { computed, onMounted, ref } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
@@ -15,10 +16,11 @@ import { quizQuestions, spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
-import type { Theme, Word } from '@/types/generated/theme'
+import type { Word } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 import { QUIZ_IDS } from './constants'
-import { useActivity, type ActivityResult } from './shared'
+import { pronLevel, useActivity, type ActivityResult } from './shared'
 import { freshSeed } from './text'
 
 const props = withDefaults(
@@ -173,7 +175,10 @@ function optionState(option: string): string | undefined {
           <SpeakButton :text="question.word.en" speed="slow" />
         </div>
         <p v-if="answered" class="reveal" lang="en">
-          {{ question.word.en }} <small>{{ question.word.pron }}</small>
+          {{ question.word.en }}
+          <small
+            ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"
+          /></small>
         </p>
       </section>
       <section
@@ -186,7 +191,10 @@ function optionState(option: string): string | undefined {
         <p class="prompt-tag">Comment dit-on en anglais :</p>
         <p class="prompt-fr">{{ question.answer }}</p>
         <p v-if="answered" class="reveal" lang="en">
-          {{ question.word.en }} <small>{{ question.word.pron }}</small>
+          {{ question.word.en }}
+          <small
+            ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"
+          /></small>
         </p>
       </section>
 
@@ -235,7 +243,11 @@ function optionState(option: string): string | undefined {
       <section class="prompt" aria-label="Mot à dire">
         <p class="prompt-tag">Dis ce mot à voix haute</p>
         <p class="prompt-en" lang="en">{{ finalWord.en }}</p>
-        <p class="prompt-sub">{{ finalWord.pron }} · {{ fr(finalWord.fr) }}</p>
+        <p class="prompt-sub">
+          <PronText :text="finalWord.pron" :level="pronLevel(theme, finalWord.id)" sep />{{
+            fr(finalWord.fr)
+          }}
+        </p>
         <SpeakButton :text="finalWord.en" variant="pill" />
       </section>
       <div class="say thumb-foot">

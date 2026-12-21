@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { themes } from '@/content/themes'
+import { everyLevel, themes } from '@/content/themes'
 import type { Dialogue } from '@/types/generated/theme'
 
 import {
@@ -222,7 +222,7 @@ describe('checkDialogue', () => {
 })
 
 describe('thèmes du dépôt', () => {
-  const dialogues = themes.flatMap((theme) =>
+  const dialogues = everyLevel.flatMap((theme) =>
     theme.dialogues.map((dialogue) => [theme.id, dialogue.id, dialogue] as const),
   )
 

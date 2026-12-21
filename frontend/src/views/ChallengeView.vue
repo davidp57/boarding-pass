@@ -4,7 +4,7 @@
 // la suivante, « Encore » remet la question en fin de file. À la fin, `challenge_completed`
 // s'enregistre une fois ; le jeu ne le compte qu'une fois par thème et par jour.
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink } from 'vue-router'
 
 import {
   answered,
@@ -21,19 +21,19 @@ import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { toast } from '@/components/ui/toasts'
 import SpeakButton from '@/components/voice/SpeakButton.vue'
-import { getTheme } from '@/content/themes'
+import { useRouteTheme } from '@/components/themes/useRouteTheme'
 import { accorder } from '@/core/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
-const route = useRoute()
+const { theme: routeTheme } = useRouteTheme()
 const game = useGameStore()
 const profile = useProfileStore()
 const sounds = useSounds()
 
 // Un thème sans question n'a pas de défi à jouer : même écran qu'un thème inconnu
 const theme = computed(() => {
-  const found = getTheme(String(route.params.themeId))
+  const found = routeTheme.value
   return found && found.challenge.length > 0 ? found : undefined
 })
 const round = ref<Round | null>(theme.value ? startRound(theme.value.challenge) : null)

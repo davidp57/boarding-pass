@@ -6,7 +6,9 @@ import { COUCH_CARD_SIZE } from '../bonus/couch'
 import { isSprintTime } from '../bonus/sprint'
 import { isEventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
-import type { Catalog, GameMission, ProfileLike } from './catalog'
+import { levelsOf, playLevel } from '../levels'
+
+import type { Catalog, CatalogTheme, GameMission, ProfileLike } from './catalog'
 import { epochDayResolver, fromEpochDay, isoWeekIndex, toEpochDay } from './day'
 import { seededRandom } from './random'
 import {
@@ -141,6 +143,11 @@ export function levelTitle(level: number, genre: Genre): string {
   return level > last ? `${title} ${level - last + 1}` : title
 }
 
+/** Le mot `wordId` existe dans un des niveaux du thème. */
+function hasWord(theme: CatalogTheme, wordId: string): boolean {
+  return levelsOf(theme).some((level) => theme.levels[level]!.words.some((w) => w.id === wordId))
+}
+
 function delayOf(box: number): number {
   return box === ACQUIRED ? ACQUIRED_DELAY : LEITNER_DELAYS[box - 1]!
 }
@@ -209,10 +216,15 @@ export function computeState(
     let ofTheme = wordsByTheme.get(themeId)
     if (!ofTheme) wordsByTheme.set(themeId, (ofTheme = new Set()))
     ofTheme.add(wordId)
+    // Thème complet : tous les mots d'un de ses niveaux dits juste
     const theme = themes.get(themeId)
-    if (theme && theme.words.length > 0 && theme.words.every((w) => ofTheme.has(w.id))) {
-      award('theme-complete', day)
-    }
+    const complete = theme
+      ? levelsOf(theme).some((level) => {
+          const words = theme.levels[level]!.words
+          return words.length > 0 && words.every((w) => ofTheme.has(w.id))
+        })
+      : false
+    if (complete) award('theme-complete', day)
   }
 
   for (const { event, ms } of orderJournal(events)) {
@@ -308,7 +320,7 @@ export function computeState(
         const theme = themes.get(themeId)
         const phrases = new Set(
           (Array.isArray(heard) ? heard : []).filter(
-            (id) => typeof id === 'string' && (!theme || theme.words.some((w) => w.id === id)),
+            (id) => typeof id === 'string' && (!theme || hasWord(theme, id)),
           ),
         )
         const count = Math.min(phrases.size, COUCH_CARD_SIZE)
@@ -362,7 +374,7 @@ export function computeState(
     }
     words[key] = progress
     const theme = themes.get(entry.themeId)
-    const inCatalog = theme?.words.some((w) => w.id === entry.wordId) ?? false
+    const inCatalog = theme ? hasWord(theme, entry.wordId) : false
     if (dueEpoch <= todayEpoch && active.has(entry.themeId) && inCatalog) dueReviews.push(progress)
   }
   dueReviews.sort((a, b) =>
@@ -469,8 +481,10 @@ export function drawMissions(
   const activeThemes = [...new Set(profile.activeThemes)].sort()
   const pool: DrawnMission[] = GENERIC_MISSIONS.map((mission) => ({ ...mission, key: mission.id }))
   for (const themeId of activeThemes) {
+    // Missions du niveau joué pour ce thème (celui du profil, ou le plus proche écrit)
     const theme = catalog.find((t) => t.id === themeId)
-    for (const mission of theme?.missions ?? []) {
+    const level = theme ? playLevel(theme, profile) : undefined
+    for (const mission of (level && theme?.levels[level]?.missions) || []) {
       pool.push({ ...mission, themeId, key: `${themeId}/${mission.id}` })
     }
   }

@@ -37,7 +37,7 @@ def _unique_ids(rewards: list["Reward"]) -> list["Reward"]:
 
 ThemeId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
 Level = Literal["beginner", "intermediate", "advanced"]
-# Proposition de monter refusée : `<thème>:<niveau maîtrisé>`, ou `profile:<niveau>` pour le profil
+# Proposition de monter refusée : `<thème>:<niveau maîtrisé>`
 DismissedLevelUp = Annotated[
     str,
     StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}:(beginner|intermediate|advanced)$"),

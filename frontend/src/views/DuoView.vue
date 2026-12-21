@@ -14,7 +14,7 @@ const profile = useProfileStore()
 
 const activeThemes = computed(() =>
   (profile.profile?.activeThemes ?? [])
-    .map((id) => getTheme(id))
+    .map((id) => getTheme(id, profile.profile ?? {}))
     .filter((theme): theme is Theme => theme !== undefined && theme.challenge.length > 0),
 )
 </script>

@@ -1,14 +1,20 @@
 <script setup lang="ts">
 // Mots par boîte Leitner : cinq boîtes puis les mots acquis. Chaque boîte se déplie sur ses mots.
 // Un mot entre en boîte 1 la première fois qu'il est dit juste, et monte à chaque révision réussie.
+// Avec `level`, seuls les mots de ce niveau des thèmes comptent.
 import { computed } from 'vue'
 
-import { getTheme } from '@/content/themes'
+import { getAllLevels, levelOfWord } from '@/content/themes'
+import type { LevelId } from '@/core/levels'
 import type { WordProgress } from '@/core/state'
 
 import { plural } from './labels'
 
-const props = defineProps<{ words: Record<string, WordProgress>; today: string }>()
+const props = defineProps<{
+  words: Record<string, WordProgress>
+  today: string
+  level?: LevelId
+}>()
 
 const BOXES: { key: number | 'acquired'; label: string; hint: string }[] = [
   { key: 1, label: 'Boîte 1', hint: 'revient le jour même' },
@@ -20,11 +26,17 @@ const BOXES: { key: number | 'acquired'; label: string; hint: string }[] = [
 ]
 
 function english(word: WordProgress): string {
-  return getTheme(word.themeId)?.words.find((w) => w.id === word.wordId)?.en ?? word.wordId
+  return getAllLevels(word.themeId)?.words.find((w) => w.id === word.wordId)?.en ?? word.wordId
 }
 
+const shown = computed(() =>
+  Object.values(props.words).filter(
+    (w) => !props.level || levelOfWord(w.themeId, w.wordId) === props.level,
+  ),
+)
+
 const boxes = computed(() => {
-  const all = Object.values(props.words)
+  const all = shown.value
   const max = Math.max(1, ...BOXES.map((b) => all.filter((w) => w.box === b.key).length))
   return BOXES.map((box) => {
     const words = all
@@ -35,14 +47,15 @@ const boxes = computed(() => {
   })
 })
 
-const total = computed(() => Object.keys(props.words).length)
+const total = computed(() => shown.value.length)
 </script>
 
 <template>
   <div class="leitner">
-    <p v-if="total === 0" class="empty">
+    <p v-if="Object.keys(words).length === 0" class="empty">
       Dis ton premier mot : il entre en boîte 1, puis monte à chaque révision réussie.
     </p>
+    <p v-else-if="total === 0" class="empty">Aucun mot dit à ce niveau pour l’instant.</p>
     <ul v-else class="boxes">
       <li v-for="box in boxes" :key="box.key" :class="{ acquired: box.key === 'acquired' }">
         <details :open="false">

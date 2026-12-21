@@ -117,43 +117,87 @@ Le design system, les boutons voix et les routes de la coquille sont décrits da
 
 ## Schéma d'un thème
 
-Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) fait foi ; l'exemple montre la forme d'un fichier.
+Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) fait foi ; l'exemple montre la forme complète d'un fichier.
+Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'omet.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "travel-airport-hotel",
   "title": "Voyage : aéroport et hôtel",
   "emoji": "🛫",
-  "level": "beginner",
   "tags": ["voyage"],
-  "words": [
-    { "id": "breakfast", "kind": "word", "en": "breakfast", "fr": "petit-déjeuner",
-      "pron": "brèk-feust",
-      "example": { "en": "Is breakfast included?", "fr": "Le petit-déjeuner est compris ?" } }
-  ],
-  "dialogues": [
-    { "id": "seoul-check-in", "title": "Check-in à Séoul", "setting": "Réception d'un hôtel de Séoul",
-      "roles": [ { "id": "receptionist", "name": "Receptionist" }, { "id": "you", "learner": true } ],
-      "lines": [
-        { "id": "l1", "role": "receptionist", "en": "Hello! Do you have a [reservation]?", "fr": "Bonjour ! Avez-vous une réservation ?" }
-      ] }
-  ],
-  "challenge": [ { "en": "Where do you want to travel?", "fr": "Où veux-tu voyager ?", "hints": ["I want to go to..."] } ],
-  "missions": [ { "id": "say-5-words", "label": "Dis 5 mots du thème", "type": "words_said", "target": 5 } ]
+  "speechFixes": [ { "match": "check-out", "say": "check out" } ],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "breakfast", "kind": "word", "en": "breakfast", "fr": "petit-déjeuner",
+          "pron": "brèk-feust",
+          "example": { "en": "Is breakfast included?", "fr": "Le petit-déjeuner est compris ?" } }
+      ],
+      "dialogues": [
+        { "id": "seoul-check-in", "title": "Check-in à Séoul", "setting": "Réception d'un hôtel de Séoul",
+          "roles": [ { "id": "receptionist", "name": "Receptionist" }, { "id": "you", "learner": true } ],
+          "lines": [
+            { "id": "l1", "role": "receptionist", "en": "Hello! Do you have a [reservation]?", "fr": "Bonjour ! Avez-vous une réservation ?" }
+          ] }
+      ],
+      "challenge": [ { "en": "Where do you want to travel?", "fr": "Où veux-tu voyager ?", "hints": ["I want to go to..."] } ],
+      "missions": [ { "id": "say-5-words", "label": "Dis 5 mots du thème", "type": "words_said", "target": 5 } ]
+    },
+    "intermediate": {
+      "words": [
+        { "id": "late-check-out", "kind": "phrase", "en": "late check-out", "fr": "départ tardif",
+          "pron": "léïte tchèk-aout",
+          "example": { "en": "Could I get a late check-out tomorrow?", "fr": "Je pourrais partir plus tard demain ?" } }
+      ],
+      "dialogues": [],
+      "challenge": [],
+      "missions": [ { "id": "travel-a2-words", "label": "Dis 5 mots du niveau", "type": "words_said", "target": 5 } ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "run-late", "kind": "phrase", "en": "to run late", "fr": "être en retard",
+          "example": { "en": "Sorry, my flight is running late.", "fr": "Désolé, mon vol a du retard." } }
+      ],
+      "dialogues": [],
+      "challenge": [],
+      "missions": []
+    }
+  }
 }
 ```
 
+Un niveau (`levels.beginner`, `levels.intermediate`, `levels.advanced`) porte le contenu jouable : `words` (au moins un), `dialogues`, `challenge` et `missions` (obligatoires, vides permis), et les activités bonus facultatives `chains`, `chats`, `slang`, `couchMission`.
+L'identité du thème (`id`, `title`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
+
+### Niveaux du contenu
+
+Les niveaux suivent l'échelle européenne (CECRL).
+Ces descriptions guident l'écriture du contenu ; le validateur ne contrôle que la prononciation.
+
+| Niveau | CECRL | Contenu | Prononciation figurée (`pron`) |
+|---|---|---|---|
+| `beginner` | A1 | mots isolés, phrases courtes au présent, politesse | obligatoire, affichée |
+| `intermediate` | A2 | phrases de 8 à 12 mots, passé et futur, questions ouvertes, dialogues plus longs | obligatoire, cachée par défaut, un geste l'affiche |
+| `advanced` | B1 | expressions idiomatiques, phrasal verbs, donner son avis, raconter, vitesse naturelle | facultative, jamais affichée |
+
 ### Règles du format
 
-- `schemaVersion` vaut 1 ; il permet de faire évoluer le format sans casser les thèmes existants.
+- `schemaVersion` vaut 2 ; il permet de faire évoluer le format sans casser les thèmes existants.
+  La version 1 (un niveau par fichier, `level` à la racine) n'est plus lue : les quatre thèmes ont été migrés dans `levels.beginner`, à identifiants inchangés.
 - Les clés sont en camelCase ; une clé inconnue est refusée.
   Un champ facultatif s'omet : `null` est refusé.
-- Les identifiants (`id` du thème, des mots, dialogues, rôles, lignes, missions) sont en kebab-case minuscule, uniques à leur niveau.
+- Les identifiants (`id` du thème, des mots, dialogues, rôles, lignes, missions) sont en kebab-case minuscule.
   L'`id` du thème est le nom de son fichier.
-- `level` vaut `beginner`, `intermediate` ou `advanced`.
-- `tags` est une liste d'étiquettes libres, pour filtrer le catalogue.
+- Les identifiants de mots, dialogues, missions, chaînes et chats sont uniques **dans tout le thème**, tous niveaux confondus.
+  Le journal désigne un mot par `thème/mot` sans niveau : un même `id` à deux niveaux confondrait leur progression.
+  Pour décliner un mot à un autre niveau, lui donner un autre `id` (`late-check-out`, pas `breakfast`).
+  Les identifiants de rôles, de lignes et d'étapes restent uniques à l'intérieur de leur dialogue, chaîne ou chat.
+- Un thème a au moins un niveau ; un niveau inconnu (`expert`) est refusé.
+- `tags` est une liste d'étiquettes libres.
 - `kind` vaut `word` (un mot seul) ou `phrase` (une expression de plusieurs mots).
+- Une référence reste dans son niveau : une mission cite un dialogue du même niveau, une mission canapé des mots du même niveau.
 
 ### Trous
 
@@ -179,8 +223,7 @@ Le modèle Pydantic [`backend/content/schema.py`](../backend/content/schema.py) 
 
 ### Activités bonus
 
-Ces champs sont facultatifs : un thème sans activité bonus les omet.
-Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste valide tel quel, et le front est construit avec son contenu.
+Ces champs d'un niveau sont facultatifs : un niveau sans activité bonus les omet.
 
 ```json
 "chains": [ { "id": "seoul-arrival", "title": "De l'aéroport à l'hôtel", "setting": "Arrivée à Séoul",
@@ -205,9 +248,9 @@ Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste vali
   `delayMs` (10 000 au plus) est l'attente avant le message, comptée depuis le message précédent ou la réponse de l'apprenant.
   Un message à `reply` bloque la suite jusqu'à la réponse ; un chat attend au moins une réponse.
   Chaque message cite un joueur de `players`, au pseudo fictif de 20 caractères au plus ; `you` reste réservé à l'apprenant.
-- **Jargon** (`slang`) : forme courte (`gg`, lettres minuscules, unique dans le thème), forme longue, traduction et prononciation de la forme courte.
+- **Jargon** (`slang`) : forme courte (`gg`, lettres minuscules, unique dans le niveau), forme longue, traduction et prononciation de la forme courte.
   Une variante de mot-clé égale à une forme courte accepte aussi la forme longue et les lettres épelées (`good game`, `g g`).
-- **Mission canapé** (`couchMission`) : `activity` décrit l'activité à deux ; `phrases` liste au moins 5 identifiants de mots du thème, sans doublon.
+- **Mission canapé** (`couchMission`) : `activity` décrit l'activité à deux ; `phrases` liste au moins 5 identifiants de mots du niveau, sans doublon.
   La carte en tire 5.
 - **Quête** : un dialogue à `"kind": "quest"` (`scene` par défaut).
   Chaque roue de choix y porte exactement trois répliques, et la quête en a au moins une.
@@ -218,8 +261,9 @@ Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste vali
 ### Missions
 
 - `type` vaut `words_said`, `quiz_completed`, `dialogue_completed`, `scene_played` ou `challenge_completed` : la mission compte les événements du même nom, jusqu'à `target`.
-- `dialogueId` ne sert qu'à `dialogue_completed` et `scene_played`, et doit nommer un dialogue du thème.
+- `dialogueId` ne sert qu'à `dialogue_completed` et `scene_played`, et doit nommer un dialogue du même niveau.
   Absent, n'importe quel dialogue du thème compte.
+- Les missions tirées chaque jour sont celles du niveau joué de chaque thème actif (voir [Niveaux](#niveaux)).
 - L'`id` d'une mission est unique dans son thème ; une mission se désigne par son thème et son `id`.
   Préfixer l'`id` par le thème (`travel-quiz`) est permis, pas obligatoire.
 
@@ -234,12 +278,50 @@ Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste vali
 ### Validation et types
 
 - `python -m backend.content.validate content/themes/` valide chaque fichier ; la CI le lance.
-  Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: dialogues[0].lines[2].role: rôle « coach » absent de roles`.
+  Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: levels.beginner.dialogues[0].lines[2].role: rôle « coach » absent de roles`.
 - `python scripts/export_theme_schema.py` exporte le JSON Schema dans `content/theme.schema.json`, commité.
   Un test échoue tant que ce fichier ne suit pas le modèle : le relancer après toute modification du schéma.
 - `npm run gen:types` génère `frontend/src/types/generated/theme.ts` (non commité) depuis ce JSON Schema, avec `json-schema-to-typescript`.
   Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
 - `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
+  `getTheme(id, profil)` rend le thème au niveau joué, `getAllLevels(id)` tous ses niveaux mis bout à bout (pour retrouver un mot cité par le journal), `getThemeFile(id)` le fichier brut.
+  Les activités reçoivent un `Theme` de `core/levels.ts` : un niveau à plat, avec l'identité du thème et son `level`.
+
+## Niveaux
+
+Le profil porte un niveau (`level`) ; il peut aussi porter, thème par thème, un niveau monté au-dessus (`themeLevels`).
+La logique est dans [`frontend/src/core/levels.ts`](../frontend/src/core/levels.ts) et [`frontend/src/core/mastery.ts`](../frontend/src/core/mastery.ts), pure et testée.
+
+- **Niveau visé** d'un thème (`targetLevel`) : le plus haut du niveau du profil et du niveau monté pour ce thème.
+  Monter un thème ne le fait jamais descendre sous le profil ; monter le profil au-dessus d'un thème monté l'emporte.
+- **Niveau joué** (`playLevel`) : le niveau visé s'il est écrit ; sinon le plus proche en dessous, à défaut le plus proche au-dessus.
+  Tant que le lot CONTENU-2 n'a pas écrit l'intermédiaire, un profil intermédiaire joue donc le débutant.
+- **Page d'un thème** : des onglets Débutant, Intermédiaire, Avancé, ouverts sur le niveau joué.
+  Un niveau pas encore écrit est grisé, marqué « Bientôt ».
+  L'onglet choisi va dans l'adresse (`?level=intermediate`) et suit tous les liens d'activité ; un `?level=` vers un niveau non écrit est ignoré.
+- **Onglet Thèmes** : pas de filtre par niveau ; chaque ligne montre ses niveaux (A1, A2, B1), les niveaux non écrits en grisé.
+- **Séance de 10 minutes** : mots nouveaux, quiz, dialogue et production finale viennent du niveau joué du thème tiré.
+  Les révisions dues portent sur les mots de tous les niveaux.
+- **Prononciation figurée** (`pronDisplay`) : affichée en débutant ; cachée en intermédiaire, le bouton « Prononciation » l'affiche ; absente en avancé.
+  Le niveau qui compte est celui du contenu joué, pas celui du profil : un mot débutant révisé par un profil avancé garde sa prononciation.
+- **Progrès** : les boîtes Leitner se filtrent par niveau (« Tous » possible), et la section « Niveaux des thèmes » montre, pour chaque niveau écrit de chaque thème, les mots en boîte 3 ou plus, les scènes réussies et le tampon « maîtrisé ».
+
+### Proposer de monter
+
+Un niveau d'un thème est **maîtrisé** (`levelMastery`) quand :
+
+- 80 % des mots du niveau (arrondi au-dessus) sont en boîte Leitner 3 ou plus, ou acquis (`MASTERY_WORD_SHARE`, `MASTERY_MIN_BOX`) ;
+- toutes les scènes du niveau (dialogues hors quêtes) sont réussies, en trous ou jouées.
+
+Quand le niveau joué d'un thème est maîtrisé et que le niveau suivant est écrit, l'accueil et la page du thème proposent de monter (`levelUpOffer`) :
+
+- « Passer ce thème en … » ajoute le thème à `themeLevels` ;
+- « Passer tout mon profil en … » change `level`, proposé seulement quand le niveau maîtrisé est celui du profil ;
+- « Pas maintenant » note le refus dans `dismissedLevelUps` sous la clé `<thème>:<niveau maîtrisé>`.
+
+Rien n'est imposé.
+Un refus est définitif pour ce niveau ; la proposition revient quand le niveau suivant est maîtrisé, car sa clé change.
+`themeLevels` et `dismissedLevelUps` vivent dans le profil serveur (migration `0004`), voir [api.md](api.md).
 
 ## Gamification
 
@@ -293,7 +375,8 @@ Ils n'ont pas fait monter `schemaVersion` : un thème de la version 1 reste vali
 - Badges en tampons de passeport : premier mot, 10 mots, 50 mots, thème complet, quiz sans faute, check-in réussi, 3 jours, 7 jours, 30 jours, 500 XP, 1000 XP.
   Chaque tampon s'obtient une fois et garde le jour où il a été obtenu.
   Les mots comptés sont les mots différents dits juste depuis le début.
-  « Thème complet » : tous les mots d'un thème du catalogue dits juste au moins une fois.
+  « Thème complet » : tous les mots d'un niveau d'un thème dits juste au moins une fois.
+  Le tampon existant reste acquis : avant les niveaux, un thème n'avait que son niveau débutant.
   « Check-in réussi » : le dialogue `seoul-check-in` du thème `travel-airport-hotel` réussi en trous ou joué.
 - Récompenses réelles : une liste par profil (« soirée resto à 1000 XP »), débloquée au seuil, réclamée par un bouton.
   Elle se débloque le jour où l'XP totale atteint son seuil ; `reward_claimed` note sa réclamation.
@@ -590,12 +673,14 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
 Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), dans cet ordre :
 
 1. Révisions dues (8 mots au plus), une étape par thème, les plus en retard d'abord.
-2. 3 à 5 mots nouveaux d'un thème actif, dans l'ordre du thème (moins s'il ne lui en reste pas 3).
+2. 3 à 5 mots nouveaux d'un thème actif, pris dans son niveau joué, dans l'ordre (moins s'il ne lui en reste pas 3).
 3. Un quiz d'écoute sur ces mots : 4 questions au moins, complétées par les mots vus il y a le plus longtemps, puis par d'autres mots neufs du thème.
 4. Un dialogue à trous ou une scène jouée : une scène du thème (jamais une quête), le mode tiré au sort ; une scène sans trou se joue.
 5. Une production orale finale : le quiz inverse sur 3 des mots nouveaux, ou des mots du quiz quand il n'y en a pas (l'apprenant voit le français et dit l'anglais).
 
-- Le thème est tiré parmi les thèmes actifs qui ont encore des mots jamais dits.
+- Les étapes 2 à 5 restent dans le niveau joué du thème (voir [Niveaux](#niveaux)) ; `SessionPlan.level` le donne.
+  Les révisions portent sur tous les niveaux.
+- Le thème est tiré parmi les thèmes actifs qui ont encore des mots jamais dits à leur niveau joué.
   Quand tous sont épuisés, la séance saute l'étape 2 et fait travailler les mots les plus anciens.
   Sans thème actif, la séance est vide et l'écran invite à en choisir un.
 - Chaque étape a une durée estimée (révision 20 s par mot, mot nouveau 45 s, question 15 s plus 20 s pour le mot final du quiz, dialogue 150 s, production finale 20 s par mot).

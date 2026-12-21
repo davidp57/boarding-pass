@@ -1,32 +1,72 @@
 <script setup lang="ts">
 // Page d'un thème : accès direct à chaque activité. La mise à bord se fait dans les réglages.
+// Des onglets passent d'un niveau à l'autre ; la page s'ouvre sur le niveau joué du profil
+// (`core/levels.ts`), et un niveau pas encore écrit est grisé (« Bientôt »). L'onglet choisi
+// s'écrit dans `?level=`, que chaque lien reporte jusqu'à l'activité.
 // Les activités vivent sur `/play/:themeId/:activity` (`?dialogue=` pour les trous, la scène et
 // la quête, `?chat=` pour le chat de jeu),
 // le Défi à deux sur `/challenge/:themeId`, la Fiche conversation sur `/themes/:themeId/sheet`.
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
+import LevelUpCard from '@/components/themes/LevelUpCard.vue'
+import { useLevelUps } from '@/components/themes/levelUp'
+import { useRouteTheme } from '@/components/themes/useRouteTheme'
 import { plural } from '@/components/progress/labels'
-import { BpIcon, IconButton, ScreenHeader, type IconName } from '@/components/ui'
-import { getTheme } from '@/content/themes'
+import {
+  BpIcon,
+  IconButton,
+  ScreenHeader,
+  SegmentedControl,
+  type IconName,
+  type SegmentOption,
+} from '@/components/ui'
 import { SPRINT_SIZE } from '@/core/bonus'
+import { LEVEL_CODES, LEVEL_LABELS, LEVELS, levelsOf, type LevelId } from '@/core/levels'
 import { isAsrAvailable } from '@/services/voice/asr'
 import { useGameStore } from '@/stores/game'
 
 const route = useRoute()
+const router = useRouter()
 const game = useGameStore()
+const { file, level, defaultLevel, theme, levelQuery } = useRouteTheme()
+const { offerFor } = useLevelUps()
 
 const themeId = computed(() => String(route.params.themeId ?? ''))
-const theme = computed(() => getTheme(themeId.value))
 
-const LEVEL_LABELS = { beginner: 'Débutant', intermediate: 'Intermédiaire', advanced: 'Avancé' }
+const tabs = computed<SegmentOption<LevelId>[]>(() => {
+  const written = file.value ? levelsOf(file.value) : []
+  return LEVELS.map((value) => ({
+    value,
+    label: LEVEL_LABELS[value],
+    disabled: !written.includes(value),
+    note: written.includes(value) ? LEVEL_CODES[value] : 'Bientôt',
+  }))
+})
 
-/** Mots du thème déjà dits juste au moins une fois (ils sont entrés dans les boîtes). */
+function pickLevel(value: LevelId): void {
+  const query = { ...route.query }
+  if (value === defaultLevel.value) delete query.level
+  else query.level = value
+  void router.replace({ query })
+}
+
+/** Proposition de monter, sur l'onglet du niveau joué seulement. */
+const offer = computed(() => (level.value === defaultLevel.value ? offerFor(themeId.value) : null))
+
+/** Mots du niveau affiché déjà dits juste au moins une fois (ils sont entrés dans les boîtes). */
 const wordsSaid = computed(() => {
   const words = game.state?.words ?? {}
-  return Object.values(words).filter((w) => w.themeId === themeId.value).length
+  return (theme.value?.words ?? []).filter((w) => `${themeId.value}/${w.id}` in words).length
 })
+
+/** `?level=` du niveau affiché, à ajouter à une adresse qui a déjà ou non une requête. */
+function withLevel(path: string): string {
+  const lvl = levelQuery.value.level
+  if (typeof lvl !== 'string') return path
+  return `${path}${path.includes('?') ? '&' : '?'}level=${encodeURIComponent(lvl)}`
+}
 
 interface ActivityLink {
   to: string
@@ -36,7 +76,9 @@ interface ActivityLink {
 }
 
 const play = (activity: string, dialogue?: string) =>
-  `/play/${encodeURIComponent(themeId.value)}/${activity}${dialogue ? `?dialogue=${encodeURIComponent(dialogue)}` : ''}`
+  withLevel(
+    `/play/${encodeURIComponent(themeId.value)}/${activity}${dialogue ? `?dialogue=${encodeURIComponent(dialogue)}` : ''}`,
+  )
 
 const basics = computed<ActivityLink[]>(() => {
   const t = theme.value
@@ -74,7 +116,7 @@ const games = computed<ActivityLink[]>(() => {
   const links: ActivityLink[] = []
   if (t.couchMission) {
     links.push({
-      to: `/play/${id}/couch`,
+      to: withLevel(`/play/${id}/couch`),
       title: 'Mission canapé',
       hint: '5 phrases à placer pendant une activité à deux',
       icon: 'duo',
@@ -82,7 +124,7 @@ const games = computed<ActivityLink[]>(() => {
   }
   for (const chat of t.chats ?? []) {
     links.push({
-      to: `/play/${id}/chat?chat=${encodeURIComponent(chat.id)}`,
+      to: withLevel(`/play/${id}/chat?chat=${encodeURIComponent(chat.id)}`),
       title: `Chat de jeu : ${chat.title}`,
       hint: 'Réponds au micro à tes coéquipiers',
       icon: 'mic',
@@ -103,13 +145,13 @@ const games = computed<ActivityLink[]>(() => {
 
 const duo = computed<ActivityLink[]>(() => [
   {
-    to: `/challenge/${encodeURIComponent(themeId.value)}`,
+    to: withLevel(`/challenge/${encodeURIComponent(themeId.value)}`),
     title: 'Défi à deux',
     hint: 'Une question, une réponse, à deux',
     icon: 'duo',
   },
   {
-    to: `/themes/${encodeURIComponent(themeId.value)}/sheet`,
+    to: withLevel(`/themes/${encodeURIComponent(themeId.value)}/sheet`),
     title: 'Fiche conversation',
     hint: 'Les phrases utiles, sur une page',
     icon: 'passport',
@@ -140,7 +182,9 @@ const voiceBonus = computed<ActivityLink[]>(() => {
   }
   for (const chain of t.chains ?? []) {
     links.push({
-      to: `${play('chain')}?chain=${encodeURIComponent(chain.id)}`,
+      to: withLevel(
+        `/play/${encodeURIComponent(themeId.value)}/chain?chain=${encodeURIComponent(chain.id)}`,
+      ),
       title: chain.title,
       hint: 'Réponds aux questions, à voix haute',
       icon: 'duo',
@@ -165,10 +209,19 @@ const voiceBonus = computed<ActivityLink[]>(() => {
     <div class="gate">
       <span class="emoji" aria-hidden="true">{{ theme.emoji }}</span>
       <div>
-        <p class="flight">Vol BP {{ flightNumber(theme.id) }} · {{ LEVEL_LABELS[theme.level] }}</p>
+        <p class="flight">Vol BP {{ flightNumber(theme.id) }} · {{ LEVEL_CODES[theme.level] }}</p>
         <p class="title">{{ theme.title }}</p>
       </div>
     </div>
+
+    <SegmentedControl
+      :model-value="theme.level"
+      @update:model-value="pickLevel"
+      label="Niveau"
+      :options="tabs"
+    />
+
+    <LevelUpCard v-if="offer" :offer="offer" />
 
     <section aria-labelledby="h-basics">
       <h2 id="h-basics">Activités</h2>

@@ -2,6 +2,7 @@
 // Choix exclusif en pastilles (genre, voix, niveau). Un groupe de boutons à bascule :
 // le choix courant porte `aria-pressed`, bordure visa comme dans la maquette.
 // Usage : <SegmentedControl v-model="voice" label="Voix" :options="[{ value: 'en-US', label: 'Américaine' }]" />
+// Une option `disabled` est grisée et ne se touche pas ; `note` s'écrit en petit sous le libellé.
 
 import type { SegmentOption } from './types'
 
@@ -16,9 +17,10 @@ const model = defineModel<T>({ required: true })
       :key="option.value"
       type="button"
       :aria-pressed="model === option.value"
+      :disabled="option.disabled"
       @click="model = option.value"
     >
-      {{ option.label }}
+      {{ option.label }}<small v-if="option.note">{{ option.note }}</small>
     </button>
   </div>
 </template>
@@ -38,6 +40,19 @@ const model = defineModel<T>({ required: true })
   background: transparent;
   font-size: 15px;
   font-weight: 700;
+}
+
+.seg button small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.seg button:disabled {
+  border-style: dashed;
+  color: var(--muted);
+  opacity: 0.7;
 }
 
 .seg button[aria-pressed='true'] {

@@ -13,7 +13,12 @@ function ev<T extends EventType>(type: T, ts: string, payload: PayloadByType[T])
 
 const D4 = 'diablo4-coop'
 const catalog: Catalog = [
-  { id: D4, words: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id })), missions: [] },
+  {
+    id: D4,
+    levels: {
+      beginner: { words: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id })), missions: [] },
+    },
+  },
 ]
 const profile: ProfileLike = {
   id: 'profil-test',

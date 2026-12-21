@@ -6,15 +6,17 @@
 // Fin : `couch_completed` avec les mots cochés ; seule la première mission du jour compte.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { drawCouchCard } from '@/core/bonus'
 import { dayOf } from '@/core/state'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
-import type { Theme, Word } from '@/types/generated/theme'
+import type { Word } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
-import { useActivity, type ActivityResult } from '../shared'
+import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { useWakeLock } from './wakeLock'
 
 const props = defineProps<{ theme: Theme }>()
@@ -104,7 +106,7 @@ onBeforeUnmount(() => wake.release())
         >
           <span class="en" lang="en">{{ word.en }}</span>
           <span class="fr">{{ fr(word.fr) }}</span>
-          <span v-if="phase === 'live'" class="pron">« {{ word.pron }} »</span>
+          <PronText v-if="phase === 'live'" :text="word.pron" :level="pronLevel(theme, word.id)" />
         </li>
       </ol>
     </article>
@@ -229,7 +231,7 @@ onBeforeUnmount(() => wake.release())
 }
 
 .phrases .fr,
-.phrases .pron {
+.phrases :deep(.pron) {
   color: var(--muted);
   font-size: 15px;
 }

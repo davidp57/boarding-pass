@@ -32,7 +32,7 @@ class Profile(Base):
     pronunciation: Mapped[str] = mapped_column(String(8), default="auto")
     # Thèmes montés au-dessus du niveau du profil : {"kdramas": "intermediate"}
     theme_levels: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
-    # Propositions de monter de niveau refusées : "kdramas:beginner", "profile:beginner"
+    # Propositions de monter de niveau refusées : "kdramas:beginner" (<thème>:<niveau maîtrisé>)
     dismissed_level_ups: Mapped[list[str]] = mapped_column(JSON, default=list)
     # Récompenses réelles : [{"id": "...", "label": "...", "xp": 1000}]
     rewards: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)

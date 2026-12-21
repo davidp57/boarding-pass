@@ -8,14 +8,15 @@
 // Événements : `sprint_said` par phrase validée (temps crédible seulement), `sprint_completed`.
 import { computed, onBeforeUnmount, ref } from 'vue'
 
+import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
 import { beatsRecord, drawSprint, sprintTime } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
 import { useGameStore } from '@/stores/game'
-import type { Theme } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
-import { useActivity, type ActivityResult } from '../shared'
+import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { freshSeed } from '../text'
 import { CHRONO_TICK_MS, formatSeconds } from './constants'
 
@@ -147,7 +148,7 @@ onBeforeUnmount(stopTimer)
       <template v-else>
         <p class="tag">Dis-la le plus vite possible</p>
         <p class="big" lang="en" :data-word="word.id">{{ word.en }}</p>
-        <p class="pron">{{ word.pron }}</p>
+        <p class="pron"><PronText :text="word.pron" :level="pronLevel(theme, word.id)" /></p>
         <p class="chrono" role="timer" :aria-label="`Chrono : ${formatSeconds(elapsed)}`">
           {{ formatSeconds(elapsed) }}
         </p>

@@ -3,13 +3,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { themes } from '@/content/themes'
+import { getTheme } from '@/content/themes'
 import type { Profile } from '@/services/api'
 import { useProfileStore } from '@/stores/profile'
 
 import ConversationSheet from '../ConversationSheet.vue'
 
-const theme = themes.find((t) => t.id === 'travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel')!
 
 async function mountSheet(themeId = theme.id) {
   const pinia = createPinia()

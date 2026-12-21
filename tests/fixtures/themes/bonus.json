@@ -1,81 +1,84 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "bonus",
   "title": "Thème des activités bonus",
   "emoji": "🎲",
-  "level": "beginner",
   "tags": ["test", "bonus"],
-  "words": [
-    { "id": "hello", "kind": "word", "en": "hello", "fr": "bonjour", "pron": "hè-lo-ou",
-      "example": { "en": "Hello!", "fr": "Bonjour !" } },
-    { "id": "taxi", "kind": "word", "en": "taxi", "fr": "taxi", "pron": "tak-si",
-      "example": { "en": "I need a taxi.", "fr": "J'ai besoin d'un taxi." } },
-    { "id": "thank-you", "kind": "phrase", "en": "thank you", "fr": "merci", "pron": "thènk-iou",
-      "example": { "en": "Thank you!", "fr": "Merci !" } },
-    { "id": "lets-go", "kind": "phrase", "en": "let's go", "fr": "on y va", "pron": "lèts go-ou",
-      "example": { "en": "Let's go!", "fr": "On y va !" } },
-    { "id": "help", "kind": "word", "en": "help!", "fr": "à l'aide !", "pron": "hèlp",
-      "example": { "en": "Help me!", "fr": "Aide-moi !" } }
-  ],
-  "dialogues": [
-    {
-      "id": "gate",
-      "kind": "quest",
-      "title": "La porte du château",
-      "setting": "Devant une porte fermée",
-      "roles": [
-        { "id": "guard", "name": "Guard" },
-        { "id": "you", "learner": true }
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "hello", "kind": "word", "en": "hello", "fr": "bonjour", "pron": "hè-lo-ou",
+          "example": { "en": "Hello!", "fr": "Bonjour !" } },
+        { "id": "taxi", "kind": "word", "en": "taxi", "fr": "taxi", "pron": "tak-si",
+          "example": { "en": "I need a taxi.", "fr": "J'ai besoin d'un taxi." } },
+        { "id": "thank-you", "kind": "phrase", "en": "thank you", "fr": "merci", "pron": "thènk-iou",
+          "example": { "en": "Thank you!", "fr": "Merci !" } },
+        { "id": "lets-go", "kind": "phrase", "en": "let's go", "fr": "on y va", "pron": "lèts go-ou",
+          "example": { "en": "Let's go!", "fr": "On y va !" } },
+        { "id": "help", "kind": "word", "en": "help!", "fr": "à l'aide !", "pron": "hèlp",
+          "example": { "en": "Help me!", "fr": "Aide-moi !" } }
       ],
-      "lines": [
-        { "id": "ask", "role": "guard", "en": "Who are you?", "fr": "Qui es-tu ?",
-          "choices": [
-            { "en": "I am a friend.", "fr": "Je suis {un ami|une amie|un ami ou une amie}.", "next": "open" },
-            { "en": "Let me in, now!", "fr": "Laisse-moi entrer, tout de suite !", "next": "closed" },
-            { "en": "Can you repeat?", "fr": "Tu peux répéter ?", "next": "ask" }
-          ] },
-        { "id": "open", "role": "guard", "en": "Welcome!", "fr": "Bienvenue !", "end": true, "ending": "La porte s'ouvre." },
-        { "id": "closed", "role": "guard", "en": "Go away!", "fr": "Va-t'en !", "ending": "La porte reste fermée." }
-      ]
+      "dialogues": [
+        {
+          "id": "gate",
+          "kind": "quest",
+          "title": "La porte du château",
+          "setting": "Devant une porte fermée",
+          "roles": [
+            { "id": "guard", "name": "Guard" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "ask", "role": "guard", "en": "Who are you?", "fr": "Qui es-tu ?",
+              "choices": [
+                { "en": "I am a friend.", "fr": "Je suis {un ami|une amie|un ami ou une amie}.", "next": "open" },
+                { "en": "Let me in, now!", "fr": "Laisse-moi entrer, tout de suite !", "next": "closed" },
+                { "en": "Can you repeat?", "fr": "Tu peux répéter ?", "next": "ask" }
+              ] },
+            { "id": "open", "role": "guard", "en": "Welcome!", "fr": "Bienvenue !", "end": true, "ending": "La porte s'ouvre." },
+            { "id": "closed", "role": "guard", "en": "Go away!", "fr": "Va-t'en !", "ending": "La porte reste fermée." }
+          ]
+        }
+      ],
+      "challenge": [],
+      "missions": [],
+      "chains": [
+        {
+          "id": "arrival",
+          "title": "Arrivée",
+          "setting": "De l'aéroport à l'hôtel",
+          "steps": [
+            { "id": "where", "speaker": "Driver", "en": "Where do you want to go?", "fr": "Où voulez-vous aller ?",
+              "reply": { "keywords": [["hotel"]],
+                "sample": { "en": "To the hotel, please.", "fr": "À l'hôtel, s'il vous plaît." } } },
+            { "id": "pay", "speaker": "Driver", "en": "Here we are!", "fr": "Nous y sommes !",
+              "reply": { "keywords": [["thank you", "thanks"]],
+                "sample": { "en": "Thank you!", "fr": "Merci !" } } }
+          ]
+        }
+      ],
+      "chats": [
+        {
+          "id": "raid",
+          "title": "Raid du soir",
+          "setting": "Un donjon, à trois",
+          "players": [ { "id": "moose", "name": "IronMoose" } ],
+          "messages": [
+            { "id": "m1", "player": "moose", "en": "Ready?", "fr": "{Prêt|Prête|Prêt·e} ?", "delayMs": 0,
+              "reply": { "keywords": [["ready", "let us go"]],
+                "sample": { "en": "Ready, let's go!", "fr": "{Prêt|Prête|Prêt·e}, on y va !" } } },
+            { "id": "m2", "player": "moose", "en": "gg", "fr": "bien joué", "delayMs": 1500,
+              "reply": { "keywords": [["gg"]], "sample": { "en": "gg!", "fr": "Bien joué !" } } }
+          ]
+        }
+      ],
+      "slang": [
+        { "id": "gg", "short": "gg", "long": "good game", "fr": "bien joué", "pron": "dji-dji" }
+      ],
+      "couchMission": {
+        "activity": "Une partie à deux",
+        "phrases": ["hello", "taxi", "thank-you", "lets-go", "help"]
+      }
     }
-  ],
-  "challenge": [],
-  "missions": [],
-  "chains": [
-    {
-      "id": "arrival",
-      "title": "Arrivée",
-      "setting": "De l'aéroport à l'hôtel",
-      "steps": [
-        { "id": "where", "speaker": "Driver", "en": "Where do you want to go?", "fr": "Où voulez-vous aller ?",
-          "reply": { "keywords": [["hotel"]],
-            "sample": { "en": "To the hotel, please.", "fr": "À l'hôtel, s'il vous plaît." } } },
-        { "id": "pay", "speaker": "Driver", "en": "Here we are!", "fr": "Nous y sommes !",
-          "reply": { "keywords": [["thank you", "thanks"]],
-            "sample": { "en": "Thank you!", "fr": "Merci !" } } }
-      ]
-    }
-  ],
-  "chats": [
-    {
-      "id": "raid",
-      "title": "Raid du soir",
-      "setting": "Un donjon, à trois",
-      "players": [ { "id": "moose", "name": "IronMoose" } ],
-      "messages": [
-        { "id": "m1", "player": "moose", "en": "Ready?", "fr": "{Prêt|Prête|Prêt·e} ?", "delayMs": 0,
-          "reply": { "keywords": [["ready", "let us go"]],
-            "sample": { "en": "Ready, let's go!", "fr": "{Prêt|Prête|Prêt·e}, on y va !" } } },
-        { "id": "m2", "player": "moose", "en": "gg", "fr": "bien joué", "delayMs": 1500,
-          "reply": { "keywords": [["gg"]], "sample": { "en": "gg!", "fr": "Bien joué !" } } }
-      ]
-    }
-  ],
-  "slang": [
-    { "id": "gg", "short": "gg", "long": "good game", "fr": "bien joué", "pron": "dji-dji" }
-  ],
-  "couchMission": {
-    "activity": "Une partie à deux",
-    "phrases": ["hello", "taxi", "thank-you", "lets-go", "help"]
   }
 }

@@ -1,5 +1,6 @@
 // Formes échangées avec l'API (voir docs/api.md), en camelCase comme le JSON.
 
+import type { LevelId } from '@/core/levels'
 import type { PronunciationSetting } from '@/core/match'
 import type { Genre, RewardLike } from '@/core/state'
 
@@ -12,7 +13,7 @@ export interface Account {
   createdAt: string
 }
 
-export type Level = 'beginner' | 'intermediate' | 'advanced'
+export type Level = LevelId
 export type Voice = 'en-US' | 'en-GB'
 
 export interface Profile {
@@ -20,6 +21,13 @@ export interface Profile {
   /** Fuseau IANA, par exemple `Europe/Paris`. */
   timezone: string
   level: Level
+  /**
+   * Thèmes montés au-dessus du niveau du profil (`core/levels.ts`, `targetLevel`).
+   * Absent d'un profil gardé en cache par une version précédente de l'app.
+   */
+  themeLevels?: Record<string, Level>
+  /** Propositions de monter refusées : `<thème>:<niveau maîtrisé>` (`core/mastery.ts`). */
+  dismissedLevelUps?: string[]
   activeThemes: string[]
   voice: Voice
   slowSpeech: boolean

@@ -28,7 +28,8 @@ import { useMicHold } from '@/components/voice'
 import PassportPage from '@/components/ui/PassportPage.vue'
 import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
-import { getTheme, themes } from '@/content/themes'
+import { useRouteTheme } from '@/components/themes/useRouteTheme'
+import { themes } from '@/content/themes'
 import { computeState } from '@/core/state'
 import { isAsrAvailable } from '@/services/voice/asr'
 import { useAuthStore } from '@/stores/auth'
@@ -40,9 +41,9 @@ const game = useGameStore()
 const auth = useAuthStore()
 const profileStore = useProfileStore()
 
-const themeId = computed(() => String(route.params.themeId))
 const kind = computed(() => String(route.params.activity))
-const theme = computed(() => getTheme(themeId.value))
+// Le niveau vient de `?level=` (onglet de la page du thème), sinon du profil
+const { theme } = useRouteTheme()
 
 const dialogue = computed(() => {
   const dialogues = theme.value?.dialogues ?? []

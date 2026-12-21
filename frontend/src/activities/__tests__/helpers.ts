@@ -23,7 +23,7 @@ import { resetMicHold } from '@/services/voice/recorder'
 import { resetVoiceState } from '@/services/voice/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
-import type { Theme } from '@/types/generated/theme'
+import type { Theme } from '@/core/levels'
 
 export interface Mounted {
   wrapper: VueWrapper

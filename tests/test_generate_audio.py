@@ -142,7 +142,7 @@ def test_second_run_generates_nothing(tmp_path: Path) -> None:
 def test_changed_text_regenerates_only_it_and_removes_old_files(tmp_path: Path) -> None:
     _run([_theme()], tmp_path)
     changed = _theme()
-    changed["words"][0]["example"]["en"] = "Hello there!"
+    changed["levels"]["beginner"]["words"][0]["example"]["en"] = "Hello there!"
     synth, (created, removed) = _run([changed], tmp_path)
     assert sorted(text for text, _ in synth.calls) == ["Hello there!", "Hello there!"]
     assert (created, removed) == (2, 2)

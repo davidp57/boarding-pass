@@ -9,7 +9,8 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 ## Principes
 
 - Audio partout : chaque mot et chaque phrase se lit à voix haute, en vitesse normale ou lente.
-- Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »).
+- Trois niveaux par thème, débutant (A1), intermédiaire (A2) et avancé (B1) ; l'app propose de monter quand un niveau est maîtrisé.
+- Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »), cachée par défaut en intermédiaire et absente en avancé.
 - Vérification au micro, avec un repli « Je l'ai dit » quand le micro manque.
 - Répétition espacée (Leitner) pour le vocabulaire.
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.

@@ -160,12 +160,12 @@ async def test_niveaux_par_theme_et_refus(api: AsyncClient) -> None:
     await login(api, "apprenant")
     body = _profile(
         themeLevels={"kdramas": "intermediate"},
-        dismissedLevelUps=["sport-solo:beginner", "profile:beginner"],
+        dismissedLevelUps=["sport-solo:beginner", "kdramas:intermediate"],
     )
     await api.put("/api/profile", json=body)
     data = (await api.get("/api/profile")).json()
     assert data["themeLevels"] == {"kdramas": "intermediate"}
-    assert data["dismissedLevelUps"] == ["sport-solo:beginner", "profile:beginner"]
+    assert data["dismissedLevelUps"] == ["sport-solo:beginner", "kdramas:intermediate"]
 
 
 async def test_ancienne_app_ne_vide_pas_les_niveaux_par_theme(api: AsyncClient) -> None:
