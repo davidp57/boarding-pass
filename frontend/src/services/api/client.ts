@@ -58,6 +58,7 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  /** Envoyé en JSON ; un `Blob` part tel quel, avec son type (enregistrement audio). */
   body?: unknown
   /**
    * Ne pas appeler le gestionnaire de 401. Pour les routes où 401 est une réponse attendue :
@@ -102,7 +103,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     timer = setTimeout(() => controller.abort(), options.timeoutMs)
     init.signal = controller.signal
   }
-  if (options.body !== undefined) {
+  if (options.body instanceof Blob) {
+    init.headers = {
+      ...init.headers,
+      'Content-Type': options.body.type || 'application/octet-stream',
+    }
+    init.body = options.body
+  } else if (options.body !== undefined) {
     init.headers = { ...init.headers, 'Content-Type': 'application/json' }
     init.body = JSON.stringify(options.body)
   }

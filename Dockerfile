@@ -31,6 +31,16 @@ RUN mkdir -p backend && touch backend/__init__.py \
     && pip install --no-cache-dir . \
     && rm -rf backend
 
+# Modèle Whisper de la reconnaissance vocale, téléchargé ici et jamais en production
+# (licence vérifiée par le script, fiche gardée à côté des poids). Avant le code : la couche
+# ne se refait que si les dépendances ou le modèle changent.
+ARG ASR_MODEL=base.en
+COPY scripts/fetch_asr_model.py /tmp/fetch_asr_model.py
+RUN python /tmp/fetch_asr_model.py "$ASR_MODEL" /app/models/whisper \
+    && rm -rf /app/models/whisper/.cache /tmp/fetch_asr_model.py
+ENV ASR_MODEL=/app/models/whisper \
+    HF_HUB_OFFLINE=1
+
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist

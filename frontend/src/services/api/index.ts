@@ -3,7 +3,14 @@
 import type { GameEvent } from '@/core/events'
 
 import { request } from './client'
-import type { Account, EventsPage, Invitation, PostEventsResponse, Profile } from './types'
+import type {
+  Account,
+  AsrResult,
+  EventsPage,
+  Invitation,
+  PostEventsResponse,
+  Profile,
+} from './types'
 
 export { ApiError, NetworkError, isTransient, setUnauthorizedHandler } from './client'
 export type * from './types'
@@ -60,4 +67,13 @@ export const eventsApi = {
     request<PostEventsResponse>('/events', { method: 'POST', body: { events } }),
   list: (after: number, limit = MAX_EVENTS_PER_BATCH) =>
     request<EventsPage>(`/events?after=${after}&limit=${limit}`),
+}
+
+/** Attente maximale d'une transcription : envoi, file d'attente du serveur et réponse. */
+export const ASR_TIMEOUT_MS = 15_000
+
+export const asrApi = {
+  /** Transcrit un enregistrement (WebM, MP4…) ; `alternatives` est vide sans parole reconnue. */
+  recognize: (recording: Blob) =>
+    request<AsrResult>('/asr', { method: 'POST', body: recording, timeoutMs: ASR_TIMEOUT_MS }),
 }

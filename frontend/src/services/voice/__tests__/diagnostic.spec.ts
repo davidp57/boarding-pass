@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { resetListening } from '../asr'
+import { finishListening, resetListening } from '../asr'
 import { essayVerdict, ESSAYS, heardCount, runStep, type StepOutcome } from '../diagnostic'
 import { openTrackCount } from '../recorder'
 import {
@@ -9,6 +9,7 @@ import {
   FakeStream,
   FakeSynthesis,
   FakeUtterance,
+  memoryStorage,
 } from './fakes'
 
 const heard: StepOutcome = { heard: true, text: 'workout', error: null }
@@ -77,5 +78,47 @@ describe('étapes', () => {
     await expect(pending).resolves.toMatchObject({ heard: false, error: 'no-speech' })
     expect(openTrackCount()).toBe(0)
     expect(lines).toContain('error no-speech')
+  })
+})
+
+describe('écoutes par le serveur', () => {
+  it('l’essai « serveur » fait trois écoutes du même mot par le serveur', () => {
+    const steps = essay('serveur').steps
+    expect(steps.map((step) => [step.kind, step.word])).toEqual([
+      ['server', 'workout'],
+      ['server', 'workout'],
+      ['server', 'workout'],
+    ])
+    expect(essay('serveur').extra).toBeUndefined()
+  })
+
+  it("passe par le serveur même là où l'app écoute par le navigateur, et rend l'aller-retour", async () => {
+    vi.stubGlobal('localStorage', memoryStorage())
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ alternatives: ['workout'] }))),
+    )
+    const lines: string[] = []
+    const pending = runStep({ kind: 'server', word: 'workout' }, (t) => lines.push(t))
+    await vi.waitFor(() => expect(openTrackCount()).toBe(1))
+    finishListening()
+    const outcome = await pending
+    expect(outcome).toMatchObject({ heard: true, text: 'workout' })
+    expect(outcome.roundTripMs).toBeGreaterThanOrEqual(0)
+    expect(FakeRecognition.instances).toHaveLength(0)
+    expect(lines.some((line) => /^result « workout » \(aller-retour \d+ ms\)$/.test(line))).toBe(
+      true,
+    )
+    expect(openTrackCount()).toBe(0)
+  })
+
+  it('les autres écoutes passent par le navigateur, même sur iPhone', async () => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15',
+      mediaDevices: { getUserMedia: async () => new FakeStream() },
+    })
+    const pending = runStep({ kind: 'listen', word: 'workout' }, () => {})
+    FakeRecognition.last.final('workout')
+    await expect(pending).resolves.toMatchObject({ heard: true })
   })
 })

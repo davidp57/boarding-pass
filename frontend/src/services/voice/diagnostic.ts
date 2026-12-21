@@ -17,8 +17,10 @@ import { speak } from './tts'
  * - `primer` : une voix muette (volume 0) juste avant l'écoute, contournement proposé sur le
  *   bug WebKit 321436.
  * - `play` : un fichier audio d'un thème, joué jusqu'au bout.
+ * - `server` : une écoute par le serveur (enregistrement envoyé à `/api/asr`), quel que soit le
+ *   réglage. Les autres écoutes passent toujours par la reconnaissance du navigateur.
  */
-export type StepKind = 'listen' | 'record' | 'cut' | 'primer' | 'play'
+export type StepKind = 'listen' | 'record' | 'cut' | 'primer' | 'play' | 'server'
 
 export interface DiagStep {
   kind: StepKind
@@ -41,6 +43,8 @@ export interface StepOutcome {
   text: string | null
   /** Code d'erreur de la reconnaissance ou de la lecture. */
   error: string | null
+  /** Écoute par le serveur : durée de l'aller-retour de l'envoi, en ms. */
+  roundTripMs?: number
 }
 
 export type Verdict = 'pending' | 'ok' | 'ko'
@@ -71,6 +75,17 @@ export const ESSAYS: DiagEssay[] = [
     title: 'Trois écoutes sur le même mot',
     detail: 'Dis trois fois le même mot, une écoute à chaque fois.',
     steps: [listenStep('workout'), listenStep('workout'), listenStep('workout')],
+  },
+  {
+    id: 'serveur',
+    title: 'Trois écoutes par le serveur',
+    detail:
+      'Dis le mot, puis tais-toi : le téléphone envoie ta voix au serveur, qui la transcrit. Un appui sur le bouton envoie tout de suite.',
+    steps: [
+      listenStep('workout', 'server'),
+      listenStep('workout', 'server'),
+      listenStep('workout', 'server'),
+    ],
   },
   {
     id: 'coupe',
@@ -145,9 +160,14 @@ export function runStep(step: DiagStep, log: Log): Promise<StepOutcome> {
 }
 
 async function listenStepNow(step: DiagStep, log: Log): Promise<StepOutcome> {
+  let roundTripMs: number | undefined
   const options: ListenOptions = {
-    onEvent: (event) => log(describe(event)),
+    onEvent: (event) => {
+      if (event.ms !== undefined) roundTripMs = event.ms
+      log(describe(event))
+    },
     speechEndGraceMs: step.kind === 'cut' ? 0 : undefined,
+    strategy: step.kind === 'server' ? 'server' : 'browser',
   }
   // La reconnaissance part d'abord, dans le geste ; l'enregistreur suit (comme le micro de l'app)
   const listening = listen(options)
@@ -159,9 +179,10 @@ async function listenStepNow(step: DiagStep, log: Log): Promise<StepOutcome> {
   let outcome: StepOutcome
   try {
     const alternatives = await listening
-    outcome = { heard: true, text: alternatives[0] ?? '', error: null }
+    outcome = { heard: true, text: alternatives[0] ?? '', error: null, roundTripMs }
   } catch (error) {
-    outcome = { heard: false, text: null, error: error instanceof AsrError ? error.code : 'other' }
+    const code = error instanceof AsrError ? error.code : 'other'
+    outcome = { heard: false, text: null, error: code, roundTripMs }
   }
   if (recording) {
     await recording
@@ -229,7 +250,8 @@ export function prepareDiagnostic(): Promise<boolean> {
 }
 
 function describe(event: AsrEvent): string {
-  if (event.name === 'result') return `result « ${event.detail ?? ''} »`
-  if (event.name === 'error') return `error ${event.detail ?? ''}`
+  const trip = event.ms === undefined ? '' : ` (aller-retour ${event.ms} ms)`
+  if (event.name === 'result') return `result « ${event.detail ?? ''} »${trip}`
+  if (event.name === 'error') return `error ${event.detail ?? ''}${trip}`
   return event.name
 }

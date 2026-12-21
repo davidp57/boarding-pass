@@ -57,6 +57,19 @@ class Settings(BaseSettings):
     # Origines CORS autorisées, séparées par des virgules dans l'environnement
     cors_allowed_origins: list[str] = []
 
+    # Reconnaissance vocale sur le serveur (faster-whisper). `asr_model` est un nom de modèle
+    # (téléchargé au premier appel) ou un dossier ; l'image Docker l'embarque dans un dossier.
+    asr_enabled: bool = True
+    asr_model: str = "base.en"
+    asr_threads: int = 2
+    # Limites d'un enregistrement
+    asr_max_bytes: int = 1_000_000
+    asr_max_seconds: float = 15.0
+    # Requêtes par compte et par minute
+    asr_per_minute: int = 20
+    # Requêtes acceptées en même temps (une transcrit, les autres attendent) ; au-delà, 503
+    asr_max_queue: int = 4
+
     @field_validator("jwt_secret_key")
     @classmethod
     def validate_jwt_secret(cls, v: str) -> str:

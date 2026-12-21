@@ -76,3 +76,17 @@ Un lot mal formé (UUID ou date invalide, payload qui n'est pas un objet) est re
 `limit` vaut 200 par défaut, 500 au plus.
 On repart de `nextAfter` tant que `hasMore` vaut `true`.
 Le `seq` est attribué par le serveur et strictement croissant : un appareil qui garde son dernier `nextAfter` récupère tout ce que ses autres appareils ont envoyé depuis.
+
+## Reconnaissance vocale
+
+Le fonctionnement et ses raisons sont décrits dans [architecture.md](architecture.md#reconnaissance-sur-le-serveur).
+
+`POST /asr` reçoit un enregistrement en corps brut, avec son type dans `Content-Type` : `audio/webm`, `audio/ogg`, `audio/mp4` (ou `audio/x-m4a`), `audio/mpeg`, `audio/wav`.
+Il renvoie les alternatives reconnues, en anglais, la plus probable d'abord ; la liste est vide quand rien n'a été entendu :
+
+```json
+{ "alternatives": ["Excuse me, is this seat free?"] }
+```
+
+Le modèle n'en rend qu'une : la liste garde la forme de la reconnaissance du navigateur.
+Réponses d'erreur : `401` sans session ; `413` au-delà de 1 Mo ou de 15 s ; `415` pour un autre type ; `422` pour un fichier vide ou illisible ; `429` au-delà de 20 requêtes par minute pour le compte (avec `Retry-After`) ; `503` quand le serveur est occupé (avec `Retry-After`) ou la reconnaissance désactivée.

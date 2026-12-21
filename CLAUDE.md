@@ -23,6 +23,7 @@ python -m venv .venv
 .venv\Scripts\pip install -e ".[dev]"
 .venv\Scripts\uvicorn backend.main:app --reload   # API sur :8000
 .venv\Scripts\pytest -q
+.venv\Scripts\pytest -q -m slow   # tests lents : vrai modèle Whisper, téléchargé au premier lancement
 .venv\Scripts\ruff check backend tests; .venv\Scripts\ruff format backend tests
 .venv\Scripts\mypy backend tests
 .venv\Scripts\alembic revision --autogenerate -m "message"   # nouvelle migration

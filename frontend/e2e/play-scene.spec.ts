@@ -20,10 +20,17 @@ test('joue la scène du check-in avec le repli « Je l’ai dit »', async ({
 }) => {
   test.setTimeout(120_000)
 
-  // Navigateur sans reconnaissance ni synthèse vocales : le cas du repli, et pas un son
+  // Navigateur sans reconnaissance ni synthèse vocales, ni enregistreur (sans lui, pas de
+  // reconnaissance par le serveur non plus) : le cas du repli, et pas un son
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>
-    for (const api of ['SpeechRecognition', 'webkitSpeechRecognition', 'speechSynthesis']) {
+    const apis = [
+      'SpeechRecognition',
+      'webkitSpeechRecognition',
+      'speechSynthesis',
+      'MediaRecorder',
+    ]
+    for (const api of apis) {
       delete w[api]
       Object.defineProperty(window, api, { value: undefined, configurable: true })
     }

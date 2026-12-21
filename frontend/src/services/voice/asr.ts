@@ -1,8 +1,15 @@
-// Reconnaissance vocale (voir docs/architecture.md, « Vérification vocale » et
-// « Limites connues des navigateurs »). Écoute une phrase et la compare à la phrase attendue.
+// Reconnaissance vocale (voir docs/architecture.md, « Vérification vocale », « Limites connues des
+// navigateurs » et « Reconnaissance sur le serveur »). Écoute une phrase et la compare à la phrase
+// attendue, par la reconnaissance du navigateur ou par le serveur (`strategy.ts`).
 
 import { matchUtterance, type MatchResult } from '@/core/match'
 
+import {
+  cancelServerListening,
+  finishServerListening,
+  isServerListening,
+  listenOnServer,
+} from './server-asr'
 import {
   recordFailure,
   recordMicUnavailable,
@@ -11,6 +18,7 @@ import {
   recordSuccess,
   setAvailability,
 } from './state'
+import { activeStrategy } from './strategy'
 import { isTtsAvailable, stopSpeaking } from './tts'
 
 export const ASR_LANG = 'en-US'
@@ -38,6 +46,7 @@ export type AsrErrorCode =
   | 'network'
   | 'aborted'
   | 'timeout'
+  | 'server'
   | 'other'
 
 export const ASR_MESSAGES: Record<AsrErrorCode, string> = {
@@ -50,6 +59,7 @@ export const ASR_MESSAGES: Record<AsrErrorCode, string> = {
   network: 'La reconnaissance vocale demande une connexion. Vérifie ton réseau et réessaie.',
   aborted: "L'écoute a été interrompue.",
   timeout: "L'écoute a duré trop longtemps. Réessaie.",
+  server: "Le serveur n'a pas pu analyser ta voix. Dis la phrase, puis touche « Je l'ai dit ».",
   other: 'La reconnaissance vocale a échoué. Réessaie.',
 }
 
@@ -101,8 +111,14 @@ function recognitionConstructor(): RecognitionConstructor | null {
   return g.SpeechRecognition ?? g.webkitSpeechRecognition ?? null
 }
 
+/** Une reconnaissance est possible ici : celle du navigateur, ou le serveur. */
 export function isAsrAvailable(): boolean {
-  return recognitionConstructor() !== null
+  return activeStrategy() !== 'none'
+}
+
+/** L'écoute passe par le serveur : elle enregistre elle-même, pour « Moi ». */
+export function usesServerRecognition(): boolean {
+  return activeStrategy() === 'server'
 }
 
 /** Relève ce que le navigateur sait faire et le publie dans l'état des services voix. */
@@ -135,6 +151,8 @@ export interface ListenOptions {
   speechEndGraceMs?: number
   /** Reçoit chaque événement de la reconnaissance (page de diagnostic du micro). */
   onEvent?: (event: AsrEvent) => void
+  /** Impose la reconnaissance (page de diagnostic) ; par défaut, celle du réglage. */
+  strategy?: 'browser' | 'server'
 }
 
 export type AsrEventName =
@@ -149,11 +167,14 @@ export type AsrEventName =
   | 'nomatch'
   | 'error'
   | 'end'
+  | 'upload'
 
 export interface AsrEvent {
   name: AsrEventName
   /** Texte reconnu (`result`) ou code d'erreur (`error`). */
   detail?: string
+  /** Écoute par le serveur : durée de l'aller-retour de l'envoi (`result`, `error`), en ms. */
+  ms?: number
 }
 
 // Une seule écoute à la fois : la suivante interrompt la précédente.
@@ -175,6 +196,7 @@ export function isListeningOpen(): boolean {
 /** Pour les tests : oublie l'écoute en cours et celle qui n'a pas rendu le micro. */
 export function resetListening(): void {
   requests++
+  cancelServerListening()
   active = null
   cancelActive = null
   open = null
@@ -183,8 +205,18 @@ export function resetListening(): void {
 /** Interrompt l'écoute en cours ; sa promesse est rejetée avec le code `aborted`. */
 export function stopListening(): void {
   requests++
+  cancelServerListening()
   if (cancelActive) cancelActive()
   else active?.abort()
+}
+
+/**
+ * Appui sur le micro pendant l'écoute. Par le serveur, la capture s'arrête et ce qui a été dit
+ * part être transcrit ; avec le navigateur, l'écoute s'interrompt (`stopListening`).
+ */
+export function finishListening(): void {
+  if (isServerListening()) finishServerListening()
+  else stopListening()
 }
 
 /**
@@ -198,11 +230,23 @@ export function stopListening(): void {
  * encore rendu le micro (`end`) est interrompue et attendue, au plus `END_WAIT_MS` : démarrer
  * avant laisse la nouvelle sourde sur iOS. Dans le cas courant, la précédente est déjà finie et
  * l'écoute démarre tout de suite, dans le geste de l'apprenant.
+ *
+ * Quand la reconnaissance passe par le serveur (réglage, ou `options.strategy`), l'écoute est
+ * celle de `listenOnServer` : enregistrement, fin de parole au niveau sonore, envoi.
  */
 export function listen(options: ListenOptions = {}): Promise<string[]> {
+  const strategy = options.strategy ?? activeStrategy()
+  if (strategy === 'server') {
+    requests++
+    stopSpeaking()
+    if (cancelActive) cancelActive()
+    else open?.recognition.abort()
+    return listenOnServer(options)
+  }
   const Ctor = recognitionConstructor()
   if (!Ctor) return Promise.reject(new AsrError('unavailable'))
   const request = ++requests
+  cancelServerListening()
   stopSpeaking()
   if (cancelActive) cancelActive()
   else open?.recognition.abort()
@@ -374,6 +418,7 @@ export async function listenAndScore<T extends { ok: boolean }>(
         recordMicUnavailable(asrError.message)
         break
       case 'network':
+      case 'server':
         recordNetworkError(asrError.message)
         break
       case 'unavailable':

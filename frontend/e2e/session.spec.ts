@@ -231,8 +231,16 @@ test.describe('séance de 10 minutes', () => {
 
   test('avec le repli « Je l’ai dit », sans reconnaissance vocale', async ({ page }) => {
     test.setTimeout(180_000)
+    // Ni reconnaissance du navigateur, ni enregistreur (sans lui, pas de reconnaissance par le
+    // serveur non plus) : seul « Je l'ai dit » reste
     await page.addInitScript(() => {
-      for (const api of ['SpeechRecognition', 'webkitSpeechRecognition', 'speechSynthesis'])
+      const apis = [
+        'SpeechRecognition',
+        'webkitSpeechRecognition',
+        'speechSynthesis',
+        'MediaRecorder',
+      ]
+      for (const api of apis)
         Object.defineProperty(window, api, { value: undefined, configurable: true })
     })
 

@@ -115,7 +115,7 @@ jobs:
           retention-days: 7
 
   docker-smoke:
-    name: Image Docker — démarre et répond sur /api/health
+    name: Image Docker — démarre, répond sur /api/health et transcrit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -144,6 +144,39 @@ jobs:
           curl -fsSI http://localhost:8000/sw.js | grep -i "cache-control: no-store"
           curl -fsS http://localhost:8000/ | grep -q 'rel="manifest"'
           curl -fsSI http://localhost:8000/pwa-512x512.png | grep -i "content-type: image/png"
+
+      - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée
+        run: |
+          docker rm -f bp
+          docker run -d --name bp -p 8000:8000 \
+            -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
+            -e ADMIN_USERNAME=ci-admin -e ADMIN_PASSWORD=ci-password-123 \
+            -e COOKIE_SECURE=false \
+            --memory 512m \
+            boarding-pass:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && break
+            sleep 1
+          done
+          echo "Mémoire au repos : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
+          curl -fsS -c jar -H 'Content-Type: application/json' \
+            -d '{"username":"ci-admin","password":"ci-password-123"}' \
+            http://localhost:8000/api/auth/login > /dev/null
+          # Sans session : refusé
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: audio/webm' \
+            --data-binary @tests/fixtures/asr/phrase.webm http://localhost:8000/api/asr)" = 401
+          # Relevé de la mémoire pendant les transcriptions
+          (while true; do docker stats --no-stream --format '{{.MemUsage}}' bp >> mem.txt; done) &
+          # Sous la limite de mémoire conseillée pour le VPS (README) : dix transcriptions de suite
+          for f in $(for i in 1 2 3 4 5; do echo phrase.webm:audio/webm phrase.mp4:audio/mp4; done); do
+            curl -fsS -b jar -H "Content-Type: ${f#*:}" -w ' %{time_total}s\n' \
+              --data-binary "@tests/fixtures/asr/${f%%:*}" http://localhost:8000/api/asr | tee -a asr.txt
+          done
+          kill %1
+          grep -c 'seat free' asr.txt | grep -qx 10
+          test "$(docker inspect -f '{{.State.OOMKilled}}' bp)" = false
+          echo "Mémoire relevée pendant les transcriptions :"; sort -u mem.txt
+          echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
 
       - name: Le serveur ne tourne pas en root
         run: |

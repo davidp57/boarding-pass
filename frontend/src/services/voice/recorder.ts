@@ -1,6 +1,7 @@
 // Enregistrement de la voix de l'apprenant, pour qu'il se réécoute (voir docs/architecture.md,
-// « Se réécouter »). L'enregistrement reste en mémoire, dans une URL `blob:` : il n'est jamais
-// envoyé au serveur, et il est libéré dès qu'un autre le remplace.
+// « Se réécouter »). L'enregistrement reste en mémoire, dans une URL `blob:`, et il est libéré
+// dès qu'un autre le remplace. Avec la reconnaissance du navigateur, il ne quitte jamais le
+// téléphone ; avec celle du serveur, ce même enregistrement part à `/api/asr` pour être transcrit.
 
 export interface Recording {
   url: string
@@ -29,6 +30,13 @@ const held = new Set<MediaStream>()
 let last: Recording | null = null
 // Numéro de la dernière demande : un arrêt pendant l'autorisation du micro annule le départ
 let generation = 0
+// Pourquoi le dernier départ a échoué : micro refusé, ou absent et occupé
+let startError: 'not-allowed' | 'audio-capture' | null = null
+
+/** Pourquoi le dernier `startRecording` a rendu faux, quand c'est le micro qui a manqué. */
+export function lastStartError(): 'not-allowed' | 'audio-capture' | null {
+  return startError
+}
 
 export function isRecordingAvailable(): boolean {
   return (
@@ -54,8 +62,13 @@ export function discardRecording(): void {
  * est refusé : la reconnaissance, elle, continue sans enregistrement.
  * L'enregistrement précédent est libéré. `onAutoStop` est appelé quand la garde de durée
  * arrête l'enregistrement d'elle-même : l'interface sait alors que le micro est coupé.
+ * `onStream` reçoit le flux du micro dès qu'il est ouvert (mesure du niveau sonore).
  */
-export async function startRecording(onAutoStop?: () => void): Promise<boolean> {
+export async function startRecording(
+  onAutoStop?: () => void,
+  onStream?: (stream: MediaStream) => void,
+): Promise<boolean> {
+  startError = null
   if (!isRecordingAvailable()) return false
   // Le numéro se prend avant toute attente : un arrêt demandé pendant l'une d'elles l'emporte
   const mine = ++generation
@@ -65,7 +78,10 @@ export async function startRecording(onAutoStop?: () => void): Promise<boolean> 
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-  } catch {
+  } catch (error) {
+    const name = error instanceof Error ? error.name : ''
+    startError =
+      name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : 'audio-capture'
     return false
   }
   // Un arrêt, ou une autre demande, a pu passer pendant l'autorisation du micro
@@ -110,6 +126,7 @@ export async function startRecording(onAutoStop?: () => void): Promise<boolean> 
     releaseStream(stream)
     return false
   }
+  onStream?.(stream)
   return true
 }
 
