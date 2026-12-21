@@ -1,0 +1,3609 @@
+[
+ {
+  "id": "mig-00001",
+  "ts": "2026-12-01T09:00:01.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "health-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00002",
+  "ts": "2026-12-02T09:00:02.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "health-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00003",
+  "ts": "2026-12-03T09:00:03.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "health-potion",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00004",
+  "ts": "2026-12-01T09:00:04.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "health-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00005",
+  "ts": "2026-12-02T09:00:05.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "loot",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00006",
+  "ts": "2026-12-06T09:00:06.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "loot",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00007",
+  "ts": "2026-12-02T09:00:07.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "loot",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00008",
+  "ts": "2026-12-03T09:00:08.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "dungeon",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00009",
+  "ts": "2026-12-04T09:00:09.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "dungeon",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00010",
+  "ts": "2026-12-03T09:00:10.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "dungeon",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00011",
+  "ts": "2026-12-04T09:00:11.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "boss",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00012",
+  "ts": "2026-12-06T09:00:12.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "boss",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00013",
+  "ts": "2026-12-04T09:00:13.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "boss",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00014",
+  "ts": "2026-12-05T09:00:14.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00015",
+  "ts": "2026-12-06T09:00:15.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00016",
+  "ts": "2026-12-05T09:00:16.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "level-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00017",
+  "ts": "2026-12-01T09:00:17.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "skill",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00018",
+  "ts": "2026-12-05T09:00:18.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "skill",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00019",
+  "ts": "2026-12-01T09:00:19.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "skill",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00020",
+  "ts": "2026-12-02T09:00:20.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "quest",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00021",
+  "ts": "2026-12-03T09:00:21.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "quest",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00022",
+  "ts": "2026-12-04T09:00:22.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "quest",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00023",
+  "ts": "2026-12-02T09:00:23.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "quest",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00024",
+  "ts": "2026-12-03T09:00:24.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00025",
+  "ts": "2026-12-03T09:00:25.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "wait-for-me",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00026",
+  "ts": "2026-12-04T09:00:26.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00027",
+  "ts": "2026-12-05T09:00:27.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00028",
+  "ts": "2026-12-04T09:00:28.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "i-need-a-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00029",
+  "ts": "2026-12-05T09:00:29.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00030",
+  "ts": "2026-12-07T09:00:30.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00031",
+  "ts": "2026-12-09T09:00:31.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00032",
+  "ts": "2026-12-05T09:00:32.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "watch-out",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00033",
+  "ts": "2026-12-01T09:00:33.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00034",
+  "ts": "2026-12-02T09:00:34.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00035",
+  "ts": "2026-12-01T09:00:35.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "follow-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00036",
+  "ts": "2026-12-02T09:00:36.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "nice-loot",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00037",
+  "ts": "2026-12-02T09:00:37.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "nice-loot",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00038",
+  "ts": "2026-12-03T09:00:38.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "lets-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00039",
+  "ts": "2026-12-04T09:00:39.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "lets-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00040",
+  "ts": "2026-12-05T09:00:40.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "lets-go",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00041",
+  "ts": "2026-12-03T09:00:41.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "lets-go",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00042",
+  "ts": "2026-12-04T09:00:42.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "gg",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00043",
+  "ts": "2026-12-08T09:00:43.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "gg",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00044",
+  "ts": "2026-12-04T09:00:44.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "gg",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00045",
+  "ts": "2026-12-05T09:00:45.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "help",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00046",
+  "ts": "2026-12-06T09:00:46.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "help",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00047",
+  "ts": "2026-12-05T09:00:47.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "help",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00048",
+  "ts": "2026-12-01T09:00:48.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "behind-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00049",
+  "ts": "2026-12-03T09:00:49.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "behind-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00050",
+  "ts": "2026-12-01T09:00:50.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "behind-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00051",
+  "ts": "2026-12-02T09:00:51.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "im-almost-dead",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00052",
+  "ts": "2026-12-03T09:00:52.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "im-almost-dead",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00053",
+  "ts": "2026-12-02T09:00:53.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "im-almost-dead",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00054",
+  "ts": "2026-12-03T09:00:54.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "ready",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00055",
+  "ts": "2026-12-07T09:00:55.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "ready",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00056",
+  "ts": "2026-12-03T09:00:56.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "ready",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00057",
+  "ts": "2026-12-04T09:00:57.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "heal",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00058",
+  "ts": "2026-12-05T09:00:58.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "heal",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00059",
+  "ts": "2026-12-06T09:00:59.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "heal",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00060",
+  "ts": "2026-12-04T09:00:00.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "heal",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00061",
+  "ts": "2026-12-05T09:00:01.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "monster",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00062",
+  "ts": "2026-12-05T09:00:02.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "monster",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00063",
+  "ts": "2026-12-01T09:00:03.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "spider",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00064",
+  "ts": "2026-12-02T09:00:04.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "spider",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00065",
+  "ts": "2026-12-01T09:00:05.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "spider",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00066",
+  "ts": "2026-12-02T09:00:06.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "attack",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00067",
+  "ts": "2026-12-04T09:00:07.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "attack",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00068",
+  "ts": "2026-12-06T09:00:08.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "attack",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00069",
+  "ts": "2026-12-02T09:00:09.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "questionId": "attack",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00070",
+  "ts": "2026-12-01T09:00:10.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening",
+   "correct": 4,
+   "total": 5
+  }
+ },
+ {
+  "id": "mig-00071",
+  "ts": "2026-12-02T09:00:11.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "quizId": "listening-reverse",
+   "correct": 3,
+   "total": 3
+  }
+ },
+ {
+  "id": "mig-00072",
+  "ts": "2026-12-01T09:00:12.000Z",
+  "type": "dialogue_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "dialogueId": "couch-coop-boss"
+  }
+ },
+ {
+  "id": "mig-00073",
+  "ts": "2026-12-02T09:00:13.000Z",
+  "type": "scene_played",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "dialogueId": "couch-coop-boss"
+  }
+ },
+ {
+  "id": "mig-00074",
+  "ts": "2026-12-02T09:00:14.000Z",
+  "type": "quest_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "dialogueId": "village-cellar",
+   "endingId": "win-end"
+  }
+ },
+ {
+  "id": "mig-00075",
+  "ts": "2026-12-03T09:00:15.000Z",
+  "type": "challenge_completed",
+  "payload": {
+   "themeId": "diablo4-coop"
+  }
+ },
+ {
+  "id": "mig-00076",
+  "ts": "2026-12-03T09:00:16.000Z",
+  "type": "chat_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "chatId": "dungeon-run",
+   "selfAssessed": true
+  }
+ },
+ {
+  "id": "mig-00077",
+  "ts": "2026-12-04T09:00:17.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "ms": 2500
+  }
+ },
+ {
+  "id": "mig-00078",
+  "ts": "2026-12-06T09:00:18.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "ms": 2000
+  }
+ },
+ {
+  "id": "mig-00079",
+  "ts": "2026-12-04T09:00:19.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "level-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00080",
+  "ts": "2026-12-04T09:00:20.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "ms": 2400
+  }
+ },
+ {
+  "id": "mig-00081",
+  "ts": "2026-12-06T09:00:21.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "ms": 1900
+  }
+ },
+ {
+  "id": "mig-00082",
+  "ts": "2026-12-04T09:00:22.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "wait-for-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00083",
+  "ts": "2026-12-04T09:00:23.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "ms": 2300
+  }
+ },
+ {
+  "id": "mig-00084",
+  "ts": "2026-12-06T09:00:24.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "ms": 1800
+  }
+ },
+ {
+  "id": "mig-00085",
+  "ts": "2026-12-04T09:00:25.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "i-need-a-potion",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00086",
+  "ts": "2026-12-04T09:00:26.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ms": 2200
+  }
+ },
+ {
+  "id": "mig-00087",
+  "ts": "2026-12-06T09:00:27.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ms": 1700
+  }
+ },
+ {
+  "id": "mig-00088",
+  "ts": "2026-12-04T09:00:28.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "watch-out",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00089",
+  "ts": "2026-12-04T09:00:29.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "ms": 2100
+  }
+ },
+ {
+  "id": "mig-00090",
+  "ts": "2026-12-06T09:00:30.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "ms": 1600
+  }
+ },
+ {
+  "id": "mig-00091",
+  "ts": "2026-12-04T09:00:31.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "wordId": "follow-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00092",
+  "ts": "2026-12-04T09:00:32.000Z",
+  "type": "sprint_completed",
+  "payload": {
+   "themeId": "diablo4-coop"
+  }
+ },
+ {
+  "id": "mig-00093",
+  "ts": "2026-12-05T09:00:33.000Z",
+  "type": "couch_completed",
+  "payload": {
+   "themeId": "diablo4-coop",
+   "heard": [
+    "wait-for-me",
+    "i-need-a-potion",
+    "watch-out",
+    "follow-me"
+   ]
+  }
+ },
+ {
+  "id": "mig-00094",
+  "ts": "2026-12-05T09:00:34.000Z",
+  "type": "session_completed",
+  "payload": {}
+ },
+ {
+  "id": "mig-00095",
+  "ts": "2026-12-04T09:00:35.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00096",
+  "ts": "2026-12-05T09:00:36.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00097",
+  "ts": "2026-12-06T09:00:37.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00098",
+  "ts": "2026-12-04T09:00:38.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "i-miss-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00099",
+  "ts": "2026-12-05T09:00:39.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00100",
+  "ts": "2026-12-09T09:00:40.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00101",
+  "ts": "2026-12-05T09:00:41.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "are-you-okay",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00102",
+  "ts": "2026-12-06T09:00:42.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00103",
+  "ts": "2026-12-07T09:00:43.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00104",
+  "ts": "2026-12-06T09:00:44.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "im-so-happy",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00105",
+  "ts": "2026-12-07T09:00:45.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00106",
+  "ts": "2026-12-09T09:00:46.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00107",
+  "ts": "2026-12-07T09:00:47.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "dont-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00108",
+  "ts": "2026-12-08T09:00:48.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00109",
+  "ts": "2026-12-09T09:00:49.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00110",
+  "ts": "2026-12-08T09:00:50.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "its-not-your-fault",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00111",
+  "ts": "2026-12-04T09:00:51.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "lets-eat",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00112",
+  "ts": "2026-12-08T09:00:52.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "lets-eat",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00113",
+  "ts": "2026-12-04T09:00:53.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "lets-eat",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00114",
+  "ts": "2026-12-05T09:00:54.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "boyfriend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00115",
+  "ts": "2026-12-06T09:00:55.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "boyfriend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00116",
+  "ts": "2026-12-07T09:00:56.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "boyfriend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00117",
+  "ts": "2026-12-05T09:00:57.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "boyfriend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00118",
+  "ts": "2026-12-06T09:00:58.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "girlfriend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00119",
+  "ts": "2026-12-06T09:00:59.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "girlfriend",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00120",
+  "ts": "2026-12-07T09:00:00.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00121",
+  "ts": "2026-12-08T09:00:01.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00122",
+  "ts": "2026-12-07T09:00:02.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "family",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00123",
+  "ts": "2026-12-08T09:00:03.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "friend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00124",
+  "ts": "2026-12-10T09:00:04.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "friend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00125",
+  "ts": "2026-12-12T09:00:05.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "friend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00126",
+  "ts": "2026-12-08T09:00:06.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "friend",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00127",
+  "ts": "2026-12-04T09:00:07.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00128",
+  "ts": "2026-12-05T09:00:08.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00129",
+  "ts": "2026-12-04T09:00:09.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "angry",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00130",
+  "ts": "2026-12-05T09:00:10.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "sad",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00131",
+  "ts": "2026-12-05T09:00:11.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "sad",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00132",
+  "ts": "2026-12-06T09:00:12.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "surprised",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00133",
+  "ts": "2026-12-07T09:00:13.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "surprised",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00134",
+  "ts": "2026-12-08T09:00:14.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "surprised",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00135",
+  "ts": "2026-12-06T09:00:15.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "surprised",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00136",
+  "ts": "2026-12-07T09:00:16.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-sorry",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00137",
+  "ts": "2026-12-11T09:00:17.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-sorry",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00138",
+  "ts": "2026-12-07T09:00:18.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "im-sorry",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00139",
+  "ts": "2026-12-08T09:00:19.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "really",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00140",
+  "ts": "2026-12-09T09:00:20.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "really",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00141",
+  "ts": "2026-12-08T09:00:21.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "really",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00142",
+  "ts": "2026-12-04T09:00:22.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-love-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00143",
+  "ts": "2026-12-06T09:00:23.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-love-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00144",
+  "ts": "2026-12-04T09:00:24.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "i-love-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00145",
+  "ts": "2026-12-05T09:00:25.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "wait",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00146",
+  "ts": "2026-12-06T09:00:26.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "wait",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00147",
+  "ts": "2026-12-05T09:00:27.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "wait",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00148",
+  "ts": "2026-12-06T09:00:28.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00149",
+  "ts": "2026-12-10T09:00:29.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00150",
+  "ts": "2026-12-06T09:00:30.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "questionId": "its-okay",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00151",
+  "ts": "2026-12-04T09:00:31.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening",
+   "correct": 4,
+   "total": 5
+  }
+ },
+ {
+  "id": "mig-00152",
+  "ts": "2026-12-05T09:00:32.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "quizId": "listening-reverse",
+   "correct": 3,
+   "total": 3
+  }
+ },
+ {
+  "id": "mig-00153",
+  "ts": "2026-12-04T09:00:33.000Z",
+  "type": "dialogue_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "dialogueId": "seoul-cafe-reunion"
+  }
+ },
+ {
+  "id": "mig-00154",
+  "ts": "2026-12-05T09:00:34.000Z",
+  "type": "scene_played",
+  "payload": {
+   "themeId": "kdramas",
+   "dialogueId": "seoul-cafe-reunion"
+  }
+ },
+ {
+  "id": "mig-00155",
+  "ts": "2026-12-06T09:00:35.000Z",
+  "type": "challenge_completed",
+  "payload": {
+   "themeId": "kdramas"
+  }
+ },
+ {
+  "id": "mig-00156",
+  "ts": "2026-12-07T09:00:36.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ms": 2500
+  }
+ },
+ {
+  "id": "mig-00157",
+  "ts": "2026-12-09T09:00:37.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ms": 2000
+  }
+ },
+ {
+  "id": "mig-00158",
+  "ts": "2026-12-07T09:00:38.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "i-miss-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00159",
+  "ts": "2026-12-07T09:00:39.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "ms": 2400
+  }
+ },
+ {
+  "id": "mig-00160",
+  "ts": "2026-12-09T09:00:40.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "ms": 1900
+  }
+ },
+ {
+  "id": "mig-00161",
+  "ts": "2026-12-07T09:00:41.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "are-you-okay",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00162",
+  "ts": "2026-12-07T09:00:42.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "ms": 2300
+  }
+ },
+ {
+  "id": "mig-00163",
+  "ts": "2026-12-09T09:00:43.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "ms": 1800
+  }
+ },
+ {
+  "id": "mig-00164",
+  "ts": "2026-12-07T09:00:44.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "im-so-happy",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00165",
+  "ts": "2026-12-07T09:00:45.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "ms": 2200
+  }
+ },
+ {
+  "id": "mig-00166",
+  "ts": "2026-12-09T09:00:46.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "ms": 1700
+  }
+ },
+ {
+  "id": "mig-00167",
+  "ts": "2026-12-07T09:00:47.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "dont-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00168",
+  "ts": "2026-12-07T09:00:48.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "ms": 2100
+  }
+ },
+ {
+  "id": "mig-00169",
+  "ts": "2026-12-09T09:00:49.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "ms": 1600
+  }
+ },
+ {
+  "id": "mig-00170",
+  "ts": "2026-12-07T09:00:50.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "kdramas",
+   "wordId": "its-not-your-fault",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00171",
+  "ts": "2026-12-07T09:00:51.000Z",
+  "type": "sprint_completed",
+  "payload": {
+   "themeId": "kdramas"
+  }
+ },
+ {
+  "id": "mig-00172",
+  "ts": "2026-12-08T09:00:52.000Z",
+  "type": "session_completed",
+  "payload": {}
+ },
+ {
+  "id": "mig-00173",
+  "ts": "2026-12-07T09:00:53.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "workout",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00174",
+  "ts": "2026-12-08T09:00:54.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "workout",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00175",
+  "ts": "2026-12-09T09:00:55.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "workout",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00176",
+  "ts": "2026-12-07T09:00:56.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "workout",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00177",
+  "ts": "2026-12-08T09:00:57.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "gym",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00178",
+  "ts": "2026-12-12T09:00:58.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "gym",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00179",
+  "ts": "2026-12-08T09:00:59.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "gym",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00180",
+  "ts": "2026-12-09T09:00:00.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "weights",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00181",
+  "ts": "2026-12-10T09:00:01.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "weights",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00182",
+  "ts": "2026-12-09T09:00:02.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "weights",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00183",
+  "ts": "2026-12-10T09:00:03.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "set",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00184",
+  "ts": "2026-12-12T09:00:04.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "set",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00185",
+  "ts": "2026-12-10T09:00:05.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "set",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00186",
+  "ts": "2026-12-11T09:00:06.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "rep",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00187",
+  "ts": "2026-12-12T09:00:07.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "rep",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00188",
+  "ts": "2026-12-11T09:00:08.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "rep",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00189",
+  "ts": "2026-12-07T09:00:09.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "stretch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00190",
+  "ts": "2026-12-11T09:00:10.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "stretch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00191",
+  "ts": "2026-12-07T09:00:11.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "stretch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00192",
+  "ts": "2026-12-08T09:00:12.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "punch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00193",
+  "ts": "2026-12-09T09:00:13.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "punch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00194",
+  "ts": "2026-12-10T09:00:14.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "punch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00195",
+  "ts": "2026-12-08T09:00:15.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "punch",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00196",
+  "ts": "2026-12-09T09:00:16.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "gloves",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00197",
+  "ts": "2026-12-09T09:00:17.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "gloves",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00198",
+  "ts": "2026-12-10T09:00:18.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "dance",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00199",
+  "ts": "2026-12-11T09:00:19.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "dance",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00200",
+  "ts": "2026-12-10T09:00:20.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "dance",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00201",
+  "ts": "2026-12-11T09:00:21.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "step",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00202",
+  "ts": "2026-12-13T09:00:22.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "step",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00203",
+  "ts": "2026-12-15T09:00:23.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "step",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00204",
+  "ts": "2026-12-11T09:00:24.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "step",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00205",
+  "ts": "2026-12-07T09:00:25.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "balance",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00206",
+  "ts": "2026-12-08T09:00:26.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "balance",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00207",
+  "ts": "2026-12-07T09:00:27.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "balance",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00208",
+  "ts": "2026-12-08T09:00:28.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "handstand",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00209",
+  "ts": "2026-12-08T09:00:29.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "handstand",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00210",
+  "ts": "2026-12-09T09:00:30.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "tired",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00211",
+  "ts": "2026-12-10T09:00:31.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "tired",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00212",
+  "ts": "2026-12-11T09:00:32.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "tired",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00213",
+  "ts": "2026-12-09T09:00:33.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "tired",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00214",
+  "ts": "2026-12-10T09:00:34.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "strong",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00215",
+  "ts": "2026-12-14T09:00:35.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "strong",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00216",
+  "ts": "2026-12-10T09:00:36.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "strong",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00217",
+  "ts": "2026-12-11T09:00:37.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00218",
+  "ts": "2026-12-12T09:00:38.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00219",
+  "ts": "2026-12-11T09:00:39.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "im-sore",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00220",
+  "ts": "2026-12-07T09:00:40.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00221",
+  "ts": "2026-12-09T09:00:41.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00222",
+  "ts": "2026-12-07T09:00:42.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "one-more",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00223",
+  "ts": "2026-12-08T09:00:43.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00224",
+  "ts": "2026-12-09T09:00:44.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00225",
+  "ts": "2026-12-08T09:00:45.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "lets-warm-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00226",
+  "ts": "2026-12-09T09:00:46.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00227",
+  "ts": "2026-12-13T09:00:47.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00228",
+  "ts": "2026-12-09T09:00:48.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "questionId": "how-many-reps",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00229",
+  "ts": "2026-12-07T09:00:49.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening",
+   "correct": 4,
+   "total": 5
+  }
+ },
+ {
+  "id": "mig-00230",
+  "ts": "2026-12-08T09:00:50.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "quizId": "listening-reverse",
+   "correct": 3,
+   "total": 3
+  }
+ },
+ {
+  "id": "mig-00231",
+  "ts": "2026-12-07T09:00:51.000Z",
+  "type": "dialogue_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "dialogueId": "gym-coach"
+  }
+ },
+ {
+  "id": "mig-00232",
+  "ts": "2026-12-08T09:00:52.000Z",
+  "type": "scene_played",
+  "payload": {
+   "themeId": "sport-solo",
+   "dialogueId": "gym-coach"
+  }
+ },
+ {
+  "id": "mig-00233",
+  "ts": "2026-12-09T09:00:53.000Z",
+  "type": "challenge_completed",
+  "payload": {
+   "themeId": "sport-solo"
+  }
+ },
+ {
+  "id": "mig-00234",
+  "ts": "2026-12-10T09:00:54.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "ms": 2500
+  }
+ },
+ {
+  "id": "mig-00235",
+  "ts": "2026-12-12T09:00:55.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "ms": 2000
+  }
+ },
+ {
+  "id": "mig-00236",
+  "ts": "2026-12-10T09:00:56.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "im-sore",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00237",
+  "ts": "2026-12-10T09:00:57.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "ms": 2400
+  }
+ },
+ {
+  "id": "mig-00238",
+  "ts": "2026-12-12T09:00:58.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "ms": 1900
+  }
+ },
+ {
+  "id": "mig-00239",
+  "ts": "2026-12-10T09:00:59.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "one-more",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00240",
+  "ts": "2026-12-10T09:00:00.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "ms": 2300
+  }
+ },
+ {
+  "id": "mig-00241",
+  "ts": "2026-12-12T09:00:01.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "ms": 1800
+  }
+ },
+ {
+  "id": "mig-00242",
+  "ts": "2026-12-10T09:00:02.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "lets-warm-up",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00243",
+  "ts": "2026-12-10T09:00:03.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "ms": 2200
+  }
+ },
+ {
+  "id": "mig-00244",
+  "ts": "2026-12-12T09:00:04.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "ms": 1700
+  }
+ },
+ {
+  "id": "mig-00245",
+  "ts": "2026-12-10T09:00:05.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "sport-solo",
+   "wordId": "how-many-reps",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00246",
+  "ts": "2026-12-10T09:00:06.000Z",
+  "type": "sprint_completed",
+  "payload": {
+   "themeId": "sport-solo"
+  }
+ },
+ {
+  "id": "mig-00247",
+  "ts": "2026-12-11T09:00:07.000Z",
+  "type": "session_completed",
+  "payload": {}
+ },
+ {
+  "id": "mig-00248",
+  "ts": "2026-12-10T09:00:08.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00249",
+  "ts": "2026-12-11T09:00:09.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00250",
+  "ts": "2026-12-12T09:00:10.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00251",
+  "ts": "2026-12-10T09:00:11.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "hello",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00252",
+  "ts": "2026-12-11T09:00:12.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "please",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00253",
+  "ts": "2026-12-15T09:00:13.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "please",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00254",
+  "ts": "2026-12-11T09:00:14.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "please",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00255",
+  "ts": "2026-12-12T09:00:15.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00256",
+  "ts": "2026-12-13T09:00:16.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00257",
+  "ts": "2026-12-12T09:00:17.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "thank-you",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00258",
+  "ts": "2026-12-13T09:00:18.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00259",
+  "ts": "2026-12-15T09:00:19.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00260",
+  "ts": "2026-12-13T09:00:20.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "excuse-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00261",
+  "ts": "2026-12-14T09:00:21.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00262",
+  "ts": "2026-12-15T09:00:22.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00263",
+  "ts": "2026-12-14T09:00:23.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "passport",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00264",
+  "ts": "2026-12-10T09:00:24.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00265",
+  "ts": "2026-12-14T09:00:25.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00266",
+  "ts": "2026-12-10T09:00:26.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "ticket",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00267",
+  "ts": "2026-12-11T09:00:27.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00268",
+  "ts": "2026-12-12T09:00:28.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00269",
+  "ts": "2026-12-13T09:00:29.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00270",
+  "ts": "2026-12-11T09:00:30.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "suitcase",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00271",
+  "ts": "2026-12-12T09:00:31.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "flight",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00272",
+  "ts": "2026-12-12T09:00:32.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "flight",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00273",
+  "ts": "2026-12-13T09:00:33.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00274",
+  "ts": "2026-12-14T09:00:34.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00275",
+  "ts": "2026-12-13T09:00:35.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "gate",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00276",
+  "ts": "2026-12-14T09:00:36.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "reservation",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00277",
+  "ts": "2026-12-16T09:00:37.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "reservation",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00278",
+  "ts": "2026-12-18T09:00:38.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "reservation",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00279",
+  "ts": "2026-12-14T09:00:39.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "reservation",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00280",
+  "ts": "2026-12-10T09:00:40.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00281",
+  "ts": "2026-12-11T09:00:41.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00282",
+  "ts": "2026-12-10T09:00:42.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "room",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00283",
+  "ts": "2026-12-11T09:00:43.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "key",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00284",
+  "ts": "2026-12-11T09:00:44.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "key",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00285",
+  "ts": "2026-12-12T09:00:45.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00286",
+  "ts": "2026-12-13T09:00:46.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00287",
+  "ts": "2026-12-14T09:00:47.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00288",
+  "ts": "2026-12-12T09:00:48.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "night",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00289",
+  "ts": "2026-12-13T09:00:49.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "breakfast",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00290",
+  "ts": "2026-12-17T09:00:50.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "breakfast",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00291",
+  "ts": "2026-12-13T09:00:51.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "breakfast",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00292",
+  "ts": "2026-12-14T09:00:52.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00293",
+  "ts": "2026-12-15T09:00:53.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00294",
+  "ts": "2026-12-14T09:00:54.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "elevator",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00295",
+  "ts": "2026-12-10T09:00:55.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00296",
+  "ts": "2026-12-12T09:00:56.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00297",
+  "ts": "2026-12-10T09:00:57.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "where-is",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00298",
+  "ts": "2026-12-11T09:00:58.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00299",
+  "ts": "2026-12-12T09:00:59.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00300",
+  "ts": "2026-12-11T09:00:00.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "how-much-is-it",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00301",
+  "ts": "2026-12-12T09:00:01.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00302",
+  "ts": "2026-12-16T09:00:02.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00303",
+  "ts": "2026-12-12T09:00:03.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "i-would-like",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00304",
+  "ts": "2026-12-13T09:00:04.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00305",
+  "ts": "2026-12-14T09:00:05.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00306",
+  "ts": "2026-12-15T09:00:06.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00307",
+  "ts": "2026-12-13T09:00:07.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "taxi",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00308",
+  "ts": "2026-12-14T09:00:08.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hotel",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00309",
+  "ts": "2026-12-14T09:00:09.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "hotel",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00310",
+  "ts": "2026-12-10T09:00:10.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00311",
+  "ts": "2026-12-11T09:00:11.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00312",
+  "ts": "2026-12-10T09:00:12.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "address",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00313",
+  "ts": "2026-12-11T09:00:13.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00314",
+  "ts": "2026-12-13T09:00:14.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00315",
+  "ts": "2026-12-15T09:00:15.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00316",
+  "ts": "2026-12-11T09:00:16.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "first-time",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00317",
+  "ts": "2026-12-12T09:00:17.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00318",
+  "ts": "2026-12-13T09:00:18.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00319",
+  "ts": "2026-12-12T09:00:19.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "here-you-go",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00320",
+  "ts": "2026-12-13T09:00:20.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "floor",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00321",
+  "ts": "2026-12-13T09:00:21.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "floor",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00322",
+  "ts": "2026-12-14T09:00:22.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00323",
+  "ts": "2026-12-15T09:00:23.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00324",
+  "ts": "2026-12-16T09:00:24.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "ok": false
+  }
+ },
+ {
+  "id": "mig-00325",
+  "ts": "2026-12-14T09:00:25.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "map",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00326",
+  "ts": "2026-12-10T09:00:26.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00327",
+  "ts": "2026-12-14T09:00:27.000Z",
+  "type": "word_reviewed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00328",
+  "ts": "2026-12-10T09:00:28.000Z",
+  "type": "quiz_answered",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "questionId": "subway",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00329",
+  "ts": "2026-12-10T09:00:29.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening",
+   "correct": 4,
+   "total": 5
+  }
+ },
+ {
+  "id": "mig-00330",
+  "ts": "2026-12-11T09:00:30.000Z",
+  "type": "quiz_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "quizId": "listening-reverse",
+   "correct": 3,
+   "total": 3
+  }
+ },
+ {
+  "id": "mig-00331",
+  "ts": "2026-12-10T09:00:31.000Z",
+  "type": "dialogue_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "dialogueId": "seoul-check-in"
+  }
+ },
+ {
+  "id": "mig-00332",
+  "ts": "2026-12-11T09:00:32.000Z",
+  "type": "scene_played",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "dialogueId": "seoul-check-in"
+  }
+ },
+ {
+  "id": "mig-00333",
+  "ts": "2026-12-11T09:00:33.000Z",
+  "type": "quest_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "dialogueId": "room-not-ready",
+   "endingId": "map-end"
+  }
+ },
+ {
+  "id": "mig-00334",
+  "ts": "2026-12-12T09:00:34.000Z",
+  "type": "challenge_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel"
+  }
+ },
+ {
+  "id": "mig-00335",
+  "ts": "2026-12-12T09:00:35.000Z",
+  "type": "chain_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "chainId": "seoul-arrival"
+  }
+ },
+ {
+  "id": "mig-00336",
+  "ts": "2026-12-13T09:00:36.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "ms": 2500
+  }
+ },
+ {
+  "id": "mig-00337",
+  "ts": "2026-12-15T09:00:37.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "ms": 2000
+  }
+ },
+ {
+  "id": "mig-00338",
+  "ts": "2026-12-13T09:00:38.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00339",
+  "ts": "2026-12-13T09:00:39.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "ms": 2400
+  }
+ },
+ {
+  "id": "mig-00340",
+  "ts": "2026-12-15T09:00:40.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "ms": 1900
+  }
+ },
+ {
+  "id": "mig-00341",
+  "ts": "2026-12-13T09:00:41.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00342",
+  "ts": "2026-12-13T09:00:42.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "ms": 2300
+  }
+ },
+ {
+  "id": "mig-00343",
+  "ts": "2026-12-15T09:00:43.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "ms": 1800
+  }
+ },
+ {
+  "id": "mig-00344",
+  "ts": "2026-12-13T09:00:44.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00345",
+  "ts": "2026-12-13T09:00:45.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "ms": 2200
+  }
+ },
+ {
+  "id": "mig-00346",
+  "ts": "2026-12-15T09:00:46.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "ms": 1700
+  }
+ },
+ {
+  "id": "mig-00347",
+  "ts": "2026-12-13T09:00:47.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00348",
+  "ts": "2026-12-13T09:00:48.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "ms": 2100
+  }
+ },
+ {
+  "id": "mig-00349",
+  "ts": "2026-12-15T09:00:49.000Z",
+  "type": "sprint_said",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "ms": 1600
+  }
+ },
+ {
+  "id": "mig-00350",
+  "ts": "2026-12-13T09:00:50.000Z",
+  "type": "shadowing_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "ok": true
+  }
+ },
+ {
+  "id": "mig-00351",
+  "ts": "2026-12-13T09:00:51.000Z",
+  "type": "sprint_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel"
+  }
+ },
+ {
+  "id": "mig-00352",
+  "ts": "2026-12-14T09:00:52.000Z",
+  "type": "couch_completed",
+  "payload": {
+   "themeId": "travel-airport-hotel",
+   "heard": [
+    "hello",
+    "please",
+    "thank-you",
+    "excuse-me"
+   ]
+  }
+ },
+ {
+  "id": "mig-00353",
+  "ts": "2026-12-14T09:00:53.000Z",
+  "type": "session_completed",
+  "payload": {}
+ },
+ {
+  "id": "mig-00354",
+  "ts": "2026-12-16T09:00:54.000Z",
+  "type": "reward_claimed",
+  "payload": {
+   "rewardId": "glace"
+  }
+ },
+ {
+  "id": "mig-00355",
+  "ts": "2026-12-17T09:00:55.000Z",
+  "type": "word_said",
+  "payload": {
+   "themeId": "theme-retire",
+   "wordId": "mot",
+   "ok": true
+  }
+ }
+]
