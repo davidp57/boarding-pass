@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 2,
+  "id": "meeting-people",
+  "title": "Faire connaissance",
+  "emoji": "👋",
+  "tags": ["quotidien"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "hi", "kind": "word", "en": "hi", "fr": "salut", "pron": "haï",
+          "example": { "en": "Hi! How are you?", "fr": "Salut ! Ça va ?" } },
+        { "id": "nice-to-meet-you", "kind": "phrase", "en": "nice to meet you", "fr": "{enchanté|enchantée|c'est un plaisir}", "pron": "naïss tou mit iou",
+          "example": { "en": "Nice to meet you! Welcome to the building.", "fr": "{Enchanté|Enchantée|C'est un plaisir} ! Bienvenue dans l'immeuble." } },
+        { "id": "how-are-you", "kind": "phrase", "en": "how are you?", "fr": "comment ça va ?", "pron": "haou âr iou",
+          "example": { "en": "Hi! How are you today?", "fr": "Salut ! Comment ça va aujourd'hui ?" } },
+        { "id": "im-fine", "kind": "phrase", "en": "I'm fine", "fr": "ça va bien", "pron": "aïm faïn",
+          "example": { "en": "I'm fine, thank you. And you?", "fr": "Ça va bien, merci. Et toi ?" } },
+        { "id": "where-are-you-from", "kind": "phrase", "en": "where are you from?", "fr": "tu viens d'où ?", "pron": "wèr âr iou frâm",
+          "example": { "en": "Where are you from? I like your accent.", "fr": "Tu viens d'où ? J'aime bien ton accent." } },
+        { "id": "im-from", "kind": "phrase", "en": "I'm from…", "fr": "je viens de…", "pron": "aïm frâm",
+          "example": { "en": "I'm from France, near Lyon.", "fr": "Je viens de France, près de Lyon." } },
+        { "id": "i-live-in", "kind": "phrase", "en": "I live in…", "fr": "j'habite à…, j'habite dans…", "pron": "aï liv in",
+          "example": { "en": "I live in a small town.", "fr": "J'habite dans une petite ville." } },
+        { "id": "what-do-you-do", "kind": "phrase", "en": "what do you do?", "fr": "tu fais quoi dans la vie ?", "pron": "wat dou iou dou",
+          "example": { "en": "So, what do you do?", "fr": "Alors, tu fais quoi dans la vie ?" } },
+        { "id": "job", "kind": "word", "en": "job", "fr": "travail, métier", "pron": "djâb",
+          "example": { "en": "I like my job.", "fr": "J'aime mon travail." } },
+        { "id": "i-work-in", "kind": "phrase", "en": "I work in…", "fr": "je travaille dans…", "pron": "aï weurk in",
+          "example": { "en": "I work in a bank.", "fr": "Je travaille dans une banque." } },
+        { "id": "family", "kind": "word", "en": "family", "fr": "famille", "pron": "fa-meu-li",
+          "example": { "en": "I have a big family.", "fr": "J'ai une grande famille." } },
+        { "id": "brother", "kind": "word", "en": "brother", "fr": "frère", "pron": "breu-zeur",
+          "example": { "en": "I have one brother.", "fr": "J'ai un frère." } },
+        { "id": "sister", "kind": "word", "en": "sister", "fr": "sœur", "pron": "sis-teur",
+          "example": { "en": "My sister lives in Canada.", "fr": "Ma sœur habite au Canada." } },
+        { "id": "married", "kind": "word", "en": "married", "fr": "{marié|mariée|marié·e}", "pron": "ma-rid",
+          "example": { "en": "I'm married, with two kids.", "fr": "{Je suis marié|Je suis mariée|Je suis marié·e}, avec deux enfants." } },
+        { "id": "kids", "kind": "word", "en": "kids", "fr": "enfants", "pron": "kidz",
+          "example": { "en": "Do you have kids?", "fr": "Tu as des enfants ?" } },
+        { "id": "friend", "kind": "word", "en": "friend", "fr": "ami, amie", "pron": "frènd",
+          "example": { "en": "This is my friend.", "fr": "Je te présente mon ami." } },
+        { "id": "i-like", "kind": "phrase", "en": "I like…", "fr": "j'aime…", "pron": "aï laïk",
+          "example": { "en": "I like music and movies.", "fr": "J'aime la musique et les films." } },
+        { "id": "music", "kind": "word", "en": "music", "fr": "musique", "pron": "miou-zik",
+          "example": { "en": "What music do you like?", "fr": "Tu aimes quelle musique ?" } },
+        { "id": "weekend", "kind": "word", "en": "weekend", "fr": "week-end", "pron": "wik-ènd",
+          "example": { "en": "What do you do on the weekend?", "fr": "Qu'est-ce que tu fais le week-end ?" } },
+        { "id": "cat", "kind": "word", "en": "cat", "fr": "chat", "pron": "kat",
+          "example": { "en": "My cat is black.", "fr": "Mon chat est noir." } },
+        { "id": "dog", "kind": "word", "en": "dog", "fr": "chien", "pron": "dâg",
+          "example": { "en": "I have a dog. He is very funny.", "fr": "J'ai un chien. Il est très drôle." } },
+        { "id": "see-you", "kind": "phrase", "en": "see you!", "fr": "à plus !", "pron": "si iou",
+          "example": { "en": "Bye! See you tomorrow!", "fr": "Salut ! À demain !" } }
+      ],
+      "dialogues": [
+        {
+          "id": "new-neighbor",
+          "title": "Le nouveau voisin",
+          "setting": "Dans l'escalier de ton immeuble",
+          "roles": [
+            { "id": "neighbor", "name": "Neighbor" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "neighbor", "en": "[Hi]! I'm your new neighbor.", "fr": "Salut ! Je suis ton nouveau voisin." },
+            { "id": "l2", "role": "you", "en": "Oh, [hi]! [Nice to meet you]!", "fr": "Oh, salut ! {Enchanté|Enchantée|C'est un plaisir} !" },
+            { "id": "l3", "role": "neighbor", "en": "Nice to meet you too. [Where are you from]?", "fr": "Enchanté. Tu viens d'où ?" },
+            { "id": "l4", "role": "you", "en": "[I'm from] France. And you?", "fr": "Je viens de France. Et toi ?" },
+            { "id": "l5", "role": "neighbor", "en": "I'm from Canada. [What do you do]?", "fr": "Je viens du Canada. Tu fais quoi dans la vie ?" },
+            { "id": "l6", "role": "you", "en": "[I work in] a hospital. And you?", "fr": "Je travaille dans un hôpital. Et toi ?" },
+            { "id": "l7", "role": "neighbor", "en": "I'm a teacher. Do you have a [cat]? I can hear it!", "fr": "Je suis prof. Tu as un chat ? Je l'entends !" },
+            { "id": "l8", "role": "you", "en": "Yes, I have a [cat] and a [dog]!", "fr": "Oui, j'ai un chat et un chien !" },
+            { "id": "l9", "role": "neighbor", "en": "I love animals! OK, [see you]!", "fr": "J'adore les animaux ! Allez, à plus !" },
+            { "id": "l10", "role": "you", "en": "[See you]! Have a nice day!", "fr": "À plus ! Bonne journée !" }
+          ]
+        },
+        {
+          "id": "at-a-party",
+          "title": "À une fête",
+          "setting": "Une fête chez des amis, tu ne connais personne",
+          "roles": [
+            { "id": "guest", "name": "Guest" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "guest", "en": "Hello! [How are you]?", "fr": "Bonjour ! Comment ça va ?" },
+            { "id": "l2", "role": "you", "en": "[I'm fine], thank you. And you?", "fr": "Ça va bien, merci. Et toi ?" },
+            { "id": "l3", "role": "guest", "en": "Great! Do you live here?", "fr": "Très bien ! Tu habites ici ?" },
+            { "id": "l4", "role": "you", "en": "Yes, [I live in] this city. I love it!", "fr": "Oui, j'habite dans cette ville. Je l'adore !" },
+            { "id": "l5", "role": "guest", "en": "Me too. Do you have a big [family]?", "fr": "Moi aussi. Tu as une grande famille ?" },
+            { "id": "l6", "role": "you", "en": "Yes! I have two [brothers] and a [sister].", "fr": "Oui ! J'ai deux frères et une sœur." },
+            { "id": "l7", "role": "guest", "en": "Wow! And are you [married]?", "fr": "Waouh ! Et tu es {marié|mariée|marié·e} ?" },
+            { "id": "l8", "role": "you", "en": "Yes, and I have two [kids].", "fr": "Oui, et j'ai deux enfants." },
+            { "id": "l9", "role": "guest", "en": "Nice! What do you do on the [weekend]?", "fr": "Super ! Qu'est-ce que tu fais le week-end ?" },
+            { "id": "l10", "role": "you", "en": "[I like] [music]. I go to concerts.", "fr": "J'aime la musique. Je vais à des concerts." },
+            { "id": "l11", "role": "guest", "en": "Me too! This is my [friend]. She loves concerts too!", "fr": "Moi aussi ! Voici mon amie. Elle adore les concerts, elle aussi !" },
+            { "id": "l12", "role": "you", "en": "[Hi]! [Nice to meet you]!", "fr": "Salut ! {Enchanté|Enchantée|C'est un plaisir} !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Where are you from?", "fr": "Tu viens d'où ?", "hints": ["I'm from…", "I live in…"] },
+        { "en": "What do you do?", "fr": "Tu fais quoi dans la vie ?", "hints": ["I work in…", "I'm a…"] },
+        { "en": "Do you have brothers or sisters?", "fr": "Tu as des frères et sœurs ?", "hints": ["I have one brother.", "No, I don't."] },
+        { "en": "Do you have a pet?", "fr": "Tu as un animal de compagnie ?", "hints": ["I have a cat.", "No, I don't have a pet."] },
+        { "en": "What do you like?", "fr": "Qu'est-ce que tu aimes ?", "hints": ["I like…", "I love…"] },
+        { "en": "What do you do on the weekend?", "fr": "Qu'est-ce que tu fais le week-end ?", "hints": ["On the weekend, I…", "I like to…"] }
+      ],
+      "missions": [
+        { "id": "meet-say-5-words", "label": "Dis 5 mots du thème Faire connaissance", "type": "words_said", "target": 5 },
+        { "id": "meet-new-neighbor", "label": "Fais connaissance avec ton voisin", "type": "dialogue_completed", "target": 1, "dialogueId": "new-neighbor" },
+        { "id": "meet-quiz", "label": "Termine un quiz d'écoute pour faire connaissance", "type": "quiz_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "first-questions",
+          "title": "Les premières questions",
+          "setting": "Une soirée, quelqu'un vient te parler",
+          "steps": [
+            { "id": "how-are-you", "speaker": "New friend", "en": "Hi! How are you?", "fr": "Salut ! Comment ça va ?", "reply": { "keywords": [["fine", "good", "great", "ok", "okay", "well"]], "sample": { "en": "I'm fine, thank you!", "fr": "Ça va bien, merci !" } }},
+            { "id": "from", "speaker": "New friend", "en": "Where are you from?", "fr": "Tu viens d'où ?", "reply": { "keywords": [["from"]], "sample": { "en": "I'm from France.", "fr": "Je viens de France." } }},
+            { "id": "live", "speaker": "New friend", "en": "Where do you live?", "fr": "Tu habites où ?", "reply": { "keywords": [["live", "city", "town", "village", "here"]], "sample": { "en": "I live in a small town.", "fr": "J'habite dans une petite ville." } }},
+            { "id": "job", "speaker": "New friend", "en": "What do you do?", "fr": "Tu fais quoi dans la vie ?", "reply": { "keywords": [["work", "job", "am a", "am an", "student", "retired"]], "sample": { "en": "I work in a bank.", "fr": "Je travaille dans une banque." } }},
+            { "id": "likes", "speaker": "New friend", "en": "What do you like to do?", "fr": "Qu'est-ce que tu aimes faire ?", "reply": { "keywords": [["like", "love", "enjoy"]], "sample": { "en": "I like music and movies.", "fr": "J'aime la musique et les films." } }},
+            { "id": "goodbye", "speaker": "New friend", "en": "Nice to meet you!", "fr": "Ravi de te rencontrer !", "reply": { "keywords": [["nice to meet you", "you too", "thank you", "thanks"]], "sample": { "en": "Nice to meet you too!", "fr": "Moi aussi, {enchanté|enchantée|c'est un plaisir} !" } }}
+          ]
+        }
+      ]
+    },
+    "intermediate": {
+      "words": [
+        { "id": "what-do-you-do-for-a-living", "kind": "phrase", "en": "what do you do for a living?", "fr": "qu'est-ce que tu fais dans la vie ?", "pron": "wat dou iou dou fôr eu li-ving",
+          "example": { "en": "So, what do you do for a living?", "fr": "Alors, qu'est-ce que tu fais dans la vie ?" } },
+        { "id": "i-work-as", "kind": "phrase", "en": "I work as…", "fr": "je travaille comme…", "pron": "aï weurk az",
+          "example": { "en": "My sister works as a nurse in a big hospital.", "fr": "Ma sœur travaille comme infirmière dans un grand hôpital." } },
+        { "id": "i-grew-up-in", "kind": "phrase", "en": "I grew up in…", "fr": "j'ai grandi à…", "pron": "aï grou eup in",
+          "example": { "en": "I grew up in a small town by the sea.", "fr": "J'ai grandi dans une petite ville au bord de la mer." } },
+        { "id": "i-moved-here", "kind": "phrase", "en": "I moved here…", "fr": "j'ai emménagé ici…", "pron": "aï mouvd hir",
+          "example": { "en": "I moved here last year for my job.", "fr": "J'ai emménagé ici l'an dernier pour mon travail." } },
+        { "id": "how-long-have-you-lived", "kind": "phrase", "en": "how long have you lived here?", "fr": "tu habites ici depuis combien de temps ?", "pron": "haou lâng hav iou livd hir",
+          "example": { "en": "How long have you lived in this neighborhood?", "fr": "Tu habites dans ce quartier depuis combien de temps ?" } },
+        { "id": "in-my-free-time", "kind": "phrase", "en": "in my free time", "fr": "pendant mon temps libre", "pron": "in maï fri taïm",
+          "example": { "en": "In my free time, I play the guitar.", "fr": "Pendant mon temps libre, je joue de la guitare." } },
+        { "id": "im-really-into", "kind": "phrase", "en": "I'm really into…", "fr": "je suis fan de…, j'adore…", "pron": "aïm ri-li in-tou",
+          "example": { "en": "I'm really into cooking these days.", "fr": "En ce moment, la cuisine, c'est ma passion." } },
+        { "id": "brothers-or-sisters", "kind": "phrase", "en": "do you have any brothers or sisters?", "fr": "tu as des frères et sœurs ?", "pron": "dou iou hav è-ni breu-zeurz ôr sis-teurz",
+          "example": { "en": "Do you have any brothers or sisters, or are you an only child?", "fr": "Tu as des frères et sœurs, ou tu es enfant unique ?" } },
+        { "id": "only-child", "kind": "phrase", "en": "an only child", "fr": "enfant unique", "pron": "eu-n o-oun-li tchaïld",
+          "example": { "en": "I'm an only child, but I have lots of cousins.", "fr": "Je suis enfant unique, mais j'ai plein de cousins." } },
+        { "id": "how-was-your-weekend", "kind": "phrase", "en": "how was your weekend?", "fr": "ton week-end s'est bien passé ?", "pron": "haou wâz iôr wik-ènd",
+          "example": { "en": "Hi! How was your weekend?", "fr": "Salut ! Ton week-end s'est bien passé ?" } },
+        { "id": "what-about-you", "kind": "phrase", "en": "what about you?", "fr": "et toi ?", "pron": "wat eu-baout iou",
+          "example": { "en": "I love hiking. What about you?", "fr": "J'adore la randonnée. Et toi ?" } },
+        { "id": "coworker", "kind": "word", "en": "coworker", "fr": "collègue", "pron": "kô-weur-keur",
+          "example": { "en": "My coworkers are really friendly.", "fr": "Mes collègues sont vraiment sympas." } },
+        { "id": "keep-in-touch", "kind": "phrase", "en": "let's keep in touch", "fr": "on reste en contact", "pron": "lèts kip in teutch",
+          "example": { "en": "It was great to meet you. Let's keep in touch!", "fr": "C'était super de te rencontrer. On reste en contact !" } }
+      ],
+      "dialogues": [
+        {
+          "id": "coffee-break",
+          "title": "La pause café",
+          "setting": "Ton premier jour dans une nouvelle entreprise, à la machine à café",
+          "roles": [
+            { "id": "coworker", "name": "Coworker" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "coworker", "en": "Hi! You're new here, right? I'm on the marketing team.", "fr": "Salut ! {Tu es nouveau|Tu es nouvelle|Tu viens d'arriver} ici, c'est ça ? Je suis dans l'équipe marketing." },
+            { "id": "l2", "role": "you", "en": "Yes, it's my first day! I'm going to work in accounting.", "fr": "Oui, c'est mon premier jour ! Je vais travailler à la comptabilité." },
+            { "id": "l3", "role": "coworker", "en": "Welcome! Did you move here for the job?", "fr": "Bienvenue ! Tu as emménagé ici pour le poste ?" },
+            { "id": "l4", "role": "you", "en": "Yes, [I moved here] two weeks ago. [I grew up in] the mountains.", "fr": "Oui, j'ai emménagé ici il y a deux semaines. J'ai grandi à la montagne." },
+            { "id": "l5", "role": "coworker", "en": "Oh, nice! So what do you do [in your free time]?", "fr": "Oh, sympa ! Et qu'est-ce que tu fais pendant ton temps libre ?" },
+            { "id": "l6", "role": "you", "en": "[I'm really into] hiking, so I'll miss the mountains. [What about you]?", "fr": "Je suis fan de randonnée, alors la montagne va me manquer. Et toi ?" },
+            { "id": "l7", "role": "coworker", "en": "I play in a band with two other [coworkers]. We're playing a concert on Friday!", "fr": "Je joue dans un groupe avec deux autres collègues. On donne un concert vendredi !" },
+            { "id": "l8", "role": "you", "en": "Really? I'd love to come. What kind of music do you play?", "fr": "C'est vrai ? J'aimerais bien venir. Vous jouez quel genre de musique ?" },
+            { "id": "l9", "role": "coworker", "en": "Old rock songs, mostly. I'll send you the address. [Let's keep in touch]!", "fr": "Surtout du vieux rock. Je t'envoie l'adresse. On reste en contact !" },
+            { "id": "l10", "role": "you", "en": "Great, see you on Friday!", "fr": "Super, à vendredi !" }
+          ]
+        },
+        {
+          "id": "language-exchange",
+          "title": "L'échange linguistique",
+          "setting": "Un café, ta première rencontre avec ton partenaire d'échange anglais-français",
+          "roles": [
+            { "id": "partner", "name": "Language partner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "partner", "en": "Hi! Thanks for coming. [How was your weekend]?", "fr": "Salut ! Merci d'être là. Ton week-end s'est bien passé ?" },
+            { "id": "l2", "role": "you", "en": "It was great, thanks! I went to the beach with my family. How was yours?", "fr": "Super, merci ! {Je suis allé à la plage|Je suis allée à la plage|J'ai passé la journée à la plage} avec ma famille. Et le tien ?" },
+            { "id": "l3", "role": "partner", "en": "Quiet. So, tell me about your family. [Do you have any brothers or sisters]?", "fr": "Tranquille. Alors, parle-moi de ta famille. Tu as des frères et sœurs ?" },
+            { "id": "l4", "role": "you", "en": "No, I'm [an only child]. But I have lots of cousins.", "fr": "Non, je suis enfant unique. Mais j'ai plein de cousins." },
+            { "id": "l5", "role": "partner", "en": "And [what do you do for a living]?", "fr": "Et qu'est-ce que tu fais dans la vie ?" },
+            { "id": "l6", "role": "you", "en": "I work in a bookstore. Next year, I'm going to open my own shop.", "fr": "Je travaille dans une librairie. L'an prochain, je vais ouvrir ma propre boutique." },
+            { "id": "l7", "role": "partner", "en": "That's amazing! Why are you learning English?", "fr": "C'est génial ! Pourquoi tu apprends l'anglais ?" },
+            { "id": "l8", "role": "you", "en": "Because I want to travel more. I'm going to visit New York in the spring.", "fr": "Parce que je veux voyager davantage. Je vais visiter New York au printemps." },
+            { "id": "l9", "role": "partner", "en": "Good plan! Next week, let's speak French, OK?", "fr": "Bon plan ! La semaine prochaine, on parle français, d'accord ?" },
+            { "id": "l10", "role": "you", "en": "Deal! Same place, same time?", "fr": "Marché conclu ! Même endroit, même heure ?" }
+          ]
+        },
+        {
+          "id": "party-small-talk",
+          "title": "Au buffet d'un anniversaire",
+          "setting": "Un anniversaire, quelqu'un te parle au buffet",
+          "roles": [
+            { "id": "guest", "name": "Guest" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "guest", "en": "Hi! These snacks are great, aren't they? So, how do you know the host?", "fr": "Salut ! Ils sont bons, ces amuse-gueules, hein ? Et toi, tu connais notre hôte comment ?", "choices": [
+                { "en": "We work together. We've been coworkers for two years.", "fr": "On travaille ensemble. On est collègues depuis deux ans.", "next": "work" },
+                { "en": "We met at a dance class last year.", "fr": "On a fait connaissance à un cours de danse l'an dernier.", "next": "dance" },
+                { "en": "Actually, I came with a friend. I don't know anyone here!", "fr": "En fait, j'accompagne un ami. Je ne connais personne ici !", "next": "friend" }
+              ] },
+            { "id": "work", "role": "guest", "en": "Oh, so you're the one she always talks about! All good things, I promise.", "fr": "Ah, c'est donc de toi qu'elle parle tout le temps ! Que du bien, promis.", "next": "end" },
+            { "id": "dance", "role": "guest", "en": "A dance class? That's fun! Are you any good?", "fr": "Un cours de danse ? Sympa ! Tu te débrouilles bien ?", "next": "end" },
+            { "id": "friend", "role": "guest", "en": "Well, now you know me! Let me introduce you to a few people.", "fr": "Eh bien, maintenant tu me connais ! Viens, je te présente du monde.", "next": "end" },
+            { "id": "end", "role": "you", "en": "Anyway, it's really nice to meet you!", "fr": "En tout cas, ça fait plaisir de te rencontrer !" }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Where did you grow up?", "fr": "Où as-tu grandi ?", "hints": ["I grew up in…", "When I was a child, I lived…"] },
+        { "en": "What did you do last weekend?", "fr": "Qu'est-ce que tu as fait le week-end dernier ?", "hints": ["Last weekend, I…", "I went to…"] },
+        { "en": "What are you going to do next summer?", "fr": "Qu'est-ce que tu vas faire l'été prochain ?", "hints": ["Next summer, I'm going to…", "I'd like to…"] },
+        { "en": "What do you like about your job?", "fr": "Qu'est-ce que tu aimes dans ton travail ?", "hints": ["I like… because…", "The best part is…"] },
+        { "en": "How did you meet your best friend?", "fr": "Comment as-tu rencontré ton meilleur ami ou ta meilleure amie ?", "hints": ["We met at…", "We were in the same…"] },
+        { "en": "What are you into these days?", "fr": "Qu'est-ce qui te passionne en ce moment ?", "hints": ["I'm really into…", "These days, I…"] }
+      ],
+      "missions": [
+        { "id": "meet-a2-words", "label": "Dis 5 expressions pour faire connaissance", "type": "words_said", "target": 5 },
+        { "id": "meet-coffee-break", "label": "Fais connaissance à la pause café", "type": "dialogue_completed", "target": 1, "dialogueId": "coffee-break" },
+        { "id": "meet-party-small-talk", "label": "Discute au buffet d'un anniversaire", "type": "scene_played", "target": 1, "dialogueId": "party-small-talk" }
+      ],
+      "chains": [
+        {
+          "id": "getting-to-know",
+          "title": "Faire plus ample connaissance",
+          "setting": "Un dîner, la personne assise à côté de toi te pose des questions",
+          "steps": [
+            { "id": "living", "speaker": "Dinner guest", "en": "So, what do you do for a living?", "fr": "Alors, qu'est-ce que tu fais dans la vie ?", "reply": { "keywords": [["work", "job", "am a", "am an", "student", "retired"]], "sample": { "en": "I work in a bookstore.", "fr": "Je travaille dans une librairie." } }},
+            { "id": "grew-up", "speaker": "Dinner guest", "en": "Where did you grow up?", "fr": "Où as-tu grandi ?", "reply": { "keywords": [["grew up", "grow up", "from", "born"]], "sample": { "en": "I grew up in a small town by the sea.", "fr": "J'ai grandi dans une petite ville au bord de la mer." } }},
+            { "id": "how-long", "speaker": "Dinner guest", "en": "How long have you lived here?", "fr": "Tu habites ici depuis combien de temps ?", "reply": { "keywords": [["year", "years", "month", "months", "week", "weeks", "since", "always", "life"]], "sample": { "en": "For five years.", "fr": "Depuis cinq ans." } }},
+            { "id": "free-time", "speaker": "Dinner guest", "en": "What do you like to do in your free time?", "fr": "Qu'est-ce que tu aimes faire pendant ton temps libre ?", "reply": { "keywords": [["like", "love", "enjoy", "into", "play", "read"]], "sample": { "en": "I love hiking and reading.", "fr": "J'adore la randonnée et la lecture." } }},
+            { "id": "last-weekend", "speaker": "Dinner guest", "en": "What did you do last weekend?", "fr": "Qu'est-ce que tu as fait le week-end dernier ?", "reply": { "keywords": [["went", "saw", "visited", "watched", "played", "stayed", "had", "did", "cooked", "read", "spent"]], "sample": { "en": "I went to the beach with friends.", "fr": "{Je suis allé à la plage|Je suis allée à la plage|J'ai passé la journée à la plage} avec des amis." } }},
+            { "id": "next-summer", "speaker": "Dinner guest", "en": "What are you going to do next summer?", "fr": "Qu'est-ce que tu vas faire l'été prochain ?", "reply": { "keywords": [["going to", "will", "want", "would like", "plan", "hope"]], "sample": { "en": "I'm going to visit my cousins in Canada.", "fr": "Je vais rendre visite à mes cousins au Canada." } }}
+          ]
+        }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "what-brings-you-here", "kind": "phrase", "en": "what brings you here?", "fr": "qu'est-ce qui t'amène ici ?",
+          "example": { "en": "So, what brings you here tonight?", "fr": "Alors, qu'est-ce qui t'amène ici ce soir ?" } },
+        { "id": "break-the-ice", "kind": "phrase", "en": "to break the ice", "fr": "briser la glace",
+          "example": { "en": "A good joke is the best way to break the ice.", "fr": "Une bonne blague, c'est le meilleur moyen de briser la glace." } },
+        { "id": "small-talk", "kind": "phrase", "en": "small talk", "fr": "conversation de politesse",
+          "example": { "en": "Small talk is not really my thing.", "fr": "Les conversations de politesse, ce n'est pas mon fort." } },
+        { "id": "hit-it-off", "kind": "phrase", "en": "to hit it off", "fr": "accrocher tout de suite",
+          "example": { "en": "We hit it off right away and talked all night.", "fr": "On a tout de suite accroché, et on a parlé toute la nuit." } },
+        { "id": "have-a-lot-in-common", "kind": "phrase", "en": "to have a lot in common", "fr": "avoir beaucoup de points communs",
+          "example": { "en": "We have a lot in common, starting with old movies.", "fr": "On a beaucoup de points communs, à commencer par les vieux films." } },
+        { "id": "get-along", "kind": "phrase", "en": "to get along with", "fr": "bien s'entendre avec",
+          "example": { "en": "I get along really well with my roommate.", "fr": "Je m'entends très bien avec mon colocataire." } },
+        { "id": "catch-up", "kind": "phrase", "en": "to catch up", "fr": "prendre des nouvelles, se raconter",
+          "example": { "en": "Let's grab a coffee and catch up!", "fr": "On prend un café et on se raconte tout !" } },
+        { "id": "hang-out", "kind": "phrase", "en": "to hang out", "fr": "passer du temps ensemble",
+          "example": { "en": "We should hang out sometime!", "fr": "On devrait se voir un de ces jours !" } },
+        { "id": "lose-touch", "kind": "phrase", "en": "to lose touch", "fr": "se perdre de vue",
+          "example": { "en": "We lost touch after college.", "fr": "Après la fac, on ne s'est plus donné de nouvelles." } },
+        { "id": "long-story-short", "kind": "phrase", "en": "long story short", "fr": "pour faire court",
+          "example": { "en": "Long story short, I missed my flight and met my best friend at the airport.", "fr": "Pour faire court, j'ai raté mon avion et j'ai rencontré mon meilleur ami à l'aéroport." } },
+        { "id": "small-world", "kind": "phrase", "en": "it's a small world", "fr": "le monde est petit",
+          "example": { "en": "You know my cousin too? It's a small world!", "fr": "Tu connais mon cousin, toi aussi ? Le monde est petit !" } },
+        { "id": "to-be-honest", "kind": "phrase", "en": "to be honest", "fr": "à vrai dire",
+          "example": { "en": "To be honest, I was really nervous before the party.", "fr": "À vrai dire, j'avais vraiment le trac avant la fête." } },
+        { "id": "grow-on", "kind": "phrase", "en": "to grow on someone", "fr": "plaire de plus en plus",
+          "example": { "en": "I didn't like this city at first, but it's grown on me.", "fr": "Au début, je n'aimais pas trop cette ville, mais elle me plaît de plus en plus." } }
+      ],
+      "dialogues": [
+        {
+          "id": "wedding-table",
+          "title": "À table, à un mariage",
+          "setting": "Un mariage, tu es à table avec des inconnus",
+          "roles": [
+            { "id": "guest", "name": "Guest" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "guest", "en": "Hi, I don't think we've met. So, [what brings you here]? Bride's side or groom's side?", "fr": "Salut, je crois qu'on ne se connaît pas. Alors, qu'est-ce qui t'amène ? Côté mariée ou côté marié ?" },
+            { "id": "l2", "role": "you", "en": "The bride's. We went to college together, but we [lost touch] for a few years.", "fr": "Côté mariée. On était à la fac ensemble, mais on ne s'est plus donné de nouvelles pendant quelques années." },
+            { "id": "l3", "role": "guest", "en": "Really? How did you reconnect?", "fr": "Ah bon ? Et comment avez-vous repris contact ?" },
+            { "id": "l4", "role": "you", "en": "[Long story short], I bumped into her at the airport last year, and she sent me an invitation.", "fr": "Pour faire court, je l'ai croisée par hasard à l'aéroport l'an dernier, et elle m'a envoyé un faire-part." },
+            { "id": "l5", "role": "guest", "en": "No way! I met the groom at an airport too. [It's a small world]!", "fr": "Sans blague ! Moi aussi, j'ai rencontré le marié dans un aéroport. Le monde est petit !" },
+            { "id": "l6", "role": "you", "en": "Looks like we [have a lot in common].", "fr": "On dirait qu'on a beaucoup de points communs." },
+            { "id": "l7", "role": "guest", "en": "[To be honest], I was dreading this table. I'm terrible at [small talk].", "fr": "À vrai dire, je redoutais cette table. Je suis nul pour les conversations de politesse." },
+            { "id": "l8", "role": "you", "en": "Me too, but I think we just [broke the ice].", "fr": "Moi aussi, mais je crois qu'on vient de briser la glace." },
+            { "id": "l9", "role": "guest", "en": "Definitely. Let's [hang out] at the bar after the speeches.", "fr": "Carrément. On se retrouve au bar après les discours ?" },
+            { "id": "l10", "role": "you", "en": "Sounds like a plan!", "fr": "Ça marche !" }
+          ]
+        },
+        {
+          "id": "old-classmate",
+          "title": "Un ancien camarade de classe",
+          "setting": "Dans la rue, tu tombes sur un ami du lycée",
+          "roles": [
+            { "id": "classmate", "name": "Old classmate" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "classmate", "en": "No way! Is that you? It's been ages!", "fr": "Ça alors ! C'est bien toi ? Ça fait une éternité !" },
+            { "id": "l2", "role": "you", "en": "Wow, it's been at least ten years! We have so much to tell each other.", "fr": "Waouh, ça fait au moins dix ans ! On a tellement de choses à se dire." },
+            { "id": "l3", "role": "classmate", "en": "Totally. So, what have you been up to?", "fr": "Carrément. Alors, qu'est-ce que tu deviens ?" },
+            { "id": "l4", "role": "you", "en": "Well, I lived abroad for a few years, then came back last spring. This city has really [grown on me].", "fr": "Eh bien, j'ai vécu quelques années à l'étranger, et je suis de retour depuis le printemps dernier. Cette ville me plaît de plus en plus." },
+            { "id": "l5", "role": "classmate", "en": "Do you still see anyone from our class?", "fr": "Tu vois encore des gens de notre classe ?" },
+            { "id": "l6", "role": "you", "en": "Just a couple. I still [get along] great with the people from the drama club.", "fr": "Deux ou trois seulement. Je m'entends toujours très bien avec ceux du club de théâtre." },
+            { "id": "l7", "role": "classmate", "en": "The drama club! Remember the first day? We [hit it off] right away.", "fr": "Le club de théâtre ! Tu te souviens du premier jour ? On a tout de suite accroché." },
+            { "id": "l8", "role": "you", "en": "Of course! Listen, I have to run, but let's grab dinner next week and [catch up] properly.", "fr": "Bien sûr ! Écoute, je dois filer, mais on dîne ensemble la semaine prochaine pour tout se raconter ?" },
+            { "id": "l9", "role": "classmate", "en": "I'd love that. Give me your number.", "fr": "Avec plaisir. Donne-moi ton numéro." }
+          ]
+        },
+        {
+          "id": "networking-night",
+          "title": "Une soirée afterwork",
+          "setting": "Un afterwork, quelqu'un vient te parler, un verre à la main",
+          "roles": [
+            { "id": "stranger", "name": "Stranger" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "stranger", "en": "Hi there. I'm terrible at these events, so I thought I'd just come and say hello.", "fr": "Bonjour. Je suis nul dans ce genre de soirée, alors je me suis dit que j'allais venir dire bonjour.", "choices": [
+                { "en": "Good call. To be honest, I don't know anyone here.", "fr": "Tant mieux. À vrai dire, je ne connais personne ici.", "next": "honest" },
+                { "en": "Same here! So, what line of work are you in?", "fr": "Pareil pour moi ! Alors, tu travailles dans quel domaine ?", "next": "work" },
+                { "en": "Hi! Let me guess: you're here for the free food.", "fr": "Salut ! Laisse-moi deviner : tu es là pour le buffet gratuit.", "next": "joke" }
+              ] },
+            { "id": "honest", "role": "stranger", "en": "What a relief! Let's stick together, then.", "fr": "Quel soulagement ! Restons ensemble, alors.", "next": "end" },
+            { "id": "work", "role": "stranger", "en": "I design video games. It sounds like fun, and most of the time, it is.", "fr": "Je conçois des jeux vidéo. Ça a l'air amusant, et la plupart du temps, ça l'est.", "next": "end" },
+            { "id": "joke", "role": "stranger", "en": "Busted! The mini pizzas are amazing, by the way.", "fr": "Démasqué ! Les mini-pizzas sont excellentes, au passage.", "next": "end" },
+            { "id": "end", "role": "you", "en": "Well, I'm glad you broke the ice. It's nice to meet you.", "fr": "En tout cas, merci d'avoir brisé la glace. Ça fait plaisir de te rencontrer." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about a time you hit it off with a stranger.", "fr": "Raconte une fois où tu as tout de suite accroché avec un inconnu.", "hints": ["Once, I met someone…", "We started talking about…"] },
+        { "en": "Is it harder to make friends as an adult? Why?", "fr": "C'est plus difficile de se faire des amis à l'âge adulte ? Pourquoi ?", "hints": ["In my opinion…", "I think it depends on…"] },
+        { "en": "What's your favorite way to break the ice?", "fr": "Quelle est ta façon préférée de briser la glace ?", "hints": ["I usually ask…", "A good joke always…"] },
+        { "en": "Is there someone you lost touch with and would like to see again?", "fr": "Il y a quelqu'un que tu as perdu de vue et que tu aimerais revoir ?", "hints": ["I'd love to see… again.", "We lost touch when…"] },
+        { "en": "Do you enjoy small talk, or do you find it boring?", "fr": "Tu aimes les conversations de politesse, ou tu trouves ça ennuyeux ?", "hints": ["To be honest…", "I think small talk is…"] },
+        { "en": "What do you look for in a friend?", "fr": "Qu'est-ce que tu cherches chez un ami ?", "hints": ["I look for someone who…", "The most important thing is…"] }
+      ],
+      "missions": [
+        { "id": "meet-b1-words", "label": "Place 5 expressions pour faire connaissance", "type": "words_said", "target": 5 },
+        { "id": "meet-wedding-table", "label": "Brise la glace à un mariage", "type": "dialogue_completed", "target": 1, "dialogueId": "wedding-table" },
+        { "id": "meet-networking-night", "label": "Réponds à un inconnu en afterwork", "type": "scene_played", "target": 1, "dialogueId": "networking-night" }
+      ],
+      "chains": [
+        {
+          "id": "deeper-conversation",
+          "title": "Une vraie conversation",
+          "setting": "Fin de soirée, tu discutes avec quelqu'un que tu viens de rencontrer",
+          "steps": [
+            { "id": "what-brings", "speaker": "New friend", "en": "So, what brings you to this city?", "fr": "Alors, qu'est-ce qui t'amène dans cette ville ?", "reply": { "keywords": [["work", "job", "moved", "family", "born", "grew up", "study", "studies", "love"]], "sample": { "en": "I moved here for work three years ago.", "fr": "J'ai emménagé ici pour le travail il y a trois ans." } }},
+            { "id": "best-friend", "speaker": "New friend", "en": "How did you meet your best friend?", "fr": "Comment as-tu rencontré ton meilleur ami ou ta meilleure amie ?", "reply": { "keywords": [["met", "known", "know"]], "sample": { "en": "We've known each other since school.", "fr": "On se connaît depuis l'école." } }},
+            { "id": "opinion", "speaker": "New friend", "en": "Do you think it's harder to make friends as an adult?", "fr": "Tu penses que c'est plus difficile de se faire des amis à l'âge adulte ?", "reply": { "keywords": [["yes", "no", "think", "harder", "easier", "depends", "maybe"]], "sample": { "en": "Yes, I think it's harder, because everyone is busy.", "fr": "Oui, je pense que c'est plus dur, parce que tout le monde est occupé." } }},
+            { "id": "in-common", "speaker": "New friend", "en": "What do you think we have in common?", "fr": "À ton avis, qu'est-ce qu'on a en commun ?", "reply": { "keywords": [["love", "like", "both", "common", "into", "enjoy"]], "sample": { "en": "Maybe we both love old movies.", "fr": "Peut-être qu'on aime les vieux films, toi et moi." } }},
+            { "id": "next-time", "speaker": "New friend", "en": "We should hang out sometime. What do you feel like doing?", "fr": "On devrait se voir un de ces jours. Tu as envie de faire quoi ?", "reply": { "keywords": [["coffee", "dinner", "movie", "walk", "drink", "concert", "hike", "grab"]], "sample": { "en": "Let's grab a coffee next week!", "fr": "Allons prendre un café la semaine prochaine !" } }}
+          ]
+        }
+      ]
+    }
+  }
+}
