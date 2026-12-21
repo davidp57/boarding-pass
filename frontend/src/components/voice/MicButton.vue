@@ -186,6 +186,13 @@ const help = computed(() => {
       return interim.value ? `« ${interim.value} »` : 'Un instant.'
     case 'ok':
       if (props.successHelp) return props.successHelp
+      // Validée mais imparfaite : ce qui manquait, puis les mots écorchés
+      if (missing.value.length > 0) {
+        const lacking = `Il manquait « ${missing.value.join(' ')} »`
+        return hasClose.value
+          ? `${lacking} ; écoute le modèle pour les mots en couleur.`
+          : `${lacking}.`
+      }
       return hasClose.value ? 'Écoute le modèle pour les mots en couleur.' : 'Bien dit.'
     case 'retry':
       return missing.value.length > 0
@@ -591,7 +598,7 @@ defineExpose({ reset, status })
     :class="{ 'mic-zone--next': hasNext }"
     :data-mic="status"
     :data-level="levelSeen ? 'live' : undefined"
-    :data-capture="capturing ? 'on' : undefined"
+    :data-capture="status === 'listen' && capturing ? 'on' : undefined"
     :style="{ '--level': level.toFixed(2) }"
   >
     <div aria-live="polite" class="mic-text">

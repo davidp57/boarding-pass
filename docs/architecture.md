@@ -343,6 +343,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,93 et passe même en stricte.
   Deux mots écorchés et un manquant (« skews me is this sit three ») : 0,67, souple seulement.
 - **Validé, mais imparfait** : une phrase acceptée avec des mots écorchés affiche « Validé ! J'ai entendu : *walkout* », les mots écorchés en couleur.
+  Un mot attendu qui manque est nommé dans l'aide (« Il manquait « two » »).
   Une phrase parfaite affiche « Parfait ! » ; l'XP et la répétition espacée ne font pas la différence (validé = réussi).
 - `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
   `can't`, `cannot` et `can not` donnent tous `can not`.

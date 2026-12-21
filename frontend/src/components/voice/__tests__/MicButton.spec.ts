@@ -805,6 +805,15 @@ describe('MicButton : exigence de prononciation', () => {
     expect(wrapper.emitted('result')?.[0]?.[0]).toMatchObject({ ok: true })
   })
 
+  it('validé avec un mot manquant : l’aide le dit', async () => {
+    const wrapper = mountWith('I have a reservation for two nights', {})
+    await say(wrapper, 'I have a reservation for tree nice')
+    expect(wrapper.get('.mic-state').text()).toBe('Validé !')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      'Il manquait « two » ; écoute le modèle pour les mots en couleur.',
+    )
+  })
+
   it('une phrase parfaite reste « Parfait ! », sans « J’ai entendu »', async () => {
     const wrapper = mountWith('I do a workout every morning', {})
     await say(wrapper, 'I do a workout every morning')
