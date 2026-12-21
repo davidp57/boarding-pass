@@ -11,22 +11,30 @@ Pour élargir son vocabulaire, l'apprenante a besoin d'un stock de mots plus gra
 ## Solution
 
 Demande de David (2026-12-21) : un vocabulaire étendu de 500 à 1 000 mots, classé par difficulté (mots plus rares, prononciation difficile), tiré au hasard dans un exercice « Dictionnaire ».
-Les choix ci-dessous sont les recos de la session de contrôle, retenues par défaut ; David peut les revoir avant le lancement.
+Choix validés par David le même jour, dont l'ajout du langage familier UK et US et l'avancée par tranches de 1 000 mots.
 
-**Source de la liste.** NGSL (*New General Service List*), environ 2 800 mots classés par fréquence, licence CC BY-SA 4.0.
-La licence est vérifiée à la source avant tout usage ; le fichier de mots cite la source et reste sous cette licence (le reste du dépôt reste sous MIT).
-Les listes Oxford 3000/5000 et Cambridge sont protégées : on ne les copie pas.
+**Sources de la liste.**
+- Mots courants : NGSL (*New General Service List*), environ 2 800 mots classés par fréquence, licence CC BY-SA 4.0.
+- Langage familier : Wiktionary (CC BY-SA), catégories « British slang », « American slang » et « informal ».
+
+Les licences sont vérifiées à la source avant tout usage ; le fichier de mots cite ses sources et reste sous CC BY-SA (le reste du dépôt reste sous MIT).
+Merriam-Webster, Oxford 3000/5000 et Cambridge sont protégés : on n'en copie rien.
+Un dictionnaire peut servir à vérifier un sens ; la traduction et l'exemple sont toujours écrits par nous.
 
 **Deux axes de difficulté, calculés puis relus.**
 - Rareté : 5 paliers, d'après le rang NGSL.
+  Un mot familier n'a pas de rang : il n'entre dans aucun palier et se travaille dans une catégorie « Familier ».
 - Prononciation : un score des pièges des francophones (*th*, *h* aspiré, voyelles longues et courtes, lettres muettes, accent tonique, *-ed*, *r*), calculé sur les phonèmes du CMU Pronouncing Dictionary (licence libre, vérifiée elle aussi), avec la liste des pièges de chaque mot.
 
-**Volume.** 1 000 mots répartis sur les 5 paliers ; les mots trop simples déjà vus dans les thèmes A1 sont écartés.
-Chaque mot : traduction, prononciation figurée, une phrase d'exemple simple avec sa traduction, audio du mot et de l'exemple (environ 2 000 fichiers).
+**Volume.** Première tranche de 1 000 mots : 800 mots courants répartis sur les 5 paliers et 200 mots familiers UK et US ; les mots trop simples déjà vus dans les thèmes A1 sont écartés.
+Chaque mot : traduction, prononciation figurée, une phrase d'exemple simple avec sa traduction, audio du mot et de l'exemple (environ 2 000 fichiers, 29 Mo, une construction d'image plus longue d'environ 25 minutes, une seule fois).
+Les mots familiers portent une étiquette : UK, US ou familier.
+Pas de mot vulgaire ni insultant.
+Le format et le script acceptent d'autres tranches sans rien refaire : un lot DICO-2 ajoutera 1 000 mots, une fois la qualité de la première tranche jugée à l'usage.
 
 **L'exercice « Dictionnaire ».** Une entrée à part sur l'accueil, hors séance de 10 minutes.
-L'apprenante choisit un palier de rareté, et peut filtrer sur « prononciation difficile ».
-L'exercice tire 10 mots au hasard dans ce palier, en mélangeant mots nouveaux et mots à revoir.
+L'apprenante choisit un palier de rareté ou la catégorie « Familier », et peut filtrer sur « prononciation difficile ».
+L'exercice tire 10 mots au hasard dans ce choix, en mélangeant mots nouveaux et mots à revoir.
 Pour chaque mot : écouter, répéter en push-to-talk, voir la traduction et l'exemple.
 Les mots entrent dans les révisions espacées comme ceux des thèmes.
 
@@ -37,7 +45,10 @@ Les mots entrent dans les révisions espacées comme ceux des thèmes.
 ```json
 {
   "schemaVersion": 1,
-  "source": { "name": "New General Service List", "license": "CC BY-SA 4.0", "url": "…" },
+  "sources": [
+    { "id": "ngsl", "name": "New General Service List", "license": "CC BY-SA 4.0", "url": "…" },
+    { "id": "wiktionary", "name": "Wiktionary", "license": "CC BY-SA 4.0", "url": "…" }
+  ],
   "words": [
     {
       "id": "dico-thorough",
@@ -45,6 +56,8 @@ Les mots entrent dans les révisions espacées comme ceux des thèmes.
       "fr": "minutieux, approfondi",
       "phonetic": "THEU-reu",
       "example": { "en": "She did a thorough check.", "fr": "Elle a fait une vérification minutieuse." },
+      "source": "ngsl",
+      "register": "standard",
       "rank": 2154,
       "rarity": 4,
       "pronunciation": { "score": 0.8, "pitfalls": ["th", "silent-letters"] }
@@ -53,6 +66,8 @@ Les mots entrent dans les révisions espacées comme ceux des thèmes.
 }
 ```
 
+Les valeurs de l'exemple sont illustratives.
+`register` vaut `standard`, `informal`, `uk` ou `us` ; `rank` et `rarity` valent `null` hors `standard`.
 Les identifiants `dico-<mot>` sont stables : le journal les référence.
 Le genre se gère comme dans les thèmes (`{m|f|n}`) quand un exemple parle de l'apprenante.
 
@@ -65,5 +80,6 @@ Deux sessions en parallèle, sur des fichiers séparés, accordées sur le forma
 
 ## Hors champ
 
+- Pas de deuxième tranche de mots (lot DICO-2, plus tard).
 - Pas d'ajout du dictionnaire à la séance de 10 minutes (plus tard si David le veut).
 - Pas de recherche ni de navigation dans la liste complète.
