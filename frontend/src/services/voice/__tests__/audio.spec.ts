@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  type AudioIndex,
   AudioPlaybackError,
   audioUrl,
   hasAudioIndex,
@@ -11,6 +12,7 @@ import {
   speechKey,
   START_TIMEOUT_MS,
   stopAudio,
+  themeSpeechKeys,
 } from '../audio'
 import { FakeAudio } from './fakes'
 
@@ -130,5 +132,40 @@ describe('playAudio', () => {
     await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS * 3)
     player().end()
     await expect(done).resolves.toBeUndefined()
+  })
+})
+
+describe('themeSpeechKeys', () => {
+  it('rend chaque texte lu, dans l’ordre, sans doublon, trous ouverts', () => {
+    const theme = {
+      words: [{ en: 'hello', example: { en: 'Hello!', fr: 'Salut !' } }],
+      dialogues: [{ lines: [{ en: 'I have [a room].', fr: '…' }, { en: 'hello' }] }],
+      challenge: [{ en: 'Where?', hints: ['here'] }],
+      slang: [{ short: 'gg', long: 'good game' }],
+    }
+    expect(themeSpeechKeys(theme)).toEqual([
+      'hello',
+      'Hello!',
+      'I have a room.',
+      'Where?',
+      'here',
+      'good game',
+    ])
+  })
+})
+
+describe('index réel des fichiers audio', () => {
+  it('chaque texte lu des thèmes a son fichier, pour les deux accents', async () => {
+    const { themes } = await import('@/content/themes')
+    const real = Object.values(
+      import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default', eager: true }),
+    )[0]!
+    setAudioIndex(real)
+    const missing = themes
+      .flatMap((theme) => themeSpeechKeys(theme))
+      .flatMap((text) =>
+        ['en-US', 'en-GB'].filter((a) => !audioUrl(text, a)).map((a) => `${a} ${text}`),
+      )
+    expect(missing).toEqual([])
   })
 })

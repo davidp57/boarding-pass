@@ -103,7 +103,7 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 
 ## Coquille
 
-- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
@@ -121,6 +121,8 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
+- Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
+  Un texte sans fichier est signalé.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
   Chaque changement s'enregistre tout de suite par `useProfileStore().save`.
 

@@ -360,6 +360,8 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
   Le navigateur lit l'audio par requêtes partielles, que le cache ne garde pas : après la lecture, `speak()` redemande le fichier entier pour l'y ranger.
   Le serveur les envoie avec un cache long (`immutable`) : leur nom change avec leur contenu.
+- **Écouter** : la page `/ecoute`, réservée à l'admin, liste chaque texte avec son fichier, par accent, pour repérer un mot raté.
+  Un test vérifie que chaque texte lu par le front a son fichier dans l'index, pour les deux accents.
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
