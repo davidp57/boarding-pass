@@ -362,11 +362,14 @@ export function matchUtterance(
 ): MatchResult {
   const target = normalize(expected)
   if (target.length === 0) return { score: 0, ok: false, missing: [] }
-  let best: Scored = { score: 0, scores: target.map(() => 0), heard: [] }
+  // La première alternative sert de départ : même sans aucun mot retrouvé, l'apprenant voit ce
+  // que l'app a entendu
+  let best: Scored | null = null
   for (const alternative of alternatives) {
     const result = scoreOne(target, alternative)
-    if (result.score > best.score) best = result
+    if (!best || result.score > best.score) best = result
   }
+  best ??= { score: 0, scores: target.map(() => 0), heard: [] }
   // Un score à un cheveu de 1 est un score parfait (arrondis du calcul)
   const score = Math.round(best.score * 1e6) / 1e6
   return {

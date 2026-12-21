@@ -27,10 +27,16 @@ export interface KeywordResult {
  */
 export const SHORT_KEYWORD = 4
 
-/** Le mot entendu vaut le mot-clé : exact, homophone, ou, pour un mot long, assez proche. */
+/**
+ * Le mot entendu vaut le mot-clé : exact, homophone, ou, pour un mot long, assez proche et de
+ * même première lettre. Changer la première lettre change le sens bien plus souvent qu'un accent
+ * ne le fait (« there » et « where », « right » et « night ») ; « walkout » pour « workout » passe.
+ */
 function keywordHeard(heard: string, keyword: string, threshold: number): boolean {
-  const needed = keyword.length <= SHORT_KEYWORD ? 1 : threshold
-  return wordSimilarity(heard, keyword) >= needed
+  const similarity = wordSimilarity(heard, keyword)
+  if (similarity >= 1) return true
+  if (keyword.length <= SHORT_KEYWORD || heard[0] !== keyword[0]) return false
+  return similarity >= threshold
 }
 
 /** La suite de mots `needle` apparaît d'un bloc dans `words` (voir `keywordHeard`). */

@@ -65,9 +65,14 @@ export function discardRecording(): void {
   last = null
 }
 
-/** Le flux gardé est encore utilisable : au moins une piste vivante. */
+/**
+ * Le flux gardé est encore utilisable : une piste vivante et pas rendue muette par le système
+ * (iOS la laisse `live` mais `muted` après un appel ou quand une autre app prend le micro).
+ */
 function keptAlive(): boolean {
-  return kept !== null && kept.getTracks().some((track) => track.readyState === 'live')
+  return (
+    kept !== null && kept.getTracks().some((track) => track.readyState === 'live' && !track.muted)
+  )
 }
 
 /**
@@ -156,13 +161,14 @@ export async function startRecording(
       return false
     }
     held.add(stream)
-    // Un arrêt, ou une autre demande, a pu passer pendant l'autorisation du micro ; gardé, le
-    // flux reste ouvert pour l'appui suivant (un micro le retient encore)
-    if (keep && retainers > 0) kept = stream
+    // Un arrêt, ou une autre demande, a pu passer pendant l'autorisation du micro : ce flux-là
+    // est coupé, et seule la demande en cours peut devenir le flux gardé (sinon deux ouvertures
+    // qui se croisent laisseraient la première ouverte, hors de toute prise)
     if (mine !== generation) {
-      if (kept !== stream) releaseStream(stream)
+      releaseStream(stream)
       return false
     }
+    if (keep && retainers > 0) kept = stream
   }
   // Coupe le flux de la tentative, sauf s'il est gardé
   const release = () => {

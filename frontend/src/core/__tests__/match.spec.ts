@@ -109,6 +109,12 @@ describe('matchUtterance', () => {
     expect(matchUtterance('please', ['please', 'peas']).score).toBe(1)
   })
 
+  it('rien de retrouvé : rend quand même ce qui a été entendu', () => {
+    const result = matchUtterance('I have a reservation', ['banana split'])
+    expect(result.score).toBe(0)
+    expect(result.heard?.map((w) => w.text)).toEqual(['banana', 'split'])
+  })
+
   it('sans alternative, rien ne valide', () => {
     expect(matchUtterance('thank you', [])).toEqual({
       score: 0,

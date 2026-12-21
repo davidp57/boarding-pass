@@ -362,7 +362,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* ») : la meilleure alternative, sans jugement, pour que l'apprenant repère ce qui cloche dans son accent.
   Le comparateur la rend mot à mot (`heard`), tels que la reconnaissance les a écrits ; un juge qui ne compare pas de phrase laisse le bouton micro afficher la première alternative.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
-  Un mot-clé écorché passe si sa proximité atteint le seuil de l'exigence ; un mot-clé de 4 lettres ou moins doit être exact ou homophone (« here » et « there » n'ont pas le même sens).
+  Un mot-clé écorché passe si sa proximité atteint le seuil de l'exigence et qu'il garde sa première lettre (« there » et « where » n'ont pas le même sens) ; un mot-clé de 4 lettres ou moins doit être exact ou homophone.
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint le seuil de l'exigence et dépasse la suivante de 20 points.
   Sinon, à partir de 40 %, l'interface propose les deux plus proches ; en dessous, l'apprenant redit sa réplique.
@@ -503,7 +503,7 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
   Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
 - **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe (on quitte l'activité, la séance, la page de l'app).
   L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
-  Un flux coupé par le système (appel, autre app) est rouvert au besoin.
+  Un flux coupé ou rendu muet par le système (appel, autre app) est rouvert à l'appui suivant.
 - **Avec la reconnaissance du navigateur** (Chrome Android, ordinateur), rien ne change : les pistes se coupent à chaque fin de tentative, ce qui protège du bug WebKit, et le flux gardé est coupé si un réglage change en cours d'exercice.
 - **Risque à vérifier sur iPhone** : tant qu'un flux micro est ouvert, iOS passe la session audio en lecture et enregistrement.
   Il peut alors envoyer la lecture vers l'écouteur du haut, ou baisser le volume de « Modèle » et des voix.
