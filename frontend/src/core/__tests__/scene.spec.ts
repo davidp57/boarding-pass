@@ -8,6 +8,7 @@ import {
   checkDialogue,
   currentChoices,
   currentLine,
+  hasGaps,
   isFinished,
   isLearnerTurn,
   startScene,
@@ -218,6 +219,13 @@ describe('checkDialogue', () => {
       'ligne b ne mène à aucune fin',
       'ligne c jamais atteinte',
     ])
+  })
+})
+
+describe('hasGaps', () => {
+  it('repère un trou dans une réplique, et seulement un trou bien formé', () => {
+    expect(hasGaps({ lines: [{ en: 'Hello!' }, { en: 'A [table] for two?' }] })).toBe(true)
+    expect(hasGaps({ lines: [{ en: 'Hello!' }, { en: 'No [] here.' }] })).toBe(false)
   })
 })
 

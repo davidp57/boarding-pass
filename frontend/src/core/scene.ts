@@ -30,6 +30,14 @@ function lineById(dialogue: Dialogue, id: string): Line {
   return line
 }
 
+/**
+ * Le dialogue a-t-il au moins un trou `[mot]` ? Sans trou, il ne se joue qu'en scène : le
+ * dialogue à trous n'aurait rien à remplir, et afficherait à plat les branches d'une scène à choix.
+ */
+export function hasGaps(dialogue: { lines: readonly Pick<Line, 'en'>[] }): boolean {
+  return dialogue.lines.some((line) => /\[[^\]]+\]/.test(line.en))
+}
+
 export function learnerRole(dialogue: Dialogue): string {
   return dialogue.roles.find((role) => role.learner)?.id ?? LEARNER_ROLE
 }

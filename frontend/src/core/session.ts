@@ -9,6 +9,7 @@ import type { Dialogue, Line, Word } from '@/types/generated/theme'
 import { drawSeeded } from './bonus/shuffle'
 import { playLevel, type LevelId, type Leveled } from './levels'
 import type { GameEvent, PayloadByType } from './events'
+import { hasGaps } from './scene'
 import type { GameState, ProfileLike } from './state'
 
 /** Révisions dues prises dans une séance, au plus. */
@@ -209,8 +210,7 @@ function pickDialogue(
   const scenes = theme.dialogues.filter((d) => (d.kind ?? 'scene') === 'scene')
   const dialogue = drawSeeded(scenes, 1, `${seed}/dialogue`)[0]
   if (!dialogue) return null
-  const hasGaps = dialogue.lines.some((line) => /\[[^\]]+\]/.test(line.en))
-  const modes = hasGaps ? (['gaps', 'scene'] as const) : (['scene'] as const)
+  const modes = hasGaps(dialogue) ? (['gaps', 'scene'] as const) : (['scene'] as const)
   return { id: dialogue.id, kind: drawSeeded(modes, 1, `${seed}/mode`)[0]! }
 }
 

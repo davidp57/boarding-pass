@@ -56,6 +56,17 @@ describe('ThemeView', () => {
     expect(diablo).toContain('/play/diablo4-coop/quest?dialogue=village-cellar')
   })
 
+  it('ne propose une scène sans trou qu’en scène jouée', () => {
+    route.params.themeId = 'restaurant-cafe'
+    const { pinia } = setupGame({ level: 'intermediate' })
+    const links = targets(mountScreen(ThemeView, pinia)).map(String)
+    // « wrong-dish » est une scène à choix, sans trou : le dialogue à trous l'afficherait à plat
+    expect(links.filter((l) => l.includes('dialogue=wrong-dish'))).toEqual([
+      '/play/restaurant-cafe/scene?dialogue=wrong-dish',
+    ])
+    expect(links).toContain('/play/restaurant-cafe/gaps?dialogue=phone-booking')
+  })
+
   it('dit combien de mots du thème sont déjà dits', () => {
     const { pinia } = setupGame({}, [said(TODAY, 'hello'), said(TODAY, 'room')])
     const wrapper = mountScreen(ThemeView, pinia)
