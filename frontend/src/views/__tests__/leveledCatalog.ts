@@ -1,6 +1,6 @@
-// Catalogue de test à deux niveaux : le thème Voyage reçoit un niveau intermédiaire, copie de son
-// niveau débutant aux identifiants suffixés de `-a2`. Le vrai contenu intermédiaire viendra du lot
-// CONTENU-2 ; ces tests n'en dépendent pas.
+// Catalogue de test à deux niveaux : le thème Voyage garde son niveau débutant et reçoit un niveau
+// intermédiaire, copie du débutant aux identifiants suffixés de `-a2` ; son niveau avancé est retiré.
+// Ces tests ne dépendent donc pas du vrai contenu intermédiaire et avancé (lot CONTENU-2).
 // Usage, en tête d'un fichier de test :
 //   vi.mock('@/content/themes', async (importOriginal) =>
 //     (await import('./leveledCatalog')).leveledThemes(await importOriginal()))
@@ -34,14 +34,20 @@ function renamed(level: ThemeLevel): ThemeLevel {
   }
 }
 
-/** Les fichiers, le thème `themeId` doté d'un niveau intermédiaire. */
+/** Les fichiers, le thème `themeId` réduit à son débutant et à un intermédiaire de test. */
 export function withIntermediate(
   files: readonly ThemeFile[],
   themeId = 'travel-airport-hotel',
 ): ThemeFile[] {
   return files.map((file) =>
     file.id === themeId
-      ? { ...file, levels: { ...file.levels, intermediate: renamed(file.levels.beginner!) } }
+      ? {
+          ...file,
+          levels: {
+            beginner: file.levels.beginner,
+            intermediate: renamed(file.levels.beginner!),
+          },
+        }
       : file,
   )
 }
