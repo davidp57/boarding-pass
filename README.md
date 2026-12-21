@@ -27,8 +27,9 @@ Les choix et leurs raisons sont dans [docs/architecture.md](docs/architecture.md
 
 ## Navigateurs, voix et micro
 
-L'app utilise les voix et la reconnaissance vocale du navigateur : rien n'est installé à côté.
-Ce qu'on obtient dépend donc du navigateur.
+La voix des phrases anglaises vient de fichiers audio générés à l'avance par un modèle libre, Kokoro, pour l'accent américain et l'accent britannique ([détails](docs/architecture.md#fichiers-audio)).
+Sans fichier (hors ligne, phrase jamais écoutée), l'app prend la voix du navigateur.
+La reconnaissance vocale est celle du navigateur : ce qu'on obtient dépend donc de lui.
 
 | Navigateur | Lecture à voix haute | Reconnaissance vocale |
 |---|---|---|
@@ -41,7 +42,7 @@ Ce qu'on obtient dépend donc du navigateur.
   Elle ne marche donc pas hors ligne, et la voix de l'apprenant quitte l'appareil le temps de l'écoute.
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
   Il apparaît aussi après deux essais ratés sur la même phrase.
-- Les voix disponibles varient d'un appareil à l'autre.
+- Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
 
@@ -78,6 +79,18 @@ Le design system et la coquille du front sont décrits dans [docs/design-system.
 Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e` dans `frontend/`.
 Il construit le front, démarre le backend sur une base SQLite jetable, puis joue le parcours invitation, inscription, accueil.
 La première fois : `npx playwright install chromium`.
+
+### Fichiers audio des thèmes
+
+Après un changement de texte anglais dans un thème, régénérer les fichiers audio, puis les commiter avec le thème :
+
+```bash
+.venv/bin/pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
+.venv/bin/python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
+```
+
+Le premier lancement télécharge le modèle (environ 340 Mo) dans `~/.cache/boarding-pass/kokoro`.
+Un mot mal prononcé se corrige par `speechFixes` dans le thème, sans changer le texte affiché.
 
 ## Déployer avec Docker
 

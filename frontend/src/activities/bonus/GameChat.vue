@@ -175,7 +175,9 @@ onBeforeUnmount(() => {
           </div>
         </dl>
       </section>
-      <BpButton @click="start">Rejoindre le groupe</BpButton>
+      <div class="thumb-foot">
+        <BpButton @click="start">Rejoindre le groupe</BpButton>
+      </div>
     </div>
 
     <template v-else>
@@ -218,7 +220,7 @@ onBeforeUnmount(() => {
         </ol>
       </section>
 
-      <div v-if="awaiting" class="reply">
+      <div v-if="awaiting" class="reply thumb-foot">
         <p class="prompt">
           Réponds à <b>{{ nameOf(awaiting.message.player) }}</b
           >, par exemple :

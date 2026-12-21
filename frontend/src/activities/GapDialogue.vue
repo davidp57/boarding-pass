@@ -219,13 +219,20 @@ emit('progress', 1, 2)
         <em>{{ fr(readLine.fr) }}</em>
         <SpeakButton :text="plain(readLine.en)" variant="pill" label="Écouter" />
       </div>
-      <div class="say">
-        <MicButton :expected="plain(readLine.en)" @result="onRead" @said="onRead(null)" />
-        <Transition name="next">
-          <BpButton v-if="readDone" @click="nextRead">
-            {{ readIndex < learnerLines.length - 1 ? 'Réplique suivante' : 'Terminer' }}
-          </BpButton>
-        </Transition>
+      <div class="say thumb-foot">
+        <MicButton
+          :expected="plain(readLine.en)"
+          :next="
+            readDone
+              ? readIndex < learnerLines.length - 1
+                ? 'Réplique suivante'
+                : 'Terminer'
+              : undefined
+          "
+          @result="onRead"
+          @said="onRead(null)"
+          @next="nextRead"
+        />
       </div>
     </template>
   </div>
@@ -421,17 +428,6 @@ emit('progress', 1, 2)
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.next-enter-active {
-  transition:
-    transform var(--t-mid) var(--ease-bounce),
-    opacity var(--t-mid);
-}
-
-.next-enter-from {
-  transform: translateY(12px);
-  opacity: 0;
 }
 
 @keyframes pop {

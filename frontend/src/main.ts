@@ -7,6 +7,8 @@ import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
 import { listenForInstallPrompt } from './services/pwa/install'
 import { registerServiceWorker } from './services/pwa/register'
+import { loadAudioIndex } from './services/voice/audio'
+import { setAudioFiles } from './services/voice/state'
 import { useAuthStore } from './stores/auth'
 import './design'
 
@@ -27,4 +29,6 @@ setUnauthorizedHandler(() => {
 })
 
 void auth.init()
+// Index des fichiers audio : un morceau à part du bundle, chargé sans retarder l'affichage
+void loadAudioIndex().then(setAudioFiles)
 registerServiceWorker()

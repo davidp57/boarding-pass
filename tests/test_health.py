@@ -13,6 +13,8 @@ def dist(tmp_path: Path) -> Path:
     (tmp_path / "index.html").write_text("<html>accueil</html>")
     (tmp_path / "sw.js").write_text("// service worker")
     (tmp_path / "assets" / "app-abc123.js").write_text("console.log(1)")
+    (tmp_path / "audio").mkdir()
+    (tmp_path / "audio" / "0123456789abcdef0123.mp3").write_bytes(b"ID3" + bytes(97))
     return tmp_path
 
 
@@ -52,6 +54,14 @@ async def test_service_worker_sans_cache(client: AsyncClient) -> None:
 async def test_fichier_a_empreinte_en_cache_long(client: AsyncClient) -> None:
     response = await client.get("/assets/app-abc123.js")
     assert response.status_code == 200
+    assert "immutable" in response.headers["cache-control"]
+
+
+async def test_audio_en_cache_long_et_lu_par_morceaux(client: AsyncClient) -> None:
+    # Safari lit l'audio par requêtes partielles : le serveur doit répondre 206
+    response = await client.get("/audio/0123456789abcdef0123.mp3", headers={"Range": "bytes=0-9"})
+    assert response.status_code == 206
+    assert len(response.content) == 10
     assert "immutable" in response.headers["cache-control"]
 
 

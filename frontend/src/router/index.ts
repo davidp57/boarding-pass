@@ -84,6 +84,12 @@ const router = createRouter({
           component: () => import('@/views/ShowcaseView.vue'),
           meta: { title: 'Vitrine du design system', admin: true },
         },
+        {
+          path: 'ecoute',
+          name: 'listen',
+          component: () => import('@/views/ListenView.vue'),
+          meta: { title: 'Écoute des voix', admin: true },
+        },
       ],
     },
     {

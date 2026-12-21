@@ -6,7 +6,6 @@
 // mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro.
 import { computed, nextTick, ref } from 'vue'
 
-import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { spokenAnswerOk } from '@/core/answers'
@@ -124,7 +123,7 @@ async function next(): Promise<void> {
         <BpIcon name="mic" :size="26" />À toi
       </button>
     </div>
-    <div v-else class="say">
+    <div v-else class="say thumb-foot">
       <div class="replay">
         <SpeakButton :text="word.en" variant="pill" />
         <SpeakButton :text="word.en" speed="slow" variant="pill" />
@@ -132,14 +131,11 @@ async function next(): Promise<void> {
       <MicButton
         :expected="word.en"
         :idle-help="`Touche le micro et dis « ${word.en} ».`"
+        :next="said ? (last ? 'Terminer' : 'Mot suivant') : undefined"
         @result="onResult"
         @said="success(true)"
+        @next="next"
       />
-      <Transition name="next">
-        <BpButton v-if="said" class="next" @click="next">
-          {{ last ? 'Terminer' : 'Mot suivant' }}
-        </BpButton>
-      </Transition>
     </div>
   </div>
 </template>
@@ -313,16 +309,5 @@ async function next(): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.next-enter-active {
-  transition:
-    transform var(--t-mid) var(--ease-bounce),
-    opacity var(--t-mid);
-}
-
-.next-enter-from {
-  transform: translateY(12px);
-  opacity: 0;
 }
 </style>

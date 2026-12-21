@@ -184,8 +184,10 @@ function replay(): void {
           <PassportStamp :title="STAMP_TITLES[kind] ?? 'Bravo'" :lines="stampLines" slam />
         </PassportPage>
         <div class="spacer" />
-        <BpButton @click="replay">Rejouer</BpButton>
-        <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
+        <div class="thumb-foot">
+          <BpButton @click="replay">Rejouer</BpButton>
+          <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
+        </div>
       </div>
     </section>
 
@@ -275,6 +277,7 @@ function replay(): void {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  min-height: 100dvh;
 }
 
 .top {

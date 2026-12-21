@@ -109,7 +109,7 @@ onBeforeUnmount(() => wake.release())
       </ol>
     </article>
 
-    <div v-if="phase === 'intro'" class="panel">
+    <div v-if="phase === 'intro'" class="panel thumb-foot">
       <p>
         Pendant l'activité, place ces 5 phrases en anglais. À la fin, ton ou ta partenaire coche
         celles qu'il ou elle a entendues : chacune rapporte de l'XP.
@@ -120,13 +120,13 @@ onBeforeUnmount(() => wake.release())
       <BpButton @click="start">Réviser la carte</BpButton>
     </div>
 
-    <div v-else-if="phase === 'review' && current" class="panel say">
+    <div v-else-if="phase === 'review' && current" class="panel say thumb-foot">
       <p class="step">Dis chaque phrase une fois, à voix haute.</p>
       <SpeakButton :text="current.en" variant="pill" label="Écouter" />
       <MicButton :expected="current.en" @result="(r) => r.ok && nextPhrase()" @said="nextPhrase" />
     </div>
 
-    <div v-else-if="phase === 'live'" class="panel">
+    <div v-else-if="phase === 'live'" class="panel thumb-foot">
       <p class="wake" :data-wake="wake.status.value">
         {{
           wake.status.value === 'on'
@@ -148,9 +148,11 @@ onBeforeUnmount(() => wake.release())
           <span class="en" lang="en">{{ word.en }}</span>
         </label>
       </fieldset>
-      <BpButton type="submit">
-        Valider ({{ heard.length }} {{ heard.length > 1 ? 'entendues' : 'entendue' }})
-      </BpButton>
+      <div class="thumb-foot">
+        <BpButton type="submit">
+          Valider ({{ heard.length }} {{ heard.length > 1 ? 'entendues' : 'entendue' }})
+        </BpButton>
+      </div>
     </form>
   </div>
 </template>
@@ -257,12 +259,7 @@ onBeforeUnmount(() => wake.release())
 }
 
 .say {
-  position: sticky;
-  bottom: 0;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(transparent, var(--bg) 18px);
   align-items: center;
-  padding-top: 14px;
 }
 
 .step {

@@ -11,7 +11,8 @@ import {
   TtsError,
   VOICES_TIMEOUT_MS,
 } from '../tts'
-import { FakeSynthesis, FakeUtterance, voice } from './fakes'
+import { resetAudioPlayer, setAudioIndex } from '../audio'
+import { FakeAudio, FakeSynthesis, FakeUtterance, voice } from './fakes'
 
 let synth: FakeSynthesis
 
@@ -177,5 +178,85 @@ describe('speak', () => {
     vi.stubGlobal('speechSynthesis', undefined)
     expect(isTtsAvailable()).toBe(false)
     await expect(speak('Hello!', { accent: 'en-US' })).rejects.toThrow(/pas disponible/)
+  })
+})
+
+describe('speak avec les fichiers audio', () => {
+  const INDEX = {
+    version: 1,
+    generator: 'test',
+    voices: { 'en-US': { 'Hello!': 'us-hello.mp3' }, 'en-GB': { 'Hello!': 'gb-hello.mp3' } },
+  }
+  const audio = () => FakeAudio.instances[0]!
+
+  beforeEach(() => {
+    FakeAudio.instances = []
+    vi.stubGlobal('Audio', FakeAudio)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(''))),
+    )
+    setAudioIndex(INDEX)
+    synth.voices = [us, gb]
+  })
+
+  afterEach(() => {
+    resetAudioPlayer()
+    setAudioIndex(null)
+  })
+
+  it("joue le fichier de l'accent, dans le même tour que le geste", async () => {
+    const done = speak('Hello!', { accent: 'en-GB' })
+    // Rien n'a été attendu : play() est déjà parti
+    expect(audio().plays).toEqual([{ src: '/audio/gb-hello.mp3', rate: 1 }])
+    audio().end()
+    await done
+    expect(synth.spoken).toHaveLength(0)
+  })
+
+  it('règle la vitesse lente sur le fichier', async () => {
+    const done = speak('Hello!', { accent: 'en-US', speed: 'slow' })
+    expect(audio().plays[0]!.rate).toBe(SLOW_RATE)
+    audio().end()
+    await done
+  })
+
+  it('range le fichier en cache après la lecture', async () => {
+    const done = speak('Hello!', { accent: 'en-US' })
+    audio().end()
+    await done
+    expect(fetch).toHaveBeenCalledWith('/audio/us-hello.mp3')
+  })
+
+  it('prend la synthèse quand le texte n’a pas de fichier', async () => {
+    const done = speak('Goodbye!', { accent: 'en-US' })
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    synth.finish()
+    await done
+    expect(FakeAudio.instances).toHaveLength(0)
+  })
+
+  it('prend la synthèse quand le fichier est illisible', async () => {
+    const done = speak('Hello!', { accent: 'en-US' })
+    audio().fail()
+    await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+    expect(synth.spoken[0]!.text).toBe('Hello!')
+    synth.finish()
+    await done
+  })
+
+  it("ne lance pas la synthèse d'une lecture arrêtée entre-temps", async () => {
+    FakeAudio.nextPlayError = new Error('NotAllowedError')
+    const done = speak('Hello!', { accent: 'en-US' })
+    stopSpeaking()
+    await done
+    expect(synth.spoken).toHaveLength(0)
+  })
+
+  it('stopSpeaking arrête le fichier', async () => {
+    const done = speak('Hello!', { accent: 'en-US' })
+    stopSpeaking()
+    await done
+    expect(audio().paused).toBe(true)
   })
 })

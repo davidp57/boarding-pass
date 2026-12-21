@@ -9,12 +9,19 @@ export interface VoiceState {
   asrAvailable: boolean
   /** Le navigateur fournit `speechSynthesis`. */
   ttsAvailable: boolean
+  /** L'index des fichiers audio générés est chargé : la lecture ne dépend plus du navigateur. */
+  audioFiles: boolean
   /** Micro refusé par l'apprenant ou par le navigateur ; reste vrai jusqu'au rechargement. */
   permissionDenied: boolean
   /** Aucun micro utilisable (absent ou occupé). */
   micUnavailable: boolean
   /** La reconnaissance n'a pas joint son service (Chrome l'exige : hors ligne, pas d'écoute). */
   networkError: boolean
+  /**
+   * Enregistrer la voix a privé la reconnaissance du micro (constaté sur certains navigateurs
+   * mobiles) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide.
+   */
+  recordingConflict: boolean
   /** Échecs d'affilée sur la phrase en cours (score trop bas, silence, délai). */
   consecutiveFailures: number
   /** Dernier message d'erreur, en français, à afficher sous le bouton micro. */
@@ -32,9 +39,11 @@ function initialState(): VoiceState {
   return {
     asrAvailable: false,
     ttsAvailable: false,
+    audioFiles: false,
     permissionDenied: false,
     micUnavailable: false,
     networkError: false,
+    recordingConflict: false,
     consecutiveFailures: 0,
     lastError: null,
   }
@@ -55,13 +64,17 @@ export function subscribeVoiceState(listener: Listener): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent, ou deux échecs. */
+/**
+ * Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent,
+ * enregistrement qui gêne la reconnaissance, ou deux échecs.
+ */
 export function needsSelfAssessment(s: Readonly<VoiceState> = state): boolean {
   return (
     !s.asrAvailable ||
     s.permissionDenied ||
     s.micUnavailable ||
     s.networkError ||
+    s.recordingConflict ||
     s.consecutiveFailures >= MAX_FAILURES
   )
 }
@@ -70,6 +83,15 @@ export function setAvailability(asr: boolean, tts: boolean): void {
   if (state.asrAvailable !== asr || state.ttsAvailable !== tts) {
     set({ asrAvailable: asr, ttsAvailable: tts })
   }
+}
+
+export function setAudioFiles(available: boolean): void {
+  if (state.audioFiles !== available) set({ audioFiles: available })
+}
+
+/** Lecture à voix haute possible : fichiers audio ou synthèse du navigateur. */
+export function canSpeak(s: Readonly<VoiceState> = state): boolean {
+  return s.audioFiles || s.ttsAvailable
 }
 
 /** Les échecs se comptent par phrase : une nouvelle phrase repart de zéro. */
@@ -97,6 +119,10 @@ export function recordPermissionDenied(message: string): void {
 
 export function recordMicUnavailable(message: string): void {
   set({ micUnavailable: true, lastError: message })
+}
+
+export function recordRecordingConflict(): void {
+  if (!state.recordingConflict) set({ recordingConflict: true })
 }
 
 export function recordNetworkError(message: string): void {

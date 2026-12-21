@@ -1,0 +1,165 @@
+"""Générateur audio : textes collectés, noms de fichiers, corrections, orphelins.
+
+Le modèle n'est jamais chargé : une synthèse et un encodeur simulés le remplacent.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+from backend.content.speech import (
+    GENERATOR_VERSION,
+    VOICES,
+    Voice,
+    apply_fixes,
+    audio_file_name,
+    english_texts,
+    speech_items,
+    speech_key,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "themes"
+
+
+def _script() -> ModuleType:
+    spec = importlib.util.spec_from_file_location(
+        "generate_audio", ROOT / "scripts" / "generate_audio.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["generate_audio"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+gen = _script()
+
+
+def _theme(name: str = "minimal") -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+    return data
+
+
+class FakeSynth:
+    """Synthèse simulée : retient ce qu'on lui a demandé de dire."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    def __call__(self, text: str, voice: Voice) -> tuple[list[float], int]:
+        self.calls.append((text, voice.name))
+        return [0.0], 24_000
+
+
+def fake_encode(samples: Any, rate: int) -> bytes:
+    return b"ID3fake"
+
+
+def _run(themes: list[dict[str, Any]], out: Path) -> tuple[FakeSynth, tuple[int, int]]:
+    synth = FakeSynth()
+    result = gen.generate(themes, out, out / "index.json", synth, fake_encode, log=lambda _: None)
+    return synth, result
+
+
+def test_speech_key_opens_gaps_and_squeezes_spaces() -> None:
+    assert speech_key("  I'd like [a  room],  please. ") == "I'd like a room, please."
+
+
+def test_english_texts_reads_every_spoken_field() -> None:
+    theme = {
+        "words": [{"en": "hello", "fr": "bonjour", "example": {"en": "Hello!", "fr": "Salut"}}],
+        "challenge": [{"en": "Where?", "hints": ["here", "there"]}],
+        "slang": [{"short": "gg", "long": "good game"}],
+        "chains": [
+            {"steps": [{"en": "Hi?", "reply": {"keywords": [["hi"]], "sample": {"en": "Hi."}}}]}
+        ],
+    }
+    assert sorted(english_texts(theme)) == sorted(
+        ["hello", "Hello!", "Where?", "here", "there", "good game", "Hi?", "Hi."]
+    )
+
+
+def test_fixes_replace_whole_words_only_ignoring_case() -> None:
+    fixes = [("Ms", "Miz")]
+    assert apply_fixes("Ms. Smith and ms Jones", fixes) == "Miz. Smith and Miz Jones"
+    assert apply_fixes("Msg: Mss", fixes) == "Msg: Mss"
+
+
+def test_file_name_depends_on_spoken_text_voice_and_generator() -> None:
+    us, gb = VOICES
+    name = audio_file_name("hello", us)
+    assert name.endswith(".mp3")
+    assert name == audio_file_name("hello", us)
+    assert name != audio_file_name("hello", gb)
+    assert name != audio_file_name("hallo", us)
+
+
+def test_items_cover_both_accents_without_duplicates() -> None:
+    theme = _theme()
+    twin = _theme()
+    twin["id"] = "twin"
+    items = speech_items([theme, twin])
+    keys = {speech_key(t) for t in english_texts(theme)}
+    assert len(items) == 2 * len(keys)
+    assert {item.voice.accent for item in items} == {"en-US", "en-GB"}
+
+
+def test_fix_changes_spoken_text_but_not_key() -> None:
+    theme = _theme()
+    theme["speechFixes"] = [{"match": "hello", "say": "heh low"}]
+    item = next(i for i in speech_items([theme]) if i.key == "Hello!")
+    assert item.spoken == "heh low!"
+    assert item.file_name == audio_file_name("heh low!", item.voice)
+
+
+def test_generate_creates_files_and_index(tmp_path: Path) -> None:
+    synth, (created, removed) = _run([_theme()], tmp_path)
+    items = speech_items([_theme()])
+    assert (created, removed) == (len(items), 0)
+    assert {name for _, name in synth.calls} == {"af_heart", "bf_emma"}
+    index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert index["generator"] == GENERATOR_VERSION
+    assert index["voices"]["en-US"]["Hello!"] == audio_file_name("Hello!", VOICES[0])
+    for item in items:
+        assert (tmp_path / item.file_name).read_bytes() == b"ID3fake"
+
+
+def test_second_run_generates_nothing(tmp_path: Path) -> None:
+    _run([_theme()], tmp_path)
+    synth, result = _run([_theme()], tmp_path)
+    assert result == (0, 0)
+    assert synth.calls == []
+
+
+def test_changed_text_regenerates_only_it_and_removes_old_files(tmp_path: Path) -> None:
+    _run([_theme()], tmp_path)
+    changed = _theme()
+    changed["words"][0]["example"]["en"] = "Hello there!"
+    synth, (created, removed) = _run([changed], tmp_path)
+    assert sorted(text for text, _ in synth.calls) == ["Hello there!", "Hello there!"]
+    assert (created, removed) == (2, 2)
+    assert not (tmp_path / audio_file_name("Hello!", VOICES[0])).exists()
+
+
+def test_no_temporary_file_left(tmp_path: Path) -> None:
+    _run([_theme()], tmp_path)
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    themes = tmp_path / "themes"
+    themes.mkdir()
+    (themes / "minimal.json").write_text(json.dumps(_theme()), encoding="utf-8")
+    out = tmp_path / "audio"
+    args = ["--themes", str(themes), "--out", str(out), "--index", str(out / "i.json")]
+    assert gen.main([*args, "--dry-run"]) == 0
+    assert not out.exists()
+    assert "à générer" in capsys.readouterr().out

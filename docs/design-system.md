@@ -12,6 +12,10 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   Pour du texte mandarine sur fond clair, prendre `--tangerine-ink` : la mandarine vive n'y tient pas le contraste AA.
 - Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
 - Cible tactile : 44 px au moins (`--tap`), bouton principal à 56 px (`--tap-main`), micro à 104 px.
+- Le bouton principal d'une activité reste sous le pouce : collé en bas de l'écran (`position: sticky`), au-dessus de `env(safe-area-inset-bottom)`.
+  L'activité pose le bloc qui contient le micro, ou son bouton principal (« Go ! », « Embarquer »), dans un pied `.thumb-foot` (`base.css`).
+  Ce pied doit être un enfant direct de la colonne de l'activité : `sticky` ne sort pas de son parent, et dans un bloc trop petit, le bouton finit sous la barre du navigateur.
+  Les écrans plein cadre prennent `100dvh`, avec repli `100svh`.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
@@ -54,7 +58,7 @@ Fonctions :
 
 ### `SpeakButton`
 
-Lit une phrase anglaise avec l'accent du profil.
+Lit une phrase anglaise avec l'accent du profil : le fichier audio généré s'il existe, sinon la synthèse du navigateur (voir [architecture.md](architecture.md#fichiers-audio)).
 
 | Prop | Défaut | Rôle |
 |---|---|---|
@@ -64,11 +68,12 @@ Lit une phrase anglaise avec l'accent du profil.
 | `label` | « Écouter » ou « Lentement » | Libellé visible |
 
 Événement `played` en fin de lecture.
-Un second appui arrête la lecture ; sans synthèse vocale, le bouton se désactive.
+Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le bouton se désactive.
 
 ### `MicButton`
 
-Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry` et `error`.
+Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
+Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité colle le bloc qui le contient en bas de l'écran (`.thumb-foot`).
 
 | Prop | Rôle |
 |---|---|
@@ -77,19 +82,29 @@ Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`,
 | `successHelp` | Texte sous « Parfait ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
 | `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
+| `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |
+| `model` | Phrase lue par « Modèle » ; par défaut `expected`, sauf avec `judge` ; vide, le bouton est masqué |
+| `record` | Faux pour ne pas enregistrer la voix ; vrai par défaut |
 
 Événements :
 
 - `result(MatchResult)` à chaque écoute comparée ou jugée par `judge`, réussie ou non (`result.ok`, `result.missing`).
 - `said` quand l'apprenant touche « Je l'ai dit ».
+- `next` quand l'apprenant touche le bouton suivant.
 
-« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.
+Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
+Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
+Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer : un appui pour commencer, un autre pour arrêter (état `recorded`), puis « Je l'ai dit ».
+« Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
+Sous « animations réduites », le micro change de place sans mouvement.
+
+« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, enregistrement qui gêne la reconnaissance (`recordingConflict`), ou deux échecs sur la même phrase.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
 `ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
 
 ## Coquille
 
-- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
@@ -107,6 +122,8 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
+- Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
+  Un texte sans fichier est signalé.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
   Chaque changement s'enregistre tout de suite par `useProfileStore().save`.
 

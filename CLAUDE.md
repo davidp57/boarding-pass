@@ -26,6 +26,7 @@ python -m venv .venv
 .venv\Scripts\ruff check backend tests; .venv\Scripts\ruff format backend tests
 .venv\Scripts\mypy backend tests
 .venv\Scripts\alembic revision --autogenerate -m "message"   # nouvelle migration
+.venv\Scripts\python scripts/generate_audio.py   # fichiers audio des thèmes (extra [voice])
 ```
 
 Frontend, depuis `frontend/` :

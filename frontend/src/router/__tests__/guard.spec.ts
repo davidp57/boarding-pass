@@ -49,6 +49,15 @@ describe('garde des routes', () => {
     expect(router.currentRoute.value.name).toBe('admin')
   })
 
+  it("réserve la page d'écoute des voix au rôle admin", async () => {
+    signIn('learner')
+    await router.push('/ecoute')
+    expect(router.currentRoute.value.name).toBe('home')
+    signIn('admin')
+    await router.push('/ecoute')
+    expect(router.currentRoute.value.name).toBe('listen')
+  })
+
   it('quitte la page de connexion quand la session est ouverte', async () => {
     signIn()
     await router.push('/connexion?redirect=/defi')

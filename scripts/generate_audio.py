@@ -1,0 +1,200 @@
+"""Génère les fichiers audio des textes anglais des thèmes, avec Kokoro, en local.
+
+Usage, depuis la racine du dépôt :
+
+    .venv\\Scripts\\pip install -e ".[voice]"
+    .venv\\Scripts\\python scripts/generate_audio.py            # génère ce qui manque
+    .venv\\Scripts\\python scripts/generate_audio.py --dry-run  # dit ce qu'il ferait
+
+Un fichier par texte et par accent, dans `frontend/public/audio/`, nommé par l'empreinte du
+texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou modifiés se
+génèrent, et les fichiers qui ne servent plus sont supprimés.
+`content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque.
+
+Le modèle (Kokoro-82M, licence Apache 2.0) se télécharge au premier lancement dans
+`~/.cache/boarding-pass/kokoro` (environ 340 Mo), jamais dans le dépôt.
+Voir docs/architecture.md, « Fichiers audio ».
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import urllib.request
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
+
+from backend.content.speech import (
+    VOICES,
+    SpeechItem,
+    Voice,
+    audio_index,
+    speech_items,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES_DIR = ROOT / "content" / "themes"
+AUDIO_DIR = ROOT / "frontend" / "public" / "audio"
+# L'index entre dans le bundle du front (import dynamique) : précaché, donc lisible hors ligne
+INDEX_FILE = ROOT / "content" / "audio-index.json"
+
+MODEL_DIR = Path.home() / ".cache" / "boarding-pass" / "kokoro"
+_RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+MODEL_FILES = {
+    "kokoro-v1.0.onnx": f"{_RELEASE}/kokoro-v1.0.onnx",
+    "voices-v1.0.bin": f"{_RELEASE}/voices-v1.0.bin",
+}
+
+# MP3 mono : le seul format que tous les Safari iOS lisent sans condition.
+SAMPLE_RATE = 24_000  # fréquence de sortie de Kokoro
+BITRATE_KBPS = 48
+# Silence gardé autour de la voix : le début d'un fichier coupé net sonne mal.
+PAD_SECONDS = 0.08
+
+if TYPE_CHECKING:
+    import numpy as np
+    from numpy.typing import NDArray
+
+    # Alias explicite : sans numpy (CI sans l'extra voice), NDArray vaut Any et reste un type
+    type Samples = NDArray[np.float32]
+
+
+class Synthesizer(Protocol):
+    def __call__(self, text: str, voice: Voice) -> tuple[Samples, int]: ...
+
+
+Encoder = Callable[["Samples", int], bytes]
+
+
+def load_themes(themes_dir: Path = THEMES_DIR) -> list[dict[str, Any]]:
+    themes: list[dict[str, Any]] = []
+    for path in sorted(themes_dir.glob("*.json")):
+        themes.append(json.loads(path.read_text(encoding="utf-8")))
+    return themes
+
+
+def plan(items: Iterable[SpeechItem], audio_dir: Path) -> tuple[list[SpeechItem], list[Path]]:
+    """Fichiers à générer (absents) et fichiers à supprimer (plus aucun texte ne les emploie)."""
+    items = list(items)
+    wanted = {item.file_name for item in items}
+    missing: list[SpeechItem] = []
+    seen: set[str] = set()
+    for item in items:
+        if item.file_name in seen:
+            continue
+        seen.add(item.file_name)
+        if not (audio_dir / item.file_name).is_file():
+            missing.append(item)
+    orphans = sorted(p for p in audio_dir.glob("*.mp3") if p.name not in wanted)
+    return missing, orphans
+
+
+def generate(
+    themes: list[dict[str, Any]],
+    audio_dir: Path,
+    index_file: Path,
+    synthesize: Synthesizer,
+    encode: Encoder,
+    *,
+    log: Callable[[str], None] = print,
+) -> tuple[int, int]:
+    """Génère ce qui manque, supprime les orphelins, réécrit l'index ; rend (créés, supprimés)."""
+    items = speech_items(themes, VOICES)
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    missing, orphans = plan(items, audio_dir)
+    for n, item in enumerate(missing, start=1):
+        samples, rate = synthesize(item.spoken, item.voice)
+        data = encode(samples, rate)
+        # Écrit à côté puis renomme : un arrêt en cours de route ne laisse pas de fichier tronqué
+        tmp = audio_dir / f"{item.file_name}.tmp"
+        tmp.write_bytes(data)
+        tmp.replace(audio_dir / item.file_name)
+        log(f"[{n}/{len(missing)}] {item.voice.accent} {item.key}")
+    for orphan in orphans:
+        orphan.unlink()
+        log(f"supprimé : {orphan.name}")
+    index = json.dumps(audio_index(items), ensure_ascii=False, indent=1) + "\n"
+    index_file.write_text(index, encoding="utf-8", newline="\n")
+    return len(missing), len(orphans)
+
+
+# ── Modèle et encodage : chargés seulement pour une vraie génération ──────────
+
+
+def download_model(model_dir: Path) -> None:
+    model_dir.mkdir(parents=True, exist_ok=True)
+    for name, url in MODEL_FILES.items():
+        target = model_dir / name
+        if target.is_file():
+            continue
+        print(f"Téléchargement de {name}…")
+        tmp = target.with_suffix(target.suffix + ".part")
+        urllib.request.urlretrieve(url, tmp)  # noqa: S310 (URL fixe, en https)
+        tmp.replace(target)
+
+
+def kokoro_synthesizer(model_dir: Path) -> Synthesizer:
+    import numpy as np
+    from kokoro_onnx import Kokoro  # dépendance facultative : extra `voice`
+
+    download_model(model_dir)
+    kokoro = Kokoro(str(model_dir / "kokoro-v1.0.onnx"), str(model_dir / "voices-v1.0.bin"))
+
+    def synthesize(text: str, voice: Voice) -> tuple[Samples, int]:
+        samples, rate = kokoro.create(text, voice=voice.name, lang=voice.lang, speed=1.0)
+        pad = np.zeros(int(rate * PAD_SECONDS), dtype=np.float32)
+        return np.concatenate([pad, samples.astype(np.float32), pad]), rate
+
+    return synthesize
+
+
+def mp3_encoder(samples: Samples, rate: int) -> bytes:
+    import lameenc  # dépendance facultative : extra `voice`
+    import numpy as np
+
+    if rate != SAMPLE_RATE:
+        raise ValueError(f"fréquence inattendue : {rate} Hz")
+    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes()
+    encoder = lameenc.Encoder()
+    encoder.set_bit_rate(BITRATE_KBPS)
+    encoder.set_in_sample_rate(rate)
+    encoder.set_channels(1)
+    encoder.set_quality(2)  # 2 = haute qualité, 7 = rapide
+    return bytes(encoder.encode(pcm) + encoder.flush())
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--themes", type=Path, default=THEMES_DIR)
+    parser.add_argument("--out", type=Path, default=AUDIO_DIR)
+    parser.add_argument("--index", type=Path, default=INDEX_FILE)
+    parser.add_argument("--model-dir", type=Path, default=MODEL_DIR)
+    parser.add_argument(
+        "--dry-run", action="store_true", help="dit ce qu'il ferait, sans rien écrire"
+    )
+    args = parser.parse_args(argv)
+
+    themes = load_themes(args.themes)
+    items = speech_items(themes, VOICES)
+    missing, orphans = plan(items, args.out)
+    print(f"{len(items)} fichiers attendus, {len(missing)} à générer, {len(orphans)} à supprimer.")
+    if args.dry_run:
+        for item in missing:
+            print(f"  + {item.voice.accent} {item.key}")
+        for orphan in orphans:
+            print(f"  - {orphan.name}")
+        return 0
+    synthesize = kokoro_synthesizer(args.model_dir) if missing else _no_synthesis
+    created, removed = generate(themes, args.out, args.index, synthesize, mp3_encoder)
+    print(f"Fait : {created} créés, {removed} supprimés, index réécrit.")
+    return 0
+
+
+def _no_synthesis(text: str, voice: Voice) -> tuple[Samples, int]:
+    raise AssertionError("aucun fichier à générer")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

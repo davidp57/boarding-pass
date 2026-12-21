@@ -516,6 +516,28 @@
       "title": "Slang",
       "type": "object"
     },
+    "SpeechFix": {
+      "additionalProperties": false,
+      "description": "Correction de prononciation pour le générateur audio ; le texte affiché ne change pas.",
+      "properties": {
+        "match": {
+          "description": "Mot ou expression à corriger, entier, sans tenir compte de la casse.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "say": {
+          "description": "Ce que la voix doit dire à la place : orthographe phonétique en anglais.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "match",
+        "say"
+      ],
+      "title": "SpeechFix",
+      "type": "object"
+    },
     "Word": {
       "additionalProperties": false,
       "properties": {
@@ -640,6 +662,13 @@
     },
     "couchMission": {
       "$ref": "#/$defs/CouchMission"
+    },
+    "speechFixes": {
+      "description": "Corrections de prononciation, lues seulement par le générateur audio (scripts/generate_audio.py).",
+      "items": {
+        "$ref": "#/$defs/SpeechFix"
+      },
+      "type": "array"
     }
   },
   "required": [

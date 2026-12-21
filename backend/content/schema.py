@@ -16,6 +16,8 @@ from pydantic.alias_generators import to_camel
 from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
 from pydantic_core import PydanticCustomError, core_schema
 
+from backend.content.speech import english_texts, fix_pattern, speech_key
+
 SCHEMA_VERSION = 1
 
 # Rôle de l'apprenant dans un dialogue : son prénom vient du profil, jamais du contenu.
@@ -340,6 +342,17 @@ class CouchMission(_Model):
     )
 
 
+class SpeechFix(_Model):
+    """Correction de prononciation pour le générateur audio ; le texte affiché ne change pas."""
+
+    match: EnglishText = Field(
+        description="Mot ou expression à corriger, entier, sans tenir compte de la casse."
+    )
+    say: EnglishText = Field(
+        description="Ce que la voix doit dire à la place : orthographe phonétique en anglais."
+    )
+
+
 class Theme(_Model):
     schema_version: Literal[1] = Field(description="Version du format ; voir SCHEMA_VERSION.")
     id: Identifier
@@ -355,6 +368,13 @@ class Theme(_Model):
     chats: list[ChatScenario] = Field(default_factory=list)
     slang: list[Slang] = Field(default_factory=list)
     couch_mission: CouchMission | None = None
+    speech_fixes: list[SpeechFix] = Field(
+        default_factory=list,
+        description=(
+            "Corrections de prononciation, lues seulement par le générateur audio"
+            " (scripts/generate_audio.py)."
+        ),
+    )
 
     @model_validator(mode="after")
     def _check_rules(self) -> Theme:
@@ -571,4 +591,13 @@ def theme_issues(theme: Theme) -> list[Issue]:
             elif phrase not in word_ids:
                 issues.append((phrase_path, f"mot « {phrase} » absent de words"))
             seen.add(phrase)
+
+    if theme.speech_fixes:
+        texts = [speech_key(t) for t in english_texts(theme.model_dump(by_alias=True))]
+        for i, fix in enumerate(theme.speech_fixes):
+            pattern = fix_pattern(fix.match)
+            if not any(pattern.search(text) for text in texts):
+                issues.append(
+                    (f"speechFixes[{i}].match", f"« {fix.match} » ne figure dans aucun texte")
+                )
     return issues
