@@ -1,6 +1,6 @@
 # BIZ-020 — Maintenir pour parler, version visible, « J'ai entendu »
 
-Status: 🚧 in-progress
+Status: 🧑 waiting-human
 Type: feature · P0
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/services/voice/asr.ts`, `frontend/src/services/voice/server-asr.ts`, `frontend/src/services/voice/level.ts`, `frontend/src/services/voice/diagnostic.ts`, `frontend/src/views/SettingsView.vue`, `frontend/src/views/DiagMicView.vue`, `frontend/vite.config.ts`, `Dockerfile`, `.github/workflows/docker.yml`, `backend/main.py`, `docs/architecture.md`, `README.md`
 
@@ -30,8 +30,29 @@ Deux manques à côté : on ne sait pas quelle version tourne sur le téléphone
 
 ## Acceptance criteria
 
-- [ ] Vitest : maintien et relâche, appui court, annulation en glissant hors du bouton, clavier, butoir, « J'ai entendu ».
-- [ ] La jauge sous Safari : analyseur relié à une sortie muette (gain 0), rien n'est joué.
-- [ ] Version en local : `dev` ; dans l'image : le commit.
-- [ ] Vérification dans le navigateur intégré, au format mobile, en clair et en sombre, sans aucun son.
-- [ ] Ce qui reste à tester sur l'iPhone est écrit dans ce ticket.
+- [x] Vitest : maintien et relâche, appui court, annulation en glissant hors du bouton, clavier, butoir, « J'ai entendu ».
+- [x] La jauge sous Safari : analyseur relié à une sortie muette (gain 0), rien n'est joué.
+- [x] Version en local : `dev` ; dans l'image : le commit.
+- [x] Vérification dans le navigateur intégré, au format mobile, en clair et en sombre, sans aucun son.
+- [x] Ce qui reste à tester sur l'iPhone est écrit dans ce ticket.
+
+## Notes
+
+- La détection de silence (`endpoint.ts`) est supprimée : c'est l'apprenant qui dit quand sa phrase est finie.
+  La mesure du niveau ne sert plus qu'à la jauge (`level.ts`).
+- 2026-12-21, vérifié dans le navigateur intégré (Chromium, format mobile, reconnaissance réglée sur « Serveur », Whisper `base.en` local), sans aucun son : faux micro qui lit un MP3 Kokoro dans un flux jamais relié aux haut-parleurs, lecture et synthèse remplacées par des doubles muets, sons du profil coupés.
+  Le maintien est simulé par des événements pointeur : le panneau ne sait pas garder un clic enfoncé.
+  - Maintien sur la vitrine : « Relâche pour envoyer », bouton à 1,12, anneau qui suit la voix (niveau de 0,78 pendant la phrase, 0 après).
+    Deux secondes de silence, doigt posé : rien ne part.
+    Relâcher : « J'analyse… », puis « Parfait ! » 1,3 s après (modèle chargé à froid) ; un seul `getUserMedia`.
+  - Phrase refusée : « Presque ! » et « J'ai entendu : *Good evening, do you have a reservation?* », en clair et en sombre.
+  - Glisser hors du bouton : « Relâche pour annuler », « Rien ne sera envoyé. » ; relâcher là ramène au repos, sans envoi à `/api/asr`.
+  - Réglages : « Version 0.1.0 (abc1234) » ; `/diag-micro` commence par « Boarding Pass 0.1.0 (abc1234) » ; `/api/health` rend `commit`.
+- Reste à tester sur l'iPhone (David), une fois l'image `develop` déployée :
+  1. Réglages : la version montre le commit de la PR (7 caractères), pas `dev`.
+  2. Une activité avec micro : garde le doigt sur le micro, dis la phrase, relâche. La phrase part-elle au relâcher, sans second appui ?
+  3. Pendant l'appui : pas de loupe, pas de menu « Copier », pas de sélection de texte, la page ne défile pas.
+  4. Pendant l'appui, l'anneau autour du micro bouge-t-il avec ta voix, ou pulse-t-il régulièrement ? S'il pulse, Safari ne donne pas le niveau : dis-le-moi.
+  5. Glisse le doigt hors du micro puis relâche : retour à « Maintiens pour parler », sans « Presque ! ».
+  6. Un appui bref : l'écoute continue (« Touche le micro pour envoyer. ») ; un second appui envoie.
+  7. Après une écoute, « Modèle » et les voix de l'app sortent-elles toujours au bon volume, sur le haut-parleur ? La jauge relie un gain muet à la sortie audio : c'est elle qui pourrait changer le routage.
