@@ -1,6 +1,6 @@
 # BIZ-023 — Niveaux dans le jeu
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/views/`, `frontend/src/core/`, `frontend/src/activities/`
 
@@ -14,5 +14,5 @@ Files: `frontend/src/views/`, `frontend/src/core/`, `frontend/src/activities/`
 
 ## Acceptance criteria
 
-- [ ] Changer le niveau du profil change le niveau ouvert par défaut et le contenu de la séance.
-- [ ] Tests Vitest des écrans et du tirage de la séance par niveau.
+- [x] Changer le niveau du profil change le niveau ouvert par défaut et le contenu de la séance.
+- [x] Tests Vitest des écrans et du tirage de la séance par niveau.

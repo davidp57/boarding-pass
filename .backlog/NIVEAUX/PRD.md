@@ -1,6 +1,6 @@
 # Lot NIVEAUX — Trois niveaux dans chaque thème
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: feature/niveaux → develop
 
 ## Problem Statement

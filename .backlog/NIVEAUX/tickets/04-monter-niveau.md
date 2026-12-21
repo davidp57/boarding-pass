@@ -1,6 +1,6 @@
 # BIZ-024 — Proposer de monter de niveau
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/core/`, `frontend/src/views/`
 
@@ -12,5 +12,5 @@ La règle de maîtrise vit dans `core/`, pure et testée.
 
 ## Acceptance criteria
 
-- [ ] Règle de maîtrise testée, seuils documentés.
-- [ ] Un refus n'est pas reproposé.
+- [x] Règle de maîtrise testée, seuils documentés.
+- [x] Un refus n'est pas reproposé.
