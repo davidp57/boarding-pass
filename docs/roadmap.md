@@ -10,5 +10,6 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 5. **VOIX** : voix Kokoro en fichiers, réécoute, reconnaissance Whisper sur le serveur, push-to-talk.
 6. **NIVEAUX** : trois niveaux (A1, A2, B1) dans chaque thème.
 7. **CONTENU-2** : 12 thèmes à trois niveaux. Démarre après le merge de NIVEAUX.
+8. **PILOTE** : thème « Pilote de chasse », de la radio de base à la mission SEAD.
 
 CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.

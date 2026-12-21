@@ -23,7 +23,8 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [VOIX](VOIX/PRD.md) — voix Kokoro en fichiers, réécoute, Whisper sur le serveur, push-to-talk, tolérance selon le niveau (BIZ-017→022, TEC-008→011) | ✅ |
 | [NIVEAUX](NIVEAUX/PRD.md) — trois niveaux (A1, A2, B1) dans chaque thème, schéma v2, audio à la construction de l'image (TEC-012, TEC-013, BIZ-023, BIZ-024) | ✅ |
 | [CONTENU-2](CONTENU-2/PRD.md) — 12 thèmes à trois niveaux : les 4 actuels complétés, 4 du quotidien, 4 ludiques (BIZ-025→033) | ✅ |
+| [PILOTE](PILOTE/PRD.md) — thème « Pilote de chasse » : radio de base, ATC de la TMA au hangar, mission SEAD avec l'AWACS (BIZ-034) | ⬜ |
 
 ## Prochains numéros libres
 
-BIZ-017 · TEC-008 · CHR-002
+BIZ-035 · TEC-014 · CHR-002
