@@ -20,6 +20,10 @@ defineProps<{ icon: IconName; label: string; to?: RouteLocationRaw }>()
 
 <style scoped>
 .icon-btn {
+  /* Même rendu en lien : rien à sélectionner, comme tout bouton (base.css) */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   flex: none;
   width: var(--tap);
   height: var(--tap);

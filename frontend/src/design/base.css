@@ -28,8 +28,15 @@ textarea {
   color: inherit;
 }
 
+/*
+ * Un libellé de bouton n'a rien à copier : un doigt qui reste posé dessus ne doit pas lancer la
+ * sélection d'iOS, avec sa loupe et son menu « Copier ». Le texte des cartes reste sélectionnable.
+ */
 button {
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 button:disabled {
