@@ -39,7 +39,7 @@ export function useLevelUps() {
     const current = profileStore.profile?.themeLevels ?? {}
     await profileStore.save({ themeLevels: { ...current, [offer.themeId]: offer.to } })
     const title = getThemeFile(offer.themeId)?.title ?? offer.themeId
-    toast(`${title} : passage en ${LEVEL_LABELS[offer.to].toLowerCase()}.`, { tone: 'ok' })
+    toast(`${title} passe en ${LEVEL_LABELS[offer.to].toLowerCase()}.`, { tone: 'ok' })
   }
 
   async function acceptProfile(offer: LevelUpOffer): Promise<void> {
