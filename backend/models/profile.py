@@ -30,6 +30,10 @@ class Profile(Base):
     sounds_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     # Exigence de prononciation : `auto` (selon le niveau), `lenient`, `normal` ou `strict`
     pronunciation: Mapped[str] = mapped_column(String(8), default="auto")
+    # Thèmes montés au-dessus du niveau du profil : {"kdramas": "intermediate"}
+    theme_levels: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
+    # Propositions de monter de niveau refusées : "kdramas:beginner", "profile:beginner"
+    dismissed_level_ups: Mapped[list[str]] = mapped_column(JSON, default=list)
     # Récompenses réelles : [{"id": "...", "label": "...", "xp": 1000}]
     rewards: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=NEVER_UPDATED)

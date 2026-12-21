@@ -14,6 +14,9 @@ from backend.schemas.profile import ProfileData, ProfileRead, ProfileUpdate
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
+# Champs ajoutés après la première version du profil (lot NIVEAUX)
+_LATER_FIELDS = frozenset({"theme_levels", "dismissed_level_ups"})
+
 
 async def _get_or_create(db: AsyncSession, user: User) -> Profile:
     profile = await db.get(Profile, user.id)
@@ -46,6 +49,10 @@ async def put_profile(body: ProfileUpdate, user: CurrentUser, db: DbSession) -> 
     profile = await _get_or_create(db, user)
     updated_at = min(body.updated_at, utcnow())
     values: dict[str, Any] = {name: getattr(body, name) for name in ProfileData.model_fields}
+    # Une version de l'app d'avant les niveaux par thème (PWA pas encore mise à jour) n'envoie
+    # pas ces champs : ils gardent alors leur valeur au lieu de revenir à vide
+    for name in _LATER_FIELDS - body.model_fields_set:
+        del values[name]
     values["rewards"] = [reward.model_dump() for reward in body.rewards]
     # Comparaison faite par SQLite dans l'écriture même : de deux PUT simultanés, le plus
     # ancien ne peut pas écraser le plus récent
