@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "id": "restaurant-cafe",
+  "title": "Restaurant et café",
+  "emoji": "🍽️",
+  "tags": ["quotidien"],
+  "levels": {
+    "beginner": {
+      "words": [
+        { "id": "menu", "kind": "word", "en": "menu", "fr": "carte, menu", "pron": "mèn-iou",
+          "example": { "en": "Can I see the menu, please?", "fr": "Je peux voir la carte, s'il vous plaît ?" } },
+        { "id": "table", "kind": "word", "en": "table", "fr": "table", "pron": "téï-beul",
+          "example": { "en": "Is this table free?", "fr": "Cette table est libre ?" } },
+        { "id": "water", "kind": "word", "en": "water", "fr": "eau", "pron": "wâ-deur",
+          "example": { "en": "Can I have some water, please?", "fr": "Je peux avoir de l'eau, s'il vous plaît ?" } },
+        { "id": "glass", "kind": "word", "en": "glass", "fr": "verre", "pron": "glass",
+          "example": { "en": "A glass of orange juice, please.", "fr": "Un verre de jus d'orange, s'il vous plaît." } },
+        { "id": "coffee", "kind": "word", "en": "coffee", "fr": "café", "pron": "kâ-fi",
+          "example": { "en": "A small coffee, please.", "fr": "Un petit café, s'il vous plaît." } },
+        { "id": "tea", "kind": "word", "en": "tea", "fr": "thé", "pron": "ti",
+          "example": { "en": "Do you have green tea?", "fr": "Vous avez du thé vert ?" } },
+        { "id": "milk", "kind": "word", "en": "milk", "fr": "lait", "pron": "milk",
+          "example": { "en": "A coffee with milk, please.", "fr": "Un café au lait, s'il vous plaît." } },
+        { "id": "sugar", "kind": "word", "en": "sugar", "fr": "sucre", "pron": "chou-gueur",
+          "example": { "en": "No sugar, thank you.", "fr": "Sans sucre, merci." } },
+        { "id": "without", "kind": "word", "en": "without", "fr": "sans", "pron": "wi-zaout",
+          "example": { "en": "A burger without onions, please.", "fr": "Un burger sans oignons, s'il vous plaît." } },
+        { "id": "bread", "kind": "word", "en": "bread", "fr": "pain", "pron": "brèd",
+          "example": { "en": "Can we have more bread?", "fr": "On peut avoir encore du pain ?" } },
+        { "id": "chicken", "kind": "word", "en": "chicken", "fr": "poulet", "pron": "tchi-keun",
+          "example": { "en": "The chicken salad is very good.", "fr": "La salade au poulet est très bonne." } },
+        { "id": "dessert", "kind": "word", "en": "dessert", "fr": "dessert", "pron": "di-zeurt",
+          "example": { "en": "What do you have for dessert?", "fr": "Qu'est-ce que vous avez comme dessert ?" } },
+        { "id": "delicious", "kind": "word", "en": "delicious", "fr": "délicieux", "pron": "di-li-cheuss",
+          "example": { "en": "This soup is delicious!", "fr": "Cette soupe est délicieuse !" } },
+        { "id": "waiter", "kind": "word", "en": "waiter", "fr": "serveur", "pron": "wéï-deur",
+          "example": { "en": "The waiter is very nice.", "fr": "Le serveur est très gentil." } },
+        { "id": "im-hungry", "kind": "phrase", "en": "I'm hungry", "fr": "j'ai faim", "pron": "aïm heun-gri",
+          "example": { "en": "I'm hungry. Let's eat here!", "fr": "J'ai faim. On mange ici !" } },
+        { "id": "im-thirsty", "kind": "phrase", "en": "I'm thirsty", "fr": "j'ai soif", "pron": "aïm theur-sti",
+          "example": { "en": "I'm thirsty. Can I have some water?", "fr": "J'ai soif. Je peux avoir de l'eau ?" } },
+        { "id": "can-i-have", "kind": "phrase", "en": "can I have…?", "fr": "je peux avoir… ?", "pron": "kèn aï hav",
+          "example": { "en": "Can I have a coffee, please?", "fr": "Je peux avoir un café, s'il vous plaît ?" } },
+        { "id": "ill-have", "kind": "phrase", "en": "I'll have…", "fr": "je vais prendre…", "pron": "aïl hav",
+          "example": { "en": "I'll have the chicken, please.", "fr": "Je vais prendre le poulet, s'il vous plaît." } },
+        { "id": "for-here", "kind": "phrase", "en": "for here", "fr": "sur place", "pron": "fôr hir",
+          "example": { "en": "For here or to go?", "fr": "Sur place ou à emporter ?" } },
+        { "id": "to-go", "kind": "phrase", "en": "to go", "fr": "à emporter", "pron": "tou go-ou",
+          "example": { "en": "A tea to go, please.", "fr": "Un thé à emporter, s'il vous plaît." } },
+        { "id": "thats-all", "kind": "phrase", "en": "that's all", "fr": "c'est tout", "pron": "zats âl",
+          "example": { "en": "Two coffees. That's all, thank you.", "fr": "Deux cafés. C'est tout, merci." } },
+        { "id": "the-check", "kind": "phrase", "en": "the check", "fr": "l'addition", "pron": "ze tchèk",
+          "example": { "en": "The check, please!", "fr": "L'addition, s'il vous plaît !" } }
+      ],
+      "dialogues": [
+        {
+          "id": "cafe-counter",
+          "title": "Au comptoir du café",
+          "setting": "Un petit café du quartier, le matin",
+          "roles": [
+            { "id": "barista", "name": "Barista" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "barista", "en": "Good morning! What can I get you?", "fr": "Bonjour ! Qu'est-ce que je vous sers ?" },
+            { "id": "l2", "role": "you", "en": "[Can I have] a [coffee], please?", "fr": "Je peux avoir un café, s'il vous plaît ?" },
+            { "id": "l3", "role": "barista", "en": "Sure. With [milk]?", "fr": "Bien sûr. Avec du lait ?" },
+            { "id": "l4", "role": "you", "en": "Yes, with [milk], but [without] [sugar].", "fr": "Oui, avec du lait, mais sans sucre." },
+            { "id": "l5", "role": "barista", "en": "[For here] or [to go]?", "fr": "Sur place ou à emporter ?" },
+            { "id": "l6", "role": "you", "en": "[For here], please. And a [glass] of [water].", "fr": "Sur place, s'il vous plaît. Et un verre d'eau." },
+            { "id": "l7", "role": "barista", "en": "No problem. Anything else?", "fr": "Pas de problème. Autre chose ?" },
+            { "id": "l8", "role": "you", "en": "No, [that's all]. How much is it?", "fr": "Non, c'est tout. Ça fait combien ?" },
+            { "id": "l9", "role": "barista", "en": "Four dollars, please.", "fr": "Quatre dollars, s'il vous plaît." },
+            { "id": "l10", "role": "you", "en": "Here you go. Thank you!", "fr": "Tenez. Merci !" }
+          ]
+        },
+        {
+          "id": "dinner-for-two",
+          "title": "Dîner au restaurant",
+          "setting": "Un restaurant, un samedi soir",
+          "roles": [
+            { "id": "server", "name": "Server" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "server", "en": "Good evening! A [table] for two?", "fr": "Bonsoir ! Une table pour deux ?" },
+            { "id": "l2", "role": "you", "en": "Yes, please. Can we see the [menu]?", "fr": "Oui, s'il vous plaît. On peut voir la carte ?" },
+            { "id": "l3", "role": "server", "en": "Of course. Here you go. Something to drink?", "fr": "Bien sûr. Voici. Quelque chose à boire ?" },
+            { "id": "l4", "role": "you", "en": "Two glasses of [water], please. We're very thirsty!", "fr": "Deux verres d'eau, s'il vous plaît. On a très soif !" },
+            { "id": "l5", "role": "server", "en": "Are you ready to order?", "fr": "Vous avez choisi ?" },
+            { "id": "l6", "role": "you", "en": "Yes. [I'll have] the [chicken], please.", "fr": "Oui. Je vais prendre le poulet, s'il vous plaît." },
+            { "id": "l7", "role": "server", "en": "Good choice. Do you want some [bread]?", "fr": "Bon choix. Vous voulez du pain ?" },
+            { "id": "l8", "role": "you", "en": "Yes, please. [I'm hungry]!", "fr": "Oui, s'il vous plaît. J'ai faim !" },
+            { "id": "l9", "role": "server", "en": "Here's your chicken. Enjoy!", "fr": "Voici votre poulet. Bon appétit !" },
+            { "id": "l10", "role": "you", "en": "Mmm, it's [delicious]!", "fr": "Mmm, c'est délicieux !" },
+            { "id": "l11", "role": "server", "en": "Thank you! Anything for [dessert]?", "fr": "Merci ! Vous prendrez un dessert ?" },
+            { "id": "l12", "role": "you", "en": "No, thank you. [The check], please.", "fr": "Non, merci. L'addition, s'il vous plaît." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What do you drink in the morning?", "fr": "Qu'est-ce que tu bois le matin ?", "hints": ["I drink…", "I like coffee with…"] },
+        { "en": "Coffee or tea?", "fr": "Café ou thé ?", "hints": ["I like coffee.", "I like tea."] },
+        { "en": "What is your favorite dessert?", "fr": "Quel est ton dessert préféré ?", "hints": ["My favorite dessert is…", "I love…"] },
+        { "en": "Do you like restaurants?", "fr": "Tu aimes aller au restaurant ?", "hints": ["Yes, I love…", "No, I like to eat at home."] },
+        { "en": "What do you order at a café?", "fr": "Qu'est-ce que tu commandes dans un café ?", "hints": ["I order…", "I'll have…"] },
+        { "en": "Do you cook at home?", "fr": "Tu cuisines chez toi ?", "hints": ["Yes, I cook…", "No, I don't cook."] }
+      ],
+      "missions": [
+        { "id": "restaurant-say-5-words", "label": "Dis 5 mots du thème Restaurant", "type": "words_said", "target": 5 },
+        { "id": "restaurant-cafe-counter", "label": "Commande ton café au comptoir", "type": "dialogue_completed", "target": 1, "dialogueId": "cafe-counter" },
+        { "id": "restaurant-quiz", "label": "Termine un quiz d'écoute sur le restaurant", "type": "quiz_completed", "target": 1 }
+      ],
+      "chains": [
+        {
+          "id": "order-lunch",
+          "title": "Commander le déjeuner",
+          "setting": "Un restaurant à midi, le serveur prend ta commande",
+          "steps": [
+            { "id": "how-many", "speaker": "Server", "en": "Hi! How many people?", "fr": "Bonjour ! Vous êtes combien ?", "reply": { "keywords": [["one", "two", "three", "four", "five", "just me"]], "sample": { "en": "Two, please.", "fr": "Deux, s'il vous plaît." } }},
+            { "id": "drink", "speaker": "Server", "en": "What can I get you to drink?", "fr": "Qu'est-ce que je vous sers à boire ?", "reply": { "keywords": [["water", "coffee", "tea", "juice", "milk", "soda", "lemonade"]], "sample": { "en": "A glass of water, please.", "fr": "Un verre d'eau, s'il vous plaît." } }},
+            { "id": "order", "speaker": "Server", "en": "Are you ready to order?", "fr": "Vous avez choisi ?", "reply": { "keywords": [["have", "like", "chicken", "salad", "burger", "fish", "pizza", "soup", "pasta"]], "sample": { "en": "Yes, I'll have the chicken, please.", "fr": "Oui, je vais prendre le poulet, s'il vous plaît." } }},
+            { "id": "everything-good", "speaker": "Server", "en": "Is everything good?", "fr": "Tout va bien ?", "reply": { "keywords": [["yes", "yeah", "delicious", "good", "great", "perfect"]], "sample": { "en": "Yes, it's delicious!", "fr": "Oui, c'est délicieux !" } }},
+            { "id": "dessert", "speaker": "Server", "en": "Do you want a dessert?", "fr": "Vous voulez un dessert ?", "reply": { "keywords": [["yes", "yeah", "no", "cake", "ice cream", "please", "thank you", "thanks"]], "sample": { "en": "No, thank you. The check, please.", "fr": "Non, merci. L'addition, s'il vous plaît." } }}
+          ]
+        }
+      ],
+      "couchMission": {
+        "activity": "Un café ou un repas au restaurant, à deux",
+        "phrases": ["can-i-have", "ill-have", "the-check", "delicious", "im-hungry", "im-thirsty", "thats-all", "to-go"]
+      }
+    },
+    "intermediate": {
+      "words": [
+        { "id": "book-a-table", "kind": "phrase", "en": "to book a table", "fr": "réserver une table", "pron": "tou bouk eu téï-beul",
+          "example": { "en": "I'd like to book a table for Saturday night.", "fr": "Je voudrais réserver une table pour samedi soir." } },
+        { "id": "i-made-a-reservation", "kind": "phrase", "en": "I made a reservation", "fr": "j'ai réservé", "pron": "aï méïd eu rè-zeur-véï-cheun",
+          "example": { "en": "Hi, I made a reservation for seven o'clock.", "fr": "Bonjour, j'ai réservé pour dix-neuf heures." } },
+        { "id": "ready-to-order", "kind": "phrase", "en": "are you ready to order?", "fr": "vous avez choisi ?", "pron": "âr iou rè-di tou ôr-deur",
+          "example": { "en": "Are you ready to order, or do you need a minute?", "fr": "Vous avez choisi, ou il vous faut encore une minute ?" } },
+        { "id": "what-do-you-recommend", "kind": "phrase", "en": "what do you recommend?", "fr": "qu'est-ce que vous me conseillez ?", "pron": "wat dou iou rè-keu-mènd",
+          "example": { "en": "Everything looks good. What do you recommend?", "fr": "Tout a l'air bon. Qu'est-ce que vous me conseillez ?" } },
+        { "id": "allergic-to", "kind": "phrase", "en": "I'm allergic to…", "fr": "je suis allergique à…", "pron": "aïm eu-leur-djik tou",
+          "example": { "en": "I'm allergic to nuts. Are there any in this cake?", "fr": "Je suis allergique aux fruits à coque. Il y en a dans ce gâteau ?" } },
+        { "id": "vegetarian", "kind": "word", "en": "vegetarian", "fr": "végétarien", "pron": "vè-djeu-tè-ri-eun",
+          "example": { "en": "Do you have any vegetarian dishes?", "fr": "Vous avez des plats végétariens ?" } },
+        { "id": "on-the-side", "kind": "phrase", "en": "on the side", "fr": "à part", "pron": "ân ze saïd",
+          "example": { "en": "Can I have the sauce on the side?", "fr": "Je peux avoir la sauce à part ?" } },
+        { "id": "sparkling-water", "kind": "phrase", "en": "sparkling water", "fr": "eau gazeuse", "pron": "spar-kling wâ-deur",
+          "example": { "en": "We'll have a bottle of sparkling water, please.", "fr": "On va prendre une bouteille d'eau gazeuse, s'il vous plaît." } },
+        { "id": "a-little-more", "kind": "phrase", "en": "a little more", "fr": "encore un peu", "pron": "eu li-deul môr",
+          "example": { "en": "Could I have a little more bread?", "fr": "Je pourrais avoir encore un peu de pain ?" } },
+        { "id": "medium-rare", "kind": "phrase", "en": "medium rare", "fr": "à point", "pron": "mi-di-eum rèr",
+          "example": { "en": "I'd like my steak medium rare, please.", "fr": "Je voudrais mon steak à point, s'il vous plaît." } },
+        { "id": "it-was-delicious", "kind": "phrase", "en": "it was delicious", "fr": "c'était délicieux", "pron": "it wâz di-li-cheuss",
+          "example": { "en": "Thank you, the fish was delicious.", "fr": "Merci, le poisson était délicieux." } },
+        { "id": "split-the-check", "kind": "phrase", "en": "to split the check", "fr": "partager l'addition", "pron": "tou split ze tchèk",
+          "example": { "en": "Can we split the check, please?", "fr": "On peut partager l'addition, s'il vous plaît ?" } },
+        { "id": "tip", "kind": "word", "en": "tip", "fr": "pourboire", "pron": "tip",
+          "example": { "en": "In the US, people usually leave a tip of fifteen to twenty percent.", "fr": "Aux États-Unis, on laisse en général quinze à vingt pour cent de pourboire." } },
+        { "id": "takeout", "kind": "word", "en": "takeout", "fr": "plats à emporter", "pron": "téïk-aout",
+          "example": { "en": "Let's get takeout tonight and watch a movie.", "fr": "Ce soir, on prend des plats à emporter et on regarde un film." } }
+      ],
+      "dialogues": [
+        {
+          "id": "phone-booking",
+          "title": "Réserver par téléphone",
+          "setting": "Tu appelles un restaurant pour samedi soir",
+          "roles": [
+            { "id": "host", "name": "Host" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "host", "en": "Good afternoon, thanks for calling. How can I help you?", "fr": "Bonjour, merci de votre appel. Que puis-je faire pour vous ?" },
+            { "id": "l2", "role": "you", "en": "Hi! I'd like [to book a table] for Saturday night.", "fr": "Bonjour ! Je voudrais réserver une table pour samedi soir." },
+            { "id": "l3", "role": "host", "en": "Sure. For how many people, and at what time?", "fr": "Bien sûr. Pour combien de personnes, et à quelle heure ?" },
+            { "id": "l4", "role": "you", "en": "For four people, at around eight o'clock.", "fr": "Pour quatre personnes, vers vingt heures." },
+            { "id": "l5", "role": "host", "en": "Let me check… I have a table at eight fifteen. Is that OK?", "fr": "Je regarde… J'ai une table à vingt heures quinze. Ça vous va ?" },
+            { "id": "l6", "role": "you", "en": "Perfect. One of my friends is [vegetarian]. Is that a problem?", "fr": "Parfait. Un de mes amis est végétarien. C'est un problème ?" },
+            { "id": "l7", "role": "host", "en": "Not at all. We have several [vegetarian] dishes on the menu.", "fr": "Pas du tout. Nous avons plusieurs plats végétariens à la carte." },
+            { "id": "l8", "role": "you", "en": "Great. Will we be able to sit outside?", "fr": "Super. On pourra s'asseoir en terrasse ?" },
+            { "id": "l9", "role": "host", "en": "If the weather is nice, yes. See you on Saturday!", "fr": "S'il fait beau, oui. À samedi !" },
+            { "id": "l10", "role": "you", "en": "Thank you so much. See you on Saturday!", "fr": "Merci beaucoup. À samedi !" }
+          ]
+        },
+        {
+          "id": "allergy-question",
+          "title": "Une allergie",
+          "setting": "Au restaurant, au moment de commander",
+          "roles": [
+            { "id": "server", "name": "Server" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "server", "en": "Hi there! [Are you ready to order]?", "fr": "Bonjour ! Vous avez choisi ?" },
+            { "id": "l2", "role": "you", "en": "Almost. [What do you recommend]?", "fr": "Presque. Qu'est-ce que vous me conseillez ?" },
+            { "id": "l3", "role": "server", "en": "The salmon is very popular. It comes with a peanut sauce.", "fr": "Le saumon a beaucoup de succès. Il est servi avec une sauce aux cacahuètes." },
+            { "id": "l4", "role": "you", "en": "Oh, [I'm allergic to] peanuts. Could I have it without the sauce?", "fr": "Oh, je suis allergique aux cacahuètes. Je pourrais l'avoir sans la sauce ?" },
+            { "id": "l5", "role": "server", "en": "Of course. I'll tell the chef. We can serve it with a lemon sauce [on the side].", "fr": "Bien sûr. Je préviens le chef. On peut vous le servir avec une sauce au citron à part." },
+            { "id": "l6", "role": "you", "en": "That sounds great. And [a little more] bread, please.", "fr": "Très bien. Et encore un peu de pain, s'il vous plaît." },
+            { "id": "l7", "role": "server", "en": "No problem. Anything to drink?", "fr": "Pas de problème. Quelque chose à boire ?" },
+            { "id": "l8", "role": "you", "en": "A bottle of [sparkling water], please.", "fr": "Une bouteille d'eau gazeuse, s'il vous plaît." },
+            { "id": "l9", "role": "server", "en": "Here you go. How was everything?", "fr": "Et voilà. Ça vous a plu ?" },
+            { "id": "l10", "role": "you", "en": "[It was delicious]. Can we [split the check]?", "fr": "C'était délicieux. On peut partager l'addition ?" },
+            { "id": "l11", "role": "server", "en": "Sure, I'll bring you two checks.", "fr": "Bien sûr, je vous apporte deux additions." }
+          ]
+        },
+        {
+          "id": "wrong-dish",
+          "title": "Ce n'est pas mon plat",
+          "setting": "Le serveur t'apporte un plat que tu n'as pas commandé",
+          "roles": [
+            { "id": "server", "name": "Server" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "server", "en": "Here you go: one cheeseburger with fries. Enjoy!", "fr": "Et voilà : un cheeseburger avec des frites. Bon appétit !" },
+            { "id": "l2", "role": "you", "en": "Excuse me, I think there's a mistake. I ordered the fish.", "fr": "Excusez-moi, je crois qu'il y a une erreur. J'ai commandé le poisson." },
+            { "id": "l3", "role": "server", "en": "Oh, I'm so sorry! What would you like to do?", "fr": "Oh, je suis vraiment désolé ! Qu'est-ce que vous voulez faire ?", "choices": [
+                { "en": "Could you bring me the fish, please?", "fr": "Vous pourriez m'apporter le poisson, s'il vous plaît ?", "next": "fish" },
+                { "en": "It's OK, I'll keep the burger.", "fr": "Ce n'est pas grave, je garde le burger.", "next": "keep" },
+                { "en": "How long will the fish take?", "fr": "Le poisson va prendre combien de temps ?", "next": "wait" }
+              ] },
+            { "id": "fish", "role": "server", "en": "Of course. It will be ready in ten minutes.", "fr": "Bien sûr. Il sera prêt dans dix minutes.", "next": "thanks" },
+            { "id": "keep", "role": "server", "en": "That's very kind. Your drinks are on us, then!", "fr": "C'est très gentil. Vos boissons sont offertes, alors !", "next": "thanks" },
+            { "id": "wait", "role": "server", "en": "About ten minutes. I'll bring you some bread while you wait.", "fr": "Une dizaine de minutes. Je vous apporte du pain en attendant.", "next": "thanks" },
+            { "id": "thanks", "role": "you", "en": "Thank you, that's very nice of you.", "fr": "Merci, c'est très gentil." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What did you eat last weekend?", "fr": "Qu'est-ce que tu as mangé le week-end dernier ?", "hints": ["Last weekend, I ate…", "I went to a restaurant and…"] },
+        { "en": "What is your favorite restaurant, and why?", "fr": "Quel est ton restaurant préféré, et pourquoi ?", "hints": ["My favorite restaurant is…", "I like it because…"] },
+        { "en": "What are you going to cook tonight?", "fr": "Qu'est-ce que tu vas cuisiner ce soir ?", "hints": ["Tonight, I'm going to cook…", "I think I'll make…"] },
+        { "en": "Do you prefer to cook at home or to go to a restaurant?", "fr": "Tu préfères cuisiner chez toi ou aller au restaurant ?", "hints": ["I prefer…", "It depends on…"] },
+        { "en": "Are you allergic to anything?", "fr": "Tu es allergique à quelque chose ?", "hints": ["I'm allergic to…", "No, I can eat everything."] },
+        { "en": "What do you usually order at a café?", "fr": "Qu'est-ce que tu commandes d'habitude dans un café ?", "hints": ["I usually order…", "When it's cold, I…"] }
+      ],
+      "missions": [
+        { "id": "restaurant-a2-words", "label": "Dis 5 expressions du restaurant", "type": "words_said", "target": 5 },
+        { "id": "restaurant-phone-booking", "label": "Réserve une table par téléphone", "type": "dialogue_completed", "target": 1, "dialogueId": "phone-booking" },
+        { "id": "restaurant-wrong-dish", "label": "Règle l'erreur de commande", "type": "scene_played", "target": 1, "dialogueId": "wrong-dish" }
+      ]
+    },
+    "advanced": {
+      "words": [
+        { "id": "grab-a-bite", "kind": "phrase", "en": "to grab a bite", "fr": "manger un morceau",
+          "example": { "en": "Do you want to grab a bite after work?", "fr": "Tu veux manger un morceau après le travail ?" } },
+        { "id": "eat-out", "kind": "phrase", "en": "to eat out", "fr": "aller au restaurant",
+          "example": { "en": "We eat out every Friday, it's our little tradition.", "fr": "On va au restaurant tous les vendredis, c'est notre petite tradition." } },
+        { "id": "order-in", "kind": "phrase", "en": "to order in", "fr": "se faire livrer un repas",
+          "example": { "en": "I don't feel like cooking. Let's order in.", "fr": "Je n'ai pas envie de cuisiner. On se fait livrer ?" } },
+        { "id": "its-on-me", "kind": "phrase", "en": "it's on me", "fr": "c'est moi qui invite",
+          "example": { "en": "Put your wallet away, it's on me tonight.", "fr": "Range ton portefeuille, ce soir c'est moi qui invite." } },
+        { "id": "im-stuffed", "kind": "phrase", "en": "I'm stuffed", "fr": "je n'en peux plus (j'ai trop mangé)",
+          "example": { "en": "No dessert for me, thanks. I'm stuffed!", "fr": "Pas de dessert pour moi, merci. Je n'en peux plus !" } },
+        { "id": "to-die-for", "kind": "phrase", "en": "to die for", "fr": "à tomber par terre",
+          "example": { "en": "Their chocolate cake is to die for.", "fr": "Leur gâteau au chocolat est à tomber par terre." } },
+        { "id": "hit-the-spot", "kind": "phrase", "en": "to hit the spot", "fr": "faire vraiment du bien",
+          "example": { "en": "That hot soup really hit the spot.", "fr": "Cette soupe chaude m'a vraiment fait du bien." } },
+        { "id": "send-back", "kind": "phrase", "en": "to send something back", "fr": "renvoyer un plat en cuisine",
+          "example": { "en": "My steak was cold, so I sent it back.", "fr": "Mon steak était froid, alors je l'ai renvoyé en cuisine." } },
+        { "id": "on-the-salty-side", "kind": "phrase", "en": "a bit on the salty side", "fr": "un peu trop salé",
+          "example": { "en": "The soup is nice, but a bit on the salty side.", "fr": "La soupe est bonne, mais un peu trop salée." } },
+        { "id": "a-regular", "kind": "phrase", "en": "a regular", "fr": "un habitué",
+          "example": { "en": "She's a regular here, so they know her order by heart.", "fr": "C'est une habituée : ils connaissent sa commande par cœur." } },
+        { "id": "worth-it", "kind": "phrase", "en": "worth it", "fr": "ça vaut le coup",
+          "example": { "en": "It's a bit expensive, but it's totally worth it.", "fr": "C'est un peu cher, mais ça vaut vraiment le coup." } },
+        { "id": "not-my-cup-of-tea", "kind": "phrase", "en": "not my cup of tea", "fr": "pas mon truc",
+          "example": { "en": "Spicy food is not really my cup of tea.", "fr": "La cuisine épicée, ce n'est pas trop mon truc." } },
+        { "id": "make-up-for", "kind": "phrase", "en": "to make up for", "fr": "se faire pardonner, compenser",
+          "example": { "en": "The dessert is free, to make up for the wait.", "fr": "Le dessert est offert, pour se faire pardonner l'attente." } }
+      ],
+      "dialogues": [
+        {
+          "id": "sending-it-back",
+          "title": "Renvoyer un plat, poliment",
+          "setting": "Un bon restaurant, ton plat arrive froid",
+          "roles": [
+            { "id": "server", "name": "Server" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "server", "en": "How is everything tasting so far?", "fr": "Tout vous plaît, jusqu'ici ?" },
+            { "id": "l2", "role": "you", "en": "To be honest, my pasta is a bit cold, and [a bit on the salty side].", "fr": "À vrai dire, mes pâtes sont un peu froides, et un peu trop salées." },
+            { "id": "l3", "role": "server", "en": "Oh, I'm sorry to hear that. Would you like me to bring you a new plate?", "fr": "Oh, j'en suis désolé. Voulez-vous que je vous apporte une nouvelle assiette ?" },
+            { "id": "l4", "role": "you", "en": "Yes, please. I hate to [send it back], but I'd rather enjoy my meal.", "fr": "Oui, s'il vous plaît. Ça m'ennuie de la renvoyer, mais je préfère profiter de mon repas." },
+            { "id": "l5", "role": "server", "en": "Of course, that's what we're here for. Can I get you anything while you wait?", "fr": "Bien sûr, nous sommes là pour ça. Je vous apporte quelque chose en attendant ?" },
+            { "id": "l6", "role": "you", "en": "Just some bread, thanks. People say your desserts are [to die for].", "fr": "Juste un peu de pain, merci. On dit que vos desserts sont à tomber par terre." },
+            { "id": "l7", "role": "server", "en": "They are! Tonight, the tiramisu is on the house, [to make up for] it.", "fr": "C'est vrai ! Ce soir, le tiramisu est offert par la maison, pour nous faire pardonner." },
+            { "id": "l8", "role": "you", "en": "That's very kind of you. I'll definitely come back.", "fr": "C'est très gentil. Je reviendrai, c'est sûr." }
+          ]
+        },
+        {
+          "id": "where-to-eat",
+          "title": "On mange où ce soir ?",
+          "setting": "Tu discutes avec un ami en sortant du travail",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "I'm starving. Do you want to [grab a bite] somewhere?", "fr": "Je meurs de faim. Tu veux manger un morceau quelque part ?" },
+            { "id": "l2", "role": "you", "en": "Sure! Should we [eat out], or [order in] and stay at my place?", "fr": "Avec plaisir ! On va au restaurant, ou on se fait livrer chez moi ?" },
+            { "id": "l3", "role": "friend", "en": "Let's go out. Have you tried the new Thai place on the corner?", "fr": "Sortons. Tu as essayé le nouveau thaï au coin de la rue ?" },
+            { "id": "l4", "role": "you", "en": "Not yet. I've heard it's a bit pricey, but totally [worth it].", "fr": "Pas encore. Il paraît que c'est un peu cher, mais que ça vaut vraiment le coup." },
+            { "id": "l5", "role": "friend", "en": "I'm in. But no spicy food for me, you know it's [not my cup of tea].", "fr": "Je suis partant. Mais rien d'épicé pour moi, tu sais que ce n'est pas mon truc." },
+            { "id": "l6", "role": "you", "en": "Don't worry, they have mild dishes too. And tonight, [it's on me].", "fr": "Pas de souci, ils ont aussi des plats doux. Et ce soir, c'est moi qui invite." },
+            { "id": "l7", "role": "friend", "en": "Really? Then I'll get the next one.", "fr": "C'est vrai ? Alors la prochaine fois, c'est pour moi." },
+            { "id": "l8", "role": "friend", "en": "Wow, that curry really [hit the spot].", "fr": "Waouh, ce curry m'a vraiment fait du bien." },
+            { "id": "l9", "role": "you", "en": "Same here. [I'm stuffed], I can't even look at the dessert menu.", "fr": "Pareil. Je n'en peux plus, je ne peux même pas regarder la carte des desserts." }
+          ]
+        },
+        {
+          "id": "who-pays",
+          "title": "Qui paie l'addition ?",
+          "setting": "Fin d'un dîner entre amis, l'addition arrive",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "OK, the check's here. Let me get this one.", "fr": "Bon, voilà l'addition. Laisse, je m'en occupe.", "choices": [
+                { "en": "No way, it's on me. You paid last time.", "fr": "Pas question, c'est moi qui invite. Tu as payé la dernière fois.", "next": "me" },
+                { "en": "Let's just split it down the middle.", "fr": "Partageons en deux, tout simplement.", "next": "split" },
+                { "en": "Thanks! I'll pick up the tab next time, then.", "fr": "Merci ! Alors la prochaine fois, c'est pour moi.", "next": "friend-pays" }
+              ] },
+            { "id": "me", "role": "friend", "en": "Fine, you win. But I'm buying the coffee.", "fr": "D'accord, tu as gagné. Mais le café, c'est pour moi.", "next": "end" },
+            { "id": "split", "role": "friend", "en": "Fair enough. Do they take cards here?", "fr": "Ça marche. Ils prennent la carte, ici ?", "next": "end" },
+            { "id": "friend-pays", "role": "friend", "en": "Deal. And don't forget the tip!", "fr": "Marché conclu. Et n'oublie pas le pourboire !", "next": "end" },
+            { "id": "end", "role": "you", "en": "That was a great evening. We should do this more often.", "fr": "C'était une super soirée. On devrait faire ça plus souvent." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about the best meal you've ever had.", "fr": "Raconte-moi le meilleur repas de ta vie.", "hints": ["The best meal I've ever had was…", "It was in…, and…"] },
+        { "en": "Have you ever sent a dish back? What happened?", "fr": "Tu as déjà renvoyé un plat en cuisine ? Que s'est-il passé ?", "hints": ["Once, I…", "I've never done that, because…"] },
+        { "en": "Do you think the tip should be included in the price?", "fr": "Tu penses que le pourboire devrait être compris dans le prix ?", "hints": ["In my opinion…", "I think it's fair because…"] },
+        { "en": "Eating out or ordering in: what's your go-to on a Friday night?", "fr": "Restaurant ou livraison : tu choisis quoi, le vendredi soir ?", "hints": ["My go-to is…", "It depends on…"] },
+        { "en": "What dish would you recommend to a tourist in your country?", "fr": "Quel plat conseillerais-tu à un touriste dans ton pays ?", "hints": ["I'd recommend…", "You have to try…"] },
+        { "en": "What kind of food is not your cup of tea, and why?", "fr": "Quelle cuisine n'est pas ton truc, et pourquoi ?", "hints": ["Spicy food is not my cup of tea.", "I can't stand…"] }
+      ],
+      "missions": [
+        { "id": "restaurant-b1-words", "label": "Place 5 expressions du restaurant", "type": "words_said", "target": 5 },
+        { "id": "restaurant-send-back", "label": "Renvoie un plat sans froisser personne", "type": "dialogue_completed", "target": 1, "dialogueId": "sending-it-back" },
+        { "id": "restaurant-who-pays", "label": "Décide qui paie l'addition", "type": "scene_played", "target": 1, "dialogueId": "who-pays" }
+      ]
+    }
+  }
+}
