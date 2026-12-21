@@ -109,7 +109,6 @@ function reward(): void {
     <div class="actions">
       <SpeakButton text="breakfast" />
       <SpeakButton text="breakfast" speed="slow" />
-      <BpButton>À toi</BpButton>
     </div>
     <BpCard tone="sunk">
       <p class="who">Receptionist</p>
@@ -194,12 +193,8 @@ function reward(): void {
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-}
-
-.actions > .bp-btn {
-  min-height: 72px;
 }
 
 .who {

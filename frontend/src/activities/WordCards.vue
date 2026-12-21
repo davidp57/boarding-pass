@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Activité Mots (BIZ-003) : une carte par mot, anglais et prononciation au recto, français et
-// exemple au verso. « Écouter », « Lentement », puis « À toi » ouvre le micro : l'activité se
-// joue à l'oral, mot par mot.
+// exemple au verso. Sous la carte, « Écouter », « Lentement » et le micro, prêt à être maintenu :
+// l'activité se joue à l'oral, mot par mot. Le micro reste le même d'un mot à l'autre (il est
+// remis au départ, pas recréé) : en mode serveur, son flux gardé ne se rouvre pas à chaque mot.
 // Un mot réussi (micro ou « Je l'ai dit ») produit `word_said`. En révision (`review`), chaque
 // mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro.
 import { computed, nextTick, ref } from 'vue'
@@ -34,8 +35,8 @@ const list = computed(() => props.words ?? props.theme.words.slice(0, props.coun
 const index = ref(0)
 const word = computed(() => list.value[index.value]!)
 const flipped = ref(false)
-const speaking = ref(false)
 const said = ref(false)
+const mic = ref<InstanceType<typeof MicButton> | null>(null)
 // Échecs au micro sur le mot en cours : en révision, un échec et le mot n'est pas su
 let failures = 0
 let saidCount = 0
@@ -78,8 +79,8 @@ async function next(): Promise<void> {
   }
   index.value += 1
   flipped.value = false
-  speaking.value = false
   said.value = false
+  mic.value?.reset(true)
   failures = 0
   emit('progress', index.value + 1, list.value.length)
   await nextTick()
@@ -116,19 +117,13 @@ async function next(): Promise<void> {
       </span>
     </button>
 
-    <div v-if="!speaking" class="actions">
-      <SpeakButton :text="word.en" />
-      <SpeakButton :text="word.en" speed="slow" />
-      <button type="button" class="act-main" @click="speaking = true">
-        <BpIcon name="mic" :size="26" />À toi
-      </button>
-    </div>
-    <div v-else class="say thumb-foot">
+    <div class="say thumb-foot">
       <div class="replay">
         <SpeakButton :text="word.en" variant="pill" />
         <SpeakButton :text="word.en" speed="slow" variant="pill" />
       </div>
       <MicButton
+        ref="mic"
         :expected="word.en"
         :idle-help="`Garde le doigt sur le micro et dis « ${word.en} ».`"
         :next="said ? (last ? 'Terminer' : 'Mot suivant') : undefined"
@@ -269,34 +264,6 @@ async function next(): Promise<void> {
 
 .ex span {
   color: var(--muted);
-}
-
-.actions {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.act-main {
-  min-height: 72px;
-  border-radius: var(--r-m);
-  border: 2px solid var(--tangerine);
-  background: var(--tangerine);
-  color: var(--on-bright);
-  box-shadow: var(--shadow-press);
-  font-weight: 700;
-  font-size: 15px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.act-main:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--tangerine-deep);
 }
 
 .replay {

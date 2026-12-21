@@ -109,7 +109,10 @@ Sous « animations réduites », le micro change de place sans mouvement.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
 `ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
 
+Le micro se montre directement, prêt à être maintenu : jamais derrière un bouton intermédiaire comme « À toi ».
+D'un mot ou d'une phrase à l'autre, l'activité garde le même `MicButton` et le remet au départ (nouvelle `expected`, ou `reset`), sans `v-if` ni `:key` qui le recréerait.
 Une page qui enchaîne des étapes ou des activités appelle `useMicHold(actif)` : en mode serveur, le flux du micro reste ouvert tant que `actif` est vrai, même quand un micro disparaît entre deux étapes (voir [architecture.md](architecture.md#micro-gardé-ouvert)).
+L'écran Mots de la maquette montre cette disposition : la carte, « Écouter » et « Lentement », puis le micro.
 
 ## Coquille
 
