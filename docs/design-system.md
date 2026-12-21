@@ -13,7 +13,8 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
 - Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
 - Cible tactile : 44 px au moins (`--tap`), bouton principal à 56 px (`--tap-main`), micro à 104 px.
 - Le bouton principal d'une activité reste sous le pouce : collé en bas de l'écran (`position: sticky`), au-dessus de `env(safe-area-inset-bottom)`.
-  Le micro le fait seul ; un autre bouton principal (« Go ! », « Vérifier », « Embarquer ») se pose dans un pied `.thumb-foot` (`base.css`).
+  L'activité pose le bloc qui contient le micro, ou son bouton principal (« Go ! », « Embarquer »), dans un pied `.thumb-foot` (`base.css`).
+  Ce pied doit être un enfant direct de la colonne de l'activité : `sticky` ne sort pas de son parent, et dans un bloc trop petit, le bouton finit sous la barre du navigateur.
   Les écrans plein cadre prennent `100dvh`, avec repli `100svh`.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
@@ -72,7 +73,7 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 ### `MicButton`
 
 Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
-Sa zone est collée en bas de l'écran : le texte d'état au-dessus, puis la rangée du micro.
+Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité colle le bloc qui le contient en bas de l'écran (`.thumb-foot`).
 
 | Prop | Rôle |
 |---|---|
