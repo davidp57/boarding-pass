@@ -9,6 +9,11 @@ export interface Recording {
 
 /** Durée maximale d'un enregistrement : au-delà, l'apprenant a oublié de l'arrêter. */
 export const MAX_RECORDING_MS = 15_000
+/**
+ * Attente maximale de l'événement `stop` de l'enregistreur : au-delà, le micro est coupé quand
+ * même et la tentative n'a pas d'enregistrement. Aucune piste ne reste ouverte entre deux tentatives.
+ */
+export const STOP_TIMEOUT_MS = 1000
 
 interface Session {
   recorder: MediaRecorder
@@ -19,6 +24,8 @@ interface Session {
 }
 
 let session: Session | null = null
+// Flux du micro obtenus et pas encore relâchés
+const held = new Set<MediaStream>()
 let last: Recording | null = null
 // Numéro de la dernière demande : un arrêt pendant l'autorisation du micro annule le départ
 let generation = 0
@@ -62,6 +69,7 @@ export async function startRecording(onAutoStop?: () => void): Promise<boolean> 
     return false
   }
   // Un arrêt, ou une autre demande, a pu passer pendant l'autorisation du micro
+  held.add(stream)
   if (mine !== generation) {
     releaseStream(stream)
     return false
@@ -78,6 +86,8 @@ export async function startRecording(onAutoStop?: () => void): Promise<boolean> 
     if (event.data.size > 0) chunks.push(event.data)
   })
   const stopped = new Promise<Recording | null>((resolve) => {
+    // Un enregistreur en erreur s'arrête aussi : le micro se coupe
+    recorder.addEventListener('error', () => releaseStream(stream))
     recorder.addEventListener('stop', () => {
       releaseStream(stream)
       if (chunks.length === 0) {
@@ -113,9 +123,7 @@ export async function stopRecording(): Promise<Recording | null> {
   const current = session
   if (!current) return null
   session = null
-  clearTimeout(current.timer)
-  if (current.recorder.state !== 'inactive') current.recorder.stop()
-  const recording = await current.stopped
+  const recording = await endSession(current)
   discardRecording()
   last = recording
   return recording
@@ -131,17 +139,49 @@ async function dropSession(): Promise<void> {
   const current = session
   if (!current) return
   session = null
-  clearTimeout(current.timer)
-  if (current.recorder.state !== 'inactive') current.recorder.stop()
-  const recording = await current.stopped
+  const recording = await endSession(current)
   if (recording) URL.revokeObjectURL(recording.url)
+}
+
+/**
+ * Arrête l'enregistreur et coupe le micro, même si l'enregistreur n'émet jamais `stop`
+ * (au plus `STOP_TIMEOUT_MS`) ou refuse de s'arrêter.
+ */
+async function endSession(current: Session): Promise<Recording | null> {
+  clearTimeout(current.timer)
+  try {
+    if (current.recorder.state !== 'inactive') current.recorder.stop()
+  } catch {
+    // Enregistreur déjà hors d'usage : seul le micro reste à couper
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<'late'>(
+    (resolve) => (timer = setTimeout(() => resolve('late'), STOP_TIMEOUT_MS)),
+  )
+  const recording = await Promise.race([current.stopped, late])
+  clearTimeout(timer)
+  releaseStream(current.stream)
+  if (recording !== 'late') return recording
+  // Un enregistrement qui arrive après coup ne sert plus : on le libère
+  void current.stopped.then((value) => value && URL.revokeObjectURL(value.url))
+  return null
 }
 
 export function isRecording(): boolean {
   return session !== null
 }
 
+/** Nombre de pistes du micro encore ouvertes par l'enregistreur (page de diagnostic, tests). */
+export function openTrackCount(): number {
+  let count = 0
+  for (const stream of held) {
+    for (const track of stream.getTracks()) if (track.readyState !== 'ended') count++
+  }
+  return count
+}
+
 /** Coupe le micro : sans ça, le navigateur garde son témoin d'enregistrement allumé. */
 function releaseStream(stream: MediaStream): void {
+  held.delete(stream)
   for (const track of stream.getTracks()) track.stop()
 }

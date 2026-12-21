@@ -90,6 +90,13 @@ const router = createRouter({
           component: () => import('@/views/ListenView.vue'),
           meta: { title: 'Écoute des voix', admin: true },
         },
+        {
+          // Sans lien dans la navigation : on y vient par l'adresse, pour diagnostiquer le micro
+          path: 'diag-micro',
+          name: 'diag-micro',
+          component: () => import('@/views/DiagMicView.vue'),
+          meta: { title: 'Diagnostic du micro' },
+        },
       ],
     },
     {

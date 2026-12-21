@@ -10,6 +10,7 @@ import type { Component } from 'vue'
 import type { Genre } from '@/core/state'
 import type { Profile } from '@/services/api'
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
+import { resetListening } from '@/services/voice/asr'
 import { resetVoiceState } from '@/services/voice/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
@@ -47,6 +48,7 @@ export function mountActivity(
 /** Le navigateur sait écouter : la reconnaissance est simulée. */
 export function withRecognition(): void {
   FakeRecognition.instances = []
+  resetListening()
   resetVoiceState()
   vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
 }

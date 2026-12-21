@@ -35,7 +35,7 @@ La reconnaissance vocale est celle du navigateur : ce qu'on obtient dépend donc
 |---|---|---|
 | Chrome Android (cible principale) | Oui | Oui, avec du réseau |
 | Chrome ordinateur, Edge | Oui | Oui, avec du réseau |
-| Safari iOS | Oui | Présente depuis iOS 14.5, mais instable |
+| Safari iOS | Oui | Présente depuis iOS 14.5, mais instable ; sur iOS 27, souvent une seule écoute par lancement de Safari ([détails](docs/architecture.md#limites-connues-des-navigateurs)) |
 | Firefox | Oui | Non |
 
 - **La reconnaissance de Chrome envoie l'audio aux serveurs de Google**, qui renvoient le texte reconnu.
@@ -43,6 +43,7 @@ La reconnaissance vocale est celle du navigateur : ce qu'on obtient dépend donc
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
   Il apparaît aussi après deux essais ratés sur la même phrase.
 - Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
+- La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
 

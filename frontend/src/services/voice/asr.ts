@@ -11,7 +11,7 @@ import {
   recordSuccess,
   setAvailability,
 } from './state'
-import { isTtsAvailable } from './tts'
+import { isTtsAvailable, stopSpeaking } from './tts'
 
 export const ASR_LANG = 'en-US'
 export const MAX_ALTERNATIVES = 5
@@ -19,6 +19,16 @@ export const MAX_ALTERNATIVES = 5
 export const LISTEN_TIMEOUT_MS = 10_000
 /** Attente maximale avant que le micro capte : laisse le temps de répondre à la demande d'autorisation. */
 export const START_TIMEOUT_MS = 30_000
+/**
+ * Attente maximale de la fin (`end`) d'une écoute précédente encore ouverte avant d'en démarrer
+ * une autre : au-delà, on démarre quand même.
+ */
+export const END_WAIT_MS = 1000
+/**
+ * Après la fin de la parole, délai laissé au navigateur pour conclure seul avant de lui
+ * demander `stop()`. Couper une écoute peut rendre sourde la suivante sur iOS (bug WebKit 321436).
+ */
+export const SPEECH_END_GRACE_MS = 1500
 
 export type AsrErrorCode =
   | 'unavailable'
@@ -70,6 +80,12 @@ interface Recognition {
   onend: ((event: Event) => void) | null
   onspeechend: ((event: Event) => void) | null
   onaudiostart: ((event: Event) => void) | null
+  onstart?: ((event: Event) => void) | null
+  onsoundstart?: ((event: Event) => void) | null
+  onspeechstart?: ((event: Event) => void) | null
+  onsoundend?: ((event: Event) => void) | null
+  onaudioend?: ((event: Event) => void) | null
+  onnomatch?: ((event: Event) => void) | null
   start(): void
   stop(): void
   abort(): void
@@ -115,15 +131,58 @@ export interface ListenOptions {
   /** L'apprenant s'est tu : l'écoute s'arrête et le navigateur analyse (état « analyse »). */
   onSpeechEnd?: () => void
   timeoutMs?: number
+  /** Délai avant `stop()` après la fin de la parole (`SPEECH_END_GRACE_MS`) ; 0 coupe tout de suite. */
+  speechEndGraceMs?: number
+  /** Reçoit chaque événement de la reconnaissance (page de diagnostic du micro). */
+  onEvent?: (event: AsrEvent) => void
+}
+
+export type AsrEventName =
+  | 'start'
+  | 'audiostart'
+  | 'soundstart'
+  | 'speechstart'
+  | 'speechend'
+  | 'soundend'
+  | 'audioend'
+  | 'result'
+  | 'nomatch'
+  | 'error'
+  | 'end'
+
+export interface AsrEvent {
+  name: AsrEventName
+  /** Texte reconnu (`result`) ou code d'erreur (`error`). */
+  detail?: string
 }
 
 // Une seule écoute à la fois : la suivante interrompt la précédente.
 let active: Recognition | null = null
 // Interrompt l'écoute en cours et conclut sa promesse sans attendre `end`.
 let cancelActive: (() => void) | null = null
+// Écoute démarrée dont le navigateur n'a pas encore émis `end` : tant qu'elle tient le micro,
+// iOS laisse sourde une nouvelle écoute. Elle survit à sa promesse quand on conclut sans `end`.
+let open: { recognition: Recognition; ended: Promise<void> } | null = null
+// Numéro de la dernière demande d'écoute : une demande plus récente, ou un arrêt, annule
+// celle qui attend la fin de la précédente.
+let requests = 0
+
+/** Une écoute démarrée n'a pas encore rendu le micro (événement `end`). */
+export function isListeningOpen(): boolean {
+  return open !== null
+}
+
+/** Pour les tests : oublie l'écoute en cours et celle qui n'a pas rendu le micro. */
+export function resetListening(): void {
+  requests++
+  active = null
+  cancelActive = null
+  open = null
+}
 
 /** Interrompt l'écoute en cours ; sa promesse est rejetée avec le code `aborted`. */
 export function stopListening(): void {
+  requests++
   if (cancelActive) cancelActive()
   else active?.abort()
 }
@@ -134,29 +193,64 @@ export function stopListening(): void {
  * (la demande d'autorisation du premier usage ne compte pas, dans la limite de `START_TIMEOUT_MS`).
  * Sans résultat final (Safari iOS en oublie parfois), le dernier texte provisoire en tient lieu.
  * À appeler depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
+ *
+ * La lecture audio en cours s'arrête avant d'ouvrir le micro. Une écoute précédente qui n'a pas
+ * encore rendu le micro (`end`) est interrompue et attendue, au plus `END_WAIT_MS` : démarrer
+ * avant laisse la nouvelle sourde sur iOS. Dans le cas courant, la précédente est déjà finie et
+ * l'écoute démarre tout de suite, dans le geste de l'apprenant.
  */
 export function listen(options: ListenOptions = {}): Promise<string[]> {
   const Ctor = recognitionConstructor()
   if (!Ctor) return Promise.reject(new AsrError('unavailable'))
-  active?.abort()
+  const request = ++requests
+  stopSpeaking()
+  if (cancelActive) cancelActive()
+  else open?.recognition.abort()
+  // Un navigateur qui émet `end` aussitôt après `abort` a déjà rendu le micro : on reste dans le geste
+  const previous = open
+  if (!previous) return startListening(Ctor, options)
+  return waitFor(previous.ended, END_WAIT_MS).then(() => {
+    if (request !== requests) throw new AsrError('aborted')
+    return startListening(Ctor, options)
+  })
+}
 
+function waitFor(promise: Promise<void>, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms)
+    void promise.then(() => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
+}
+
+function startListening(Ctor: RecognitionConstructor, options: ListenOptions): Promise<string[]> {
   const recognition = new Ctor()
   recognition.lang = ASR_LANG
   recognition.continuous = false
   recognition.interimResults = options.onInterim !== undefined
   recognition.maxAlternatives = MAX_ALTERNATIVES
   active = recognition
+  const emit = (name: AsrEventName, detail?: string) => options.onEvent?.({ name, detail })
+  let markEnded = () => {}
+  const session = {
+    recognition,
+    ended: new Promise<void>((resolve) => (markEnded = resolve)),
+  }
 
   return new Promise<string[]>((resolve, reject) => {
     let alternatives: string[] | null = null
     let lastInterim = ''
     let failure: AsrError | null = null
     let settled = false
+    let graceTimer: ReturnType<typeof setTimeout> | undefined
 
     const settle = () => {
       if (settled) return
       settled = true
       clearTimeout(timer)
+      clearTimeout(graceTimer)
       if (active === recognition) {
         active = null
         cancelActive = null
@@ -182,7 +276,14 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
       recognition.abort()
       settle()
     }
+    recognition.onstart = () => emit('start')
+    recognition.onsoundstart = () => emit('soundstart')
+    recognition.onspeechstart = () => emit('speechstart')
+    recognition.onsoundend = () => emit('soundend')
+    recognition.onaudioend = () => emit('audioend')
+    recognition.onnomatch = () => emit('nomatch')
     recognition.onaudiostart = () => {
+      emit('audiostart')
       clearTimeout(timer)
       timer = setTimeout(expire, options.timeoutMs ?? LISTEN_TIMEOUT_MS)
     }
@@ -202,19 +303,31 @@ export function listen(options: ListenOptions = {}): Promise<string[]> {
         lastInterim = interim.trim()
         options.onInterim?.(lastInterim)
       }
+      emit('result', alternatives?.[0] ?? interim.trim())
     }
     recognition.onerror = (event) => {
+      emit('error', event.error)
       // Le délai maximal a déjà posé sa raison ; l'`aborted` qui suit n'en est que l'écho.
       failure ??= new AsrError(toCode(event.error))
     }
     recognition.onspeechend = () => {
+      emit('speechend')
       options.onSpeechEnd?.()
-      recognition.stop()
+      // Sans `continuous`, le navigateur conclut seul ; `stop()` ne sert qu'à celui qui traîne
+      const grace = options.speechEndGraceMs ?? SPEECH_END_GRACE_MS
+      if (grace <= 0) recognition.stop()
+      else graceTimer = setTimeout(() => recognition.stop(), grace)
     }
-    recognition.onend = settle
+    recognition.onend = () => {
+      emit('end')
+      if (open === session) open = null
+      markEnded()
+      settle()
+    }
 
     try {
       recognition.start()
+      open = session
     } catch {
       // `start` lève si une écoute tourne déjà (InvalidStateError).
       failure = new AsrError('other')

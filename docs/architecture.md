@@ -321,6 +321,11 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 - `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».
   `listenAndMatch` s'appuie dessus avec le comparateur ; une activité qui juge autrement (mots-clés, roue de choix) passe son propre juge.
+- Une seule écoute à la fois, et jamais deux qui se chevauchent : `listen()` interrompt l'écoute encore ouverte et attend qu'elle rende le micro (événement `end`), 1 s au plus, avant d'en démarrer une autre.
+  Dans le cas courant, la précédente est déjà finie : l'écoute démarre tout de suite, dans le geste de l'apprenant.
+  Les doubles de test reproduisent le défaut d'iOS (une écoute démarrée trop tôt ne reçoit rien).
+- La lecture en cours (phrase modèle, « Moi ») s'arrête avant que le micro s'ouvre.
+- Après la fin de la parole, le navigateur conclut seul ; `stop()` n'arrive qu'après 1,5 s, pour celui qui traîne.
 - Réponse libre (chaîne, chat de jeu) : acceptée par mots-clés, sur la meilleure alternative, avec la même normalisation (`core/bonus/keywords.ts`).
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint 70 % et dépasse la suivante de 20 points.
@@ -372,6 +377,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - Pendant l'écoute du micro, `MediaRecorder` enregistre aussi la voix (`services/voice/recorder.ts`).
   L'enregistrement reste en mémoire, dans une URL `blob:` : il n'est jamais envoyé au serveur, et il est libéré à la tentative suivante, à la phrase suivante ou en quittant l'activité.
 - La reconnaissance démarre d'abord, dans le geste (contrainte d'iOS) ; l'enregistrement suit, et le micro est relâché dès la fin de l'écoute.
+- Chaque fin de tentative coupe toutes les pistes du micro (`track.stop()`), sur réussite, échec, abandon ou butoir : si l'enregistreur n'émet pas `stop` dans la seconde, ses pistes sont coupées quand même.
 - Un enregistrement dure 15 s au plus ; au-delà, le micro s'arrête et l'écran passe à la réécoute.
 - Sur certains navigateurs mobiles, deux captures du micro en même temps peuvent se gêner.
   Si la reconnaissance signale un micro absent (`audio-capture`) pendant un enregistrement, l'app le note (`recordingConflict`) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide, jusqu'au rechargement.
@@ -383,6 +389,14 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Chrome Android** (cible principale) : synthèse et reconnaissance disponibles.
   La reconnaissance envoie l'audio aux serveurs de Google et demande du réseau : hors ligne, le repli « Je l'ai dit » prend le relais.
 - **iOS Safari** : `webkitSpeechRecognition` existe depuis iOS 14.5 mais reste instable ; la synthèse fonctionne.
+  Depuis iOS 27, une seconde écoute devient souvent sourde : `start` et `audiostart` arrivent, puis plus rien, ni texte ni erreur ([bug WebKit 321436](https://bugs.webkit.org/show_bug.cgi?id=321436), ouvert, sans réponse d'Apple au 2026-12-21).
+  Ses rapporteurs l'attribuent à une écoute coupée (`stop()`, `abort()`), à une voix de synthèse jouée entre deux écoutes, ou à rien de visible ; seul quitter Safari, ou attendre une à deux minutes, le remet en état.
+  L'app réduit les causes connues (pas de chevauchement, pas de coupure à la fin de la parole, lecture arrêtée avant le micro) sans pouvoir garantir la correction : c'est un défaut du navigateur.
+- **Diagnostic** : la page `/diag-micro` (tout compte connecté, sans lien dans la navigation) lance des essais à la demande.
+  Deux écoutes de suite ; une écoute après un fichier audio ; une avec l'enregistreur puis une sans ; trois sur le même mot.
+  Deux essais de plus servent à comparer : l'ancienne coupure à la fin de la parole, et une voix muette (volume 0) avant chaque écoute, contournement proposé sur le bug WebKit.
+  Chaque étape part d'un geste, comme dans l'app ; le journal horodaté montre chaque événement de la reconnaissance (`start`, `audiostart`, `soundstart`, `speechstart`, `result` avec son texte, `error` avec son code, `end`) et les pistes du micro ouvertes.
+  Un verdict ✅ / ❌ par essai s'affiche en tête, et « Copier le journal » prend le tout, navigateur compris.
 - **Firefox** : pas de reconnaissance vocale ; synthèse disponible.
 - Synthèse et reconnaissance se déclenchent toujours depuis un geste de l'utilisateur (contrainte des navigateurs mobiles).
 
