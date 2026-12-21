@@ -81,6 +81,246 @@
         { "id": "sport-coach-session", "label": "Termine la séance avec le coach", "type": "dialogue_completed", "target": 1, "dialogueId": "gym-coach" },
         { "id": "sport-challenge", "label": "Relève le défi à deux sur le sport", "type": "challenge_completed", "target": 1 }
       ]
+    },
+    "intermediate": {
+      "words": [
+        { "id": "personal-best", "kind": "phrase", "en": "personal best", "fr": "record personnel", "pron": "peur-seu-neul bèst",
+          "example": { "en": "I beat my personal best on the bench press last week.", "fr": "J'ai battu mon record au développé couché la semaine dernière." } },
+        { "id": "injury", "kind": "word", "en": "injury", "fr": "blessure", "pron": "in-djeu-ri",
+          "example": { "en": "I had a knee injury, so I stopped running for a month.", "fr": "J'ai eu une blessure au genou, alors j'ai arrêté la course pendant un mois." } },
+        { "id": "warm-up", "kind": "word", "en": "warm-up", "fr": "échauffement", "pron": "wôrm-eup",
+          "example": { "en": "Never skip the warm-up before a boxing class.", "fr": "Ne saute jamais l'échauffement avant un cours de boxe." } },
+        { "id": "cool-down", "kind": "word", "en": "cool-down", "fr": "retour au calme", "pron": "koul-daoun",
+          "example": { "en": "We always finish the class with a ten-minute cool-down.", "fr": "On termine toujours le cours par dix minutes de retour au calme." } },
+        { "id": "routine", "kind": "word", "en": "routine", "fr": "programme (d'entraînement)", "pron": "rou-tiin",
+          "example": { "en": "My new routine has more cardio and fewer weights.", "fr": "Mon nouveau programme a plus de cardio et moins de poids." } },
+        { "id": "choreography", "kind": "word", "en": "choreography", "fr": "chorégraphie", "pron": "kô-ri-â-greu-fi",
+          "example": { "en": "We learned a new choreography for the dance show.", "fr": "On a appris une nouvelle chorégraphie pour le spectacle de danse." } },
+        { "id": "sparring", "kind": "word", "en": "sparring", "fr": "sparring, combat d'entraînement", "pron": "spâ-ring",
+          "example": { "en": "Next week, I'm going to try sparring for the first time.", "fr": "La semaine prochaine, je vais essayer le sparring pour la première fois." } },
+        { "id": "out-of-breath", "kind": "phrase", "en": "out of breath", "fr": "{essoufflé|essoufflée|à bout de souffle}", "pron": "aout euv brèth",
+          "example": { "en": "After three rounds, I was completely out of breath.", "fr": "Après trois rounds, {j'étais complètement essoufflé|j'étais complètement essoufflée|j'étais à bout de souffle}." } },
+        { "id": "how-often", "kind": "phrase", "en": "how often…?", "fr": "combien de fois… ?", "pron": "haou â-feun",
+          "example": { "en": "How often do you train during the week?", "fr": "Tu t'entraînes combien de fois par semaine ?" } },
+        { "id": "i-used-to", "kind": "phrase", "en": "I used to…", "fr": "avant, je…", "pron": "aï iouss-tou",
+          "example": { "en": "I used to play basketball when I was a kid.", "fr": "Enfant, je jouais au basket." } },
+        { "id": "im-going-to", "kind": "phrase", "en": "I'm going to…", "fr": "je vais…", "pron": "aïm go-ing tou",
+          "example": { "en": "I'm going to run a ten-kilometer race in June.", "fr": "Je vais courir un dix kilomètres en juin." } },
+        { "id": "pull-a-muscle", "kind": "phrase", "en": "to pull a muscle", "fr": "se froisser un muscle", "pron": "tou poul eu meu-seul",
+          "example": { "en": "Be careful, you can pull a muscle if you don't stretch.", "fr": "Fais attention, tu peux te froisser un muscle si tu ne t'étires pas." } },
+        { "id": "keep-going", "kind": "phrase", "en": "keep going!", "fr": "continue !", "pron": "kiip go-ing",
+          "example": { "en": "Don't stop now, keep going! Only two minutes left!", "fr": "Ne t'arrête pas maintenant, continue ! Plus que deux minutes !" } },
+        { "id": "class", "kind": "word", "en": "class", "fr": "cours", "pron": "klass",
+          "example": { "en": "The boxing class starts at seven, so don't be late.", "fr": "Le cours de boxe commence à sept heures, alors ne sois pas en retard." } }
+      ],
+      "dialogues": [
+        {
+          "id": "first-sparring",
+          "title": "Premier sparring",
+          "setting": "Un club de boxe, un mardi soir",
+          "roles": [
+            { "id": "trainer", "name": "Trainer" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "trainer", "en": "So, are you ready for your first [sparring] session?", "fr": "Alors, {prêt|prête|c'est parti} pour ta première séance de sparring ?" },
+            { "id": "l2", "role": "you", "en": "I think so, but I'm a little nervous about it.", "fr": "Je crois, mais j'ai un peu le trac." },
+            { "id": "l3", "role": "trainer", "en": "That's normal. Did you do your [warm-up]?", "fr": "C'est normal. Tu as fait ton échauffement ?" },
+            { "id": "l4", "role": "you", "en": "Yes, I skipped rope for ten minutes and stretched.", "fr": "Oui, j'ai sauté à la corde pendant dix minutes et j'ai fait mes étirements." },
+            { "id": "l5", "role": "trainer", "en": "Good. Today we'll do three rounds of two minutes.", "fr": "Bien. Aujourd'hui, on fait trois rounds de deux minutes." },
+            { "id": "l6", "role": "you", "en": "Only two minutes? That doesn't sound too hard.", "fr": "Seulement deux minutes ? Ça n'a pas l'air trop dur." },
+            { "id": "l7", "role": "trainer", "en": "You'll see! Keep your hands up and protect your face.", "fr": "Tu vas voir ! Garde les mains hautes et protège ton visage." },
+            { "id": "l8", "role": "you", "en": "Wow, I'm already [out of breath] after one round!", "fr": "Waouh, {je suis déjà essoufflé|je suis déjà essoufflée|je suis déjà à bout de souffle} après un round !" },
+            { "id": "l9", "role": "trainer", "en": "[Keep going]! Breathe out every time you punch.", "fr": "Continue ! Souffle à chaque coup de poing." },
+            { "id": "l10", "role": "you", "en": "That was tough, but I loved it. Can I come back on Thursday?", "fr": "C'était dur, mais j'ai adoré. Je peux revenir jeudi ?" },
+            { "id": "l11", "role": "trainer", "en": "Of course. Next time, we'll work on your footwork.", "fr": "Bien sûr. La prochaine fois, on travaillera ton jeu de jambes." }
+          ]
+        },
+        {
+          "id": "after-dance-class",
+          "title": "Après le cours de danse",
+          "setting": "Le vestiaire d'une école de danse, après le cours",
+          "roles": [
+            { "id": "classmate", "name": "Classmate" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "classmate", "en": "Hey! You weren't here last week. Where were you?", "fr": "Salut ! Tu n'étais pas là la semaine dernière. Tu étais où ?" },
+            { "id": "l2", "role": "you", "en": "I had a small [injury]. I hurt my ankle at the gym.", "fr": "J'ai eu une petite blessure. Je me suis fait mal à la cheville à la salle." },
+            { "id": "l3", "role": "classmate", "en": "Oh no! Is it better now?", "fr": "Oh non ! Ça va mieux ?" },
+            { "id": "l4", "role": "you", "en": "Much better, thanks. But the new [choreography] is hard to remember!", "fr": "Bien mieux, merci. Mais la nouvelle chorégraphie est difficile à retenir !" },
+            { "id": "l5", "role": "classmate", "en": "I know! I practiced at home every evening.", "fr": "Je sais ! Je l'ai répétée chez moi tous les soirs." },
+            { "id": "l6", "role": "you", "en": "[I used to] dance a lot, but then I stopped for years.", "fr": "Avant, je dansais beaucoup, mais ensuite j'ai arrêté pendant des années." },
+            { "id": "l7", "role": "classmate", "en": "Well, you were great today. Are you coming to the show in May?", "fr": "En tout cas, tu étais super aujourd'hui. Tu viens au spectacle en mai ?" },
+            { "id": "l8", "role": "you", "en": "Yes! [I'm going to] practice twice a week until then.", "fr": "Oui ! Je vais répéter deux fois par semaine d'ici là." },
+            { "id": "l9", "role": "classmate", "en": "We could practice together on Saturday, if you want.", "fr": "On pourrait répéter ensemble samedi, si tu veux." },
+            { "id": "l10", "role": "you", "en": "Good idea! See you on Saturday morning.", "fr": "Bonne idée ! À samedi matin." }
+          ]
+        },
+        {
+          "id": "gym-challenge",
+          "kind": "quest",
+          "title": "Le défi de la salle",
+          "setting": "La salle de sport, un samedi : le coach lance un défi",
+          "roles": [
+            { "id": "coach", "name": "Coach" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "coach", "en": "Today's challenge: one hundred squats in ten minutes. Are you in?", "fr": "Le défi du jour : cent squats en dix minutes. Tu en es ?", "choices": [
+                { "en": "Of course! Let's do it!", "fr": "Bien sûr ! Allons-y !", "next": "halfway" },
+                { "en": "Can I do fifty instead?", "fr": "Je peux en faire cinquante, plutôt ?", "next": "fifty-end" },
+                { "en": "Sorry, I hurt my knee yesterday.", "fr": "{Désolé|Désolée|Pardon}, je me suis fait mal au genou hier.", "next": "knee-end" }
+              ] },
+            { "id": "halfway", "role": "coach", "en": "Great! You're halfway there. How do you feel?", "fr": "Super ! Tu es à la moitié. Comment tu te sens ?", "choices": [
+                { "en": "I feel great, I can go faster!", "fr": "Je me sens super bien, je peux aller plus vite !", "next": "record-end" },
+                { "en": "My legs are burning, but I won't stop.", "fr": "J'ai les jambes en feu, mais je ne m'arrête pas.", "next": "finish-end" },
+                { "en": "I need a break and some water.", "fr": "J'ai besoin d'une pause et d'un peu d'eau.", "next": "break-end" }
+              ] },
+            { "id": "fifty-end", "role": "coach", "en": "Sure. Fifty squats, but with perfect form.", "fr": "D'accord. Cinquante squats, mais avec une technique parfaite.", "end": true, "ending": "Cinquante squats parfaits : le coach te cite en exemple." },
+            { "id": "record-end", "role": "coach", "en": "Eight minutes! That's a new personal best!", "fr": "Huit minutes ! C'est ton nouveau record !", "end": true, "ending": "Cent squats en huit minutes : nouveau record personnel !" },
+            { "id": "finish-end", "role": "coach", "en": "Ten minutes exactly! You did it!", "fr": "Dix minutes pile ! Tu as réussi !", "end": true, "ending": "Cent squats à la dernière seconde. Tu as bien mérité ta douche !" },
+            { "id": "break-end", "role": "coach", "en": "No problem. Drink some water, and we'll try again next week.", "fr": "Pas de souci. Bois un peu d'eau, et on retentera la semaine prochaine.", "end": true, "ending": "Une pause bien méritée : le défi revient la semaine prochaine." },
+            { "id": "knee-end", "role": "coach", "en": "Then rest! We'll do some stretching together instead.", "fr": "Alors repose-toi ! On fera plutôt des étirements ensemble.", "ending": "Pas de squats aujourd'hui : une séance d'étirements en douceur." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "What sport did you do when you were a kid?", "fr": "Quel sport tu faisais quand tu étais {petit|petite|enfant} ?", "hints": ["When I was a kid, I…", "I used to play…"] },
+        { "en": "What is your workout routine this week?", "fr": "C'est quoi ton programme d'entraînement cette semaine ?", "hints": ["On Monday, I…", "This week, I'm going to…"] },
+        { "en": "Have you ever had a sports injury?", "fr": "Tu t'es déjà fait mal en faisant du sport ?", "hints": ["Yes, I hurt my…", "No, luckily, but…"] },
+        { "en": "What's harder for you: boxing or dancing?", "fr": "Qu'est-ce qui est le plus dur pour toi : la boxe ou la danse ?", "hints": ["For me, … is harder because…", "Both are hard, but…"] },
+        { "en": "What is your next sports goal?", "fr": "Quel est ton prochain objectif sportif ?", "hints": ["I'm going to…", "I want to beat my personal best in…"] },
+        { "en": "How did you feel after your last workout?", "fr": "Comment tu te sentais après ta dernière séance ?", "hints": ["I felt…", "I was out of breath, but…"] }
+      ],
+      "missions": [
+        { "id": "sport-a2-words", "label": "Dis 6 expressions du thème Sport", "type": "words_said", "target": 6 },
+        { "id": "sport-a2-sparring", "label": "Réussis la scène du premier sparring", "type": "dialogue_completed", "target": 1, "dialogueId": "first-sparring" },
+        { "id": "sport-a2-dance", "label": "Joue la scène après le cours de danse", "type": "scene_played", "target": 1, "dialogueId": "after-dance-class" }
+      ],
+      "couchMission": {
+        "activity": "Une séance de sport à deux, à la maison",
+        "phrases": ["warm-up", "keep-going", "out-of-breath", "cool-down", "personal-best", "pull-a-muscle"]
+      }
+    },
+    "advanced": {
+      "words": [
+        { "id": "work-out", "kind": "phrase", "en": "to work out", "fr": "s'entraîner",
+          "example": { "en": "I try to work out at least four times a week, even when I'm busy.", "fr": "J'essaie de m'entraîner au moins quatre fois par semaine, même quand j'ai beaucoup de travail." } },
+        { "id": "push-yourself", "kind": "phrase", "en": "to push yourself", "fr": "se dépasser",
+          "example": { "en": "You won't make progress if you don't push yourself a little.", "fr": "Tu ne progresseras pas si tu ne te dépasses pas un peu." } },
+        { "id": "give-up", "kind": "phrase", "en": "to give up", "fr": "abandonner, laisser tomber",
+          "example": { "en": "I almost gave up after the first month, but I'm glad I didn't.", "fr": "J'ai failli abandonner après le premier mois, mais heureusement, j'ai tenu bon." } },
+        { "id": "get-back-into", "kind": "phrase", "en": "to get back into", "fr": "se remettre à",
+          "example": { "en": "After my injury, it took me months to get back into boxing.", "fr": "Après ma blessure, j'ai mis des mois à me remettre à la boxe." } },
+        { "id": "no-pain-no-gain", "kind": "phrase", "en": "no pain, no gain", "fr": "on n'a rien sans rien",
+          "example": { "en": "My legs are killing me, but hey, no pain, no gain!", "fr": "J'ai les jambes en compote, mais bon, on n'a rien sans rien !" } },
+        { "id": "in-shape", "kind": "phrase", "en": "to be in shape", "fr": "être en forme",
+          "example": { "en": "Thanks to dance, I'm in the best shape of my life.", "fr": "Grâce à la danse, je n'ai jamais été aussi en forme." } },
+        { "id": "hit-the-gym", "kind": "phrase", "en": "to hit the gym", "fr": "aller à la salle",
+          "example": { "en": "I'm going to hit the gym after work. Want to come?", "fr": "Je passe à la salle après le boulot. Tu viens ?" } },
+        { "id": "pace-yourself", "kind": "phrase", "en": "to pace yourself", "fr": "gérer son effort",
+          "example": { "en": "It's a long class, so pace yourself in the first half.", "fr": "Le cours est long, alors gère ton effort pendant la première moitié." } },
+        { "id": "second-wind", "kind": "phrase", "en": "second wind", "fr": "second souffle",
+          "example": { "en": "I was exhausted, then I got a second wind in the last round.", "fr": "J'étais à bout, puis j'ai retrouvé un second souffle au dernier round." } },
+        { "id": "break-a-sweat", "kind": "phrase", "en": "to break a sweat", "fr": "se mettre à transpirer",
+          "example": { "en": "That class was so easy, I didn't even break a sweat.", "fr": "Ce cours était si facile que je n'ai même pas transpiré." } },
+        { "id": "muscle-memory", "kind": "phrase", "en": "muscle memory", "fr": "mémoire musculaire",
+          "example": { "en": "I hadn't danced in years, but muscle memory kicked in.", "fr": "Je n'avais pas dansé depuis des années, mais la mémoire musculaire a fait le reste." } },
+        { "id": "stick-to", "kind": "phrase", "en": "to stick to", "fr": "s'en tenir à, tenir",
+          "example": { "en": "The hardest part is sticking to a routine for more than a month.", "fr": "Le plus dur, c'est de tenir un programme plus d'un mois." } },
+        { "id": "bounce-back", "kind": "phrase", "en": "to bounce back", "fr": "se reprendre, rebondir",
+          "example": { "en": "She lost her first fight, but she bounced back and won the next three.", "fr": "Elle a perdu son premier combat, mais elle s'est reprise et a gagné les trois suivants." } },
+        { "id": "rest-day", "kind": "phrase", "en": "rest day", "fr": "jour de repos",
+          "example": { "en": "Rest days are just as important as training days.", "fr": "Les jours de repos comptent autant que les jours d'entraînement." } }
+      ],
+      "dialogues": [
+        {
+          "id": "comeback-talk",
+          "title": "Le retour à la boxe",
+          "setting": "Le club de boxe, après plusieurs mois d'absence",
+          "roles": [
+            { "id": "trainer", "name": "Trainer" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "trainer", "en": "Look who's back! I thought you'd [given up] on us.", "fr": "Regardez qui revoilà ! Je croyais que tu avais laissé tomber." },
+            { "id": "l2", "role": "you", "en": "No way! I hurt my shoulder, and it took ages to heal.", "fr": "Sûrement pas ! Je me suis fait mal à l'épaule, et ça a mis une éternité à guérir." },
+            { "id": "l3", "role": "trainer", "en": "That's rough. How are you feeling now?", "fr": "Pas de chance. Et maintenant, ça va ?" },
+            { "id": "l4", "role": "you", "en": "Much better. I'm ready to [get back into] it, but slowly.", "fr": "Beaucoup mieux. J'ai envie de m'y remettre, mais doucement." },
+            { "id": "l5", "role": "trainer", "en": "Smart move. Let's take it slow and skip sparring for now.", "fr": "Bonne idée. On y va doucement, et pas de sparring pour l'instant." },
+            { "id": "l6", "role": "you", "en": "Honestly, I think I've lost a lot of my technique.", "fr": "Franchement, je crois que j'ai perdu beaucoup de technique." },
+            { "id": "l7", "role": "trainer", "en": "Don't worry, [muscle memory] will kick in faster than you think.", "fr": "Ne t'inquiète pas, la mémoire musculaire reviendra plus vite que tu ne le crois." },
+            { "id": "l8", "role": "you", "en": "I hope so. In the meantime, I'll [stick to] my rehab exercises.", "fr": "J'espère. En attendant, je continue mes exercices de rééducation." },
+            { "id": "l9", "role": "trainer", "en": "Good. And remember: [rest days] are part of the training.", "fr": "Bien. Et souviens-toi : les jours de repos font partie de l'entraînement." },
+            { "id": "l10", "role": "you", "en": "Got it. See you on Wednesday, then!", "fr": "Compris. À mercredi, alors !" }
+          ]
+        },
+        {
+          "id": "fitness-debate",
+          "title": "Salle ou cours collectifs ?",
+          "setting": "Un bar à smoothies, après la danse, avec une amie",
+          "roles": [
+            { "id": "friend", "name": "Friend" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "l1", "role": "friend", "en": "Be honest: do you prefer the gym or group classes?", "fr": "Dis-moi franchement : tu préfères la salle ou les cours collectifs ?" },
+            { "id": "l2", "role": "you", "en": "Group classes, hands down. I [push myself] harder when others are watching.", "fr": "Les cours collectifs, sans hésiter. Je me dépasse plus quand les autres me regardent." },
+            { "id": "l3", "role": "friend", "en": "Really? I find it stressful. I'd rather [work out] alone with my music.", "fr": "C'est vrai ? Moi, ça me stresse. Je préfère m'entraîner seule avec ma musique." },
+            { "id": "l4", "role": "you", "en": "I get that. But on my own, I tend to skip the hard exercises.", "fr": "Je comprends. Mais {seul|seule|sans personne}, j'ai tendance à sauter les exercices difficiles." },
+            { "id": "l5", "role": "friend", "en": "Fair point. What about dance? Does it count as a real workout?", "fr": "Pas faux. Et la danse ? Ça compte comme du vrai sport ?" },
+            { "id": "l6", "role": "you", "en": "Absolutely! After an hour of hip-hop, I'm dripping with sweat.", "fr": "Bien sûr ! Après une heure de hip-hop, je ruisselle de sueur." },
+            { "id": "l7", "role": "friend", "en": "Okay, you've convinced me. I'll come with you next Friday.", "fr": "D'accord, tu m'as convaincue. Je viens avec toi vendredi prochain." },
+            { "id": "l8", "role": "you", "en": "Great! Just [pace yourself], the first class is intense.", "fr": "Super ! Gère bien ton effort : le premier cours est intense." },
+            { "id": "l9", "role": "friend", "en": "Deal. And if I'm sore on Saturday, it's your fault!", "fr": "Marché conclu. Et si j'ai des courbatures samedi, ce sera ta faute !" }
+          ]
+        },
+        {
+          "id": "race-day",
+          "kind": "quest",
+          "title": "Le jour de la course",
+          "setting": "Un dix kilomètres en ville, sur la ligne de départ, avec une coureuse du club",
+          "roles": [
+            { "id": "runner", "name": "Runner" },
+            { "id": "you", "learner": true }
+          ],
+          "lines": [
+            { "id": "start", "role": "runner", "en": "Big day! What's your plan for the race?", "fr": "Grand jour ! C'est quoi ton plan pour la course ?", "choices": [
+                { "en": "I'll start slowly and speed up at the end.", "fr": "Je pars doucement et j'accélère à la fin.", "next": "kilometer-seven" },
+                { "en": "I'm going all out from the very first kilometer!", "fr": "Je donne tout dès le premier kilomètre !", "next": "too-fast-end" },
+                { "en": "Honestly, I just want to finish in one piece.", "fr": "Franchement, je veux juste arriver au bout sans casse.", "next": "finish-end" }
+              ] },
+            { "id": "kilometer-seven", "role": "runner", "en": "Kilometer seven, and you still look fresh. What now?", "fr": "Septième kilomètre, et tu as encore l'air en forme. Et maintenant ?", "choices": [
+                { "en": "Time to push! I've got a second wind.", "fr": "C'est le moment d'accélérer ! J'ai retrouvé un second souffle.", "next": "record-end" },
+                { "en": "I'll stay with you until the finish line.", "fr": "Je reste avec toi jusqu'à l'arrivée.", "next": "together-end" },
+                { "en": "I'm thirsty, let's grab some water first.", "fr": "J'ai soif, on prend d'abord un peu d'eau.", "next": "water-end" }
+              ] },
+            { "id": "too-fast-end", "role": "runner", "en": "Wow, you're flying! But aren't you going a bit too fast?", "fr": "Waouh, tu voles ! Mais tu ne pars pas un peu trop vite ?", "end": true, "ending": "Départ canon, fin au ralenti : la leçon servira pour la prochaine course." },
+            { "id": "finish-end", "role": "runner", "en": "That's the spirit. Enjoy the run!", "fr": "C'est le bon état d'esprit. Profite de la course !", "end": true, "ending": "Tu finis tranquillement, le sourire aux lèvres." },
+            { "id": "record-end", "role": "runner", "en": "Go, go, go! You just beat your personal best!", "fr": "Vas-y, vas-y ! Tu viens de battre ton record !", "end": true, "ending": "Nouveau record personnel sur dix kilomètres !" },
+            { "id": "together-end", "role": "runner", "en": "Thanks! Let's cross the line together.", "fr": "Merci ! On passe la ligne ensemble.", "end": true, "ending": "Vous passez la ligne côte à côte, sous les applaudissements." },
+            { "id": "water-end", "role": "runner", "en": "Good call. Drink up, then let's finish strong.", "fr": "Bonne idée. Bois, et on finit en beauté.", "ending": "Une pause au ravitaillement au bon moment, et une fin de course solide." }
+          ]
+        }
+      ],
+      "challenge": [
+        { "en": "Tell me about a time you wanted to give up, but didn't.", "fr": "Raconte-moi une fois où tu as eu envie d'abandonner, mais où tu as tenu bon.", "hints": ["There was this time when…", "What kept me going was…"] },
+        { "en": "Do you think sport is more about the body or the mind?", "fr": "Pour toi, le sport, c'est plus une affaire de corps ou de tête ?", "hints": ["In my opinion…", "I'd say it's mostly…"] },
+        { "en": "How do you stay motivated when you're tired?", "fr": "Comment tu gardes ta motivation quand tu es à plat ?", "hints": ["I usually remind myself…", "Music really helps me…"] },
+        { "en": "What would you say to someone who hates sport?", "fr": "Qu'est-ce que tu dirais à quelqu'un qui déteste le sport ?", "hints": ["I'd tell them to try…", "Start small, for example…"] },
+        { "en": "Which sport would you like to try, and why?", "fr": "Quel sport tu aimerais essayer, et pourquoi ?", "hints": ["I've always wanted to try…", "It looks fun because…"] },
+        { "en": "Is it better to train on your own or with a coach?", "fr": "Il vaut mieux s'entraîner en solo ou avec un coach ?", "hints": ["With a coach, you…", "Training on your own is great if…"] }
+      ],
+      "missions": [
+        { "id": "sport-b1-words", "label": "Dis 8 expressions du thème Sport", "type": "words_said", "target": 8 },
+        { "id": "sport-b1-comeback", "label": "Réussis la scène du retour à la boxe", "type": "dialogue_completed", "target": 1, "dialogueId": "comeback-talk" },
+        { "id": "sport-b1-challenge", "label": "Relève le défi à deux, niveau avancé", "type": "challenge_completed", "target": 1 }
+      ],
+      "couchMission": {
+        "activity": "Une séance de sport à deux, à la maison ou dehors",
+        "phrases": ["push-yourself", "give-up", "pace-yourself", "second-wind", "no-pain-no-gain", "break-a-sweat"]
+      }
     }
   }
 }
