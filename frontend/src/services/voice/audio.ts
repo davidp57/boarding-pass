@@ -2,7 +2,7 @@
 // L'index relie chaque texte à son fichier, par accent ; un seul élément <audio> joue tout,
 // fichiers du modèle comme enregistrements de l'apprenant.
 
-/** Dossier servi des fichiers audio (`frontend/public/audio/`). */
+/** Dossier servi des fichiers audio : générés à la construction de l'image, ou en local dans `frontend/public/audio/`. */
 export const AUDIO_BASE = '/audio/'
 /**
  * Attente maximale avant que la lecture démarre : un fichier qui ne vient pas (réseau coupé,

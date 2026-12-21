@@ -9,12 +9,15 @@ import BpButton from '@/components/ui/BpButton.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import { toast } from '@/components/ui/toasts'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
+import { pronDisplay } from '@/core/levels'
 import { accorder } from '@/core/state'
 import { useProfileStore } from '@/stores/profile'
 
 const profile = useProfileStore()
 
 const { theme } = useRouteTheme()
+// Fiche imprimée : pas de geste pour révéler, la prononciation y figure jusqu'en intermédiaire
+const withPron = computed(() => !!theme.value && pronDisplay(theme.value.level) !== 'none')
 const genre = computed(() => profile.profile?.genre ?? 'neutre')
 
 function print(): void {
@@ -47,7 +50,7 @@ async function share(): Promise<void> {
       <ul class="words">
         <li v-for="word in theme.words" :key="word.id">
           <strong lang="en">{{ word.en }}</strong>
-          <span class="pron">{{ word.pron }}</span>
+          <span v-if="withPron && word.pron" class="pron">{{ word.pron }}</span>
           <span class="fr">{{ accorder(word.fr, genre) }}</span>
         </li>
       </ul>

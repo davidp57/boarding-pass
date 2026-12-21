@@ -304,7 +304,8 @@ La logique est dans [`frontend/src/core/levels.ts`](../frontend/src/core/levels.
   Les révisions dues portent sur les mots de tous les niveaux.
 - **Prononciation figurée** (`pronDisplay`) : affichée en débutant ; cachée en intermédiaire, le bouton « Prononciation » l'affiche ; absente en avancé.
   Le niveau qui compte est celui du contenu joué, pas celui du profil : un mot débutant révisé par un profil avancé garde sa prononciation.
-- **Progrès** : les boîtes Leitner se filtrent par niveau (« Tous » possible), et la section « Niveaux des thèmes » montre, pour chaque niveau écrit de chaque thème, les mots en boîte 3 ou plus, les scènes réussies et le tampon « maîtrisé ».
+  La fiche de conversation, faite pour être imprimée, la montre jusqu'en intermédiaire.
+- **Progrès** : les boîtes Leitner se filtrent par niveau (« Tous » possible), et la section « Niveaux des thèmes » montre, pour chaque niveau commencé et pour le niveau joué de chaque thème actif, les mots en boîte 3 ou plus, les scènes réussies et le tampon « maîtrisé ».
 
 ### Proposer de monter
 
@@ -477,6 +478,9 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   En CI, un runner neuf n'a pas ce cache : `actions/cache` le garde sous une clé qui suit `content/audio-index.json`, et `buildkit-cache-dance` le remet dans BuildKit avant la construction, puis l'en sort après.
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
+- **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 6 000 fichiers, compter environ 75 minutes.
+  À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
 - **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
