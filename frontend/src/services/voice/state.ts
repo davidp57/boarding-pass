@@ -17,6 +17,11 @@ export interface VoiceState {
   micUnavailable: boolean
   /** La reconnaissance n'a pas joint son service (Chrome l'exige : hors ligne, pas d'écoute). */
   networkError: boolean
+  /**
+   * Enregistrer la voix a privé la reconnaissance du micro (constaté sur certains navigateurs
+   * mobiles) : le micro ne fait plus qu'enregistrer, et « Je l'ai dit » valide.
+   */
+  recordingConflict: boolean
   /** Échecs d'affilée sur la phrase en cours (score trop bas, silence, délai). */
   consecutiveFailures: number
   /** Dernier message d'erreur, en français, à afficher sous le bouton micro. */
@@ -38,6 +43,7 @@ function initialState(): VoiceState {
     permissionDenied: false,
     micUnavailable: false,
     networkError: false,
+    recordingConflict: false,
     consecutiveFailures: 0,
     lastError: null,
   }
@@ -58,13 +64,17 @@ export function subscribeVoiceState(listener: Listener): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent, ou deux échecs. */
+/**
+ * Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent,
+ * enregistrement qui gêne la reconnaissance, ou deux échecs.
+ */
 export function needsSelfAssessment(s: Readonly<VoiceState> = state): boolean {
   return (
     !s.asrAvailable ||
     s.permissionDenied ||
     s.micUnavailable ||
     s.networkError ||
+    s.recordingConflict ||
     s.consecutiveFailures >= MAX_FAILURES
   )
 }
@@ -109,6 +119,10 @@ export function recordPermissionDenied(message: string): void {
 
 export function recordMicUnavailable(message: string): void {
   set({ micUnavailable: true, lastError: message })
+}
+
+export function recordRecordingConflict(): void {
+  if (!state.recordingConflict) set({ recordingConflict: true })
 }
 
 export function recordNetworkError(message: string): void {
