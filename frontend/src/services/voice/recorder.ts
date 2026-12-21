@@ -45,9 +45,10 @@ export function discardRecording(): void {
 /**
  * Commence à enregistrer. Rend faux si le navigateur ne sait pas enregistrer ou si le micro
  * est refusé : la reconnaissance, elle, continue sans enregistrement.
- * L'enregistrement précédent est libéré.
+ * L'enregistrement précédent est libéré. `onAutoStop` est appelé quand la garde de durée
+ * arrête l'enregistrement d'elle-même : l'interface sait alors que le micro est coupé.
  */
-export async function startRecording(): Promise<boolean> {
+export async function startRecording(onAutoStop?: () => void): Promise<boolean> {
   if (!isRecordingAvailable()) return false
   // Le numéro se prend avant toute attente : un arrêt demandé pendant l'une d'elles l'emporte
   const mine = ++generation
@@ -87,7 +88,9 @@ export async function startRecording(): Promise<boolean> {
       resolve({ blob, url: URL.createObjectURL(blob) })
     })
   })
-  const timer = setTimeout(() => void stopRecording(), MAX_RECORDING_MS)
+  const timer = setTimeout(() => {
+    void stopRecording().then(() => onAutoStop?.())
+  }, MAX_RECORDING_MS)
   session = { recorder, stream, chunks, stopped, timer }
   try {
     recorder.start()

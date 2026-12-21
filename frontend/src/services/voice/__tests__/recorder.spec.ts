@@ -121,6 +121,16 @@ describe('recorder', () => {
     expect(lastRecording()?.url).toBe('blob:test/0')
   })
 
+  it("prévient l'appelant quand la durée maximale coupe l'enregistrement", async () => {
+    vi.useFakeTimers()
+    const onAutoStop = vi.fn()
+    await startRecording(onAutoStop)
+    await vi.advanceTimersByTimeAsync(MAX_RECORDING_MS - 1)
+    expect(onAutoStop).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(onAutoStop).toHaveBeenCalledOnce()
+  })
+
   it('cancelRecording ne garde rien', async () => {
     await startRecording()
     await cancelRecording()

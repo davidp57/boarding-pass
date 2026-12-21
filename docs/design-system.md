@@ -98,7 +98,7 @@ Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance
 « Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
 Sous « animations réduites », le micro change de place sans mouvement.
 
-« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, ou deux échecs sur la même phrase.
+« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, enregistrement qui gêne la reconnaissance (`recordingConflict`), ou deux échecs sur la même phrase.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
 `ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
 

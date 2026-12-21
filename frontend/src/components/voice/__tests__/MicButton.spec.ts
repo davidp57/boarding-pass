@@ -3,7 +3,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resetAudioPlayer } from '@/services/voice/audio'
-import { getVoiceState, resetVoiceState } from '@/services/voice/state'
+import { MAX_RECORDING_MS } from '@/services/voice/recorder'
+import { getVoiceState, recordRecordingConflict, resetVoiceState } from '@/services/voice/state'
 import {
   FakeAudio,
   FakeMediaRecorder,
@@ -231,5 +232,31 @@ describe('MicButton : bouton suivant et réécoute', () => {
     await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
     expect(wrapper.find('.compare').exists()).toBe(true)
+  })
+
+  it('la durée maximale coupe le micro : l’écran passe à la réécoute', async () => {
+    recordRecordingConflict()
+    const wrapper = mountMic()
+    vi.useFakeTimers()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain("Je t'enregistre")
+    await vi.advanceTimersByTimeAsync(MAX_RECORDING_MS)
+    await flushPromises()
+    vi.useRealTimers()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+    expect(wrapper.find('.compare').exists()).toBe(true)
+  })
+
+  it("sans « Je l'ai dit » (mesure au micro seul), le conflit n'empêche pas la reconnaissance", async () => {
+    recordRecordingConflict()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const wrapper = mount(MicButton, {
+      props: { expected: EXPECTED, allowSaid: false },
+      global: { plugins: [pinia] },
+    })
+    await attempt(wrapper, EXPECTED)
+    expect(wrapper.emitted('result')?.[0]?.[0]).toMatchObject({ ok: true })
   })
 })

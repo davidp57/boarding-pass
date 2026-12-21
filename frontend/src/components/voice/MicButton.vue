@@ -90,9 +90,11 @@ const comparing = ref<'me' | 'model' | null>(null)
 const canRecord = computed(() => props.record && isRecordingAvailable())
 const asrAvailable = computed(() => voice.value.asrAvailable)
 // Sans reconnaissance (ou quand elle se bat avec l'enregistrement pour le micro), le micro
-// ne fait plus qu'enregistrer : un appui pour commencer, un autre pour arrêter
+// ne fait plus qu'enregistrer : un appui pour commencer, un autre pour arrêter. Seulement si
+// « Je l'ai dit » existe : c'est lui qui valide, une mesure au micro seul n'a pas d'autre issue
 const recordOnly = computed(
-  () => canRecord.value && (!asrAvailable.value || voice.value.recordingConflict),
+  () =>
+    props.allowSaid && canRecord.value && (!asrAvailable.value || voice.value.recordingConflict),
 )
 const micEnabled = computed(() => asrAvailable.value || recordOnly.value)
 const showSaid = computed(() => props.allowSaid && needsSelfAssessment(voice.value))
@@ -178,7 +180,11 @@ async function onMic(): Promise<void> {
   errorMessage.value = null
   status.value = 'listen'
   if (recordOnly.value) {
-    if (!(await startRecording()) && turn === attempt) {
+    // La garde de durée coupe le micro : l'écran passe à la réécoute au lieu de « Je t'enregistre »
+    const autoStop = () => {
+      if (turn === attempt && status.value === 'listen') void finishRecording(turn)
+    }
+    if (!(await startRecording(autoStop)) && turn === attempt) {
       errorMessage.value = "Je n'arrive pas à enregistrer ta voix. Touche « Je l'ai dit »."
       status.value = 'error'
     }
@@ -229,7 +235,8 @@ async function onMic(): Promise<void> {
 /** Arrête l'enregistrement de la tentative `turn` et le garde pour « Moi ». */
 async function keepRecording(turn: number): Promise<void> {
   if (!canRecord.value) return
-  const recording = await stopRecording()
+  // La garde de durée a pu arrêter l'enregistrement avant la fin de l'écoute
+  const recording = (await stopRecording()) ?? lastRecording()
   if (turn === attempt) mine.value = recording?.url ?? null
 }
 
