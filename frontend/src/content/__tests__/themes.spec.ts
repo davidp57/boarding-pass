@@ -4,12 +4,10 @@ import { everyLevel, getAllLevels, getTheme, getThemeFile, themes } from '../the
 
 describe('catalogue des thèmes', () => {
   it('charge chaque fichier de content/themes', () => {
-    expect(themes.map((theme) => theme.id)).toEqual([
-      'diablo4-coop',
-      'kdramas',
-      'sport-solo',
-      'travel-airport-hotel',
-    ])
+    // Les quatre premiers thèmes : un thème ajouté (lot CONTENU-2) entre sans toucher ce test
+    expect(themes.map((theme) => theme.id)).toEqual(
+      expect.arrayContaining(['diablo4-coop', 'kdramas', 'sport-solo', 'travel-airport-hotel']),
+    )
   })
 
   it('donne accès au contenu typé, niveau par niveau', () => {
