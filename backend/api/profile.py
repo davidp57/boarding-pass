@@ -14,8 +14,8 @@ from backend.schemas.profile import ProfileData, ProfileRead, ProfileUpdate
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
-# Champs ajoutés après la première version du profil (lot NIVEAUX)
-_LATER_FIELDS = frozenset({"theme_levels", "dismissed_level_ups"})
+# Champs ajoutés après la première version du profil (lots NIVEAUX et PILOTE)
+_LATER_FIELDS = frozenset({"theme_levels", "dismissed_level_ups", "callsign"})
 
 
 async def _get_or_create(db: AsyncSession, user: User) -> Profile:
@@ -49,8 +49,8 @@ async def put_profile(body: ProfileUpdate, user: CurrentUser, db: DbSession) -> 
     profile = await _get_or_create(db, user)
     updated_at = min(body.updated_at, utcnow())
     values: dict[str, Any] = {name: getattr(body, name) for name in ProfileData.model_fields}
-    # Une version de l'app d'avant les niveaux par thème (PWA pas encore mise à jour) n'envoie
-    # pas ces champs : ils gardent alors leur valeur au lieu de revenir à vide
+    # Une version de l'app d'avant ces champs (PWA pas encore mise à jour) ne les envoie pas :
+    # ils gardent alors leur valeur au lieu de revenir à vide
     for name in _LATER_FIELDS - body.model_fields_set:
         del values[name]
     values["rewards"] = [reward.model_dump() for reward in body.rewards]

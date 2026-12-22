@@ -12,7 +12,7 @@ vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 
 import ChallengeView from '../ChallengeView.vue'
 
-const theme = getTheme('travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel', {})!
 const record = vi.fn()
 
 async function mountChallenge(themeId = theme.id) {

@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "Flight": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Gardé dans le profil : ne change plus une fois publié.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "Nom affiché, et dit à la radio.",
+          "pattern": "^[A-Z][a-z]+$",
+          "type": "string"
+        },
+        "say": {
+          "description": "Graphie que la voix prononce bien, quand elle lit mal `name`.",
+          "pattern": "^[A-Za-z]+([ -][A-Za-z]+)*$",
+          "type": "string"
+        },
+        "homophones": {
+          "description": "Ce que la reconnaissance écrit quand on dit bien `name`.",
+          "items": {
+            "pattern": "^[a-z0-9']+( [a-z0-9']+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Flight",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "default": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Patrouille d'un profil qui n'a pas choisi."
+    },
+    "flights": {
+      "items": {
+        "$ref": "#/$defs/Flight"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "default",
+    "flights"
+  ],
+  "title": "Flights",
+  "type": "object"
+}

@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 const tick = () => vi.advanceTimersByTimeAsync(10_000)
-const THEME = getTheme('diablo4-coop')!
+const THEME = getTheme('diablo4-coop', {})!
 const CELLAR = THEME.dialogues.find((d) => d.id === 'village-cellar')!
 
 async function start(dialogue: Dialogue = CELLAR, theme = THEME) {

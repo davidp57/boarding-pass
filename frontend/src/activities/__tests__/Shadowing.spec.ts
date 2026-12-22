@@ -20,7 +20,7 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-const theme = getTheme('travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel', {})!
 let synth: FakeSynthesis
 
 beforeEach(() => {

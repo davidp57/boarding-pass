@@ -35,7 +35,7 @@ const route = useRoute()
 
 const kind = computed(() => String(route.params.activity))
 // Le niveau vient de `?level=` (onglet de la page du thème), sinon du profil
-const { theme } = useRouteTheme()
+const { theme } = useRouteTheme({ freeze: true })
 
 const dialogue = computed(() => {
   const dialogues = theme.value?.dialogues ?? []

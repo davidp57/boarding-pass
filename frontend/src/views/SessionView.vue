@@ -14,6 +14,7 @@ import { destination } from '@/components/themes/departures'
 import { BpButton, IconButton } from '@/components/ui'
 import { useMicHold } from '@/components/voice'
 import { getAllLevels, getTheme, getThemeFile, themes } from '@/content/themes'
+import type { CallsignChoice } from '@/core/callsign'
 import {
   buildSession,
   eventsSince,
@@ -79,16 +80,23 @@ let startDay: string | null = null
 let landing = false
 
 const step = computed(() => plan.value?.steps[index.value])
+// Indicatif du départ : changé dans les réglages d'un autre appareil, il attend la séance suivante
+const callsign = ref<string | null>()
+const choice = computed<CallsignChoice>(() =>
+  phase.value === 'board' ? (profileStore.profile ?? {}) : { callsign: callsign.value },
+)
 // Les révisions portent sur tous les niveaux ; le reste vient du niveau joué du thème
 const theme = computed(() => {
   const s = step.value
   if (!s) return undefined
   const level = plan.value?.level
-  return s.kind === 'review' || !level ? getAllLevels(s.themeId) : getTheme(s.themeId, {}, level)
+  return s.kind === 'review' || !level
+    ? getAllLevels(s.themeId, choice.value)
+    : getTheme(s.themeId, choice.value, level)
 })
 const mainTheme = computed(() => {
   const id = (plan.value ?? preview.value)?.themeId
-  return id ? getThemeFile(id) : undefined
+  return id ? getThemeFile(id, choice.value) : undefined
 })
 const place = computed(() => (mainTheme.value ? destination(mainTheme.value.title) : ''))
 const labels = computed(() => (plan.value?.steps ?? []).map((s) => STEP_LABELS[s.kind]))
@@ -100,13 +108,13 @@ function minutes(seconds: number): string {
 
 function wordsOf(s: SessionStep): Word[] {
   if (!('wordIds' in s)) return []
-  const words = getAllLevels(s.themeId)?.words ?? []
+  const words = getAllLevels(s.themeId, choice.value)?.words ?? []
   return s.wordIds.flatMap((id) => words.find((w) => w.id === id) ?? [])
 }
 
 function dialogueOf(s: SessionStep) {
   if (!('dialogueId' in s)) return undefined
-  return getAllLevels(s.themeId)?.dialogues.find((d) => d.id === s.dialogueId)
+  return getAllLevels(s.themeId, choice.value)?.dialogues.find((d) => d.id === s.dialogueId)
 }
 
 function stepLine(s: SessionStep): string {
@@ -129,6 +137,7 @@ function stepLine(s: SessionStep): string {
 function start(): void {
   if (!preview.value || preview.value.steps.length === 0) return
   plan.value = preview.value
+  callsign.value = profileStore.profile?.callsign
   index.value = 0
   fraction.value = 0
   marks.splice(0, marks.length, instant())

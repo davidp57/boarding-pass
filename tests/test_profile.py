@@ -41,6 +41,7 @@ async def test_profil_par_defaut(api: AsyncClient) -> None:
     assert data["rewards"] == []
     assert data["themeLevels"] == {}
     assert data["dismissedLevelUps"] == []
+    assert data["callsign"] is None
     assert "updatedAt" in data
 
 
@@ -113,6 +114,7 @@ async def test_valeurs_invalides_422(api: AsyncClient) -> None:
         {"activeThemes": ["kdramas", "kdramas"]},
         {"themeLevels": {"kdramas": "expert"}},
         {"themeLevels": {"Kdramas": "advanced"}},
+        {"callsign": "Archer One"},
         {"dismissedLevelUps": ["kdramas"]},
         {"dismissedLevelUps": ["kdramas:beginner", "kdramas:beginner"]},
         {"rewards": [{"id": "r1", "label": "", "xp": 10}]},
@@ -181,3 +183,22 @@ async def test_ancienne_app_ne_vide_pas_les_niveaux_par_theme(api: AsyncClient) 
     assert response.json()["displayName"] == "Ancienne app"
     assert response.json()["themeLevels"] == {"kdramas": "advanced"}
     assert response.json()["dismissedLevelUps"] == ["kdramas:beginner"]
+
+
+async def test_indicatif_garde_et_inconnu_accepte(api: AsyncClient) -> None:
+    """Une patrouille retirée de la liste ne fait pas refuser le profil : l'app s'en arrange."""
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    for callsign in ("archer", "patrouille-dissoute"):
+        response = await api.put("/api/profile", json=_profile(callsign=callsign))
+        assert response.status_code == 200
+        assert (await api.get("/api/profile")).json()["callsign"] == callsign
+
+
+async def test_ancienne_app_n_efface_pas_l_indicatif(api: AsyncClient) -> None:
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    await api.put("/api/profile", json=_profile(callsign="archer"))
+    response = await api.put("/api/profile", json=_profile(displayName="Ancienne app"))
+    assert response.json()["displayName"] == "Ancienne app"
+    assert response.json()["callsign"] == "archer"

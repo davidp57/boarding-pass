@@ -207,6 +207,8 @@ Ces descriptions guident l'écriture du contenu ; le validateur ne contrôle que
   Un mot qui s'écrit pareil dans les deux langues (`bus`, `table`) garde sa traduction : `FRENCH_WORDS`, dans `schema.py`, en tient la liste.
   N'y entre qu'un mot qu'un francophone dirait sans connaître le jeu ou le métier.
   Pour le reste, écrire l'équivalent français, ou une définition qui ne mène qu'à ce mot dans son niveau.
+- `{callsign}`, dans un texte anglais, sa traduction ou un nom de personnage, tient la place de l'indicatif choisi (voir [Indicatif radio](#indicatif-radio)).
+  Tout autre texte entre accolades est refusé, sauf les groupes d'accord des textes français.
 - Une référence reste dans son niveau : une mission cite un dialogue du même niveau, une mission canapé des mots du même niveau.
 
 ### Trous
@@ -289,16 +291,67 @@ Ces champs d'un niveau sont facultatifs : un niveau sans activité bonus les ome
 
 ### Validation et types
 
-- `python -m backend.content.validate content/themes/ content/vocabulary.json` valide chaque fichier ; la CI le lance.
-  Sans argument, la commande valide les thèmes et le dictionnaire.
+- `python -m backend.content.validate content/themes/ content/vocabulary.json content/flights.json` valide chaque fichier ; la CI le lance.
+  Sans argument, la commande valide les thèmes, le dictionnaire et les patrouilles.
   Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: levels.beginner.dialogues[0].lines[2].role: rôle « coach » absent de roles`.
-- `python scripts/export_theme_schema.py` exporte les JSON Schema dans `content/theme.schema.json` et `content/vocabulary.schema.json`, commités.
+- `python scripts/export_theme_schema.py` exporte les JSON Schema dans `content/theme.schema.json`, `content/vocabulary.schema.json` et `content/flights.schema.json`, commités.
   Un test échoue tant que ces fichiers ne suivent pas les modèles : le relancer après toute modification du schéma.
-- `npm run gen:types` génère `theme.ts` et `vocabulary.ts` dans `frontend/src/types/generated/` (non commités) depuis ces JSON Schema, avec `json-schema-to-typescript`.
+- `npm run gen:types` génère `theme.ts`, `vocabulary.ts` et `flights.ts` dans `frontend/src/types/generated/` (non commités) depuis ces JSON Schema, avec `json-schema-to-typescript`.
   Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
 - `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
-  `getTheme(id, profil)` rend le thème au niveau joué, `getAllLevels(id)` tous ses niveaux mis bout à bout (pour retrouver un mot cité par le journal), `getThemeFile(id)` le fichier brut.
+  `getTheme(id, profil)` rend le thème au niveau joué, `getAllLevels(id, profil)` tous ses niveaux mis bout à bout (pour retrouver un mot cité par le journal), `getThemeFile(id, profil)` le fichier entier ; tous sous l'indicatif du profil.
   Les activités reçoivent un `Theme` de `core/levels.ts` : un niveau à plat, avec l'identité du thème et son `level`.
+
+## Indicatif radio
+
+Dans le thème « Pilote de chasse », l'apprenant vole sous l'indicatif de la patrouille VEAF qu'il a choisie.
+
+- **La liste** : `content/flights.json`, neuf patrouilles et celle par défaut (Ninja).
+  Le site de la VEAF tient la sienne en base : celle-ci est une copie, sans lien automatique.
+  Champs facultatifs : `say`, la graphie que la voix prononce bien ; `homophones`, ce que la reconnaissance écrit quand on dit bien le nom.
+  Le validateur refuse deux identifiants égaux, une écriture qui désigne deux patrouilles et un défaut absent de la liste.
+- **Les numéros** : l'apprenant est le numéro un (« Archer one »), son ailier le numéro deux (« Archer two »).
+  Quand il parle pour toute la patrouille, il dit « Archer flight ».
+- **Le contenu** écrit `{callsign}`.
+  Le catalogue (`content/catalog.ts`) est le seul endroit qui le remplace : tout ce qu'il rend est déjà rempli, avant l'affichage, la voix et le comparateur.
+  `getTheme`, `getAllLevels` et `getThemeFile` demandent l'indicatif : le typage refuse un appel qui l'oublie.
+  `themes`, qui sert aux identifiants, aux titres et aux missions, est rempli avec l'indicatif par défaut.
+  Un test parcourt tous les textes du thème avec chaque patrouille.
+- **Le choix** est dans le profil (`callsign`), nul tant que l'apprenant n'a pas choisi.
+  La page du thème le propose à la première ouverture, sans rien bloquer, et les Réglages permettent d'en changer.
+  Une patrouille retirée de la liste rend l'indicatif par défaut, et la page du thème repropose le choix.
+- **En cours de route** : une séance, une activité et un défi gardent l'indicatif de leur départ, même si le profil change depuis un autre appareil.
+- **Le comparateur** exige l'indicatif en plus du mot appris (`core/callsign.ts`).
+  Il le repère dans la phrase attendue : un nom de patrouille suivi de « one », « two » ou « flight ».
+  Le nom entendu passe s'il est exact, s'il est dans `homophones`, ou s'il ressemble au bon nom plus qu'à tout autre.
+  Sinon la phrase est refusée, et l'aide dit ce qui a été entendu à la place.
+- **L'audio** : un fichier par texte, par patrouille et par accent (voir [Fichiers audio](#fichiers-audio)).
+  Un appareil ne garde que les fichiers qu'il a joués : changer d'indicatif n'efface rien, et les nouveaux entrent dans le cache à leur première lecture.
+
+### Mesures
+
+Whisper `base.en` a écouté les 1 926 fichiers de l'app qui portent un indicatif (107 textes, neuf patrouilles, deux voix), en local et sans rien jouer (2026-12-22).
+Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai francophone au micro.
+
+| Patrouille | Nom écrit tel quel, en-US / en-GB | Nom refusé par l'app | Autres écritures relevées |
+|---|---|---|---|
+| Archer | 100 % / 100 % | 0 | |
+| Arctic | 100 % / 99 % | 1 | « Oct. » |
+| Astro | 98 % / 94 % | 1 | « Astra » |
+| Nickel | 98 % / 98 % | 0 | « Nickle », « Nikko », « Nicole » |
+| Nitro | 100 % / 93 % | 1 | « Night true », « Night through » |
+| Ninja | 100 % / 98 % | 0 | « Inja » |
+| Bengal | 92 % / 100 % | 1 | « Bingo », « Bangal », « Bang all » |
+| Blade | 100 % / 100 % | 0 | |
+| Gordon | 100 % / 100 % | 0 | |
+
+- La phrase entière est refusée dans 0,8 % des prises en exigence souple, et 2,6 % en normale.
+  Le reste des refus vient des noms de lieux, des nombres et du jargon, pas de l'indicatif.
+- Confrontées aux huit autres patrouilles, les prises n'ont fait passer un mauvais nom que 4 fois sur 15 408.
+- Whisper écrit souvent mal le « one » qui suit un nom : « Ninja I », « Nickle Wands ».
+  Le comparateur le relit, mais seulement juste après l'indicatif attendu.
+  Avant cette relecture, 2,1 % des phrases étaient refusées en souple, et 4,3 % en normale.
+- **Coût audio** : ces 1 926 fichiers pèsent 40,8 Mo, soit 214 fichiers et 4,5 Mo par patrouille.
 
 ## Dictionnaire
 
@@ -575,7 +628,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
 - **Nombres dits chiffre par chiffre** (`core/radio.ts`) : à la radio, 1013 se dit « one zero one three », mais la reconnaissance écrit « 1013 », lu « one thousand thirteen ».
   Le comparateur essaie donc une seconde lecture de ce qui a été entendu, et garde le meilleur des deux scores.
-  - Elle s'applique seulement si la phrase attendue contient au moins deux chiffres épelés de suite (« Ninja one one ») : ailleurs, « eleven » reste « eleven ».
+  - Elle s'applique seulement si la phrase attendue contient au moins deux chiffres épelés de suite (« two six zero ») : ailleurs, « eleven » reste « eleven ».
   - Un nombre entendu prend les mots de l'attendu si ses chiffres sont exactement ceux de l'attendu, dans l'ordre : « 060 » donne « zero six zero », « 118.7 » donne « one one eight decimal seven ».
     Des nombres collés se séparent (« 04540 » pour « zero four five, forty »).
   - « tree », « fife », « niner » et « point » y valent « three », « five », « nine » et « decimal ».
@@ -583,7 +636,8 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
     Les ordinaux, « million » ou « dozen » comptent comme des nombres.
     Un nombre et son homophone se valent (« for » et « four », « to » et « two ») ; un mot qui lui ressemble seulement (« night » pour « eight ») écarte la seconde lecture.
   - Elle corrige aussi deux écritures de la reconnaissance, dans toutes les phrases et sous la même condition : « Q&H » vaut QNH, et « 4,000 » est un seul nombre.
-  - Limite : « Ninja eleven » et « Ninja one one » s'écrivent tous deux « Ninja 11 » ; les deux passent.
+  - Limite : « eleven » et « one one » s'écrivent tous deux « 11 » ; les deux passent.
+    C'est pourquoi l'indicatif n'a qu'un chiffre (« Ninja one »).
   - Le score ordinaire tolère toujours un nombre faux dans une phrase longue, comme n'importe quel autre mot.
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 - Les alternatives viennent de la reconnaissance du navigateur ou du serveur (voir « Reconnaissance sur le serveur ») : le comparateur et les juges ne voient pas la différence.
@@ -603,6 +657,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Roue de dialogue (quête) : chaque réplique reçoit le score du comparateur (`core/bonus/choice.ts`).
   La meilleure est choisie si elle atteint le seuil de l'exigence et dépasse la suivante de 20 points.
   Sinon, à partir de 40 %, l'interface propose les deux plus proches ; en dessous, l'apprenant redit sa réplique.
+  Une réplique dite sous un autre indicatif que le sien vaut zéro (voir « Indicatif radio »).
 
 ## Fichiers audio
 
@@ -614,6 +669,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Textes** : tout champ `en` ou `long`, et les listes `hints`, du JSON d'un thème (`backend/content/speech.py`).
   La clé d'un texte est le texte lu : trous `[mot]` ouverts, espaces resserrés.
   Un même texte dans deux thèmes n'a qu'un fichier.
+  Un texte qui porte `{callsign}` a une clé et un fichier par patrouille.
 - **Format** : MP3 mono, 24 kHz, 48 kbit/s.
   C'est le seul format que tous les Safari iOS lisent sans condition ; Opus en WebM n'y marche que depuis iOS 17.4 environ.
   Opus serait 30 % plus léger : sur des phrases de deux secondes, l'écart ne pèse rien.
@@ -625,7 +681,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
   La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
   Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
-- **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (environ 6 000 fichiers et 60 Mo prévus pour 12 thèmes à 3 niveaux).
+- **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 248 fichiers et environ 155 Mo : 8 264 pour les thèmes, dont 1 926 avec un indicatif, et 3 984 pour le dictionnaire).
   L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
   Le serveur les sert comme le reste du front.
 - **Cache de construction** : la génération écrit dans un cache BuildKit (`RUN --mount=type=cache,target=/cache/audio`) qui survit aux constructions.
@@ -635,7 +691,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
-  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 6 000 fichiers, compter environ 75 minutes.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 248 fichiers, compter environ 2 h 30.
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.

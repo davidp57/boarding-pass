@@ -20,6 +20,7 @@ from backend.content.speech import (
     Voice,
     apply_fixes,
     audio_file_name,
+    callsigns,
     english_texts,
     speech_items,
     speech_key,
@@ -49,6 +50,9 @@ def _theme(name: str = "minimal") -> dict[str, Any]:
     return data
 
 
+FLIGHTS = {"flights": [{"name": "Archer"}, {"name": "Gordon", "say": "Gore-don"}]}
+
+
 class FakeSynth:
     """Synthèse simulée : retient ce qu'on lui a demandé de dire."""
 
@@ -73,7 +77,7 @@ def _run(
     themes: list[dict[str, Any]], out: Path, vocabulary: dict[str, Any] | None = None
 ) -> tuple[FakeSynth, tuple[int, int]]:
     synth = FakeSynth()
-    indexes = gen.catalog(themes, vocabulary or _vocabulary(), out / "index.json")
+    indexes = gen.catalog(themes, vocabulary or _vocabulary(), FLIGHTS, out / "index.json")
     result = gen.generate(indexes, out, synth, fake_encode, log=lambda _: None)
     return synth, result
 
@@ -127,6 +131,44 @@ def test_fix_changes_spoken_text_but_not_key() -> None:
     item = next(i for i in speech_items([theme]) if i.key == "Hello!")
     assert item.spoken == "heh low!"
     assert item.file_name == audio_file_name("heh low!", item.voice)
+
+
+def _with_callsign() -> dict[str, Any]:
+    theme = _theme()
+    theme["levels"]["beginner"]["words"][0]["example"]["en"] = "Roger, {callsign} [one]."
+    return theme
+
+
+def test_callsign_gives_one_file_per_flight() -> None:
+    items = speech_items([_with_callsign()], VOICES, callsigns(FLIGHTS))
+    spoken = {i.key: i.spoken for i in items if i.key.startswith("Roger")}
+    # Le texte affiché garde le nom ; la voix lit sa graphie
+    assert spoken == {
+        "Roger, Archer one.": "Roger, Archer one.",
+        "Roger, Gordon one.": ("Roger, Gore-don one."),
+    }
+    assert not [i for i in items if "{" in i.key + i.spoken]
+
+
+def test_speech_fixes_apply_after_the_callsign() -> None:
+    theme = _with_callsign()
+    theme["speechFixes"] = [{"match": "Archer one", "say": "Archer wun"}]
+    items = speech_items([theme], VOICES, callsigns(FLIGHTS))
+    assert next(i for i in items if i.key == "Roger, Archer one.").spoken == "Roger, Archer wun."
+
+
+def test_callsign_without_flights_is_an_error() -> None:
+    with pytest.raises(ValueError, match="aucune patrouille"):
+        speech_items([_with_callsign()])
+
+
+def test_dictionary_skips_a_text_filled_with_a_callsign() -> None:
+    items = speech_items([_with_callsign()], VOICES, callsigns(FLIGHTS))
+    assert vocabulary_items(_vocabulary(("Hello", "Roger, Archer one.")), items) == [
+        i
+        for i in speech_items([_vocabulary(("Hello", "Hello"))])
+        if i.key == "Hello" and i.key not in {other.key for other in items}
+    ]
 
 
 def test_generate_creates_files_and_index(tmp_path: Path) -> None:
@@ -213,6 +255,6 @@ def test_committed_indexes_follow_the_content() -> None:
     laisserait des textes sans fichier, lus par la synthèse du navigateur.
     """
     for file, items in gen.catalog(
-        gen.load_themes(), gen.load_vocabulary(), gen.INDEX_FILE
+        gen.load_themes(), gen.load_vocabulary(), gen.load_flights(), gen.INDEX_FILE
     ).items():
         assert file.read_text(encoding="utf-8") == gen.index_text(items), file.name

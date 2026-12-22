@@ -45,7 +45,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const travel = getThemeFile(TRAVEL)!
+const travel = getThemeFile(TRAVEL, {})!
 const beginner = travel.levels.beginner!
 const intermediate = travel.levels.intermediate!
 

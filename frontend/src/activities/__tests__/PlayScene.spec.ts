@@ -34,7 +34,7 @@ const tick = () => vi.advanceTimersByTimeAsync(10_000)
 describe('PlayScene', () => {
   it("joue le check-in en entier avec « Je l'ai dit » seul, sans autre geste", async () => {
     withoutRecognition()
-    const theme = getTheme('travel-airport-hotel')!
+    const theme = getTheme('travel-airport-hotel', {})!
     const dialogue = theme.dialogues.find((d) => d.id === 'seoul-check-in')!
     const { wrapper, record } = mountActivity(PlayScene, { theme, dialogue })
     await buttons(wrapper, 'Jouer la scène')[0]!.trigger('click')

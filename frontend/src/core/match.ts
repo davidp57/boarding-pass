@@ -3,6 +3,7 @@
 // après une normalisation appliquée des deux côtés. Un mot écorché (« walkout » pour
 // « workout ») compte selon sa proximité (`phonetic.ts`) ; le seuil dépend de l'exigence choisie.
 
+import { callsignsIn, readFlightNumber, soundsLikeFlight, type Flight } from './callsign'
 import { ordinalWord, TENS, UNITS } from './numbers'
 import { wordSimilarity } from './phonetic'
 import {
@@ -43,8 +44,8 @@ export interface MatchResult {
   /** La meilleure alternative, mot à mot ; absente quand un juge ne compare pas de phrase. */
   heard?: HeardWord[]
   /**
-   * Le mot obligatoire n'a pas été dit : la phrase est refusée quel que soit son score. `heard`
-   * est ce qui a été entendu à sa place, `null` quand rien n'y répond.
+   * Le mot obligatoire, ou l'indicatif de l'apprenant, n'a pas été dit : la phrase est refusée quel
+   * que soit son score. `heard` est ce qui a été entendu à sa place, `null` quand rien n'y répond.
    */
   lacking?: { form: string; heard: string | null }
 }
@@ -239,7 +240,7 @@ const BASE_SIMILARITY = 0.6
  * collés (« lock out » pour « workout »), et deux mots attendus à un seul (« workout » pour
  * « work out »). Maximise la somme des proximités, puis minimise les mots en trop.
  */
-function align(expected: string[], heard: string[], required?: Required | null): Alignment {
+function align(expected: string[], heard: string[], places: readonly Required[] = []): Alignment {
   const n = expected.length
   const m = heard.length
   const cache = new Map<string, number>()
@@ -254,8 +255,10 @@ function align(expected: string[], heard: string[], required?: Required | null):
     return value
   }
   // Un homophone du mot obligatoire vaut ce mot, à sa place dans la phrase seulement
+  const requiredAt = (i: number) => places.find((place) => place.at(i))
   const simAt = (i: number, word: string): number => {
-    if (!required?.at(i)) return sim(expected[i]!, word)
+    const required = requiredAt(i)
+    if (!required) return sim(expected[i]!, word)
     if (required.same.has(word)) return 1
     // Le mot appris vaut toujours sa forme, même courte (« dig » pour « digging »)
     const base = required.length === 1 && required.accepted.has(word)
@@ -263,7 +266,7 @@ function align(expected: string[], heard: string[], required?: Required | null):
   }
   // Le mot obligatoire dit tel quel garde sa place : sans cet appui, un voisin écorché se l'attache
   const anchor = (i: number, word: string): number =>
-    required?.at(i) && (word === expected[i] || required.same.has(word)) ? ANCHOR : 0
+    requiredAt(i) && (word === expected[i] || requiredAt(i)!.same.has(word)) ? ANCHOR : 0
   // Valeur d'un suffixe : somme des proximités, moins un millième par mot en trop
   const best = new Float64Array((n + 1) * (m + 1))
   const move: Move[] = Array.from({ length: (n + 1) * (m + 1) }, (): Move => 'skip-expected')
@@ -287,7 +290,7 @@ function align(expected: string[], heard: string[], required?: Required | null):
           const glued = heard[j]! + heard[j + 1]!
           const merged = simAt(i, glued)
           // … ou si, collés, ils écrivent le mot obligatoire (« you all » pour « y'all »)
-          const written = required?.at(i) && required.same.has(glued)
+          const written = requiredAt(i)?.same.has(glued)
           if (written || merged > Math.max(s, simAt(i, heard[j + 1]!))) {
             consider(merged + anchor(i, glued) + best[at(i + 1, j + 2)]!, 'merge')
           }
@@ -366,6 +369,8 @@ interface Required {
   long: readonly string[][]
   /** Tout ce qui vaut le mot, normalisé et collé : la forme, ses homophones, le mot appris. */
   accepted: ReadonlySet<string>
+  /** La patrouille, si ce mot est un indicatif : un nom ressemblant convient alors aussi. */
+  flight?: Flight
 }
 
 /** Mots collés, pour comparer sans égard à la façon de les séparer (« round about »). */
@@ -377,6 +382,18 @@ function locate(expected: string[], word: RequiredWord): Required {
   // Une phrase sans son mot est une faute de contenu : mieux vaut le dire que tout accepter
   if (words.length === 0 || start < 0)
     throw new Error(`« ${word.form} » n'est pas dans « ${expected.join(' ')} »`)
+  return placeAt(start, words, word)
+}
+
+/** Les indicatifs de la phrase : l'apprenant ne vole que sous le sien. */
+function locateCallsigns(expected: string[]): Required[] {
+  return callsignsIn(expected).map(({ index, flight }) => ({
+    ...placeAt(index, [expected[index]!], { form: flight.name, homophones: flight.homophones }),
+    flight,
+  }))
+}
+
+function placeAt(start: number, words: string[], word: RequiredWord): Required {
   const spellings = (word.homophones ?? []).map(normalize)
   const same = new Set(spellings.map((words) => words.join('')))
   return {
@@ -390,10 +407,20 @@ function locate(expected: string[], word: RequiredWord): Required {
   }
 }
 
-/** Réunit en un seul mot entendu chaque homophone long du mot obligatoire (« don't know »). */
-function joinLong(tokens: Token[], required: Required | null): Token[] {
+/** Relit le numéro qui suit l'indicatif attendu (« Ninja I ») : voir `callsign.ts`. */
+function readCallsigns(tokens: Token[], places: readonly Required[]): Token[] {
+  const flights = places.flatMap((place) => place.flight ?? [])
+  if (flights.length === 0) return tokens
+  return tokens.map(({ word, raw }, i) => ({
+    word: readFlightNumber(word, tokens[i - 1]?.word, flights, WORD_FLOOR),
+    raw,
+  }))
+}
+
+/** Réunit en un seul mot entendu chaque homophone long d'un mot obligatoire (« don't know »). */
+function joinLong(tokens: Token[], places: readonly Required[]): Token[] {
   let joined = tokens
-  for (const words of required?.long ?? []) {
+  for (const words of places.flatMap((place) => place.long)) {
     const at = joined.findIndex((_, i) => words.every((w, k) => joined[i + k]?.word === w))
     if (at >= 0) {
       const whole = { ...joined[at]!, word: words.join('') }
@@ -437,6 +464,8 @@ function lookFor(
   if (complete && said === whole) return { found: true, place: own }
   if (!shared && required.accepted.has(said))
     return { found: true, same: required.same.has(said), place: own }
+  if (!shared && required.flight && soundsLikeFlight(said, required.flight, WORD_FLOOR))
+    return { found: true, place: own }
 
   const before = partners.slice(0, start).flat()
   const after = partners.slice(end).flat()
@@ -461,28 +490,31 @@ function scoreAlignment(
   tokens: Token[],
   alignment: Alignment,
   expected: string[],
-  required: Required | null,
+  places: readonly Required[],
 ): Scored {
   const { extras } = alignment
   const scores = [...alignment.scores]
   const close = new Set(alignment.close)
   let lacking: MatchResult['lacking']
-  const looked = required && lookFor(required, expected, tokens, alignment)
-  if (required && looked?.same) {
+  const looked = places.map((required) => ({
+    required,
+    ...lookFor(required, expected, tokens, alignment),
+  }))
+  for (const { required, same, place } of looked) {
+    if (!same) continue
     // Une autre écriture de plusieurs mots (« See you » pour « See ya ») vaut l'expression entière
     scores.fill(1, required.start, required.start + required.length)
-    for (const index of looked.place) close.delete(index)
+    for (const index of place) close.delete(index)
   }
   const total = scores.reduce((sum, s) => sum + s, 0)
   const closeRaw = new Set([...close].map((index) => tokens[index]!.raw))
-  if (required && looked) {
-    const { found, place } = looked
-    if (!found) {
-      const instead = [...new Set(place.map((index) => tokens[index]!.raw))]
-      for (const index of instead) closeRaw.add(index)
-      const text = instead.map((index) => trimPunctuation(raw[index]!)).join(' ')
-      lacking = { form: required.form, heard: text || null }
-    }
+  for (const { required, found, place } of looked) {
+    if (found) continue
+    const instead = [...new Set(place.map((index) => tokens[index]!.raw))]
+    for (const index of instead) closeRaw.add(index)
+    const text = instead.map((index) => trimPunctuation(raw[index]!)).join(' ')
+    // Le mot appris passe devant l'indicatif : c'est lui que l'apprenant travaille
+    lacking ??= { form: required.form, heard: text || null }
   }
   return {
     score: total / (scores.length + EXTRA_WEIGHT * extras.length),
@@ -496,11 +528,11 @@ function trimPunctuation(text: string): string {
   return text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
 }
 
-function scoreOne(expected: string[], alternative: string, required: Required | null): Scored {
+function scoreOne(expected: string[], alternative: string, places: readonly Required[]): Scored {
   const { raw, tokens: pieces } = tokenize(alternative)
-  const tokens = joinLong(pieces, required)
+  const tokens = joinLong(readCallsigns(pieces, places), places)
   const words = tokens.map((t) => t.word)
-  return scoreAlignment(raw, tokens, align(expected, words, required), expected, required)
+  return scoreAlignment(raw, tokens, align(expected, words, places), expected, places)
 }
 
 /**
@@ -529,7 +561,7 @@ function numbersAgree(expected: string[], heard: string[], alignment: Alignment)
 function scoreRadio(
   expected: string[],
   alternative: string,
-  required: Required | null,
+  places: readonly Required[],
 ): Scored | null {
   const plain = expected.map(plainWord)
   const spelled = spellsDigits(plain)
@@ -540,11 +572,11 @@ function scoreRadio(
     const words = normalize(spell(fixWriting(piece)))
     return spelled ? words.map(plainWord) : words
   })
-  const tokens = joinLong(pieces, required)
+  const tokens = joinLong(readCallsigns(pieces, places), places)
   const words = tokens.map((t) => t.word)
-  const alignment = align(target, words, required)
+  const alignment = align(target, words, places)
   return numbersAgree(target, words, alignment)
-    ? scoreAlignment(raw, tokens, alignment, target, required)
+    ? scoreAlignment(raw, tokens, alignment, target, places)
     : null
 }
 
@@ -553,7 +585,9 @@ function scoreRadio(
  * Chaque alternative a une seconde lecture quand les nombres s'y prêtent (voir `scoreRadio`).
  * Validée si son score atteint `threshold` (voir `THRESHOLDS`) et, avec `required`, si ce mot y
  * est : lui, un homophone ou le mot appris. Un mot seulement ressemblant ne suffit pas, même en
- * exigence souple. Entre deux alternatives, celle qui valide la phrase passe devant.
+ * exigence souple. Une phrase qui porte un indicatif (« Ninja one ») le demande aussi : un nom
+ * écorché passe, celui d'une autre patrouille non.
+ * Entre deux alternatives, celle qui valide la phrase passe devant.
  */
 export function matchUtterance(
   expected: string,
@@ -566,7 +600,7 @@ export function matchUtterance(
   // La première alternative sert de départ : même sans aucun mot retrouvé, l'apprenant voit ce
   // que l'app a entendu
   let best: Scored | null = null
-  const place = required ? locate(target, required) : null
+  const places = [...(required ? [locate(target, required)] : []), ...locateCallsigns(target)]
   // Un score à un cheveu de 1 est un score parfait (arrondis du calcul)
   const rounded = (value: number) => Math.round(value * 1e6) / 1e6
   const passes = (s: Scored) => !s.lacking && rounded(s.score) >= threshold
@@ -576,14 +610,14 @@ export function matchUtterance(
     if (gain > 0 || (gain === 0 && candidate.score > best!.score)) best = candidate
   }
   for (const alternative of alternatives) {
-    keep(scoreOne(target, alternative, place))
-    keep(scoreRadio(target, alternative, place))
+    keep(scoreOne(target, alternative, places))
+    keep(scoreRadio(target, alternative, places))
   }
   const kept: Scored = best ?? {
     score: 0,
     scores: target.map(() => 0),
     heard: [],
-    lacking: required && { form: required.form, heard: null },
+    lacking: places[0] && { form: places[0].form, heard: null },
   }
   return {
     score: rounded(kept.score),

@@ -48,9 +48,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from build_vocabulary import CACHE_DIR, CMUDICT_FILE, THEMES_DIR, VOCABULARY_FILE  # noqa: E402
-from generate_audio import AUDIO_DIR, MODEL_DIR  # noqa: E402
+from generate_audio import AUDIO_DIR, MODEL_DIR, load_flights  # noqa: E402
 
-from backend.content.speech import VOICES, Voice, audio_file_name, speech_key  # noqa: E402
+from backend.content.speech import (  # noqa: E402
+    CALLSIGN_MARKER,
+    VOICES,
+    Voice,
+    audio_file_name,
+    speech_key,
+)
 from backend.services.asr import (  # noqa: E402
     SAMPLE_RATE,
     Audio,
@@ -198,10 +204,13 @@ def words() -> list[dict[str, Any]]:
 
 
 def theme_words() -> dict[str, dict[str, Any]]:
-    """Mots de tous les thèmes, par `thème/mot`, avec leur niveau."""
+    """Mots de tous les thèmes, par `thème/mot`, avec leur niveau, sous l'indicatif par défaut."""
     found: dict[str, dict[str, Any]] = {}
+    flights = load_flights()
+    callsign = next(f["name"] for f in flights["flights"] if f["id"] == flights["default"])
     for file in sorted(THEMES_DIR.glob("*.json")):
-        theme = json.loads(file.read_text(encoding="utf-8"))
+        text = file.read_text(encoding="utf-8").replace(CALLSIGN_MARKER, callsign)
+        theme = json.loads(text)
         for level, content in theme["levels"].items():
             for word in content["words"]:
                 found[f"{theme['id']}/{word['id']}"] = {**word, "level": level}

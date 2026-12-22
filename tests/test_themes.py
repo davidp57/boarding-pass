@@ -123,6 +123,36 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
         "ne figure dans aucun texte",
     ),
     (
+        "marqueur inconnu dans un texte anglais",
+        _set(["levels", "beginner", "words", 0, "example", "en"], "Roger, {callsing} one."),
+        "levels.beginner.words[0].example.en",
+        "autre que {callsign}",
+    ),
+    (
+        "marqueur inconnu dans un texte français",
+        _set(["levels", "beginner", "words", 0, "example", "fr"], "Reçu, {callsing} 1."),
+        "levels.beginner.words[0].example.fr",
+        "exactement trois formes",
+    ),
+    (
+        "marqueur inconnu dans un nom de personnage",
+        _set(["levels", "beginner", "dialogues", 0, "roles", 0, "name"], "{callsing} two"),
+        "levels.beginner.dialogues[0].roles[0].name",
+        "autre que {callsign}",
+    ),
+    (
+        "indicatif dans le titre du thème",
+        _set(["title"], "La patrouille {callsign}"),
+        "title",
+        "pas de {callsign} ici",
+    ),
+    (
+        "indicatif dans une mission",
+        _set(["levels", "beginner", "missions", 0, "label"], "Vole avec {callsign}"),
+        "levels.beginner.missions[0].label",
+        "pas de {callsign} ici",
+    ),
+    (
         "null au lieu d'omettre la clé",
         _set(["levels", "beginner", "dialogues", 0, "roles", 0, "name"], None),
         "levels.beginner.dialogues[0].roles[0]",
@@ -520,6 +550,18 @@ def test_a_repeated_word_can_take_a_longer_form(tmp_path: Path) -> None:
     example = {"en": "Two niner niner one.", "fr": "2991."}
     word = _word("niner", "neuf, à la radio", example=example, form="niner niner")
     _level(data)["words"][0] = word
+    assert validate_file(_write(tmp_path, data)) == []
+
+
+def test_callsign_marker_is_allowed_in_texts_and_names(tmp_path: Path) -> None:
+    data = _load("minimal")
+    word = _level(data)["words"][0]
+    word["example"] = {
+        "en": f"{word['en']}, {{callsign}} one.",
+        "fr": "{Prêt|Prête|{callsign} 1}, {callsign} 1.",
+    }
+    word.pop("form", None)
+    _dialogue(data)["roles"][0]["name"] = "{callsign} two"
     assert validate_file(_write(tmp_path, data)) == []
 
 

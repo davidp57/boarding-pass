@@ -14,5 +14,12 @@ const modules = import.meta.glob<ThemeFile>('@content/themes/*.json', {
   import: 'default',
 })
 
-export const { themes, getThemeFile, getTheme, getAllLevels, everyLevel, levelOfWord } =
-  createCatalog(Object.values(modules))
+export const {
+  themes,
+  getThemeFile,
+  getTheme,
+  getAllLevels,
+  usesCallsign,
+  everyLevel,
+  levelOfWord,
+} = createCatalog(Object.values(modules))

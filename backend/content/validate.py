@@ -1,7 +1,8 @@
 """Valide le contenu : `python -m backend.content.validate content/themes/ content/vocabulary.json`.
 
-Un fichier nommé `vocabulary.json` se lit comme le dictionnaire, tout autre comme un thème.
-Sans argument, les deux sont validés.
+Un fichier nommé `vocabulary.json` se lit comme le dictionnaire, `flights.json` comme la liste des
+patrouilles, tout autre comme un thème.
+Sans argument, tout le contenu est validé.
 Chaque problème s'affiche sous la forme `fichier: chemin.du[0].champ: message`.
 Le code de sortie vaut 1 s'il y a au moins un problème.
 """
@@ -15,11 +16,13 @@ from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
+from backend.content.flights import Flights
 from backend.content.schema import Theme
 from backend.content.vocabulary import DICTIONARY_ID, Vocabulary, theme_collisions
 
 THEMES_DIR = Path("content/themes")
 VOCABULARY_FILE = Path("content/vocabulary.json")
+FLIGHTS_FILE = Path("content/flights.json")
 
 
 def _path(loc: Sequence[int | str]) -> str:
@@ -85,6 +88,14 @@ def validate_vocabulary(file: Path, themes_dir: Path | None = None) -> list[str]
     return [f"{file}: {path}: {msg}" for path, msg in theme_collisions(vocabulary, theme_ids)]
 
 
+def _validate(file: Path) -> list[str]:
+    if file.name == VOCABULARY_FILE.name:
+        return validate_vocabulary(file)
+    if file.name == FLIGHTS_FILE.name:
+        return _load(file, Flights)[1]
+    return validate_file(file)
+
+
 def validate_paths(paths: Sequence[Path]) -> list[str]:
     """Valide des fichiers, ou des dossiers de thèmes (`*.json`)."""
     files: list[Path] = []
@@ -92,18 +103,12 @@ def validate_paths(paths: Sequence[Path]) -> list[str]:
         files.extend(sorted(path.glob("*.json")) if path.is_dir() else [path])
     if not files:
         return [f"aucun thème trouvé dans {', '.join(map(str, paths))}"]
-    return [
-        problem
-        for file in files
-        for problem in (
-            validate_vocabulary(file) if file.name == VOCABULARY_FILE.name else validate_file(file)
-        )
-    ]
+    return [problem for file in files for problem in _validate(file)]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
-    paths = [Path(arg) for arg in args] or [THEMES_DIR, VOCABULARY_FILE]
+    paths = [Path(arg) for arg in args] or [THEMES_DIR, VOCABULARY_FILE, FLIGHTS_FILE]
     problems = validate_paths(paths)
     for problem in problems:
         print(problem, file=sys.stderr)

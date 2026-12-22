@@ -27,6 +27,7 @@ from backend.content.schema import (
     WordForm,
     form_issues,
 )
+from backend.content.speech import CALLSIGN_MARKER
 
 # Identifiant sous lequel le journal range les mots du dictionnaire (`themeId`) : aucun thème
 # ne peut le porter. Le front a la même constante (`core/dictionary.ts`).
@@ -126,6 +127,9 @@ def vocabulary_issues(vocabulary: Vocabulary) -> list[Issue]:
         if word.source not in source_ids:
             issues.append((f"{path}.source", f"source « {word.source} » absente de sources"))
         issues.extend((f"{path}.{field}", message) for field, message in form_issues(word))
+        texts = (word.en, word.fr, word.example.en, word.example.fr)
+        if any(CALLSIGN_MARKER in text for text in texts):
+            issues.append((path, f"pas de {CALLSIGN_MARKER} dans le dictionnaire"))
         for name, value in (("rank", word.rank), ("rarity", word.rarity)):
             if word.register_ == "standard" and value is None:
                 issues.append((f"{path}.{name}", f"{name} obligatoire pour un mot standard"))

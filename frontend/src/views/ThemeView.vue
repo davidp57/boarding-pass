@@ -10,6 +10,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
+import CallsignCard from '@/components/themes/CallsignCard.vue'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
@@ -22,6 +23,7 @@ import {
   type IconName,
   type SegmentOption,
 } from '@/components/ui'
+import { usesCallsign } from '@/content/themes'
 import { SPRINT_SIZE } from '@/core/bonus'
 import { LEVEL_CODES, LEVEL_LABELS, LEVELS, levelsOf, type LevelId } from '@/core/levels'
 import { hasGaps } from '@/core/scene'
@@ -221,6 +223,8 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       label="Niveau"
       :options="tabs"
     />
+
+    <CallsignCard v-if="usesCallsign(theme.id)" />
 
     <LevelUpCard v-if="offer" :offer="offer" />
 

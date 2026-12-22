@@ -32,7 +32,7 @@ describe("ListeningQuiz : quiz d'écoute", () => {
   beforeEach(withRecognition)
 
   it('propose quatre sens distincts, tous du thème, dont le bon', async () => {
-    const theme = getTheme('travel-airport-hotel')!
+    const theme = getTheme('travel-airport-hotel', {})!
     const meanings = new Set(meaning(theme).values())
     for (const seed of ['a', 'b', 'c']) {
       const { wrapper } = mountActivity(ListeningQuiz, { theme, count: 5, seed })

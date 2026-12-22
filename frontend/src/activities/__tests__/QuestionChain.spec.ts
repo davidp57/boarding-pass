@@ -14,7 +14,7 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-const theme = getTheme('travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel', {})!
 const chain = theme.chains![0]!
 
 beforeEach(() => vi.useFakeTimers())

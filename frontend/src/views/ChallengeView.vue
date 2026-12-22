@@ -26,7 +26,7 @@ import { accorder } from '@/core/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
-const { theme: routeTheme } = useRouteTheme()
+const { theme: routeTheme } = useRouteTheme({ freeze: true })
 const game = useGameStore()
 const profile = useProfileStore()
 const sounds = useSounds()

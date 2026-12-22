@@ -18,7 +18,7 @@ from pydantic.alias_generators import to_camel
 from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
 from pydantic_core import PydanticCustomError, core_schema
 
-from backend.content.speech import english_texts, fix_pattern, speech_key
+from backend.content.speech import CALLSIGN_MARKER, english_texts, fix_pattern, speech_key
 
 SCHEMA_VERSION = 2
 
@@ -69,8 +69,12 @@ _SMALL_WORDS = frozenset({"a", "as", "at", "in", "me", "no", "on", "or", "to"})
 
 
 def _check_agreement_groups(text: str) -> str:
-    """Vérifie les groupes d'accord `{masculin|féminin|neutre}` d'un texte français."""
+    """Vérifie les groupes d'accord `{masculin|féminin|neutre}` d'un texte français.
+
+    `{callsign}` n'en est pas un : il peut même se trouver dans une des formes.
+    """
     start: int | None = None
+    source, text = text, text.replace(CALLSIGN_MARKER, "Ninja")
     for i, char in enumerate(text):
         if char == "{":
             if start is not None:
@@ -98,16 +102,31 @@ def _check_agreement_groups(text: str) -> str:
         raise PydanticCustomError(
             "agreement_group", "accolade ouvrante sans fermante : « {text} »", {"text": text}
         )
+    return source
+
+
+def _check_no_agreement_group(text: str) -> str:
+    """Texte sans accord : la seule accolade permise est celle de `{callsign}`."""
+    rest = text.replace(CALLSIGN_MARKER, "")
+    if "{" in rest or "}" in rest:
+        raise PydanticCustomError(
+            "agreement_group",
+            "pas de groupe d'accord dans un texte anglais, ni de marqueur autre que {marker} : "
+            "« {text} »",
+            {"text": text, "marker": CALLSIGN_MARKER},
+        )
     return text
 
 
-def _check_no_agreement_group(text: str) -> None:
-    if "{" in text or "}" in text:
+def _check_no_callsign(text: str) -> str:
+    """Texte que le front lit sans remplacer l'indicatif."""
+    if CALLSIGN_MARKER in text:
         raise PydanticCustomError(
-            "agreement_group",
-            "pas de groupe d'accord dans un texte anglais : « {text} »",
-            {"text": text},
+            "callsign",
+            "pas de {marker} ici : « {text} »",
+            {"marker": CALLSIGN_MARKER, "text": text},
         )
+    return text
 
 
 def _check_english(text: str) -> str:
@@ -158,6 +177,11 @@ def _check_gaps(text: str) -> str:
 NonEmpty = Annotated[str, Field(min_length=1)]
 FrenchText = Annotated[str, Field(min_length=1), AfterValidator(_check_agreement_groups)]
 EnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_english)]
+# Textes lus hors du catalogue du front (titre du thème, missions) ou par le générateur audio.
+FixedFrench = Annotated[FrenchText, AfterValidator(_check_no_callsign)]
+FixedEnglish = Annotated[EnglishText, AfterValidator(_check_no_callsign)]
+# Nom d'un personnage : « {callsign} two » pour l'ailier.
+CharacterName = Annotated[str, Field(min_length=1), AfterValidator(_check_no_agreement_group)]
 GappedEnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_gaps)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
 # Forme d'un mot dans sa phrase d'exemple, et ce qui sonne comme elle : thèmes et dictionnaire.
@@ -233,7 +257,7 @@ class Word(_Model):
 
 class Role(_Model):
     id: Identifier
-    name: NonEmpty | None = Field(
+    name: CharacterName | None = Field(
         default=None, description="Nom affiché ; absent pour l'apprenant (prénom du profil)."
     )
     learner: bool = False
@@ -290,7 +314,7 @@ class ChallengeQuestion(_Model):
 
 class Mission(_Model):
     id: Identifier
-    label: FrenchText
+    label: FixedFrench
     type: MissionType
     target: int = Field(ge=1)
     dialogue_id: Identifier | None = Field(
@@ -324,7 +348,7 @@ class ExpectedReply(_Model):
 
 class ChainStep(_Model):
     id: Identifier
-    speaker: NonEmpty = Field(description="Personnage qui pose la question, nom affiché.")
+    speaker: CharacterName = Field(description="Personnage qui pose la question, nom affiché.")
     en: EnglishText = Field(description="Question lue à voix haute.")
     fr: FrenchText
     reply: ExpectedReply
@@ -393,10 +417,10 @@ class CouchMission(_Model):
 class SpeechFix(_Model):
     """Correction de prononciation pour le générateur audio ; le texte affiché ne change pas."""
 
-    match: EnglishText = Field(
+    match: FixedEnglish = Field(
         description="Mot ou expression à corriger, entier, sans tenir compte de la casse."
     )
-    say: EnglishText = Field(
+    say: FixedEnglish = Field(
         description="Ce que la voix doit dire à la place : orthographe phonétique en anglais."
     )
 
@@ -425,7 +449,7 @@ class ThemeLevels(_Model):
 class Theme(_Model):
     schema_version: Literal[2] = Field(description="Version du format ; voir SCHEMA_VERSION.")
     id: Identifier
-    title: FrenchText
+    title: FixedFrench
     emoji: NonEmpty
     tags: list[NonEmpty] = Field(description="Étiquettes libres, pour filtrer le catalogue.")
     levels: ThemeLevels = Field(description="Contenu par niveau ; au moins un niveau.")

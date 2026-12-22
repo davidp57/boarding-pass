@@ -19,7 +19,7 @@ const { acceptTheme, acceptProfile, dismiss } = useLevelUps()
 const busy = ref(false)
 
 const place = computed(() => {
-  const title = getThemeFile(props.offer.themeId)?.title
+  const title = getThemeFile(props.offer.themeId, {})?.title
   return title ? destination(title) : props.offer.themeId
 })
 const from = computed(() => LEVEL_LABELS[props.offer.from].toLowerCase())
