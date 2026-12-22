@@ -8,6 +8,9 @@ Usage, depuis la racine du dépôt, avec l'extra `voice` :
 
 Avec `--deck themes`, les trois actions portent sur les mots des thèmes : phrases justes seulement,
 et la part refusée thème par thème, à l'exigence automatique de chaque niveau et en normale.
+Les dernières lignes ne comptent que ce qu'un exercice peut tirer (shadowing, phrase la plus rapide,
+mission canapé).
+`--alone` fait dire le mot ou l'expression seule, comme ces exercices avant BIZ-044.
 
 Pour le dictionnaire, deux taux : la phrase juste refusée, et la phrase acceptée alors que le mot
 appris a été remplacé par un mot voisin, ou oublié. Le jugement est celui de l'app, `matchUtterance`
@@ -205,6 +208,28 @@ def theme_words() -> dict[str, dict[str, Any]]:
     return found
 
 
+# Phrases d'une séance, dans l'app : `SHADOWING_COUNT` et `SPRINT_SIZE`
+DRAWS = {"shadowing": 3, "phrase la plus rapide": 5}
+COUCH = "mission canapé"
+
+
+def drills() -> dict[str, set[str]]:
+    """Mots que chaque exercice bonus peut tirer, par `thème/mot`."""
+    found: dict[str, set[str]] = {name: set() for name in (*DRAWS, COUCH)}
+    for file in sorted(THEMES_DIR.glob("*.json")):
+        theme = json.loads(file.read_text(encoding="utf-8"))
+        for content in theme["levels"].values():
+            phrases = [w["id"] for w in content["words"] if w["kind"] == "phrase"]
+            for name, count in DRAWS.items():
+                # Les expressions d'abord ; les mots seuls ne sortent que s'il en manque
+                every = [w["id"] for w in content["words"]]
+                drawn = phrases if len(phrases) >= count else every
+                found[name] |= {f"{theme['id']}/{word}" for word in drawn}
+            couch = (content.get("couchMission") or {}).get("phrases", ())
+            found[COUCH] |= {f"{theme['id']}/{word}" for word in couch}
+    return found
+
+
 def form_of(word: Mapping[str, Any]) -> str:
     """Le mot tel que sa phrase l'emploie."""
     form: str = word.get("form") or word["en"]
@@ -292,9 +317,14 @@ console.log(JSON.stringify(words.map((word) => utterance(word).text)))
 """
 
 
-def theme_corpus() -> list[Item]:
-    """Ce que l'app fait dire pour chaque mot des thèmes : sa phrase, ou l'expression seule."""
+def theme_corpus(alone: bool = False) -> list[Item]:
+    """Ce que l'app fait dire pour chaque mot des thèmes : sa phrase, ou l'expression seule.
+
+    Avec `alone`, le mot ou l'expression, sans sa phrase.
+    """
     mine = theme_words()
+    if alone:
+        return [Item("right", key, w["en"], w["en"]) for key, w in mine.items()]
     texts = run_app(_SAY, list(mine.values()))
     return [Item("right", key, text, text) for key, text in zip(mine, texts, strict=True)]
 
@@ -431,8 +461,10 @@ import { matchUtterance, THRESHOLDS } from './match.mjs'
 import { requiredWord, utterance } from './sentence.mjs'
 const takes = JSON.parse(readFileSync(0, 'utf8'))
 const thresholds = Object.values(THRESHOLDS)
+const required = (word) =>
+  word.alone ? undefined : word.level ? utterance(word).required : requiredWord(word)
 console.log(JSON.stringify(takes.map(({ expected, heard, word }) =>
-  thresholds.map((t) => [undefined, word.level ? utterance(word).required : requiredWord(word)].map(
+  thresholds.map((t) => [undefined, required(word)].map(
     (required) => matchUtterance(expected, heard, t, required).ok)))))
 """
 
@@ -468,16 +500,22 @@ def judge(takes: Sequence[dict[str, Any]]) -> list[list[list[bool]]]:
     return accepted
 
 
-def report_themes(condition: str, show: bool) -> None:
-    """Part de phrases justes refusées, par thème."""
-    rows = json.loads(result_file("themes", condition).read_text(encoding="utf-8"))
+def themes_part(alone: bool) -> str:
+    return "themes-alone" if alone else "themes"
+
+
+def report_themes(condition: str, show: bool, alone: bool = False) -> None:
+    """Part de textes justes refusés, par thème, puis par exercice bonus."""
+    rows = json.loads(result_file(themes_part(alone), condition).read_text(encoding="utf-8"))
     by_id = theme_words()
-    accepted = judge([{**row, "word": by_id[row["word_id"]]} for row in rows])
+    accepted = judge([{**row, "word": {**by_id[row["word_id"]], "alone": alone}} for row in rows])
+    drawn = drills()
     refused: dict[str, Counter[str]] = defaultdict(Counter)
     for row, a in zip(rows, accepted, strict=True):
         theme = row["word_id"].split("/")[0]
         auto = LEVEL_STRICTNESS[by_id[row["word_id"]]["level"]]
-        for name in (theme, "tous les thèmes"):
+        exercises = [name for name, ids in drawn.items() if row["word_id"] in ids]
+        for name in (theme, "tous les thèmes", *exercises):
             refused[name].update(
                 {
                     "n": 1,
@@ -489,9 +527,12 @@ def report_themes(condition: str, show: bool) -> None:
         if show and not a[auto][1]:
             print(f"{row['word_id']:45}{row['voice']:10}{row['said']}  →  {row['heard']}")
     columns = ("auto", "auto, phrase seule", "normale")
-    print(f"Thèmes, {condition} : phrases justes refusées, en %")
+    said = "mots et expressions seuls" if alone else "phrases justes"
+    print(f"Thèmes, {condition} : {said}, part refusée en %")
     print(f"{'':24}{'n':>6}" + "".join(f"{column:>20}" for column in columns))
-    for name, counts in refused.items():
+    totals = ("tous les thèmes", *drawn)
+    for name in (*(n for n in refused if n not in totals), *totals):
+        counts = refused[name]
         rates = "".join(f"{100 * counts[column] / counts['n']:20.1f}" for column in columns)
         print(f"{name:24}{counts['n']:6}{rates}")
 
@@ -529,17 +570,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--part", choices=PARTS, default="tune")
     parser.add_argument("--condition", choices=CONDITIONS, default="clean")
     parser.add_argument("--workers", type=int, default=4, help="deux threads chacun")
+    parser.add_argument("--alone", action="store_true", help="thèmes : le mot sans sa phrase")
     parser.add_argument("--show", action="store_true", help="montre chaque erreur (report)")
     args = parser.parse_args(argv)
     themes = args.deck == "themes"
+    if args.alone and not themes:
+        parser.error("--alone ne vaut que pour --deck themes")
     if args.action == "voices":
-        synthesize(theme_corpus() if themes else corpus(args.part))
+        synthesize(theme_corpus(args.alone) if themes else corpus(args.part))
     elif args.action == "listen" and themes:
-        listen("themes", theme_corpus(), args.condition, args.workers)
+        listen(themes_part(args.alone), theme_corpus(args.alone), args.condition, args.workers)
     elif args.action == "listen":
         listen(args.part, corpus(args.part), args.condition, args.workers)
     elif themes:
-        report_themes(args.condition, args.show)
+        report_themes(args.condition, args.show, args.alone)
     else:
         report(args.part, args.condition, args.show)
     return 0

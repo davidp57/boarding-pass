@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Mission canapé (BIZ-013). Avant une activité à deux dans la vraie vie, la carte du jour donne
-// 5 phrases du thème à placer pendant l'activité. L'apprenant les dit une fois à voix haute,
+// 5 expressions du thème à placer pendant l'activité. L'apprenant les révise une fois à voix haute,
+// chacune dans sa phrase d'exemple (BIZ-044 : le micro reconnaît mal une expression seule),
 // garde la carte à l'écran pendant l'activité (écran maintenu allumé par l'API Wake Lock quand
 // le navigateur la fournit), puis passe le téléphone : le partenaire coche ce qu'il a entendu.
 // Fin : `couch_completed` avec les mots cochés ; seule la première mission du jour compte.
@@ -8,14 +9,16 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
 import { drawCouchCard } from '@/core/bonus'
+import { utterance } from '@/core/sentence'
 import { dayOf } from '@/core/state'
 import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
 import type { Word } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
+import SentenceMic from '../SentenceMic.vue'
+import SentenceText from '../SentenceText.vue'
 import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { useWakeLock } from './wakeLock'
 
@@ -123,9 +126,13 @@ onBeforeUnmount(() => wake.release())
     </div>
 
     <div v-else-if="phase === 'review' && current" class="panel say thumb-foot">
-      <p class="step">Dis chaque phrase une fois, à voix haute.</p>
-      <SpeakButton :text="current.en" variant="pill" label="Écouter" />
-      <MicButton :expected="current.en" @result="(r) => r.ok && nextPhrase()" @said="nextPhrase" />
+      <p v-if="!utterance(current).parts" class="step">Dis-la une fois, à voix haute.</p>
+      <div v-else class="example">
+        <p class="step">Dis-la une fois, dans un exemple :</p>
+        <SentenceText class="example-en" :word="current" />
+        <p class="example-fr">{{ fr(current.example.fr) }}</p>
+      </div>
+      <SentenceMic :word="current" @result="(r) => r.ok && nextPhrase()" @said="nextPhrase" />
     </div>
 
     <div v-else-if="phase === 'live'" class="panel thumb-foot">
@@ -267,6 +274,22 @@ onBeforeUnmount(() => wake.release())
 .step {
   font-weight: 700;
   color: var(--muted);
+}
+
+.example {
+  align-self: stretch;
+  text-align: center;
+}
+
+.example-en {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.example-fr {
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .note {

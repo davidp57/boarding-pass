@@ -35,6 +35,14 @@ export function isSprintTime(ms: unknown): ms is number {
   return typeof ms === 'number' && Number.isFinite(ms) && ms >= SPRINT_MIN_MS && ms <= SPRINT_MAX_MS
 }
 
+/**
+ * Clé d'un record : `themeId/wordId` pour le mot ou l'expression dite seule, avec `/sentence` en plus
+ * pour sa phrase d'exemple (BIZ-044). Une phrase est plus longue : les deux temps ne se comparent pas.
+ */
+export function sprintKey(themeId: string, wordId: string, sentence = false): string {
+  return `${themeId}/${wordId}${sentence ? '/sentence' : ''}`
+}
+
 /** Le temps bat le record ; un premier temps établit le record sans le battre. */
 export function beatsRecord(record: number | undefined, ms: number): boolean {
   return record !== undefined && ms < record

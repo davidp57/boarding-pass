@@ -58,6 +58,22 @@ describe('phrase la plus rapide', () => {
     expect(s.bonus.sprintRecords[`${D4}/a`]!.ms).toBe(1000)
   })
 
+  it("la phrase d'exemple a son propre record : l'ancien, sur l'expression seule, est gardé", () => {
+    const sentence = (ms: number, ts: string) =>
+      ev('sprint_said', ts, { themeId: D4, wordId: 'a', ms, sentence: true })
+    const s = state([
+      sprint('a', 2000, at('2026-12-18')),
+      sprint('a', 1500, at('2026-12-19')),
+      sentence(4000, at('2026-12-20', '10:00')),
+      sentence(3000, at('2026-12-20', '10:01')),
+    ])
+    expect(s.bonus.sprintRecords).toEqual({
+      [`${D4}/a`]: { ms: 1500, on: '2026-12-19' },
+      [`${D4}/a/sentence`]: { ms: 3000, on: '2026-12-20' },
+    })
+    expect(s.xp.total).toBe(10)
+  })
+
   it('ignore une mesure pas crédible', () => {
     const s = state([sprint('a', 2000, at('2026-12-19')), sprint('a', 50, at('2026-12-20'))])
     expect(s.bonus.sprintRecords[`${D4}/a`]!.ms).toBe(2000)

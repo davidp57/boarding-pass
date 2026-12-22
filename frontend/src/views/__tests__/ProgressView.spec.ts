@@ -92,6 +92,12 @@ describe('ProgressView', () => {
     const { pinia } = setupGame({}, [
       event('2026-12-18', 'sprint_said', { themeId: TRAVEL, wordId: 'hello', ms: 1400 }),
       event('2026-12-19', 'sprint_said', { themeId: TRAVEL, wordId: 'hello', ms: 1100 }),
+      event('2026-12-19', 'sprint_said', {
+        themeId: TRAVEL,
+        wordId: 'breakfast',
+        ms: 2500,
+        sentence: true,
+      }),
       event(TODAY, 'quest_completed', {
         themeId: TRAVEL,
         dialogueId: 'room-not-ready',
@@ -100,6 +106,9 @@ describe('ProgressView', () => {
     ])
     const wrapper = mountScreen(ProgressView, pinia)
     const bonus = wrapper.get('.lines').text()
+    // Chaque record montre le texte chronométré
+    expect(bonus).toContain('Is breakfast included?')
+    expect(bonus).toContain('2,5 s')
 
     expect(bonus).toContain('hello')
     expect(bonus).toContain('1,1 s')

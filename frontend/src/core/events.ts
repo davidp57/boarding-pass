@@ -74,6 +74,8 @@ export interface SprintSaidPayload {
   wordId: string
   /** Temps entre le signal de départ et la validation du micro. */
   ms: number
+  /** La phrase d'exemple a été dite ; absent quand le mot ou l'expression a été dit seul. */
+  sentence?: true
 }
 
 export interface SprintCompletedPayload {

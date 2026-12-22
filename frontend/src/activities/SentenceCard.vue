@@ -9,15 +9,21 @@ import { SpeakButton } from '@/components/voice'
 import type { LevelId } from '@/core/levels'
 import { utterance, type DeckWord } from '@/core/sentence'
 
+import SentenceText from './SentenceText.vue'
 import { useActivity } from './shared'
 
-const props = defineProps<{
-  word: DeckWord
-  /** Règle l'affichage de la prononciation figurée. */
-  level: LevelId
-  /** Étiquette du mot (« UK », « US »…). */
-  badge?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    word: DeckWord
+    /** Règle l'affichage de la prononciation figurée. */
+    level: LevelId
+    /** Étiquette du mot (« UK », « US »…). */
+    badge?: string
+    /** Boutons qui lisent le mot seul ; faux quand l'app lit déjà la phrase (shadowing). */
+    listen?: boolean
+  }>(),
+  { badge: undefined, listen: true },
+)
 
 const { fr } = useActivity()
 const parts = computed(() => utterance(props.word).parts)
@@ -35,7 +41,7 @@ const parts = computed(() => utterance(props.word).parts)
         {{ word.en }}
       </h2>
       <!-- Une expression qui se dit seule s'écoute déjà au-dessus du micro -->
-      <div v-if="parts" class="word-audio" role="group" aria-label="Écouter le mot">
+      <div v-if="parts && listen" class="word-audio" role="group" aria-label="Écouter le mot">
         <SpeakButton :text="word.en" variant="icon" label="Écouter le mot" />
         <SpeakButton :text="word.en" speed="slow" variant="icon" label="Écouter le mot lentement" />
       </div>
@@ -46,10 +52,7 @@ const parts = computed(() => utterance(props.word).parts)
     </div>
     <p class="card-fr">{{ fr(word.fr) }}</p>
     <div v-if="parts" class="sentence" :class="{ long: word.example.en.length > 45 }">
-      <p class="sentence-en" lang="en">
-        {{ parts[0] }}<mark>{{ parts[1] }}</mark
-        >{{ parts[2] }}
-      </p>
+      <SentenceText class="sentence-en" :word="word" />
       <p class="sentence-fr">{{ fr(word.example.fr) }}</p>
     </div>
   </section>
@@ -149,14 +152,6 @@ const parts = computed(() => utterance(props.word).parts)
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
-}
-
-/* Le mot appris, dans sa phrase : couleur et trait, la couleur seule ne suffit pas */
-.sentence-en mark {
-  background: none;
-  color: var(--tangerine-ink);
-  text-decoration: underline 3px var(--tangerine);
-  text-underline-offset: 4px;
 }
 
 .sentence .sentence-fr {

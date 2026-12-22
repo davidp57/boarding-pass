@@ -3,7 +3,7 @@
 // quel que soit l'ordre d'arrivée des événements.
 
 import { COUCH_CARD_SIZE } from '../bonus/couch'
-import { isSprintTime } from '../bonus/sprint'
+import { isSprintTime, sprintKey } from '../bonus/sprint'
 import { isEventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
 import { levelsOf, playLevel } from '../levels'
@@ -65,7 +65,7 @@ export interface SprintRecord {
 }
 
 export interface BonusState {
-  /** Record de la phrase la plus rapide, clé `themeId/wordId`. */
+  /** Record de la phrase la plus rapide, clé `sprintKey` : le mot seul et sa phrase ont chacun le leur. */
   sprintRecords: Record<string, SprintRecord>
   /** Fins découvertes par quête, clé `themeId/dialogueId`, dans l'ordre de découverte. */
   questEndings: Record<string, string[]>
@@ -293,12 +293,14 @@ export function computeState(
         break
       }
       case 'sprint_said': {
-        const { themeId, wordId, ms } = event.payload
+        const { themeId, wordId, ms, sentence } = event.payload
         // Une mesure pas crédible ne compte pas : ni record, ni XP.
         if (!isSprintTime(ms)) break
-        const key = `${themeId}/${wordId}`
+        const key = sprintKey(themeId, wordId, sentence)
         const record = sprintRecords.get(key)
-        if (record && ms < record.ms) gain('sprint_record', key, day, XP.sprintRecord)
+        // L'XP reste comptée une fois par mot et par jour, quel que soit le texte dit
+        if (record && ms < record.ms)
+          gain('sprint_record', `${themeId}/${wordId}`, day, XP.sprintRecord)
         if (!record || ms < record.ms) sprintRecords.set(key, { ms, day })
         break
       }

@@ -1,14 +1,13 @@
 <script setup lang="ts">
-// Shadowing (BIZ-012). Pour chaque phrase, l'app la lit en vitesse lente puis normale pendant que
+// Shadowing (BIZ-012, BIZ-044). L'apprenant répète la phrase d'exemple d'un mot, où le mot appris
+// est obligatoire. Pour chaque phrase, l'app la lit en vitesse lente puis normale pendant que
 // l'apprenant la répète en même temps ; ces deux passages s'enchaînent seuls. Le troisième est
 // pour lui : il la dit seul au micro (ou « Je l'ai dit »). Seul ce micro demande un geste.
 // Sans synthèse vocale, les passages automatiques sont sautés : la phrase reste lisible à l'écran.
 // Événement : `shadowing_completed` par phrase (réussie, ou passée avec `ok: false`).
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
 import {
   isAutomaticPass,
   nextShadowingPass,
@@ -17,11 +16,14 @@ import {
 } from '@/core/bonus'
 import { drawSeeded } from '@/core/bonus/shuffle'
 import type { MatchResult } from '@/core/match'
+import { utterance } from '@/core/sentence'
 import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
+import SentenceCard from '../SentenceCard.vue'
+import SentenceMic from '../SentenceMic.vue'
 import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { freshSeed } from '../text'
 import { PASS_PAUSE_MS, SHADOWING_COUNT } from './constants'
@@ -38,7 +40,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
-const { fr, record, cheer, finale } = useActivity()
+const { record, cheer, finale } = useActivity()
 const profile = useProfileStore()
 
 /** Des expressions d'abord (le rythme s'y travaille mieux), complétées par des mots seuls. */
@@ -80,9 +82,9 @@ function wait(ms: number): Promise<void> {
 /** Lit la phrase à la vitesse du passage ; sans synthèse, passe au suivant sans bruit. */
 async function readAloud(speed: 'slow' | 'normal'): Promise<void> {
   try {
-    await speak(word.value.en, { accent: profile.profile?.voice ?? 'en-US', speed })
+    await speak(utterance(word.value).text, { accent: profile.profile?.voice ?? 'en-US', speed })
   } catch {
-    // La phrase reste à l'écran et le bouton « Écouter » du passage final reste disponible
+    // La phrase reste à l'écran et le bouton « La phrase » du passage final reste disponible
   }
 }
 
@@ -147,12 +149,9 @@ onBeforeUnmount(() => {
   <div class="shadow">
     <p class="kicker">Shadowing · {{ index + 1 }} sur {{ total }} · {{ theme.title }}</p>
 
-    <section :key="word.id" class="card" :data-word="word.id" aria-label="Phrase à répéter">
+    <section :key="word.id" class="phrase" :data-word="word.id" aria-label="Phrase à répéter">
       <p class="tag">{{ help }}</p>
-      <p class="big" lang="en">{{ word.en }}</p>
-      <p class="sub">
-        <PronText :text="word.pron" :level="pronLevel(theme, word.id)" sep />{{ fr(word.fr) }}
-      </p>
+      <SentenceCard :word="word" :level="pronLevel(theme, word.id)" :listen="false" />
       <ol class="passes" aria-label="Passages">
         <li
           v-for="p in SHADOWING_PASSES"
@@ -174,12 +173,11 @@ onBeforeUnmount(() => {
     </section>
 
     <div v-if="pass === 'solo'" class="say thumb-foot">
-      <SpeakButton :text="word.en" variant="pill" label="Réécouter" />
       <BpButton v-if="!said" variant="ghost" @click="finishWord(false, false)">
         Passer cette phrase
       </BpButton>
-      <MicButton
-        :expected="word.en"
+      <SentenceMic
+        :word="word"
         idle-help="Dis la phrase tout seul, avec le même rythme."
         @result="onResult"
         @said="finishWord(true, true)"
@@ -192,7 +190,7 @@ onBeforeUnmount(() => {
 .shadow {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
 }
 
@@ -202,52 +200,19 @@ onBeforeUnmount(() => {
   font-size: 14px;
 }
 
-.card {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--r-l);
-  padding: 20px;
-  background: var(--lagoon);
-  color: var(--on-lagoon);
-  box-shadow: var(--shadow-ticket);
+.phrase {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.card::after {
-  content: '';
-  position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  border: 16px solid rgb(255 255 255 / 0.14);
-  pointer-events: none;
+  gap: 10px;
 }
 
 .tag {
   font-weight: 700;
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.big {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: clamp(32px, 11vw, 48px);
-  line-height: 1.05;
-}
-
-.sub {
-  font-weight: 600;
-  opacity: 0.9;
 }
 
 .passes {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -260,8 +225,8 @@ onBeforeUnmount(() => {
   text-align: center;
   font-weight: 800;
   font-size: 14px;
-  border: 2px solid rgb(255 255 255 / 0.35);
-  opacity: 0.75;
+  border: 2px solid var(--line);
+  color: var(--muted);
 }
 
 .passes li[data-state='current'],
@@ -269,7 +234,6 @@ onBeforeUnmount(() => {
   background: var(--sun);
   border-color: var(--sun);
   color: var(--on-bright);
-  opacity: 1;
 }
 
 .passes li[data-state='playing'] {
@@ -277,7 +241,7 @@ onBeforeUnmount(() => {
 }
 
 .passes li[data-state='past'] {
-  opacity: 1;
+  background: var(--sunk);
 }
 
 .say {
