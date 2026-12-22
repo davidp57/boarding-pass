@@ -1,6 +1,6 @@
 # BIZ-035 — Traductions, exemples et audio des 1 000 mots
 
-Status: ⬜ ready
+Status: ✅ done
 Type: content · P2
 Files: `content/vocabulary.json`, `content/audio-index.json`
 
@@ -10,6 +10,6 @@ Pour chaque mot : traduction, prononciation figurée, phrase d'exemple simple et
 
 ## Acceptance criteria
 
-- [ ] Le fichier passe le validateur.
-- [ ] Relecture faite : sens exact, anglais naturel, français soigné, genre accordé.
-- [ ] Audio généré et vérifié par durée et format ; index audio régénéré.
+- [x] Le fichier passe le validateur.
+- [x] Relecture faite : sens exact, anglais naturel, français soigné, genre accordé.
+- [x] Audio généré et vérifié par durée et format ; index audio régénéré.

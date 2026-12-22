@@ -1,6 +1,6 @@
 # TEC-014 — Liste de mots et classement de difficulté
 
-Status: ⬜ ready
+Status: ✅ done
 Type: content · P2
 Files: `content/vocabulary.json`, `scripts/` (script de classement)
 
@@ -11,6 +11,6 @@ Le script de classement est commité, pour refaire le calcul.
 
 ## Acceptance criteria
 
-- [ ] Licences de la NGSL, de Wiktionary et du CMU Pronouncing Dictionary vérifiées à la source et citées dans le fichier et dans la doc.
-- [ ] 800 mots courants répartis sur les 5 paliers, 200 mots familiers étiquetés UK, US ou familier, aucun mot vulgaire ; mots des thèmes A1 écartés.
-- [ ] Score et pièges de prononciation calculés, puis relus sur un échantillon par palier.
+- [x] Licences de la NGSL, de Wiktionary et du CMU Pronouncing Dictionary vérifiées à la source et citées dans le fichier et dans la doc.
+- [x] 800 mots courants répartis sur les 5 paliers, 200 mots familiers étiquetés UK, US ou familier, aucun mot vulgaire ; mots des thèmes A1 écartés.
+- [x] Score et pièges de prononciation calculés, puis relus sur un échantillon par palier.

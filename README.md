@@ -149,4 +149,12 @@ Les Réglages montrent la version et le commit à côté du compte (« Version 0
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE), sauf le dictionnaire.
+
+Le dictionnaire (`content/vocabulary.json` et son index audio) est sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Ses mots viennent de deux listes sous cette même licence :
+
+- la [New General Service List](https://www.newgeneralservicelist.com/new-general-service-list) 1.2, de Browne, Culligan et Phillips ;
+- [Wiktionary](https://en.wiktionary.org/), pour les mots familiers.
+
+Les scores de prononciation sont calculés avec le [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), de Carnegie Mellon University (licence BSD à 2 clauses).
