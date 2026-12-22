@@ -17606,6 +17606,976 @@
           "h"
         ]
       }
+    },
+    {
+      "id": "dico-goofy",
+      "en": "goofy",
+      "fr": "loufoque, farfelu",
+      "phonetic": "gou-fi",
+      "example": {
+        "en": "I love his goofy smile.",
+        "fr": "J'adore son sourire de grand gamin."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-mom-and-pop",
+      "en": "mom-and-pop",
+      "fr": "familial (petit commerce)",
+      "phonetic": "mâm-eund-pâp",
+      "example": {
+        "en": "It's a little mom-and-pop store.",
+        "fr": "C'est un petit magasin familial."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-jaywalk",
+      "en": "jaywalk",
+      "fr": "traverser hors des clous",
+      "phonetic": "djéï-wâk",
+      "example": {
+        "en": "Everyone jaywalks in New York.",
+        "fr": "Tout le monde traverse n'importe où à New York."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-pop-quiz",
+      "en": "pop quiz",
+      "fr": "interro surprise",
+      "phonetic": "pâp kwiz",
+      "example": {
+        "en": "We had a pop quiz today.",
+        "fr": "On a eu une interro surprise aujourd'hui."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-fixer-upper",
+      "en": "fixer-upper",
+      "fr": "maison à retaper",
+      "phonetic": "fik-seur-eu-peur",
+      "example": {
+        "en": "They bought a fixer-upper.",
+        "fr": "Ils ont acheté une maison à retaper."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-vacay",
+      "en": "vacay",
+      "fr": "vacances",
+      "phonetic": "véï-kéï",
+      "example": {
+        "en": "We're on vacay all week!",
+        "fr": "On est en vacances toute la semaine !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-barf",
+      "en": "barf",
+      "fr": "vomir",
+      "phonetic": "bârf",
+      "example": {
+        "en": "The dog barfed on the rug.",
+        "fr": "Le chien a vomi sur le tapis."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cup-of-joe",
+      "en": "cup of joe",
+      "fr": "tasse de café, petit noir",
+      "phonetic": "keup euv djo-ou",
+      "example": {
+        "en": "I need a cup of joe.",
+        "fr": "J'ai besoin d'un petit café."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-grilled-cheese",
+      "en": "grilled cheese",
+      "fr": "sandwich grillé au fromage",
+      "phonetic": "grild tchiiz",
+      "example": {
+        "en": "I'll have a grilled cheese, please.",
+        "fr": "Je prendrai un sandwich grillé au fromage."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.83,
+        "pitfalls": [
+          "silent-letters",
+          "ed",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sketchy",
+      "en": "sketchy",
+      "fr": "louche, pas rassurant",
+      "phonetic": "skè-tchi",
+      "example": {
+        "en": "This neighborhood is a bit sketchy.",
+        "fr": "Ce quartier n'est pas très rassurant."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-goof-off",
+      "en": "goof off",
+      "fr": "glander, faire l'idiot",
+      "phonetic": "gouf âf",
+      "example": {
+        "en": "Stop goofing off and get to work!",
+        "fr": "Arrête de glander et mets-toi au travail !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-zit",
+      "en": "zit",
+      "fr": "bouton (sur la peau)",
+      "phonetic": "zit",
+      "example": {
+        "en": "I have a huge zit on my chin.",
+        "fr": "J'ai un énorme bouton sur le menton."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-know-it-all",
+      "en": "know-it-all",
+      "fr": "je-sais-tout",
+      "phonetic": "no-ou-it-âl",
+      "example": {
+        "en": "My brother is such a know-it-all.",
+        "fr": "Mon frère est un vrai je-sais-tout."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-no-biggie",
+      "en": "no biggie",
+      "fr": "pas grave",
+      "phonetic": "no-ou bi-gui",
+      "example": {
+        "en": "\"Sorry I'm late.\" \"No biggie.\"",
+        "fr": "« Pardon pour le retard. » « Pas grave. »"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-my-bad",
+      "en": "my bad",
+      "fr": "c'est ma faute, au temps pour moi",
+      "phonetic": "maï bad",
+      "example": {
+        "en": "My bad, I took your coat.",
+        "fr": "Au temps pour moi, j'ai pris ton manteau."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-roomie",
+      "en": "roomie",
+      "fr": "coloc",
+      "phonetic": "rou-mi",
+      "example": {
+        "en": "My roomie never does the dishes.",
+        "fr": "Mon coloc ne fait jamais la vaisselle."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-doggy-bag",
+      "en": "doggy bag",
+      "fr": "sac pour emporter les restes",
+      "phonetic": "dâ-gui bag",
+      "example": {
+        "en": "Could we get a doggy bag?",
+        "fr": "On pourrait emporter les restes ?"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fender-bender",
+      "en": "fender bender",
+      "fr": "accrochage (en voiture)",
+      "phonetic": "fènn-deur bènn-deur",
+      "example": {
+        "en": "It was just a fender bender.",
+        "fr": "Ce n'était qu'un petit accrochage."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-party-pooper",
+      "en": "party pooper",
+      "fr": "rabat-joie",
+      "phonetic": "pâr-di pou-peur",
+      "example": {
+        "en": "Don't be a party pooper, dance!",
+        "fr": "Ne sois pas rabat-joie, danse !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sweats",
+      "en": "sweats",
+      "fr": "jogging, survêtement",
+      "phonetic": "swèts",
+      "example": {
+        "en": "I spend my Sundays in sweats.",
+        "fr": "Je passe mes dimanches en jogging."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-high-five",
+      "en": "high five",
+      "fr": "tape dans la main",
+      "phonetic": "haï faïv",
+      "example": {
+        "en": "Give me a high five!",
+        "fr": "Tape-m'en cinq !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.65,
+        "pitfalls": [
+          "silent-letters",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-pooped",
+      "en": "pooped",
+      "fr": "crevé, vanné",
+      "phonetic": "poupt",
+      "example": {
+        "en": "The kids are pooped.",
+        "fr": "Les enfants sont crevés."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "ed",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-psyched",
+      "en": "psyched",
+      "fr": "surexcité, très motivé",
+      "phonetic": "saïkt",
+      "example": {
+        "en": "He's psyched about the game.",
+        "fr": "Il est surexcité à l'idée du match."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "silent-letters",
+          "ed"
+        ]
+      }
+    },
+    {
+      "id": "dico-stoked",
+      "en": "stoked",
+      "fr": "super content, emballé",
+      "phonetic": "sto-oukt",
+      "example": {
+        "en": "She's stoked about her trip.",
+        "fr": "Elle est super contente de partir en voyage."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
+      }
+    },
+    {
+      "id": "dico-holy-cow",
+      "en": "holy cow",
+      "fr": "oh là là, la vache !",
+      "phonetic": "ho-ou-li kaou",
+      "example": {
+        "en": "Holy cow, look at that wave!",
+        "fr": "La vache, regarde cette vague !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-slam-dunk",
+      "en": "slam dunk",
+      "fr": "succès assuré",
+      "phonetic": "slam deunngk",
+      "example": {
+        "en": "This project is a slam dunk.",
+        "fr": "Ce projet, c'est du tout cuit."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-out-of-left-field",
+      "en": "out of left field",
+      "fr": "totalement inattendu",
+      "phonetic": "aout euv lèft fiild",
+      "example": {
+        "en": "His question came out of left field.",
+        "fr": "Sa question est sortie de nulle part."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-dibs",
+      "en": "dibs",
+      "fr": "priorité (« prem's ! »)",
+      "phonetic": "dibz",
+      "example": {
+        "en": "Dibs on the last cookie!",
+        "fr": "Prem's pour le dernier cookie !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-antsy",
+      "en": "antsy",
+      "fr": "agité, impatient",
+      "phonetic": "annt-si",
+      "example": {
+        "en": "The kids are getting antsy.",
+        "fr": "Les enfants commencent à s'agiter."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-you-bet",
+      "en": "you bet",
+      "fr": "et comment, bien sûr",
+      "phonetic": "iou bèt",
+      "example": {
+        "en": "\"Can you help me?\" \"You bet!\"",
+        "fr": "« Tu peux m'aider ? » « Et comment ! »"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-cut-it-out",
+      "en": "cut it out",
+      "fr": "arrête, ça suffit",
+      "phonetic": "keut it aout",
+      "example": {
+        "en": "Cut it out, that hurts!",
+        "fr": "Arrête, ça fait mal !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-knock-it-off",
+      "en": "knock it off",
+      "fr": "arrête ton cirque",
+      "phonetic": "nâk it âf",
+      "example": {
+        "en": "Knock it off, you two!",
+        "fr": "Ça suffit, vous deux !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-yep",
+      "en": "yep",
+      "fr": "ouais, ouaip",
+      "phonetic": "yèp",
+      "example": {
+        "en": "\"Ready?\" \"Yep, let's go.\"",
+        "fr": "« Ça y est ? » « Ouais, on y va. »"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-nope",
+      "en": "nope",
+      "fr": "non, nan",
+      "phonetic": "no-oup",
+      "example": {
+        "en": "\"Any news?\" \"Nope, nothing.\"",
+        "fr": "« Du nouveau ? » « Nan, rien. »"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gonna",
+      "en": "gonna",
+      "fr": "aller (faire quelque chose)",
+      "phonetic": "gâ-neu",
+      "example": {
+        "en": "It's gonna be fun.",
+        "fr": "Ça va être sympa."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wanna",
+      "en": "wanna",
+      "fr": "vouloir",
+      "phonetic": "wâ-neu",
+      "example": {
+        "en": "Do you wanna dance?",
+        "fr": "Tu veux danser ?"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gotta",
+      "en": "gotta",
+      "fr": "devoir, falloir",
+      "phonetic": "gâ-deu",
+      "example": {
+        "en": "I gotta go now.",
+        "fr": "Il faut que j'y aille."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-kinda",
+      "en": "kinda",
+      "fr": "plutôt, un peu",
+      "phonetic": "kaïnn-deu",
+      "example": {
+        "en": "It's kinda cold in here.",
+        "fr": "Il fait un peu froid ici."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-dunno",
+      "en": "dunno",
+      "fr": "je sais pas",
+      "phonetic": "deu-no-ou",
+      "example": {
+        "en": "\"Where is he?\" \"Dunno.\"",
+        "fr": "« Il est où ? » « Je sais pas. »"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-lemme",
+      "en": "lemme",
+      "fr": "laisse-moi",
+      "phonetic": "lè-mi",
+      "example": {
+        "en": "Lemme see your photos!",
+        "fr": "Fais voir tes photos !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gimme",
+      "en": "gimme",
+      "fr": "donne-moi",
+      "phonetic": "gui-mi",
+      "example": {
+        "en": "Gimme five minutes.",
+        "fr": "Donne-moi cinq minutes."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-selfie",
+      "en": "selfie",
+      "fr": "selfie",
+      "phonetic": "sèl-fi",
+      "example": {
+        "en": "Let's take a selfie!",
+        "fr": "On fait un selfie !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bestie",
+      "en": "bestie",
+      "fr": "meilleur ami, meilleure amie",
+      "phonetic": "bès-ti",
+      "example": {
+        "en": "She's my bestie.",
+        "fr": "C'est ma meilleure amie."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hangry",
+      "en": "hangry",
+      "fr": "énervé parce qu'on a faim",
+      "phonetic": "hanng-gri",
+      "example": {
+        "en": "Feed him, he's hangry.",
+        "fr": "Donne-lui à manger, la faim le rend grognon."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-binge-watch",
+      "en": "binge-watch",
+      "fr": "regarder à la chaîne",
+      "phonetic": "binndj-wâtch",
+      "example": {
+        "en": "We binge-watched the whole season.",
+        "fr": "On a regardé toute la saison d'une traite."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ghost",
+      "en": "ghost",
+      "fr": "ne plus donner signe de vie à",
+      "phonetic": "go-oust",
+      "example": {
+        "en": "He ghosted her after two dates.",
+        "fr": "Il ne lui a plus donné signe de vie après deux rendez-vous."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-vibe",
+      "en": "vibe",
+      "fr": "ambiance, atmosphère",
+      "phonetic": "vaïb",
+      "example": {
+        "en": "I like the vibe of this café.",
+        "fr": "J'aime bien l'ambiance de ce café."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cringe",
+      "en": "cringe",
+      "fr": "gênant, malaisant",
+      "phonetic": "krinndj",
+      "example": {
+        "en": "His jokes are so cringe.",
+        "fr": "Ses blagues sont trop gênantes."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-spill-the-beans",
+      "en": "spill the beans",
+      "fr": "vendre la mèche",
+      "phonetic": "spil zeu biinnz",
+      "example": {
+        "en": "Who spilled the beans?",
+        "fr": "Qui a vendu la mèche ?"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-crush",
+      "en": "crush",
+      "fr": "béguin, coup de cœur",
+      "phonetic": "kreuch",
+      "example": {
+        "en": "He has a crush on his neighbor.",
+        "fr": "Il a le béguin pour sa voisine."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
     }
   ]
 }
