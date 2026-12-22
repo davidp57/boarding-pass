@@ -184,9 +184,26 @@ async def test_route_refuses_what_is_not_a_word(
 
 @pytest.mark.slow
 def test_real_model_tells_a_word_from_its_neighbor_and_from_silence() -> None:
-    """Vrai modèle : `pytest -m slow`. Le mot « map » découpé d'un fichier Kokoro."""
+    """Vrai modèle : `pytest -m slow`. « death » et « debt », dits par une voix Kokoro."""
     from backend.config import get_settings
+    from backend.services.asr import decode_audio
 
     settings = get_settings()
     transcriber = WhisperTranscriber(settings.asr_model, settings.asr_threads)
-    assert transcriber.score_word(np.zeros(SAMPLE_RATE, np.float32), ["map"]) is None
+    neighbors = neighbors_of("death")
+    assert neighbors is not None
+    words = ["death", *neighbors.same, *neighbors.others]
+
+    def judge(audio: Audio) -> WordVerdict | None:
+        result = transcriber.score_word(audio, words)
+        return judge_word("death", neighbors, result) if result else None
+
+    def take(word: str) -> Audio:
+        data = (ROOT / f"tests/fixtures/asr/word-{word}.webm").read_bytes()
+        return decode_audio(data, max_seconds=15, container_format="matroska")
+
+    right, wrong = judge(take("death")), judge(take("debt"))
+    assert right is not None and right.margin is not None and right.margin > 2
+    assert wrong is not None and wrong.heard.lower().startswith("debt")
+    assert wrong.margin is None or wrong.margin < -2
+    assert judge(np.zeros(SAMPLE_RATE, np.float32)) is None

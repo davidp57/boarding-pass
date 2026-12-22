@@ -39,6 +39,8 @@ SAMPLE_RATE = 16_000
 WORD_PADDING_SECONDS = 0.5
 # Transcriptions libres comparées au mot attendu
 WORD_HYPOTHESES = 5
+# Mots notés à la fois
+WORD_BATCH = 4
 
 Audio = npt.NDArray[np.float32]
 
@@ -187,17 +189,21 @@ class WhisperTranscriber:
         )
         heard = tuple(tokenizer.decode(ids).strip() for ids in free.sequences_ids)
         texts = [t for t in dict.fromkeys([*map(plain, words), *map(plain, heard)]) if t]
-        # Une seule passe du décodeur pour tous les mots : le même audio, répété dans le lot
-        aligned = model.model.align(
-            ctranslate2.StorageView.from_array(np.repeat(np.asarray(encoded), len(texts), axis=0)),
-            tokenizer.sot_sequence,
-            [tokenizer.encode(f" {text[0].upper()}{text[1:]}.") for text in texts],
-            features.shape[-1],
-        )
-        scores = {
-            text: float(np.sum(np.log(np.maximum(result.text_token_probs, 1e-12))))
-            for text, result in zip(texts, aligned, strict=True)
-        }
+        scores: dict[str, float] = {}
+        # Le même audio, répété pour chaque mot du lot : le lot reste petit, pour la mémoire
+        for start in range(0, len(texts), WORD_BATCH):
+            batch = texts[start : start + WORD_BATCH]
+            aligned = model.model.align(
+                ctranslate2.StorageView.from_array(
+                    np.repeat(np.asarray(encoded), len(batch), axis=0)
+                ),
+                tokenizer.sot_sequence,
+                [tokenizer.encode(f" {text[0].upper()}{text[1:]}.") for text in batch],
+                features.shape[-1],
+            )
+            for text, result in zip(batch, aligned, strict=True):
+                logs = np.log(np.maximum(result.text_token_probs, 1e-12))
+                scores[text] = float(np.sum(logs))
         return WordScores(tuple(h for h in heard if h), scores)
 
 
