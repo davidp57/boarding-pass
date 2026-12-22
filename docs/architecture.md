@@ -302,7 +302,7 @@ Le modèle Pydantic est dans `backend/content/vocabulary.py`.
 `content/vocabulary.schema.json` en est l'export commité ; le front en tire ses types.
 
 - `sources` : les listes d'où viennent les mots, chacune avec son nom, sa licence et son adresse.
-  Les listes prévues (NGSL, Wiktionary) sont sous CC BY-SA 4.0 ; le fichier de mots garde cette licence, le reste du dépôt est sous MIT.
+  Voir [Sources et licence](#sources-et-licence).
 - `words` : un mot porte `id`, `en`, `fr`, `phonetic`, `example`, `source`, `register`, `rank`, `rarity` et `pronunciation`.
 - `id` s'écrit `dico-<mot>`.
   Le journal le référence : il ne change plus une fois publié.
@@ -314,7 +314,51 @@ Le modèle Pydantic est dans `backend/content/vocabulary.py`.
 
 Le validateur refuse aussi un identifiant en double, une source inconnue et un mot dont l'identifiant existe déjà dans un thème.
 Aucun thème ne peut s'appeler `dictionary` : le journal emploie ce nom.
-Le fichier commité avec l'exercice contient 20 mots d'exemple, aux rangs illustratifs ; aucun test ne dépend de ces mots ni de leur nombre.
+Aucun test ne dépend des mots du fichier ni de leur nombre.
+
+### Sources et licence
+
+`content/vocabulary.json` et son index audio sont sous **CC BY-SA 4.0**, comme les listes dont ils dérivent ; le reste du dépôt est sous MIT.
+Licences vérifiées à la source le 2026-12-22 :
+
+| Source | Emploi | Version | Licence |
+|---|---|---|---|
+| [New General Service List](https://www.newgeneralservicelist.com/new-general-service-list) (Browne, Culligan, Phillips) | choix et rang des 800 mots courants | 1.2, 2 809 mots | CC BY-SA 4.0 |
+| [Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) en anglais | choix et étiquette des 200 mots familiers | pages lues le 2026-12-22 | CC BY-SA 4.0 et GFDL |
+| [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (Carnegie Mellon University) | phonèmes d'où viennent les scores de prononciation | commit `7479086` | BSD à 2 clauses |
+
+Les traductions, les prononciations figurées et les exemples sont écrits pour ce dépôt.
+Rien ne vient de Merriam-Webster, d'Oxford ni de Cambridge.
+
+### Contenu et classement
+
+La première tranche compte 1 000 mots : 160 par palier de rareté, et 200 mots familiers (80 `uk`, 52 `us`, 68 `informal`).
+Les mots des thèmes débutants et les mots-outils (*the*, *of*) en sont absents, comme les mots vulgaires ou insultants.
+La prononciation figurée suit l'accent américain, sauf pour les mots `uk`, écrits à la britannique (*daft* : `dâft`).
+Un mot est `us` ou `uk` quand Wiktionary ou l'usage le rattache à un pays ; sinon il est `informal`.
+
+[`scripts/build_vocabulary.py`](../scripts/build_vocabulary.py) calcule le classement.
+Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/vocabulary`, et vérifie leur empreinte.
+
+- **Rareté** : la NGSL est coupée en cinq parts égales selon le rang ; le palier 1 va du rang 1 au rang 561.
+- **Prononciation** : le script cherche sept pièges pour un francophone.
+  Le score vaut 1 − ∏(1 − poids) : chaque piège l'augmente, sans jamais dépasser 1.
+
+| Piège | Poids | Ce que le script cherche |
+|---|---|---|
+| `th` | 0,5 | les sons de *think* et de *this* |
+| `silent-letters` | 0,5 | une lettre écrite et muette (*knife*, *doubt*, *business*) ; le *e* final ne compte pas |
+| `stress` | 0,4 | trois syllabes ou plus, sans l'accent sur la dernière |
+| `ed` | 0,4 | la terminaison *-ed* |
+| `h` | 0,3 | un *h* prononcé |
+| `vowel-length` | 0,25 | une voyelle accentuée de *ship*, *sheep*, *foot* ou *food* |
+| `r` | 0,25 | un *r* devant une voyelle, ou la voyelle de *bird* |
+
+- `scripts/vocabulary_phonemes.json` donne les phonèmes des mots absents du dictionnaire du CMU, surtout britanniques, ou mal servis par sa première prononciation.
+- **Ajouter une tranche** : écrire les mots dans un fichier JSON (forme décrite en tête du script), puis lancer `build_vocabulary.py add tranche.json`.
+  Les mots existants et leurs identifiants ne changent pas ; un mot déjà présent est refusé.
+- `build_vocabulary.py check` recalcule le classement et signale les mots périmés ; `classify` les réécrit.
+  La CI ne lance pas `check` : il demande le réseau.
 
 ### Tirage
 

@@ -28,6 +28,7 @@ python -m venv .venv
 .venv\Scripts\ruff check backend tests; .venv\Scripts\ruff format backend tests
 .venv\Scripts\mypy backend tests
 .venv\Scripts\alembic revision --autogenerate -m "message"   # nouvelle migration
+.venv\Scripts\python scripts/build_vocabulary.py check   # classement du dictionnaire (add tranche.json : ajoute des mots)
 .venv\Scripts\python scripts/generate_audio.py --index-only   # index audio, après un changement de texte (commité)
 .venv\Scripts\python scripts/generate_audio.py   # fichiers audio en local, non commités (extra [voice])
 ```
