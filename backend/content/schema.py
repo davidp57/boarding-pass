@@ -416,7 +416,7 @@ class Theme(_Model):
         issues = theme_issues(self)
         if issues:
             raise PydanticCustomError(
-                "theme_rules",
+                "content_rules",
                 "{summary}",
                 {"summary": "\n".join(f"{path} : {msg}" for path, msg in issues), "issues": issues},
             )

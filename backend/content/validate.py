@@ -1,5 +1,7 @@
-"""Valide les thèmes : `python -m backend.content.validate content/themes/`.
+"""Valide le contenu : `python -m backend.content.validate content/themes/ content/vocabulary.json`.
 
+Un fichier nommé `vocabulary.json` se lit comme le dictionnaire, tout autre comme un thème.
+Sans argument, les deux sont validés.
 Chaque problème s'affiche sous la forme `fichier: chemin.du[0].champ: message`.
 Le code de sortie vaut 1 s'il y a au moins un problème.
 """
@@ -11,9 +13,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from backend.content.schema import Theme
+from backend.content.vocabulary import DICTIONARY_ID, Vocabulary, theme_collisions
+
+THEMES_DIR = Path("content/themes")
+VOCABULARY_FILE = Path("content/vocabulary.json")
 
 
 def _path(loc: Sequence[int | str]) -> str:
@@ -26,48 +32,85 @@ def _path(loc: Sequence[int | str]) -> str:
     return path or "(racine)"
 
 
-def validate_file(file: Path) -> list[str]:
-    """Problèmes d'un fichier de thème, chacun préfixé du fichier et du chemin du champ."""
+def _load[M: BaseModel](file: Path, model: type[M]) -> tuple[M | None, list[str]]:
+    """Lit un fichier selon son modèle ; rend le contenu, ou ses problèmes."""
     try:
         data = json.loads(file.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        return [f"{file}: JSON illisible : {exc}"]
+        return None, [f"{file}: JSON illisible : {exc}"]
     try:
-        theme = Theme.model_validate(data)
+        return model.model_validate(data), []
     except ValidationError as exc:
         problems: list[str] = []
         for error in exc.errors():
             issues = (error.get("ctx") or {}).get("issues")
-            if error["type"] == "theme_rules" and issues:
+            if error["type"] == "content_rules" and issues:
                 problems.extend(f"{file}: {path}: {msg}" for path, msg in issues)
             else:
                 problems.append(f"{file}: {_path(error['loc'])}: {error['msg']}")
+        return None, problems
+
+
+def validate_file(file: Path) -> list[str]:
+    """Problèmes d'un fichier de thème, chacun préfixé du fichier et du chemin du champ."""
+    theme, problems = _load(file, Theme)
+    if theme is None:
         return problems
     if theme.id != file.stem:
         return [f"{file}: id: « {theme.id} » ne correspond pas au nom du fichier « {file.stem} »"]
+    if theme.id == DICTIONARY_ID:
+        return [f"{file}: id: « {DICTIONARY_ID} » est réservé aux mots du dictionnaire"]
     return []
 
 
+def _theme_word_ids(themes_dir: Path) -> dict[str, str]:
+    """Identifiants des mots des thèmes lisibles, avec leur thème."""
+    ids: dict[str, str] = {}
+    for file in sorted(themes_dir.glob("*.json")):
+        # Un thème mal formé se signale quand on le valide lui-même, pas ici
+        theme, _ = _load(file, Theme)
+        if theme is not None:
+            ids.update(
+                (word.id, theme.id) for _, level in theme.present_levels() for word in level.words
+            )
+    return ids
+
+
+def validate_vocabulary(file: Path, themes_dir: Path | None = None) -> list[str]:
+    """Problèmes du dictionnaire ; les thèmes voisins (`themes/`) servent aux collisions."""
+    vocabulary, problems = _load(file, Vocabulary)
+    if vocabulary is None:
+        return problems
+    theme_ids = _theme_word_ids(themes_dir or file.parent / "themes")
+    return [f"{file}: {path}: {msg}" for path, msg in theme_collisions(vocabulary, theme_ids)]
+
+
 def validate_paths(paths: Sequence[Path]) -> list[str]:
-    """Valide des fichiers ou des dossiers de thèmes (`*.json`)."""
+    """Valide des fichiers, ou des dossiers de thèmes (`*.json`)."""
     files: list[Path] = []
     for path in paths:
         files.extend(sorted(path.glob("*.json")) if path.is_dir() else [path])
     if not files:
         return [f"aucun thème trouvé dans {', '.join(map(str, paths))}"]
-    return [problem for file in files for problem in validate_file(file)]
+    return [
+        problem
+        for file in files
+        for problem in (
+            validate_vocabulary(file) if file.name == VOCABULARY_FILE.name else validate_file(file)
+        )
+    ]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
-    paths = [Path(arg) for arg in args] or [Path("content/themes")]
+    paths = [Path(arg) for arg in args] or [THEMES_DIR, VOCABULARY_FILE]
     problems = validate_paths(paths)
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
-        print(f"{len(problems)} problème(s) dans les thèmes.", file=sys.stderr)
+        print(f"{len(problems)} problème(s) dans le contenu.", file=sys.stderr)
         return 1
-    print("Thèmes valides.")
+    print("Contenu valide.")
     return 0
 
 
