@@ -29,8 +29,7 @@ python -m venv .venv
 .venv\Scripts\mypy backend tests
 .venv\Scripts\alembic revision --autogenerate -m "message"   # nouvelle migration
 .venv\Scripts\python scripts/build_vocabulary.py check   # classement du dictionnaire (add tranche.json : ajoute des mots)
-.venv\Scripts\python scripts/word_neighbors.py   # voisins par le son, après un ajout de mots au dictionnaire (commité)
-.venv\Scripts\python scripts/bench_words.py report   # banc des mots isolés : voices, listen, puis report (extra [voice])
+.venv\Scripts\python scripts/bench_sentences.py report   # banc des phrases du dictionnaire : voices, listen, puis report (extra [voice])
 .venv\Scripts\python scripts/generate_audio.py --index-only   # index audio, après un changement de texte (commité)
 .venv\Scripts\python scripts/generate_audio.py   # fichiers audio en local, non commités (extra [voice])
 ```

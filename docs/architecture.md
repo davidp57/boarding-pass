@@ -304,6 +304,9 @@ Le modèle Pydantic est dans `backend/content/vocabulary.py`.
 - `sources` : les listes d'où viennent les mots, chacune avec son nom, sa licence et son adresse.
   Voir [Sources et licence](#sources-et-licence).
 - `words` : un mot porte `id`, `en`, `fr`, `phonetic`, `example`, `source`, `register`, `rank`, `rarity` et `pronunciation`.
+- `form`, facultatif : le mot tel que sa phrase l'emploie, quand il change de forme (« lips » pour `lip`, « went pear-shaped » pour `go pear-shaped`).
+  Le mot, ou sa `form`, apparaît une seule fois dans `example.en` ; le validateur refuse le reste.
+- `homophones`, facultatif : les mots qui sonnent comme cette forme, acceptés à sa place (voir [Mot obligatoire](#mot-obligatoire)).
 - `id` s'écrit `dico-<mot>`.
   Le journal le référence : un mot publié ne change plus d'identifiant et ne se retire pas.
   Un mot retiré resterait compté « à revoir » sur l'accueil, qui lit le journal seul.
@@ -357,6 +360,9 @@ Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/v
 | `vowel-length` | 0,25 | une voyelle accentuée de *ship*, *sheep*, *foot* ou *food* |
 | `r` | 0,25 | un *r* prononcé, ou la voyelle accentuée de *bird* |
 
+- **Homophones** : les mots du dictionnaire du CMU qui ont les mêmes phonèmes que la forme employée, accent tonique mis à part.
+  Seule la première prononciation compte : les variantes rapprochent des mots que personne ne confond (« dozen » et « doesn't »).
+  `scripts/vocabulary_spellings.json` y ajoute les graphies que la reconnaissance donne à un mot bien dit (« whinging » pour « whingeing »).
 - `scripts/vocabulary_phonemes.json` donne les phonèmes des mots absents du dictionnaire du CMU, surtout britanniques, ou mal servis par sa première prononciation.
 - **Ajouter une tranche** : écrire les mots dans un fichier JSON (forme décrite en tête du script), puis lancer `build_vocabulary.py add tranche.json`.
   Les mots existants et leurs identifiants ne changent pas ; un mot déjà présent est refusé.
@@ -378,12 +384,15 @@ La logique est dans [`frontend/src/core/dictionary.ts`](../frontend/src/core/dic
   Un choix vide ne se lance pas : l'écran invite à en changer.
 
 L'exercice réutilise l'activité Mots (`WordCards`) : le tirage lui arrive comme un paquet de cartes.
+Avec `say="sentence"`, l'apprenant y dit la phrase d'exemple, où le mot appris est obligatoire (voir [Mot obligatoire](#mot-obligatoire)).
+Le mot seul s'écoute, mais n'est ni demandé ni noté.
 La prononciation figurée y est toujours visible, quel que soit le niveau du profil.
 
 ### Journal, révisions et progrès
 
 Un mot du dictionnaire produit les événements des thèmes : `word_said` pour un mot nouveau, `word_reviewed` pour une révision due.
 Leur `themeId` vaut `dictionary`.
+Dire la phrase au lieu du mot n'y change rien : mêmes identifiants, mêmes types, mêmes révisions.
 Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement existant ne change de sens.
 
 | Ce qui compte | Ce qui ne bouge pas |
@@ -726,68 +735,37 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   La conversion de Systran (`Systran/faster-whisper-base.en`) est sous licence MIT, comme les poids d'origine d'OpenAI ; sa fiche est gardée à côté des poids (`/app/models/whisper`).
   En production, `HF_HUB_OFFLINE=1` : le serveur ne télécharge rien.
 - **Vie privée** : l'audio est lu en mémoire, décodé depuis un tampon, puis oublié ; il n'est jamais écrit sur disque.
-  Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure, avec le mot affiché quand c'est un mot du dictionnaire).
+  Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure).
   Aucun service tiers n'entend la voix : le modèle tourne dans le conteneur.
 
-## Mot isolé
+## Mot obligatoire
 
-Dans l'exercice « Dictionnaire », l'apprenant dit un mot seul.
-Whisper est entraîné sur des phrases : sur un mot seul, il invente volontiers la suite (« Touch it. » pour « touch », « That's it » pour « sit »).
-Avec la reconnaissance du serveur, ces mots se jugent donc autrement (`backend/services/word_asr.py`, `core/word.ts`).
+Dans l'exercice « Dictionnaire », l'apprenant dit la phrase d'exemple, et le mot appris doit y être.
+Le comparateur de phrases juge la phrase, avec l'exigence de prononciation choisie.
+Seul, il laisserait passer « There is a long *dealing* today. » pour « There is a long *delay* today. » : un mot faux pèse peu dans une phrase.
+`matchUtterance` reçoit donc aussi le mot obligatoire (`RequiredWord`, `core/match.ts`), et refuse la phrase s'il n'y est pas, quel que soit son score.
 
-- **Principe** : le serveur demande à Whisper la vraisemblance du mot attendu, puis celle de mots proches par le son.
-  La **marge** est l'avance du mot attendu sur son meilleur rival, en log-vraisemblance.
-  Elle est négative quand un voisin va mieux : « ship » a été dit à la place de « sheep ».
-- **Droit de veto** : la transcription libre passe d'abord, sans rien savoir du mot attendu.
-  Si elle a entendu un autre mot bien plus vraisemblable (avance de 4, ou de 5 pour plusieurs mots), la réponse est « autre chose » et la marge vaut `null`.
-  Le serveur n'est donc jamais forcé de choisir dans sa liste.
-  En deçà de cette avance, un mot entendu librement compte comme un voisin de plus, avec un handicap de 2.
-  Le mot attendu suivi de « it » (« Touch it. ») n'est pas autre chose : c'est une suite que Whisper invente, vue au banc sur « touch », « posh » et « snog ».
-- **Pourquoi ce n'est pas souffler la réponse** : le mot attendu n'entre ni dans l'amorce ni dans la transcription libre.
-  Il est noté comme ses voisins, après coup, sur le même audio.
-  Le risque de pencher vers lui se mesure : c'est le taux de mots faux acceptés, plus bas.
-- **Exigence de prononciation** : elle garde ses trois seuils, posés sur la marge.
-  Souple : un voisin peut dépasser le mot de 2 au plus ; normale : le mot fait au moins aussi bien ; stricte : il dépasse ses voisins de 2.
-- **Voisins** (`backend/content/word_neighbors.json`) : les pièges d'un francophone (un son pris pour un autre, un *h* perdu ou ajouté, une consonne finale qui change de voix), puis les huit autres mots les plus courants à un son près.
-  Les homophones comptent pour le mot attendu : « see » vaut « sea ».
-  Un mot vulgaire n'y figure pas, puisqu'un voisin s'affiche (« J'ai entendu : … »).
-  `python scripts/word_neighbors.py` réécrit le fichier ; le relancer après un ajout de mots, un test le rappelle.
-- **Limites** : un mot long n'a souvent aucun voisin, et seul le veto peut alors le refuser.
-  Les expressions (« no worries »), les mots des thèmes et la reconnaissance du navigateur gardent le comparateur de phrases.
-- **Coût** : les mots se notent par lots de quatre, pour que le pic de mémoire reste celui d'une transcription ordinaire.
-  La CI vérifie la réponse en moins de 2 s, sur deux cœurs et sous 512 Mo.
+- **Ce qui vaut le mot** : la forme écrite dans la phrase, ses homophones (« see » pour « sea »), et le mot tel qu'on l'apprend (« lip » quand la phrase dit « lips »).
+  Un homophone compte comme parfait ; le mot appris à la place de sa forme fléchie est un mot écorché, montré en couleur.
+- **Ce qui ne suffit pas** : un mot ressemblant, même en exigence souple.
+  L'exigence de prononciation joue sur le reste de la phrase.
+- **À sa place** : le mot se cherche là où l'alignement l'attend, pas n'importe où dans la phrase.
+  La façon de couper les mots ne compte pas (« round about » pour « roundabout »).
+- **Message** : « J'ai entendu « dealing » à la place de « delay ». »
+  Ce qui a été entendu à la place est la suite de mots entre les voisins du mot obligatoire.
+  Quand rien n'y répond, ou qu'une tout autre phrase a été dite, le message est « Je n'ai pas entendu « delay ». ».
+- **Plusieurs alternatives** (reconnaissance du navigateur) : une alternative qui valide la phrase passe devant les autres.
+- **Où est le mot** : `form` et `homophones`, dans le contenu (voir [Format](#format)).
+  Un test vérifie les 1 000 mots : la phrase telle quelle est parfaite, et la phrase sans son mot est refusée.
+
+Pourquoi la phrase, et plus le mot seul : Whisper est entraîné sur des phrases, et invente volontiers la suite d'un mot isolé.
+Un jugement propre au mot isolé (marge face à ses voisins par le son, BIZ-041) avait de bons chiffres au banc, mais n'a pas aidé sur un vrai iPhone : « delay » y était entendu « dealing ».
+Un mot seul pousse aussi à exagérer les syllabes.
+Il a été retiré avec le paramètre `word` de `POST /api/asr` ; une ancienne version de l'app qui l'envoie encore reçoit la simple transcription, et la juge comme avant.
 
 ### Mesures
 
-Mesures du 2026-12-22, avec `scripts/bench_words.py`, sur la part de mots qui n'a servi à aucun réglage, en % :
-
-| Voix | Exigence | Juste refusé, avant | après | Faux accepté, avant | après |
-|---|---|---|---|---|---|
-| Propre | souple | 6,5 | 6,0 | 44,3 | 11,4 |
-| Propre | **normale** | **16,5** | **9,5** | **23,2** | **5,0** |
-| Propre | stricte | 20,0 | 15,0 | 10,4 | 1,1 |
-| Bruit et bande du téléphone | souple | 55,0 | 45,5 | 14,3 | 10,0 |
-| Bruit et bande du téléphone | **normale** | **63,5** | **55,5** | **5,0** | **4,6** |
-| Bruit et bande du téléphone | stricte | 67,0 | 63,5 | 2,5 | 1,8 |
-| Accent français | souple | 26,0 | 13,0 | 35,0 | 19,3 |
-| Accent français | **normale** | **34,0** | **24,0** | **20,0** | **7,9** |
-| Accent français | stricte | 36,0 | 34,0 | 8,6 | 6,4 |
-
-« Juste refusé » porte sur 200 prises (100 avec l'accent), « faux accepté » sur 280 (140 avec l'accent).
-Les mots faux sont pour moitié des pièges d'un francophone, puis des mots voisins, des mots sans rapport, des expressions et du bruit seul.
-« Avant » est la transcription libre, jugée par le comparateur de phrases ; les homophones comptent pour justes des deux côtés.
-
-- **Ce que ces chiffres ne disent pas** : toutes les voix sont synthétiques (Kokoro), même l'accent, une voix française qui lit des phonèmes anglais.
-  Elles servent à comparer deux méthodes, pas à prédire le taux d'un vrai francophone au micro.
-- **Point faible** : une expression dite à la place du mot passe parfois, alors qu'elle ne passait jamais (« nosy parker » pour « owe », 2 prises sur 30 au plus).
-  Le total des mots faux acceptés baisse dans tous les cas.
-- **Une retouche après la mesure** : la règle « mot suivi de it » vient de la relecture du code, une fois cette part mesurée.
-  Elle change une seule valeur du tableau (accent, souple : 14 devient 13).
-- **Avec du bruit**, plus de la moitié des mots justes restent refusés : la qualité de la prise compte plus que le jugement.
-- **Silence ajouté seul** : 0,5 s avant et après le mot, sans rien changer d'autre, ne gagne que 0 à 4 points de mots justes, et accepte plus de mots faux avec du bruit.
-  Les autres exercices gardent donc la transcription d'origine.
-- **`small.en`** : écarté pour sa mémoire, 715 Mo au pic, et pour sa durée, environ trois fois celle de `base.en`.
-  Son exactitude n'a pas été mesurée.
+@@MESURES@@
 
 ## Micro gardé ouvert
 
@@ -868,6 +846,7 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
   Un paquet peut aussi mêler les deux : `reviewIds` désigne alors les mots en révision (exercice [Dictionnaire](#tirage)).
+  Avec `say="sentence"` (Dictionnaire seulement), la carte ne se retourne pas : elle montre le mot, sa phrase et leurs traductions, et c'est la phrase qui se dit.
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.

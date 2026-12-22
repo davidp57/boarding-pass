@@ -24,9 +24,9 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [NIVEAUX](NIVEAUX/PRD.md) — trois niveaux (A1, A2, B1) dans chaque thème, schéma v2, audio à la construction de l'image (TEC-012, TEC-013, BIZ-023, BIZ-024) | ✅ |
 | [CONTENU-2](CONTENU-2/PRD.md) — 12 thèmes à trois niveaux : les 4 actuels complétés, 4 du quotidien, 4 ludiques (BIZ-025→033) | ✅ |
 | [PILOTE](PILOTE/PRD.md) — thème « Pilote de chasse » : radio de base, ATC de la TMA au hangar, mission SEAD avec l'AWACS, chiffres radio, choix de l'indicatif (BIZ-034, BIZ-037 faits ; reste BIZ-040) | 🔄 |
-| [DICO](DICO/PRD.md) — dictionnaire de 1 000 mots hors thème (800 courants, 200 familiers UK et US), classés par rareté et prononciation, exercice « Dictionnaire » (TEC-014, BIZ-035, BIZ-036), reconnaissance d'un mot isolé et réglages du micro (BIZ-041) | ✅ |
+| [DICO](DICO/PRD.md) — dictionnaire de 1 000 mots hors thème (800 courants, 200 familiers UK et US), classés par rareté et prononciation, exercice « Dictionnaire » (TEC-014, BIZ-035, BIZ-036), réglages du micro à comparer (BIZ-041), phrase d'exemple à dire au lieu du mot seul (BIZ-042) | ✅ |
 | [COMMS](COMMS/PRD.md) — prototype d'entraînement radio en français pour les pilotes de la VEAF : essai de reconnaissance vocale d'abord, messages variables, correction par éléments, exercice « Collationnement » (TEC-015→017, BIZ-038, BIZ-039) | ⏸️ en attente |
 
 ## Prochains numéros libres
 
-BIZ-042 · TEC-018 · CHR-002
+BIZ-043 · TEC-018 · CHR-002

@@ -4,6 +4,13 @@ Status: ✅ done
 Type: feature · P1
 Files: `backend/services/word_asr.py`, `backend/services/asr.py`, `backend/api/asr.py`, `backend/content/word_neighbors.json`, `frontend/src/core/word.ts`, `frontend/src/components/diag/`, `scripts/bench_words.py`, `scripts/word_neighbors.py`
 
+> **Jugement du mot isolé remplacé par [BIZ-042](05-dire-la-phrase.md)** (2026-12-22).
+> Après essai sur son iPhone, David ne l'a pas trouvé meilleur : « delay » est entendu « dealing ».
+> Un mot seul pousse aussi à exagérer les syllabes, et on n'apprend pas la langue ainsi.
+> L'exercice fait maintenant dire la phrase d'exemple ; le code, les scripts et les tests de ce jugement sont retirés.
+> La comparaison des réglages du micro, sur `/diag-micro`, reste.
+> Leçon : le banc à voix de synthèse compare deux méthodes, il ne prédit pas ce que vivra un vrai francophone.
+
 ## What to build
 
 Dans l'exercice « Dictionnaire », un mot juste est trop souvent refusé, et un piège (« ship » pour « sheep ») trop souvent accepté.
@@ -12,7 +19,7 @@ Préparer aussi, sur `/diag-micro`, de quoi choisir le réglage du micro de l'iP
 
 ## Résultats
 
-Le détail de la méthode et des mesures est dans [`docs/architecture.md`](../../../docs/architecture.md#mot-isolé).
+Le détail de la méthode était dans `docs/architecture.md`, section « Mot isolé » (dernière version : commit `9616f18`).
 
 Mesures du 2026-12-22, avec `scripts/bench_words.py`, sur la part de mots qui n'a servi à aucun réglage, en % :
 
@@ -41,7 +48,7 @@ Les mots faux sont pour moitié des pièges d'un francophone, puis des mots vois
 - Silence ajouté seul : il gagne peu avec le comparateur actuel, et accepte plus de mots faux avec du bruit.
   Les autres exercices restent donc comme ils sont.
 - Modèle `small.en` : 715 Mo au pic, pour 512 Mo permis, et environ trois fois la durée de `base.en`.
-- « Dire la phrase d'exemple » à la place du mot : non essayé, la décision revient à David.
+- « Dire la phrase d'exemple » à la place du mot : non essayé, la décision revient à David (fait depuis, BIZ-042).
 
 **Reste à faire, par une personne**
 

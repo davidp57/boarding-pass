@@ -82,8 +82,8 @@ Lit une phrase anglaise avec l'accent du profil : le fichier audio généré s'i
 |---|---|---|
 | `text` | — | Phrase anglaise |
 | `speed` | réglage du profil | `slow` force la lecture lente (bouton « Lentement ») |
-| `variant` | `tile` | `tile` : case de 72 px des actions ; `pill` : « Réécouter » sous une bulle |
-| `label` | « Écouter » ou « Lentement » | Libellé visible |
+| `variant` | `tile` | `tile` : case de 72 px des actions ; `pill` : « Réécouter » sous une bulle ; `icon` : rond de 44 px, sans texte visible |
+| `label` | « Écouter » ou « Lentement » | Libellé visible, ou lu par un lecteur d'écran seulement avec `icon` |
 
 Événement `played` en fin de lecture.
 Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le bouton se désactive.
@@ -104,6 +104,7 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 | `idleHelp` | Aide affichée avant l'écoute |
 | `successHelp` | Texte sous « Parfait ! » ou « Validé ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
+| `required` | Mot à dire absolument dans `expected` ; absent, la phrase est refusée et l'aide dit ce qui a été entendu à la place ([détails](architecture.md#mot-obligatoire)) |
 | `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
 | `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |
 | `model` | Phrase lue par « Modèle » ; par défaut `expected`, sauf avec `judge` ; vide, le bouton est masqué |
@@ -117,6 +118,7 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 
 Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
 Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
+Le slot `listen` pose les boutons d'écoute de l'activité sur cette même rangée, dès le départ, et remplace « Modèle » : une rangée de moins sur un petit écran.
 Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer, maintenu comme pour la reconnaissance ou par deux appuis courts (état `recorded`), puis « Je l'ai dit ».
 « Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
 Sous « animations réduites », le micro change de place sans mouvement.
@@ -140,7 +142,10 @@ L'écran Mots de la maquette montre cette disposition : la carte, « Écouter »
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Dictionnaire (`/dictionnaire`, `DictionaryView`) : une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
-  L'exercice reprend l'activité Mots, avec deux ajouts : l'étiquette « UK », « US » ou « Familier » sur les deux faces de la carte (`badges`), et le bouton « L'exemple » une fois la carte retournée (`exampleAudio`).
+  L'exercice reprend l'activité Mots, mais fait dire la phrase d'exemple (`say="sentence"`).
+  Sa carte montre tout d'un coup : le mot, sa prononciation, son étiquette « UK », « US » ou « Familier » (`badges`), sa traduction, puis la phrase et sa traduction.
+  Le mot appris est en mandarine et souligné dans la phrase.
+  Le mot s'écoute par deux boutons ronds à côté de lui ; la phrase, par « La phrase » et « Lentement », sur la rangée de « Moi ».
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
