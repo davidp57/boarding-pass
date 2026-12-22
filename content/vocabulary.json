@@ -3938,6 +3938,993 @@
           "r"
         ]
       }
+    },
+    {
+      "id": "dico-everyone",
+      "en": "everyone",
+      "fr": "tout le monde",
+      "phonetic": "èv-ri-weunn",
+      "example": {
+        "en": "Everyone is here.",
+        "fr": "Tout le monde est là."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 650,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-forget",
+      "en": "forget",
+      "fr": "oublier",
+      "phonetic": "feur-guèt",
+      "example": {
+        "en": "Don't forget your umbrella.",
+        "fr": "N'oublie pas ton parapluie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 651,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-page",
+      "en": "page",
+      "fr": "page",
+      "phonetic": "péïdj",
+      "example": {
+        "en": "Turn the page.",
+        "fr": "Tourne la page."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 652,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-worry",
+      "en": "worry",
+      "fr": "s'inquiéter",
+      "phonetic": "weu-ri",
+      "example": {
+        "en": "Don't worry, everything is fine.",
+        "fr": "Ne t'inquiète pas, tout va bien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 653,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-summer",
+      "en": "summer",
+      "fr": "été",
+      "phonetic": "seu-meur",
+      "example": {
+        "en": "We go camping every summer.",
+        "fr": "On fait du camping chaque été."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 654,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-park",
+      "en": "park",
+      "fr": "parc",
+      "phonetic": "pârk",
+      "example": {
+        "en": "The kids are playing in the park.",
+        "fr": "Les enfants jouent au parc."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 657,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-wonder",
+      "en": "wonder",
+      "fr": "se demander",
+      "phonetic": "weunn-deur",
+      "example": {
+        "en": "I wonder where he is.",
+        "fr": "Je me demande où il est."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 665,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-nature",
+      "en": "nature",
+      "fr": "nature",
+      "phonetic": "néï-tcheur",
+      "example": {
+        "en": "I love walks in nature.",
+        "fr": "J'adore les balades dans la nature."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 666,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-manager",
+      "en": "manager",
+      "fr": "responsable, directeur",
+      "phonetic": "ma-ni-djeur",
+      "example": {
+        "en": "Can I speak to the manager?",
+        "fr": "Je peux parler au responsable ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 661,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-international",
+      "en": "international",
+      "fr": "international",
+      "phonetic": "inn-teur-na-cheu-neul",
+      "example": {
+        "en": "It's an international airport.",
+        "fr": "C'est un aéroport international."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 662,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-notice",
+      "en": "notice",
+      "fr": "remarquer",
+      "phonetic": "no-ou-diss",
+      "example": {
+        "en": "Did you notice his new haircut?",
+        "fr": "Tu as remarqué sa nouvelle coupe ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 664,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-evening",
+      "en": "evening",
+      "fr": "soir, soirée",
+      "phonetic": "iiv-ning",
+      "example": {
+        "en": "We usually cook in the evening.",
+        "fr": "D'habitude, on cuisine le soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 679,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-respect",
+      "en": "respect",
+      "fr": "respecter",
+      "phonetic": "ri-spèkt",
+      "example": {
+        "en": "Please respect the neighbors.",
+        "fr": "Merci de respecter les voisins."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 681,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-catch",
+      "en": "catch",
+      "fr": "attraper",
+      "phonetic": "katch",
+      "example": {
+        "en": "Catch the ball!",
+        "fr": "Attrape la balle !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 683,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-simple",
+      "en": "simple",
+      "fr": "simple",
+      "phonetic": "simm-peul",
+      "example": {
+        "en": "The answer is very simple.",
+        "fr": "La réponse est très simple."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 688,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-guy",
+      "en": "guy",
+      "fr": "type, gars",
+      "phonetic": "gaï",
+      "example": {
+        "en": "He's a really nice guy.",
+        "fr": "C'est un type vraiment sympa."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 701,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-yesterday",
+      "en": "yesterday",
+      "fr": "hier",
+      "phonetic": "yès-teur-déï",
+      "example": {
+        "en": "I saw her yesterday.",
+        "fr": "Je l'ai vue hier."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 703,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "silent-letters",
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-character",
+      "en": "character",
+      "fr": "personnage",
+      "phonetic": "ka-reuk-teur",
+      "example": {
+        "en": "Who is your favorite character?",
+        "fr": "C'est qui, ton personnage préféré ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 693,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-bed",
+      "en": "bed",
+      "fr": "lit",
+      "phonetic": "bèd",
+      "example": {
+        "en": "I went to bed at midnight.",
+        "fr": "Je me suis {couché|couchée|couché·e} à minuit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 694,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hit",
+      "en": "hit",
+      "fr": "frapper, heurter",
+      "phonetic": "hit",
+      "example": {
+        "en": "The car hit a tree.",
+        "fr": "La voiture a heurté un arbre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 695,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-fit",
+      "en": "fit",
+      "fr": "aller (être à la bonne taille)",
+      "phonetic": "fit",
+      "example": {
+        "en": "These jeans don't fit me.",
+        "fr": "Ce jean ne me va pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 700,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-final",
+      "en": "final",
+      "fr": "final, dernier",
+      "phonetic": "faï-neul",
+      "example": {
+        "en": "This is my final offer.",
+        "fr": "C'est ma dernière offre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 698,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-behavior",
+      "en": "behavior",
+      "fr": "comportement",
+      "phonetic": "bi-héï-vyeur",
+      "example": {
+        "en": "His behavior was very strange.",
+        "fr": "Son comportement était très bizarre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 706,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-fail",
+      "en": "fail",
+      "fr": "échouer",
+      "phonetic": "féïl",
+      "example": {
+        "en": "She failed her driving test.",
+        "fr": "Elle a raté son permis."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 711,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-environment",
+      "en": "environment",
+      "fr": "environnement",
+      "phonetic": "inn-vaï-reunn-meunt",
+      "example": {
+        "en": "We must protect the environment.",
+        "fr": "Il faut protéger l'environnement."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 712,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-enter",
+      "en": "enter",
+      "fr": "entrer",
+      "phonetic": "ènn-teur",
+      "example": {
+        "en": "Knock before you enter.",
+        "fr": "Frappez avant d'entrer."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 717,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-alone",
+      "en": "alone",
+      "fr": "seul",
+      "phonetic": "eu-lo-oun",
+      "example": {
+        "en": "He lives alone with his cat.",
+        "fr": "Il vit seul avec son chat."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 719,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wall",
+      "en": "wall",
+      "fr": "mur",
+      "phonetic": "wâl",
+      "example": {
+        "en": "There's a map on the wall.",
+        "fr": "Il y a une carte au mur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 722,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-success",
+      "en": "success",
+      "fr": "réussite, succès",
+      "phonetic": "seuk-sèss",
+      "example": {
+        "en": "The party was a big success.",
+        "fr": "La fête a été une vraie réussite."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 725,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tomorrow",
+      "en": "tomorrow",
+      "fr": "demain",
+      "phonetic": "teu-mâ-ro-ou",
+      "example": {
+        "en": "I'll call you tomorrow.",
+        "fr": "Je t'appelle demain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 726,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-lack",
+      "en": "lack",
+      "fr": "manque",
+      "phonetic": "lak",
+      "example": {
+        "en": "He is tired from lack of sleep.",
+        "fr": "Il est fatigué par le manque de sommeil."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 729,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tree",
+      "en": "tree",
+      "fr": "arbre",
+      "phonetic": "trii",
+      "example": {
+        "en": "The cat is stuck in the tree.",
+        "fr": "Le chat est coincé dans l'arbre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 738,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-holiday",
+      "en": "holiday",
+      "fr": "jour férié, fête",
+      "phonetic": "hâ-leu-déï",
+      "example": {
+        "en": "Monday is a holiday.",
+        "fr": "Lundi est férié."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 742,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.79,
+        "pitfalls": [
+          "silent-letters",
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-church",
+      "en": "church",
+      "fr": "église",
+      "phonetic": "tcheurtch",
+      "example": {
+        "en": "They got married in a small church.",
+        "fr": "Ils se sont mariés dans une petite église."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 744,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-machine",
+      "en": "machine",
+      "fr": "machine",
+      "phonetic": "meu-chiin",
+      "example": {
+        "en": "The coffee machine is broken.",
+        "fr": "La machine à café est en panne."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 745,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-nearly",
+      "en": "nearly",
+      "fr": "presque",
+      "phonetic": "nir-li",
+      "example": {
+        "en": "It's nearly midnight.",
+        "fr": "Il est presque minuit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 768,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-advantage",
+      "en": "advantage",
+      "fr": "avantage",
+      "phonetic": "eud-vann-tidj",
+      "example": {
+        "en": "Speaking English is a real advantage.",
+        "fr": "Parler anglais est un vrai avantage."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 773,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-marry",
+      "en": "marry",
+      "fr": "épouser",
+      "phonetic": "ma-ri",
+      "example": {
+        "en": "Will you marry me?",
+        "fr": "Tu veux m'épouser ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 775,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-mile",
+      "en": "mile",
+      "fr": "mile (1,6 km)",
+      "phonetic": "maïl",
+      "example": {
+        "en": "The hotel is a mile from here.",
+        "fr": "L'hôtel est à un kilomètre et demi d'ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 777,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hospital",
+      "en": "hospital",
+      "fr": "hôpital",
+      "phonetic": "hâs-pi-deul",
+      "example": {
+        "en": "He spent two days in the hospital.",
+        "fr": "Il a passé deux jours à l'hôpital."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 782,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-quickly",
+      "en": "quickly",
+      "fr": "rapidement, vite",
+      "phonetic": "kwik-li",
+      "example": {
+        "en": "She answered very quickly.",
+        "fr": "Elle a répondu très vite."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 783,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-interview",
+      "en": "interview",
+      "fr": "entretien, interview",
+      "phonetic": "inn-teur-viou",
+      "example": {
+        "en": "I have a job interview tomorrow.",
+        "fr": "J'ai un entretien d'embauche demain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 784,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-popular",
+      "en": "popular",
+      "fr": "populaire",
+      "phonetic": "pâ-pyeu-leur",
+      "example": {
+        "en": "This place is popular with tourists.",
+        "fr": "Cet endroit plaît beaucoup aux touristes."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 790,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-beautiful",
+      "en": "beautiful",
+      "fr": "beau, magnifique",
+      "phonetic": "biou-deu-feul",
+      "example": {
+        "en": "What a beautiful day!",
+        "fr": "Quelle belle journée !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 792,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-fear",
+      "en": "fear",
+      "fr": "peur",
+      "phonetic": "fir",
+      "example": {
+        "en": "She has no fear.",
+        "fr": "Elle n'a peur de rien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 793,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-serious",
+      "en": "serious",
+      "fr": "sérieux, grave",
+      "phonetic": "si-ri-euss",
+      "example": {
+        "en": "Are you serious?",
+        "fr": "Tu es {sérieux|sérieuse|sérieux·se} ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 796,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pull",
+      "en": "pull",
+      "fr": "tirer",
+      "phonetic": "poul",
+      "example": {
+        "en": "Pull the door, don't push it.",
+        "fr": "Tire la porte, ne la pousse pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 799,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-red",
+      "en": "red",
+      "fr": "rouge",
+      "phonetic": "rèd",
+      "example": {
+        "en": "He drives a red car.",
+        "fr": "Il a une voiture rouge."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 800,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-husband",
+      "en": "husband",
+      "fr": "mari",
+      "phonetic": "heuz-beund",
+      "example": {
+        "en": "Her husband is a great cook.",
+        "fr": "Son mari cuisine très bien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 801,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-treat",
+      "en": "treat",
+      "fr": "traiter",
+      "phonetic": "triit",
+      "example": {
+        "en": "They treat me like family.",
+        "fr": "Ils me traitent comme si j'étais de la famille."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 804,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
     }
   ]
 }
