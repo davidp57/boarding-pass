@@ -2,6 +2,7 @@
 // minimal, voix simulées. Chaque fichier neutralise aussi les confettis et les sons avec
 // `vi.mock` : jsdom n'a ni canvas ni audio.
 
+import type { WordVerdict } from '@/core/word'
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { vi, type Mock } from 'vitest'
@@ -67,7 +68,7 @@ export interface ServerVoice {
   /** Ouverture du micro, comptée. */
   getUserMedia: Mock
   /** Répond à la dernière requête de reconnaissance envoyée au serveur. */
-  respond: (alternatives: string[]) => void
+  respond: (alternatives: string[], word?: WordVerdict) => void
 }
 
 /**
@@ -101,8 +102,8 @@ export function withServerRecognition(): ServerVoice {
   detectVoiceSupport()
   return {
     getUserMedia,
-    respond: (alternatives) => {
-      pending?.(new Response(JSON.stringify({ alternatives }), { status: 200 }))
+    respond: (alternatives, word) => {
+      pending?.(new Response(JSON.stringify({ alternatives, word }), { status: 200 }))
       pending = null
     },
   }

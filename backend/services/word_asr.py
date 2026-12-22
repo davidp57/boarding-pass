@@ -18,8 +18,8 @@ NEIGHBORS_FILE = Path(__file__).resolve().parent.parent / "content" / "word_neig
 
 # Avance maximale, en log-vraisemblance, de ce que la transcription libre a entendu sur le mot
 # attendu : au-delà, c'est autre chose qui a été dit. Réglé avec `scripts/bench_words.py`.
-FREE_WORD_LEAD = 5.0
-FREE_PHRASE_LEAD = 7.0
+FREE_WORD_LEAD = 4.0
+FREE_PHRASE_LEAD = 5.0
 # Marge rendue au plus : celle d'un mot sans aucun voisin connu, que seul le veto peut refuser
 MAX_MARGIN = 10.0
 
