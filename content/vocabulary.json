@@ -165,8 +165,8 @@
       "fr": "parce que",
       "phonetic": "bi-kâz",
       "example": {
-        "en": "I'm late because of the rain.",
-        "fr": "J'arrive en retard à cause de la pluie."
+        "en": "I'm late because it's raining.",
+        "fr": "Je suis en retard parce qu'il pleut."
       },
       "source": "ngsl",
       "register": "standard",
@@ -485,10 +485,11 @@
       "rank": 149,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.55,
+        "score": 0.72,
         "pitfalls": [
-          "stress",
-          "vowel-length"
+          "silent-letters",
+          "vowel-length",
+          "r"
         ]
       }
     },
@@ -1641,7 +1642,7 @@
       "id": "dico-possible",
       "en": "possible",
       "fr": "possible",
-      "phonetic": "pâ-si-beul",
+      "phonetic": "pâ-seu-beul",
       "example": {
         "en": "Is it possible to change seats?",
         "fr": "Est-ce qu'on peut changer de place ?"
@@ -1683,8 +1684,8 @@
       "fr": "plutôt",
       "phonetic": "ra-zeur",
       "example": {
-        "en": "I'd rather stay home.",
-        "fr": "Je préfère rester à la maison."
+        "en": "It's rather cold today.",
+        "fr": "Il fait plutôt froid aujourd'hui."
       },
       "source": "ngsl",
       "register": "standard",
@@ -3280,7 +3281,7 @@
       "fr": "effort",
       "phonetic": "è-feurt",
       "example": {
-        "en": "Thanks for your effort.",
+        "en": "Thanks for your efforts.",
         "fr": "Merci pour tes efforts."
       },
       "source": "ngsl",
@@ -3461,8 +3462,10 @@
       "rank": 595,
       "rarity": 2,
       "pronunciation": {
-        "score": 0.0,
-        "pitfalls": []
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
       }
     },
     {
@@ -3682,7 +3685,7 @@
       "id": "dico-compare",
       "en": "compare",
       "fr": "comparer",
-      "phonetic": "keumm-pèr",
+      "phonetic": "keum-pèr",
       "example": {
         "en": "Compare the prices before you buy.",
         "fr": "Compare les prix avant d'acheter."
@@ -3933,8 +3936,9 @@
       "rank": 650,
       "rarity": 2,
       "pronunciation": {
-        "score": 0.55,
+        "score": 0.78,
         "pitfalls": [
+          "silent-letters",
           "stress",
           "r"
         ]
@@ -6832,7 +6836,7 @@
       "phonetic": "fout-bâl",
       "example": {
         "en": "He watches football every Sunday.",
-        "fr": "Il regarde le foot tous les dimanches."
+        "fr": "Il regarde le football américain tous les dimanches."
       },
       "source": "ngsl",
       "register": "standard",
@@ -7000,7 +7004,7 @@
       "phonetic": "ma-ridj",
       "example": {
         "en": "They had a long and happy marriage.",
-        "fr": "Ils ont eu un mariage long et heureux."
+        "fr": "Leur mariage a été long et heureux."
       },
       "source": "ngsl",
       "register": "standard",
@@ -8053,8 +8057,9 @@
       "rank": 1384,
       "rarity": 3,
       "pronunciation": {
-        "score": 0.4,
+        "score": 0.7,
         "pitfalls": [
+          "silent-letters",
           "stress"
         ]
       }
@@ -8152,9 +8157,10 @@
       "rank": 1390,
       "rarity": 3,
       "pronunciation": {
-        "score": 0.4,
+        "score": 0.62,
         "pitfalls": [
-          "stress"
+          "silent-letters",
+          "r"
         ]
       }
     },
@@ -9500,8 +9506,8 @@
       "fr": "assiette",
       "phonetic": "pléït",
       "example": {
-        "en": "Finish your plate!",
-        "fr": "Finis ton assiette !"
+        "en": "Can you pass me a plate?",
+        "fr": "Tu peux me passer une assiette ?"
       },
       "source": "ngsl",
       "register": "standard",
@@ -10952,8 +10958,8 @@
       "fr": "dent",
       "phonetic": "touth",
       "example": {
-        "en": "I have a tooth that hurts.",
-        "fr": "J'ai une dent qui me fait mal."
+        "en": "My tooth hurts.",
+        "fr": "J'ai mal à une dent."
       },
       "source": "ngsl",
       "register": "standard",
@@ -11593,8 +11599,9 @@
       "rank": 2196,
       "rarity": 4,
       "pronunciation": {
-        "score": 0.25,
+        "score": 0.62,
         "pitfalls": [
+          "silent-letters",
           "r"
         ]
       }
@@ -11936,7 +11943,7 @@
     {
       "id": "dico-mom",
       "en": "mom",
-      "fr": "maman",
+      "fr": "maman (US)",
       "phonetic": "mâm",
       "example": {
         "en": "My mom calls me every day.",
@@ -13320,7 +13327,7 @@
     {
       "id": "dico-mad",
       "en": "mad",
-      "fr": "en colère, fou",
+      "fr": "en colère (US), fou",
       "phonetic": "mad",
       "example": {
         "en": "Are you mad at me?",
@@ -15548,10 +15555,9 @@
       "rank": 2782,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.66,
+        "score": 0.55,
         "pitfalls": [
           "stress",
-          "vowel-length",
           "r"
         ]
       }
@@ -15771,7 +15777,7 @@
       "phonetic": "tchii-ki",
       "example": {
         "en": "Don't be cheeky!",
-        "fr": "Ne sois pas insolent !"
+        "fr": "Ne sois pas {insolent|insolente|insolent·e} !"
       },
       "source": "wiktionary",
       "register": "uk",
@@ -16137,7 +16143,7 @@
       "fr": "sécher (les cours, le travail)",
       "phonetic": "skaïv",
       "example": {
-        "en": "He skived school yesterday.",
+        "en": "He skived off school yesterday.",
         "fr": "Il a séché les cours hier."
       },
       "source": "wiktionary",
@@ -16192,7 +16198,7 @@
     {
       "id": "dico-snog",
       "en": "snog",
-      "fr": "embrasser, rouler une pelle",
+      "fr": "embrasser (à pleine bouche)",
       "phonetic": "snâg",
       "example": {
         "en": "They were snogging on the bus.",
@@ -16647,10 +16653,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.78,
+        "score": 0.62,
         "pitfalls": [
           "th",
-          "stress",
           "r"
         ]
       }
@@ -17104,10 +17109,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
-        "pitfalls": [
-          "vowel-length"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -17745,9 +17748,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.83,
+        "score": 0.66,
         "pitfalls": [
-          "silent-letters",
           "ed",
           "vowel-length",
           "r"
@@ -17826,10 +17828,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.5,
         "pitfalls": [
-          "silent-letters",
-          "vowel-length"
+          "silent-letters"
         ]
       }
     },
@@ -18074,7 +18075,7 @@
       "id": "dico-slam-dunk",
       "en": "slam dunk",
       "fr": "succès assuré",
-      "phonetic": "slam deunngk",
+      "phonetic": "slamm deunngk",
       "example": {
         "en": "This project is a slam dunk.",
         "fr": "Ce projet, c'est du tout cuit."
@@ -18160,10 +18161,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
-        "pitfalls": [
-          "vowel-length"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -18180,10 +18179,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
-        "pitfalls": [
-          "vowel-length"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -18200,10 +18197,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.5,
         "pitfalls": [
-          "silent-letters",
-          "vowel-length"
+          "silent-letters"
         ]
       }
     },
@@ -18867,7 +18863,7 @@
       "phonetic": "oups",
       "example": {
         "en": "Oops, wrong room!",
-        "fr": "Oups, je me trompe de chambre !"
+        "fr": "Oups, mauvaise chambre !"
       },
       "source": "wiktionary",
       "register": "informal",
@@ -19016,22 +19012,21 @@
       }
     },
     {
-      "id": "dico-hangover",
-      "en": "hangover",
-      "fr": "gueule de bois",
-      "phonetic": "hanng-o-ou-veur",
+      "id": "dico-hubby",
+      "en": "hubby",
+      "fr": "mari",
+      "phonetic": "heu-bi",
       "example": {
-        "en": "He woke up with a hangover.",
-        "fr": "Il s'est réveillé avec la gueule de bois."
+        "en": "Her hubby cooks every night.",
+        "fr": "Son mari cuisine tous les soirs."
       },
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.58,
+        "score": 0.3,
         "pitfalls": [
-          "stress",
           "h"
         ]
       }
@@ -19130,10 +19125,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
-        "pitfalls": [
-          "vowel-length"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -19143,7 +19136,7 @@
       "phonetic": "no-ou-zi",
       "example": {
         "en": "Don't be so nosy!",
-        "fr": "Ne sois pas si indiscret !"
+        "fr": "Ne sois pas si {indiscret|indiscrète|indiscret·ète} !"
       },
       "source": "wiktionary",
       "register": "informal",
