@@ -14,7 +14,7 @@ import { MicButton, SpeakButton } from '@/components/voice'
 import { spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
 import type { Word } from '@/types/generated/theme'
-import type { WordDeck } from '@/core/dictionary'
+import { isIsolatedWord, type WordDeck } from '@/core/dictionary'
 
 import { pronLevel, useActivity, type ActivityResult } from './shared'
 
@@ -158,6 +158,7 @@ async function next(): Promise<void> {
       <MicButton
         ref="mic"
         :expected="word.en"
+        :isolated="isIsolatedWord(theme.id, word.en)"
         :idle-help="`Garde le doigt sur le micro et dis « ${word.en} ».`"
         :next="said ? (last ? 'Terminer' : 'Mot suivant') : undefined"
         @result="onResult"

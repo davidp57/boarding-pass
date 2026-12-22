@@ -26,6 +26,7 @@ import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
 import { matchUtterance, type HeardWord, type MatchResult } from '@/core/match'
+import { matchWord, type WordVerdict } from '@/core/word'
 import {
   ASR_MESSAGES,
   AsrError,
@@ -76,6 +77,11 @@ const props = withDefaults(
      * sert alors de clé pour compter les échecs du repli « Je l'ai dit ».
      */
     judge?: (alternatives: string[]) => MatchResult
+    /**
+     * `expected` est un mot isolé du dictionnaire : le serveur le compare à ses voisins par le
+     * son (`core/word.ts`). Avec la reconnaissance du navigateur, le comparateur juge seul.
+     */
+    isolated?: boolean
     /** Montre le repli « Je l'ai dit » quand il est utile ; faux pour une mesure au micro seul. */
     allowSaid?: boolean
     /** Libellé du bouton suivant ; présent, il prend la place du micro. */
@@ -92,6 +98,7 @@ const props = withDefaults(
     idleHelp: 'Garde le doigt sur le micro et lis la phrase à voix haute, tranquillement.',
     successHelp: undefined,
     judge: undefined,
+    isolated: false,
     allowSaid: true,
     next: undefined,
     model: undefined,
@@ -424,6 +431,7 @@ async function startAttempt(): Promise<void> {
     }
     return
   }
+  let verdict: WordVerdict | null = null
   // La reconnaissance part d'abord, dans le geste (contrainte iOS) ; l'enregistrement suit
   const listening = listenAndScore(
     {
@@ -431,7 +439,9 @@ async function startAttempt(): Promise<void> {
       score: (alternatives) => {
         const result = props.judge
           ? props.judge(alternatives)
-          : matchUtterance(props.expected, alternatives, threshold.value)
+          : verdict
+            ? matchWord(props.expected, verdict, threshold.value)
+            : matchUtterance(props.expected, alternatives, threshold.value)
         // Ce que l'app a entendu, montré si la phrase est refusée ou imparfaite (retour sur
         // l'accent) ; un juge qui ne compare pas de phrase laisse la première alternative
         if (turn === attempt) {
@@ -453,6 +463,10 @@ async function startAttempt(): Promise<void> {
       },
       onEvent: (event) => {
         if (event.name === 'audiostart' && turn === attempt) capturing.value = true
+      },
+      word: props.isolated ? props.expected : undefined,
+      onWord: (value) => {
+        verdict = value
       },
     },
   )

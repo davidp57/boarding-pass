@@ -4,11 +4,13 @@ Le corps de la requête est l'audio brut (`Content-Type: audio/webm`, `audio/mp4
 mémoire et jamais écrit sur disque. Ni l'audio ni le texte ne sont journalisés.
 """
 
-from fastapi import APIRouter, HTTPException, Request, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from backend.api.deps import CurrentUser
 from backend.config import get_settings
-from backend.schemas.asr import AsrResult
+from backend.schemas.asr import AsrResult, WordResult
 from backend.services.asr import (
     CONTAINERS,
     AsrBusyError,
@@ -18,6 +20,9 @@ from backend.services.asr import (
 )
 
 router = APIRouter(prefix="/asr", tags=["asr"])
+
+# Un mot : des lettres, une apostrophe ou un tiret. Tout le reste est refusé (422)
+ExpectedWord = Annotated[str | None, Query(max_length=40, pattern=r"^[A-Za-z][A-Za-z'’-]*$")]
 
 
 async def _read_body(request: Request, max_bytes: int) -> bytes:
@@ -34,8 +39,12 @@ async def _read_body(request: Request, max_bytes: int) -> bytes:
 
 
 @router.post("")
-async def recognize(request: Request, user: CurrentUser) -> AsrResult:
-    """Transcrit l'enregistrement en anglais. Sans parole reconnue, `alternatives` est vide."""
+async def recognize(request: Request, user: CurrentUser, word: ExpectedWord = None) -> AsrResult:
+    """Transcrit l'enregistrement en anglais. Sans parole reconnue, `alternatives` est vide.
+
+    `word` annonce un mot isolé du dictionnaire : il est alors comparé à ses voisins par le son.
+    Un mot que le dictionnaire ne connaît pas est ignoré.
+    """
     settings = get_settings()
     if not settings.asr_enabled:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "reconnaissance désactivée")
@@ -53,7 +62,7 @@ async def recognize(request: Request, user: CurrentUser) -> AsrResult:
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "enregistrement vide")
     try:
-        alternatives = await asr_service.transcribe(data, CONTAINERS[content_type])
+        result = await asr_service.recognize(data, CONTAINERS[content_type], word)
     except AudioTooLongError as error:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, "enregistrement trop long"
@@ -66,4 +75,8 @@ async def recognize(request: Request, user: CurrentUser) -> AsrResult:
             "serveur occupé",
             headers={"Retry-After": "2"},
         ) from error
-    return AsrResult(alternatives=alternatives)
+    verdict = result.word
+    return AsrResult(
+        alternatives=result.alternatives,
+        word=WordResult(margin=verdict.margin, heard=verdict.heard) if verdict else None,
+    )
