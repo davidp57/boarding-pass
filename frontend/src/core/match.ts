@@ -407,13 +407,14 @@ function placeAt(start: number, words: string[], word: RequiredWord): Required {
   }
 }
 
-/** Relit le numéro qui suit l'indicatif attendu (« Ninja I », « Pinderwan ») : voir `callsign.ts`. */
+/** Relit le numéro qui suit l'indicatif attendu (« Ninja I ») : voir `callsign.ts`. */
 function readCallsigns(tokens: Token[], places: readonly Required[]): Token[] {
   const flights = places.flatMap((place) => place.flight ?? [])
   if (flights.length === 0) return tokens
-  return tokens.flatMap(({ word, raw }, i) =>
-    readFlightNumber(word, tokens[i - 1]?.word, flights, WORD_FLOOR).map((w) => ({ word: w, raw })),
-  )
+  return tokens.map(({ word, raw }, i) => ({
+    word: readFlightNumber(word, tokens[i - 1]?.word, flights, WORD_FLOOR),
+    raw,
+  }))
 }
 
 /** Réunit en un seul mot entendu chaque homophone long d'un mot obligatoire (« don't know »). */

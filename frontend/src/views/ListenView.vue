@@ -24,7 +24,7 @@ import type { VoiceAccent } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
 const accent = ref<VoiceAccent>('en-US')
-// Un seul indicatif à la fois : dix patrouilles d'un coup noieraient la liste
+// Un seul indicatif à la fois : neuf patrouilles d'un coup noieraient la liste
 const callsign = ref(resolveFlight(useProfileStore().profile?.callsign).id)
 const callsigns = FLIGHTS.map(({ id, name }) => ({ value: id, label: name }))
 const withCallsign = themes.filter((theme) => usesCallsign(theme.id)).map((theme) => theme.title)

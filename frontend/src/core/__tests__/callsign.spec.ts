@@ -30,9 +30,9 @@ function texts(node: unknown): string[] {
 }
 
 describe('patrouille choisie', () => {
-  it('les dix patrouilles, dans l’ordre, Ninja par défaut', () => {
+  it('les neuf patrouilles, dans l’ordre, Ninja par défaut', () => {
     expect(FLIGHTS.map((f) => f.name).join(' ')).toBe(
-      'Archer Arctic Astro Nickel Nitro Ninja Pinder Bengal Blade Gordon',
+      'Archer Arctic Astro Nickel Nitro Ninja Bengal Blade Gordon',
     )
     expect(resolveFlight().id).toBe('ninja')
     expect(resolveFlight(null).id).toBe('ninja')
@@ -165,10 +165,9 @@ describe('comparateur', () => {
     // Écritures relevées avec Whisper sur les voix de l'app (BIZ-040)
     ['Wilco, Ninja one.', 'Wilco Ninja I.'],
     ['Ninja one, downwind.', 'Ninja Wands Downwind'],
-    ['Wilco, Pinder one.', 'Wilco Pinderwans'],
-    ['Say again, Pinder one.', 'Say again, panda wan.'],
+    ['Roger, Nickel one.', 'Roger Nickle Wands'],
     ['Runway one three, QNH one zero one three, Ninja one.', 'Runway 13, Q&H 1013, Ninja I.'],
-  ])('lit le numéro collé ou mal écrit : « %s »', (expected, heard) => {
+  ])('lit le numéro mal écrit : « %s »', (expected, heard) => {
     const result = matchUtterance(expected, [heard], THRESHOLDS.strict)
     expect(result.ok).toBe(true)
   })

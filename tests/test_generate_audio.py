@@ -50,7 +50,7 @@ def _theme(name: str = "minimal") -> dict[str, Any]:
     return data
 
 
-FLIGHTS = {"flights": [{"name": "Archer"}, {"name": "Pinder", "say": "Pan-dare"}]}
+FLIGHTS = {"flights": [{"name": "Archer"}, {"name": "Gordon", "say": "Gore-don"}]}
 
 
 class FakeSynth:
@@ -145,7 +145,7 @@ def test_callsign_gives_one_file_per_flight() -> None:
     # Le texte affiché garde le nom ; la voix lit sa graphie
     assert spoken == {
         "Roger, Archer one.": "Roger, Archer one.",
-        "Roger, Pinder one.": ("Roger, Pan-dare one."),
+        "Roger, Gordon one.": ("Roger, Gore-don one."),
     }
     assert not [i for i in items if "{" in i.key + i.spoken]
 

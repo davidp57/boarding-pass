@@ -53,7 +53,7 @@ describe('page du thème', () => {
   it('propose le choix à la première ouverture, Ninja déjà sélectionné, sans rien bloquer', () => {
     const { pinia } = setup({})
     const wrapper = mountScreen(ThemeView, pinia)
-    expect(wrapper.findAll(`${CHOICE} button`)).toHaveLength(10)
+    expect(wrapper.findAll(`${CHOICE} button`)).toHaveLength(9)
     expect(pressed(wrapper.get(CHOICE))).toEqual(['Ninja'])
     const links = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
     expect(links).toContain(`/play/${PILOT}/words`)

@@ -34,7 +34,7 @@ def test_real_file_is_valid_and_keeps_the_order_of_the_site() -> None:
     assert data["default"] == "ninja"
     assert [flight["name"] for flight in data["flights"]] == [
         *("Archer", "Arctic", "Astro", "Nickel", "Nitro"),
-        *("Ninja", "Pinder", "Bengal", "Blade", "Gordon"),
+        *("Ninja", "Bengal", "Blade", "Gordon"),
     ]
 
 

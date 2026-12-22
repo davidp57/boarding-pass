@@ -306,7 +306,7 @@ Ces champs d'un niveau sont facultatifs : un niveau sans activité bonus les ome
 
 Dans le thème « Pilote de chasse », l'apprenant vole sous l'indicatif de la patrouille VEAF qu'il a choisie.
 
-- **La liste** : `content/flights.json`, dix patrouilles et celle par défaut (Ninja).
+- **La liste** : `content/flights.json`, neuf patrouilles et celle par défaut (Ninja).
   Le site de la VEAF tient la sienne en base : celle-ci est une copie, sans lien automatique.
   Champs facultatifs : `say`, la graphie que la voix prononce bien ; `homophones`, ce que la reconnaissance écrit quand on dit bien le nom.
   Le validateur refuse deux identifiants égaux, une écriture qui désigne deux patrouilles et un défaut absent de la liste.
@@ -330,7 +330,7 @@ Dans le thème « Pilote de chasse », l'apprenant vole sous l'indicatif de la p
 
 ### Mesures
 
-Whisper `base.en` a écouté les 2 140 fichiers de l'app qui portent un indicatif (107 textes, dix patrouilles, deux voix), en local et sans rien jouer (2026-12-22).
+Whisper `base.en` a écouté les 1 926 fichiers de l'app qui portent un indicatif (107 textes, neuf patrouilles, deux voix), en local et sans rien jouer (2026-12-22).
 Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai francophone au micro.
 
 | Patrouille | Nom écrit tel quel, en-US / en-GB | Nom refusé par l'app | Autres écritures relevées |
@@ -341,18 +341,17 @@ Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai fra
 | Nickel | 98 % / 98 % | 0 | « Nickle », « Nikko », « Nicole » |
 | Nitro | 100 % / 93 % | 1 | « Night true », « Night through » |
 | Ninja | 100 % / 98 % | 0 | « Inja » |
-| Pinder | 87 % / 80 % | 2 | « Pender », « Pinda », « panda », « pin to » |
 | Bengal | 92 % / 100 % | 1 | « Bingo », « Bangal », « Bang all » |
 | Blade | 100 % / 100 % | 0 | |
 | Gordon | 100 % / 100 % | 0 | |
 
-- La phrase entière est refusée dans 0,9 % des prises en exigence souple, et 2,7 % en normale.
+- La phrase entière est refusée dans 0,8 % des prises en exigence souple, et 2,6 % en normale.
   Le reste des refus vient des noms de lieux, des nombres et du jargon, pas de l'indicatif.
-- Confrontée aux neuf autres patrouilles, une prise n'a fait passer un mauvais nom que 4 fois sur 19 260.
-- Whisper écrit souvent mal le « one » qui suit un nom : « Ninja I », « Pinder Wan », « Pinderwan ».
+- Confrontées aux huit autres patrouilles, les prises n'ont fait passer un mauvais nom que 4 fois sur 15 408.
+- Whisper écrit souvent mal le « one » qui suit un nom : « Ninja I », « Nickle Wands ».
   Le comparateur le relit, mais seulement juste après l'indicatif attendu.
-  Avant cette relecture, 2,2 % des phrases étaient refusées en souple, et 4,5 % en normale.
-- **Coût audio** : ces 2 140 fichiers pèsent 45,3 Mo, soit 214 fichiers et 4,5 Mo par patrouille.
+  Avant cette relecture, 2,1 % des phrases étaient refusées en souple, et 4,3 % en normale.
+- **Coût audio** : ces 1 926 fichiers pèsent 40,8 Mo, soit 214 fichiers et 4,5 Mo par patrouille.
 
 ## Dictionnaire
 
@@ -682,7 +681,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
   La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
   Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
-- **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 462 fichiers et environ 160 Mo : 8 478 pour les thèmes, dont 2 140 avec un indicatif, et 3 984 pour le dictionnaire).
+- **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 248 fichiers et environ 155 Mo : 8 264 pour les thèmes, dont 1 926 avec un indicatif, et 3 984 pour le dictionnaire).
   L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
   Le serveur les sert comme le reste du front.
 - **Cache de construction** : la génération écrit dans un cache BuildKit (`RUN --mount=type=cache,target=/cache/audio`) qui survit aux constructions.
@@ -692,7 +691,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
-  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 462 fichiers, compter environ 2 h 35.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 248 fichiers, compter environ 2 h 30.
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
