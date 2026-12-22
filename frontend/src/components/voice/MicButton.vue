@@ -22,7 +22,7 @@
 // « Modèle » : une rangée de moins, pour que la phrase à dire reste visible sur un petit écran.
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
@@ -110,6 +110,7 @@ const voice = useVoiceState()
 const sounds = useSounds()
 const profile = useProfileStore()
 const { threshold } = usePronunciation()
+const slots = useSlots()
 const status = ref<MicStatus>('idle')
 const interim = ref('')
 const missing = ref<string[]>([])
@@ -179,6 +180,9 @@ const title = computed(() => {
   }
 })
 
+/** Nom du modèle dans l'aide : celui du bouton qui le lit. */
+const modelName = slots.listen ? 'la phrase' : 'le modèle'
+
 const help = computed(() => {
   switch (status.value) {
     case 'listen':
@@ -198,10 +202,10 @@ const help = computed(() => {
       if (missing.value.length > 0) {
         const lacking = `Il manquait « ${missing.value.join(' ')} »`
         return hasClose.value
-          ? `${lacking} ; écoute le modèle pour les mots en couleur.`
+          ? `${lacking} ; écoute ${modelName} pour les mots en couleur.`
           : `${lacking}.`
       }
-      return hasClose.value ? 'Écoute le modèle pour les mots en couleur.' : 'Bien dit.'
+      return hasClose.value ? `Écoute ${modelName} pour les mots en couleur.` : 'Bien dit.'
     case 'retry':
       if (lacking.value) {
         const { form, heard: instead } = lacking.value
@@ -216,7 +220,7 @@ const help = computed(() => {
       return errorMessage.value ?? ASR_MESSAGES.other
     case 'recorded':
       return modelText.value
-        ? "Compare avec le modèle, puis touche « Je l'ai dit »."
+        ? `Compare avec ${modelName}, puis touche « Je l'ai dit ».`
         : "Réécoute-toi, puis touche « Je l'ai dit »."
     default:
       if (recordOnly.value) return 'Garde le doigt sur le micro pendant que tu dis la phrase.'
@@ -632,7 +636,12 @@ defineExpose({ reset, status })
         >
       </p>
     </div>
-    <div v-if="showCompare || $slots.listen" class="compare" role="group" aria-label="Comparer">
+    <div
+      v-if="showCompare || $slots.listen"
+      class="compare"
+      role="group"
+      :aria-label="showCompare ? 'Comparer' : 'Écouter'"
+    >
       <slot name="listen" />
       <button
         v-if="showCompare"

@@ -9,7 +9,7 @@ Usage, depuis la racine du dépôt, avec l'extra `voice` :
 Deux taux : la phrase juste refusée, et la phrase acceptée alors que le mot appris a été remplacé
 par un mot voisin, ou oublié. Le jugement est celui de l'app : `matchUtterance`
 (`frontend/src/core/match.ts`), lancé par Node.
-Les mots se partagent en deux parts, `tune` (réglages) et `test` (jamais regardée pour régler).
+Les mots se partagent en deux parts, `tune` (réglages) et `test` (à ne pas regarder pour régler).
 Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai francophone au micro.
 
 Rien n'est joué : l'audio va du synthétiseur au modèle, en fichiers dans

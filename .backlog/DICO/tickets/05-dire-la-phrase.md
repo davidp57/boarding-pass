@@ -43,7 +43,7 @@ Mesures du 2026-12-22, avec `scripts/bench_sentences.py`, sur la part de mots ga
 - La carte montre d'un coup le mot, sa traduction, la phrase et sa traduction ; le mot est mis en valeur dans la phrase.
 - Le mot et la phrase s'écoutent à vitesse normale et lente.
 - Sans le mot appris, la phrase est refusée, et le message dit ce qui a été entendu à la place.
-- Chaque mot du dictionnaire a sa place dans sa phrase : 119 mots portent une `form`, 299 des `homophones`.
+- Chaque mot du dictionnaire a sa place dans sa phrase : 119 mots portent une `form`, 302 des `homophones`.
   **Aucune phrase n'a été réécrite** : l'index audio ne change pas.
 - Le jugement du mot isolé est retiré : paramètre `word` de l'API, `word_asr.py`, liste des voisins, scripts, tests et étape de CI.
 - Le journal et les révisions ne changent pas : mêmes identifiants, mêmes événements.

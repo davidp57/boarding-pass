@@ -119,9 +119,9 @@ async function next(): Promise<void> {
 <template>
   <div class="words">
     <p class="kicker">{{ kicker }}</p>
-    <section v-if="sentence" :key="word.id" class="card" tabindex="-1" aria-label="Le mot">
+    <section v-if="sentence" :key="word.id" class="card" tabindex="-1" aria-labelledby="card-word">
       <div class="head">
-        <h2 class="card-en" lang="en">{{ word.en }}</h2>
+        <h2 id="card-word" class="card-en" lang="en">{{ word.en }}</h2>
         <div class="word-audio" role="group" aria-label="Écouter le mot">
           <SpeakButton :text="word.en" variant="icon" label="Écouter le mot" />
           <SpeakButton

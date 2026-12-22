@@ -751,6 +751,7 @@ Seul, il laisserait passer « There is a long *dealing* today. » pour « There 
   L'exigence de prononciation joue sur le reste de la phrase.
 - **À sa place** : le mot se cherche là où l'alignement l'attend, pas n'importe où dans la phrase.
   La façon de couper les mots ne compte pas (« round about » pour « roundabout »).
+  Dit tel quel, le mot garde sa place même si un voisin est écorché (« These sea is calm » pour « The sea is calm »).
 - **Message** : « J'ai entendu « dealing » à la place de « delay ». »
   Ce qui a été entendu à la place est la suite de mots entre les voisins du mot obligatoire.
   Quand rien n'y répond, ou qu'une tout autre phrase a été dite, le message est « Je n'ai pas entendu « delay ». ».
@@ -788,8 +789,10 @@ Un mot faux est un piège d'un francophone (« sink » pour « think »), un mot
   « I sink it's a good idea. » s'écrit « I think it's a good idea. », et le comparateur ne peut pas le voir.
   En exigence normale, avec des voix propres, 41 % des pièges passent ainsi, contre 6 % des mots voisins et aucun oubli.
 - **Avec du bruit**, les refus viennent surtout de mots mal entendus : la qualité de la prise compte plus que le jugement.
-- **Autres écritures** : vingt ont été choisies sur la part de réglage (« let me » pour « lemme »), et comptent dans le tableau.
-  Trois mots, une écriture de « brekkie » et un correctif (« you all » pour « y'all ») sont venus de la lecture de cette part de test, une fois mesurée.
+- **Autres écritures** : vingt mots en ont reçu avant de lire la part de test, et comptent dans le tableau.
+  Les unes viennent des erreurs de la part de réglage (« let me » pour « lemme »), les autres sont écrites par analogie (« want to » pour « wanna »).
+  Trois autres mots, une écriture de « brekkie » et un correctif (« you all » pour « y'all ») sont venus de la lecture de cette part de test, une fois mesurée.
+  « nosey » et « pricy » viennent de la revue de code.
   Avec eux, le refus en voix propre et exigence normale passe de 2,4 à 1,7 ; le tableau garde 2,4.
 
 ## Micro gardé ouvert

@@ -226,6 +226,11 @@ interface Alignment {
   extras: number[]
 }
 
+/** Avantage du mot obligatoire dit tel quel, dans le choix de l'alignement ; pas dans le score. */
+const ANCHOR = 0.5
+/** Proximité, au moins, du mot appris dit à la place de sa forme fléchie. */
+const BASE_SIMILARITY = 0.6
+
 /**
  * Aligne les mots attendus sur les mots entendus, dans l'ordre : la plus longue sous-séquence
  * commune, étendue aux mots proches. Un mot attendu peut aussi répondre à deux mots entendus
@@ -247,8 +252,16 @@ function align(expected: string[], heard: string[], required?: Required | null):
     return value
   }
   // Un homophone du mot obligatoire vaut ce mot, à sa place dans la phrase seulement
-  const simAt = (i: number, word: string): number =>
-    required?.at(i) && required.same.has(word) ? 1 : sim(expected[i]!, word)
+  const simAt = (i: number, word: string): number => {
+    if (!required?.at(i)) return sim(expected[i]!, word)
+    if (required.same.has(word)) return 1
+    // Le mot appris vaut toujours sa forme, même courte (« dig » pour « digging »)
+    const base = required.length === 1 && required.accepted.has(word)
+    return Math.max(sim(expected[i]!, word), base ? BASE_SIMILARITY : 0)
+  }
+  // Le mot obligatoire dit tel quel garde sa place : sans cet appui, un voisin écorché se l'attache
+  const anchor = (i: number, word: string): number =>
+    required?.at(i) && (word === expected[i] || required.same.has(word)) ? ANCHOR : 0
   // Valeur d'un suffixe : somme des proximités, moins un millième par mot en trop
   const best = new Float64Array((n + 1) * (m + 1))
   const move: Move[] = Array.from({ length: (n + 1) * (m + 1) }, (): Move => 'skip-expected')
@@ -266,7 +279,7 @@ function align(expected: string[], heard: string[], required?: Required | null):
       }
       if (i < n && j < m) {
         const s = simAt(i, heard[j]!)
-        if (s > 0) consider(s + best[at(i + 1, j + 1)]!, 'pair')
+        if (s > 0) consider(s + anchor(i, heard[j]!) + best[at(i + 1, j + 1)]!, 'pair')
         // Coller deux mots n'est permis que s'il fait mieux que chacun des deux seul
         if (j + 1 < m) {
           const glued = heard[j]! + heard[j + 1]!
@@ -274,7 +287,7 @@ function align(expected: string[], heard: string[], required?: Required | null):
           // … ou si, collés, ils écrivent le mot obligatoire (« you all » pour « y'all »)
           const written = required?.at(i) && required.same.has(glued)
           if (written || merged > Math.max(s, simAt(i, heard[j + 1]!))) {
-            consider(merged + best[at(i + 1, j + 2)]!, 'merge')
+            consider(merged + anchor(i, glued) + best[at(i + 1, j + 2)]!, 'merge')
           }
         }
         if (i + 1 < n) {

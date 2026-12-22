@@ -67,6 +67,23 @@ describe('mot obligatoire', () => {
     expect(result.heard?.some((w) => w.close)).toBe(false)
   })
 
+  it.each([
+    ["I don't know whether he's coming.", "I don't know whether there's coming.", 'whether'],
+    ['The sea is calm this morning.', 'These sea is calm this morning.', 'sea'],
+    ['Few people know this place.', 'We few people know this place.', 'few'],
+    ['Do you want some cake?', 'Do you and want some cake?', 'want'],
+    ["I can't connect to the Wi-Fi.", 'I connect to the Wi-Fi.', 'connect'],
+  ])('un voisin écorché ne prend pas le mot dit : « %s », « %s »', (expected, heard, form) => {
+    expect(say(expected, heard, { form })).toMatchObject({ ok: true })
+    expect(say(expected, heard, { form }).lacking).toBeUndefined()
+  })
+
+  it('le mot appris convient aussi quand sa forme fléchie est bien plus longue', () => {
+    const digging = { form: 'digging', base: 'dig' }
+    const heard = 'The dog is dig in the garden.'
+    expect(say('The dog is digging in the garden.', heard, digging).ok).toBe(true)
+  })
+
   it('un homophone ne vaut le mot qu’à sa place', () => {
     const sea = { form: 'sea', homophones: ['see'] }
     expect(say('I see the sea.', 'I see the see.', sea)).toMatchObject({ ok: true, score: 1 })
