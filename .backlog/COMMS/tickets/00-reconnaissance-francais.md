@@ -111,7 +111,7 @@ Origine, révision et licence de chaque modèle et de chaque voix : [`models.jso
 - **La durée et la mémoire à 2 threads**, sur le PC comme sur le serveur. La mesure est écrite (`bench.py`), pas lancée : une autre session occupait la machine.
   Seul indice, le temps total pour le corpus, avec 8 threads et une machine partagée : 40 s pour Parakeet +hot, 118 s pour `base` +hot, 212 s pour `small` +hot, 572 s pour `medium` +hot, 613 s pour `turbo` +hot. Cet ordre de grandeur sert à comparer, pas à prévoir l'attente d'un pilote.
 - **Le script pour le serveur** (`server/bench-serveur.sh`) n'a jamais tourné avec un vrai Docker. Sa logique a été vérifiée avec un faux. Ses limites de mémoire sont des estimations.
-- **Whisper large-v3 distillé en français, avec hotwords.** La mesure n'était pas finie à la rédaction ; sans hotwords, ce modèle est déjà loin des meilleurs.
+- **Whisper large-v3 distillé en français : non mesuré avec hotwords.** La mesure a été arrêtée avant la fin pour libérer la machine. Sans hotwords, ce modèle est déjà loin des meilleurs.
 - **La prononciation des voix de synthèse** n'a été vérifiée par personne à l'oreille.
 - **L'enregistreur** n'a été essayé qu'avec un faux micro.
 
