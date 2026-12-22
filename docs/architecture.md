@@ -555,6 +555,18 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
   `can't`, `cannot` et `can not` donnent tous `can not`.
 - Les nombres s'écrivent en lettres, ordinaux compris (`10th` → `tenth`) ; les tirets séparent les mots (`twenty-one` → `twenty one`).
+- **Nombres dits chiffre par chiffre** (`core/radio.ts`) : à la radio, 1013 se dit « one zero one three », mais la reconnaissance écrit « 1013 », lu « one thousand thirteen ».
+  Le comparateur essaie donc une seconde lecture de ce qui a été entendu, et garde le meilleur des deux scores.
+  - Elle s'applique seulement si la phrase attendue contient au moins deux chiffres épelés de suite (« Ninja one one ») : ailleurs, « eleven » reste « eleven ».
+  - Un nombre entendu prend les mots de l'attendu si ses chiffres sont exactement ceux de l'attendu, dans l'ordre : « 060 » donne « zero six zero », « 118.7 » donne « one one eight decimal seven ».
+    Des nombres collés se séparent (« 04540 » pour « zero four five, forty »).
+  - « tree », « fife », « niner » et « point » y valent « three », « five », « nine » et « decimal ».
+  - **Elle ne valide jamais un mauvais nombre** : si un nombre entendu manque, est en trop ou diffère, elle est écartée tout entière, et la phrase garde son score ordinaire.
+    Les ordinaux, « million » ou « dozen » comptent comme des nombres.
+    Un nombre et son homophone se valent (« for » et « four », « to » et « two ») ; un mot qui lui ressemble seulement (« night » pour « eight ») écarte la seconde lecture.
+  - Elle corrige aussi deux écritures de la reconnaissance, dans toutes les phrases et sous la même condition : « Q&H » vaut QNH, et « 4,000 » est un seul nombre.
+  - Limite : « Ninja eleven » et « Ninja one one » s'écrivent tous deux « Ninja 11 » ; les deux passent.
+  - Le score ordinaire tolère toujours un nombre faux dans une phrase longue, comme n'importe quel autre mot.
 - Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 - Les alternatives viennent de la reconnaissance du navigateur ou du serveur (voir « Reconnaissance sur le serveur ») : le comparateur et les juges ne voient pas la différence.
 - `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».

@@ -3,7 +3,16 @@
 // après une normalisation appliquée des deux côtés. Un mot écorché (« walkout » pour
 // « workout ») compte selon sa proximité (`phonetic.ts`) ; le seuil dépend de l'exigence choisie.
 
+import { ordinalWord, TENS, UNITS } from './numbers'
 import { wordSimilarity } from './phonetic'
+import {
+  fixWriting,
+  isNumberWord,
+  numberSound,
+  plainWord,
+  radioReader,
+  spellsDigits,
+} from './radio'
 
 /** Un mot de ce que l'app a entendu, tel que la reconnaissance l'a écrit. */
 export interface HeardWord {
@@ -88,40 +97,6 @@ const SUFFIXES: [string, string][] = [
   ["'m", ' am'],
 ]
 
-const UNITS = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-  'seventeen',
-  'eighteen',
-  'nineteen',
-]
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
-
-const ORDINAL_IRREGULAR: Record<string, string> = {
-  one: 'first',
-  two: 'second',
-  three: 'third',
-  five: 'fifth',
-  eight: 'eighth',
-  nine: 'ninth',
-  twelve: 'twelfth',
-}
-
 function below1000(n: number): string {
   const parts: string[] = []
   if (n >= 100) {
@@ -150,9 +125,7 @@ export function numberToWords(n: number): string {
 function ordinalToWords(n: number): string {
   const words = numberToWords(n).split(' ')
   const last = words.pop()!
-  let ordinal = ORDINAL_IRREGULAR[last]
-  if (!ordinal) ordinal = last.endsWith('y') ? `${last.slice(0, -1)}ieth` : `${last}th`
-  return [...words, ordinal].join(' ')
+  return [...words, ordinalWord(last)].join(' ')
 }
 
 function expandToken(token: string): string {
@@ -210,11 +183,14 @@ interface Token {
   raw: number
 }
 
-function tokenize(text: string): { raw: string[]; tokens: Token[] } {
+function tokenize(
+  text: string,
+  read: (piece: string) => string[] = normalize,
+): { raw: string[]; tokens: Token[] } {
   const raw = text.split(/\s+/).filter(Boolean)
   const tokens: Token[] = []
   raw.forEach((piece, index) => {
-    for (const word of normalize(piece)) tokens.push({ word, raw: index })
+    for (const word of read(piece)) tokens.push({ word, raw: index })
   })
   return { raw, tokens }
 }
@@ -226,7 +202,10 @@ interface Alignment {
   scores: number[]
   /** Index des mots entendus rapprochés d'un mot attendu sans lui être égaux. */
   close: Set<number>
-  extras: number
+  /** Index des mots entendus rapprochés de chaque mot attendu ; vide s'il manque. */
+  partners: number[][]
+  /** Index des mots entendus en trop. */
+  extras: number[]
 }
 
 /**
@@ -289,7 +268,8 @@ function align(expected: string[], heard: string[]): Alignment {
   }
   const scores = Array.from({ length: n }, () => 0)
   const close = new Set<number>()
-  let extras = 0
+  const partners: number[][] = Array.from({ length: n }, () => [])
+  const extras: number[] = []
   let i = 0
   let j = 0
   while (i < n || j < m) {
@@ -297,6 +277,7 @@ function align(expected: string[], heard: string[]): Alignment {
       case 'pair': {
         const s = sim(expected[i]!, heard[j]!)
         scores[i] = s
+        partners[i] = [j]
         if (s < 1) close.add(j)
         i += 1
         j += 1
@@ -305,6 +286,7 @@ function align(expected: string[], heard: string[]): Alignment {
       case 'merge': {
         const s = sim(expected[i]!, heard[j]! + heard[j + 1]!)
         scores[i] = s
+        partners[i] = [j, j + 1]
         if (s < 1) close.add(j).add(j + 1)
         i += 1
         j += 2
@@ -314,20 +296,22 @@ function align(expected: string[], heard: string[]): Alignment {
         const s = sim(expected[i]! + expected[i + 1]!, heard[j]!)
         scores[i] = s
         scores[i + 1] = s
+        partners[i] = [j]
+        partners[i + 1] = [j]
         if (s < 1) close.add(j)
         i += 2
         j += 1
         break
       }
       case 'extra':
-        extras += 1
+        extras.push(j)
         j += 1
         break
       default:
         i += 1
     }
   }
-  return { scores, close, extras }
+  return { scores, close, partners, extras }
 }
 
 interface Scored {
@@ -336,23 +320,64 @@ interface Scored {
   heard: HeardWord[]
 }
 
-function scoreOne(expected: string[], alternative: string): Scored {
-  const { raw, tokens } = tokenize(alternative)
-  const { scores, close, extras } = align(
-    expected,
-    tokens.map((t) => t.word),
-  )
+function scoreAlignment(raw: string[], tokens: Token[], alignment: Alignment): Scored {
+  const { scores, close, extras } = alignment
   const total = scores.reduce((sum, s) => sum + s, 0)
   const closeRaw = new Set([...close].map((index) => tokens[index]!.raw))
   return {
-    score: total / (expected.length + EXTRA_WEIGHT * extras),
+    score: total / (scores.length + EXTRA_WEIGHT * extras.length),
     scores,
     heard: raw.map((text, index) => ({ text, close: closeRaw.has(index) })),
   }
 }
 
+function scoreOne(expected: string[], alternative: string): Scored {
+  const { raw, tokens } = tokenize(alternative)
+  const words = tokens.map((t) => t.word)
+  return scoreAlignment(raw, tokens, align(expected, words))
+}
+
+/**
+ * Les nombres entendus sont ceux de l'attendu : aucun ne manque, aucun n'est en trop, aucun n'est
+ * pris pour un autre. Un nombre et son homophone se valent, dans les deux sens (« for » et
+ * « four », `numberSound`) ; un mot qui lui ressemble seulement (« night », « eight ») ne suffit pas.
+ */
+function numbersAgree(expected: string[], heard: string[], alignment: Alignment): boolean {
+  const { partners, extras } = alignment
+  if (extras.some((index) => numberSound(heard[index]!) !== undefined)) return false
+  // Un mot entendu ne peut pas tenir lieu de deux mots attendus dont l'un est un nombre
+  const shared = (i: number) =>
+    [i - 1, i + 1].some((k) => partners[k]?.length && partners[k]![0] === partners[i]![0])
+  return expected.every((word, i) => {
+    const said = partners[i]!.map((index) => heard[index]!)
+    if (!isNumberWord(word) && !said.some(isNumberWord)) return true
+    return said.length === 1 && !shared(i) && numberSound(said[0]!) === numberSound(word)
+  })
+}
+
+/**
+ * Seconde lecture de ce qui a été entendu (voir `radio.ts`), ou `null` si elle n'a pas lieu d'être :
+ * la phrase attendue n'épelle aucun nombre et l'écriture n'a rien à corriger, ou bien les nombres
+ * entendus ne sont pas ceux de l'attendu. Elle ne valide donc jamais un mauvais nombre.
+ */
+function scoreRadio(expected: string[], alternative: string): Scored | null {
+  const plain = expected.map(plainWord)
+  const spelled = spellsDigits(plain)
+  if (!spelled && fixWriting(alternative) === alternative) return null
+  const target = spelled ? plain : expected
+  const spell = radioReader(target)
+  const { raw, tokens } = tokenize(alternative, (piece) => {
+    const words = normalize(spell(fixWriting(piece)))
+    return spelled ? words.map(plainWord) : words
+  })
+  const words = tokens.map((t) => t.word)
+  const alignment = align(target, words)
+  return numbersAgree(target, words, alignment) ? scoreAlignment(raw, tokens, alignment) : null
+}
+
 /**
  * Compare la phrase attendue aux alternatives reconnues et garde la meilleure.
+ * Chaque alternative a une seconde lecture quand les nombres s'y prêtent (voir `scoreRadio`).
  * Validée si son score atteint `threshold` (voir `THRESHOLDS`).
  */
 export function matchUtterance(
@@ -368,6 +393,8 @@ export function matchUtterance(
   for (const alternative of alternatives) {
     const result = scoreOne(target, alternative)
     if (!best || result.score > best.score) best = result
+    const radio = scoreRadio(target, alternative)
+    if (radio && radio.score > best.score) best = radio
   }
   best ??= { score: 0, scores: target.map(() => 0), heard: [] }
   // Un score à un cheveu de 1 est un score parfait (arrondis du calcul)
