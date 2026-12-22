@@ -29,13 +29,16 @@ Le comparateur essaie une seconde lecture, où les nombres entendus sont épelé
 - **« Q&H » et « 4,000 » se corrigent dans la seconde lecture, dans toutes les phrases.**
   L'app lisait « 4,000 » « four zero ».
   Placées dans la lecture ordinaire, ces deux corrections faisaient accepter des altitudes fausses ; sous la condition des nombres justes, non.
-  C'est le seul changement visible hors du thème pilote : « About fifty thousand » entendu « About 50,000 » passe de 0,86 à 1.
+  Hors du thème pilote, le changement se voit sur les milliers : « About fifty thousand. Is that enough for a good upgrade? » entendu avec « 50,000 » passe de 0,86 à 1.
+- **Seuls de vrais homophones valent un nombre** (« to », « too », « for », « won », « ate », « oh »).
+  Une première version acceptait tout mot assez ressemblant : la revue de la PR y a fait passer « night miles » pour « eight miles ».
+  Elle a aussi montré que les ordinaux, « million » et les zéros en tête (« 010 ») échappaient au contrôle ; ils comptent maintenant.
 
 ## Mesure
 
 Même méthode que le ticket 01 : textes lus par Kokoro, transcrits par `WhisperTranscriber` (`base.en`, int8), notés par `matchUtterance` au seuil du niveau.
 Les transcriptions en-US sont identiques à celles du ticket 01.
-La voix en-GB n'avait pas été mesurée : elle sert de contrôle, elle n'a pas guidé la conception des règles principales.
+La voix en-GB n'avait pas été mesurée : elle sert de contrôle.
 
 ### Thème pilote (271 textes)
 
@@ -66,6 +69,7 @@ Quatre scores changent, tous à la hausse, tous sur des milliers écrits avec un
 ### Mauvais nombres
 
 Essai inverse : l'enregistrement reste, et on fausse un nombre de la phrase attendue (chiffre remplacé, ajouté, retiré, ou deux chiffres échangés), soit 33 400 paires sur les deux voix.
+S'y ajoutent environ 4 000 paires où c'est l'entendu qui est faussé, par un nombre, un ordinal, un multiplicateur ou un homophone en trop.
 La seconde lecture ne relève le score d'aucune paire dont les chiffres diffèrent.
 Elle le relève quand les chiffres sont les mêmes, groupés autrement (« thirty six zero » et « 360 ») : l'écrit ne permet pas de les distinguer.
 
@@ -90,6 +94,6 @@ En en-GB, treize textes :
 
 - « Ninja eleven » passe pour « Ninja one one » : Whisper écrit « Ninja 11 » dans les deux cas.
 - La lecture ordinaire, inchangée, accepte déjà un chiffre faux dans une phrase longue, où il ne pèse qu'un mot.
-  « Ninja 1-1, runway 31, cleared for takeoff » vaut 0,86 pour « runway one three ».
+  « Ninja 1-1, runway 31, cleared for takeoff. » vaut 0,86 pour « Ninja one one, runway one three, cleared for take-off. ».
   Avec un seul chiffre de l'attendu changé, au seuil du niveau : 566 essais sur 1 071 acceptés en A1, 713 sur 1 629 en A2, 98 sur 1 161 en B1, avant comme après ce ticket.
   Exiger des nombres justes partout serait un autre changement, qui toucherait tous les thèmes.

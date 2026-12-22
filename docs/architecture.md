@@ -562,7 +562,8 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
     Des nombres collés se séparent (« 04540 » pour « zero four five, forty »).
   - « tree », « fife », « niner » et « point » y valent « three », « five », « nine » et « decimal ».
   - **Elle ne valide jamais un mauvais nombre** : si un nombre entendu manque, est en trop ou diffère, elle est écartée tout entière, et la phrase garde son score ordinaire.
-    Un mot ordinaire peut tenir lieu de nombre (« for » pour « four »), à une proximité de 0,75 au moins, et seulement pour le nombre dont il est le plus proche.
+    Les ordinaux, « million » ou « dozen » comptent comme des nombres.
+    Un nombre et son homophone se valent (« for » et « four », « to » et « two ») ; un mot qui lui ressemble seulement (« night » pour « eight ») écarte la seconde lecture.
   - Elle corrige aussi deux écritures de la reconnaissance, dans toutes les phrases et sous la même condition : « Q&H » vaut QNH, et « 4,000 » est un seul nombre.
   - Limite : « Ninja eleven » et « Ninja one one » s'écrivent tous deux « Ninja 11 » ; les deux passent.
   - Le score ordinaire tolère toujours un nombre faux dans une phrase longue, comme n'importe quel autre mot.
