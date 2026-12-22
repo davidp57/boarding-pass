@@ -23,8 +23,8 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [VOIX](VOIX/PRD.md) — voix Kokoro en fichiers, réécoute, Whisper sur le serveur, push-to-talk, tolérance selon le niveau (BIZ-017→022, TEC-008→011) | ✅ |
 | [NIVEAUX](NIVEAUX/PRD.md) — trois niveaux (A1, A2, B1) dans chaque thème, schéma v2, audio à la construction de l'image (TEC-012, TEC-013, BIZ-023, BIZ-024) | ✅ |
 | [CONTENU-2](CONTENU-2/PRD.md) — 12 thèmes à trois niveaux : les 4 actuels complétés, 4 du quotidien, 4 ludiques (BIZ-025→033) | ✅ |
-| [PILOTE](PILOTE/PRD.md) — thème « Pilote de chasse » : radio de base, ATC de la TMA au hangar, mission SEAD avec l'AWACS (BIZ-034) | ⬜ |
-| [DICO](DICO/PRD.md) — dictionnaire de 1 000 mots hors thème (800 courants, 200 familiers UK et US), classés par rareté et prononciation, exercice « Dictionnaire » (TEC-014, BIZ-035, BIZ-036) | ⬜ |
+| [PILOTE](PILOTE/PRD.md) — thème « Pilote de chasse » : radio de base, ATC de la TMA au hangar, mission SEAD avec l'AWACS (BIZ-034) | ✅ |
+| [DICO](DICO/PRD.md) — dictionnaire de 1 000 mots hors thème (800 courants, 200 familiers UK et US), classés par rareté et prononciation, exercice « Dictionnaire » (TEC-014, BIZ-035, BIZ-036) | ✅ |
 
 ## Prochains numéros libres
 

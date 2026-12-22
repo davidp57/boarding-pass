@@ -1,6 +1,6 @@
 # Lot DICO — Dictionnaire de 1 000 mots hors thème
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: deux branches (liste, exercice) → develop
 
 ## Problem Statement
