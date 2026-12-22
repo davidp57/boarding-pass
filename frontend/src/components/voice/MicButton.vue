@@ -18,6 +18,8 @@
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
+// Le slot `listen` met les boutons d'écoute du modèle sur la rangée de « Moi », à la place de
+// « Modèle » : une rangée de moins, pour que la phrase à dire reste visible sur un petit écran.
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -204,8 +206,8 @@ const help = computed(() => {
       if (lacking.value) {
         const { form, heard: instead } = lacking.value
         return instead
-          ? `J'ai entendu « ${instead} » à la place de « ${form} ». Réessaie.`
-          : `Je n'ai pas entendu « ${form} ». Réessaie.`
+          ? `J'ai entendu «\u00a0${instead}\u00a0» à la place de «\u00a0${form}\u00a0». Réessaie.`
+          : `Je n'ai pas entendu «\u00a0${form}\u00a0». Réessaie.`
       }
       return missing.value.length > 0
         ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
@@ -630,8 +632,10 @@ defineExpose({ reset, status })
         >
       </p>
     </div>
-    <div v-if="showCompare" class="compare" role="group" aria-label="Comparer">
+    <div v-if="showCompare || $slots.listen" class="compare" role="group" aria-label="Comparer">
+      <slot name="listen" />
       <button
+        v-if="showCompare"
         type="button"
         class="cmp"
         :class="{ 'cmp--on': comparing === 'me' }"
@@ -640,7 +644,7 @@ defineExpose({ reset, status })
         <BpIcon name="mic" :size="18" />Moi
       </button>
       <button
-        v-if="modelText"
+        v-if="showCompare && modelText && !$slots.listen"
         type="button"
         class="cmp"
         :class="{ 'cmp--on': comparing === 'model' }"
@@ -928,7 +932,19 @@ defineExpose({ reset, status })
 
 .compare {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
+}
+
+.compare:has(:deep(.speak)) {
+  gap: 8px;
+}
+
+.compare:has(:deep(.speak)) .cmp {
+  min-width: 0;
+  padding: 0 12px;
+  font-size: 14px;
 }
 
 .cmp {

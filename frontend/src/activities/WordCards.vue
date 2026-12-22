@@ -60,7 +60,7 @@ const sentence = computed(() => props.say === 'sentence')
 /** La phrase autour du mot appris, pour le mettre en valeur. */
 const parts = computed(() => splitExample(word.value) ?? [word.value.example.en, '', ''])
 const badge = computed(() => props.badges?.[word.value.id])
-/** Texte anglais à dire, que lisent aussi « Écouter » et « Lentement ». */
+/** Texte anglais à dire. */
 const spoken = computed(() => (sentence.value ? word.value.example.en : word.value.en))
 const flipped = ref(false)
 const said = ref(false)
@@ -120,7 +120,6 @@ async function next(): Promise<void> {
   <div class="words">
     <p class="kicker">{{ kicker }}</p>
     <section v-if="sentence" :key="word.id" class="card" tabindex="-1" aria-label="Le mot">
-      <span v-if="badge" class="badge">{{ badge }}</span>
       <div class="head">
         <h2 class="card-en" lang="en">{{ word.en }}</h2>
         <div class="word-audio" role="group" aria-label="Écouter le mot">
@@ -133,7 +132,10 @@ async function next(): Promise<void> {
           />
         </div>
       </div>
-      <PronText v-if="pronShown" :text="word.pron" :level="level" />
+      <div class="notes">
+        <PronText v-if="pronShown" :text="word.pron" :level="level" />
+        <span v-if="badge" class="badge">{{ badge }}</span>
+      </div>
       <p class="card-fr">{{ fr(word.fr) }}</p>
       <div class="sentence">
         <p class="sentence-en" lang="en">
@@ -177,13 +179,9 @@ async function next(): Promise<void> {
     </p>
 
     <div class="say thumb-foot">
-      <div class="replay">
-        <SpeakButton
-          :text="spoken"
-          variant="pill"
-          :label="sentence ? 'Écouter la phrase' : undefined"
-        />
-        <SpeakButton :text="spoken" speed="slow" variant="pill" />
+      <div v-if="!sentence" class="replay">
+        <SpeakButton :text="word.en" variant="pill" />
+        <SpeakButton :text="word.en" speed="slow" variant="pill" />
       </div>
       <MicButton
         ref="mic"
@@ -198,7 +196,12 @@ async function next(): Promise<void> {
         @result="onResult"
         @said="success(true)"
         @next="next"
-      />
+      >
+        <template v-if="sentence" #listen>
+          <SpeakButton :text="spoken" label="La phrase" variant="pill" />
+          <SpeakButton :text="spoken" speed="slow" variant="pill" />
+        </template>
+      </MicButton>
     </div>
   </div>
 </template>
@@ -242,10 +245,18 @@ async function next(): Promise<void> {
   outline: none;
 }
 
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+
 .card .badge {
-  display: inline-block;
-  margin: 0 0 8px;
-  padding: 2px 12px;
+  align-self: center;
+  margin: 0;
+  padding: 1px 10px;
+  font-size: 14px;
 }
 
 .head {
@@ -272,7 +283,7 @@ async function next(): Promise<void> {
 }
 
 .card :deep(.pron) {
-  margin-top: 2px;
+  margin-top: 0;
   font-size: 18px;
 }
 
@@ -442,7 +453,7 @@ async function next(): Promise<void> {
   gap: 8px;
 }
 
-.replay :deep(.speak) {
+.say :deep(.speak) {
   background: var(--sunk);
 }
 

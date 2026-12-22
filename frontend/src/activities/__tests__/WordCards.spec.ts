@@ -225,7 +225,8 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
     const labels = (selector: string) =>
       wrapper.findAll(selector).map((b) => b.attributes('aria-label') ?? b.text())
     expect(labels('.word-audio .speak')).toEqual(['Écouter le mot', 'Écouter le mot lentement'])
-    expect(labels('.replay .speak')).toEqual(['Écouter la phrase', 'Lentement'])
+    expect(labels('.mic-zone .speak')).toEqual(['La phrase', 'Lentement'])
+    expect(wrapper.find('.replay').exists()).toBe(false)
   })
 
   it('la phrase dite enregistre le mot, avec l’événement d’avant', async () => {
@@ -242,9 +243,15 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
     await answer(wrapper, 'There is a dealing.')
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
     expect(wrapper.get('.mic-help').text()).toBe(
-      "J'ai entendu « dealing » à la place de « delay ». Réessaie.",
+      "J'ai entendu «\u00a0dealing\u00a0» à la place de «\u00a0delay\u00a0». Réessaie.",
     )
     expect(wrapper.get('.mic-heard mark').text()).toBe('dealing.')
+    // « Moi » rejoint les boutons d'écoute de la phrase, qui remplacent « Modèle »
+    expect(wrapper.findAll('.compare button').map((b) => b.text())).toEqual([
+      'La phrase',
+      'Lentement',
+      'Moi',
+    ])
     expect(record).not.toHaveBeenCalled()
 
     await answer(wrapper, 'There is a delay.')
@@ -256,7 +263,9 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
   it('le mot oublié : le message le nomme, et ne reste pas à la tentative suivante', async () => {
     const { wrapper } = open([DELAY])
     await answer(wrapper, 'There is a.')
-    expect(wrapper.get('.mic-help').text()).toBe("Je n'ai pas entendu « delay ». Réessaie.")
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "Je n'ai pas entendu «\u00a0delay\u00a0». Réessaie.",
+    )
     await answer(wrapper, 'There is a delay.')
     expect(wrapper.get('.mic-help').text()).toBe('Bien dit.')
   })
