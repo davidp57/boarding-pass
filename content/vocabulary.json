@@ -5907,6 +5907,983 @@
           "vowel-length"
         ]
       }
+    },
+    {
+      "id": "dico-prefer",
+      "en": "prefer",
+      "fr": "préférer",
+      "phonetic": "pri-feur",
+      "example": {
+        "en": "Which one do you prefer?",
+        "fr": "Tu préfères lequel ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 949,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-garden",
+      "en": "garden",
+      "fr": "jardin",
+      "phonetic": "gâr-deun",
+      "example": {
+        "en": "She grows roses in her garden.",
+        "fr": "Elle fait pousser des roses dans son jardin."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 972,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-fix",
+      "en": "fix",
+      "fr": "réparer",
+      "phonetic": "fiks",
+      "example": {
+        "en": "Can you fix my bike?",
+        "fr": "Tu peux réparer mon vélo ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 973,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-cross",
+      "en": "cross",
+      "fr": "traverser",
+      "phonetic": "krâss",
+      "example": {
+        "en": "Look before you cross the street.",
+        "fr": "Regarde avant de traverser la rue."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 975,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-weight",
+      "en": "weight",
+      "fr": "poids",
+      "phonetic": "wéït",
+      "example": {
+        "en": "He wants to lose weight.",
+        "fr": "Il veut perdre du poids."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 978,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-welcome",
+      "en": "welcome",
+      "fr": "bienvenue",
+      "phonetic": "wèl-keum",
+      "example": {
+        "en": "Welcome to our home!",
+        "fr": "Bienvenue chez nous !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 989,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-advice",
+      "en": "advice",
+      "fr": "conseil, conseils",
+      "phonetic": "eud-vaïss",
+      "example": {
+        "en": "Can I give you some advice?",
+        "fr": "Je peux te donner un conseil ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1040,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-blood",
+      "en": "blood",
+      "fr": "sang",
+      "phonetic": "bleud",
+      "example": {
+        "en": "He can't stand the sight of blood.",
+        "fr": "Il ne supporte pas la vue du sang."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1018,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-weather",
+      "en": "weather",
+      "fr": "temps, météo",
+      "phonetic": "wè-zeur",
+      "example": {
+        "en": "What's the weather like today?",
+        "fr": "Quel temps fait-il aujourd'hui ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1068,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-trust",
+      "en": "trust",
+      "fr": "faire confiance",
+      "phonetic": "treust",
+      "example": {
+        "en": "You can trust me.",
+        "fr": "Tu peux me faire confiance."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1075,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-leg",
+      "en": "leg",
+      "fr": "jambe",
+      "phonetic": "lèg",
+      "example": {
+        "en": "My legs hurt after the hike.",
+        "fr": "J'ai mal aux jambes après la randonnée."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1097,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-speed",
+      "en": "speed",
+      "fr": "vitesse",
+      "phonetic": "spiid",
+      "example": {
+        "en": "What's the speed limit here?",
+        "fr": "Quelle est la limite de vitesse ici ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1106,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-slow",
+      "en": "slow",
+      "fr": "lent",
+      "phonetic": "slo-ou",
+      "example": {
+        "en": "The internet is slow today.",
+        "fr": "Internet est lent aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1118,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-dinner",
+      "en": "dinner",
+      "fr": "dîner",
+      "phonetic": "di-neur",
+      "example": {
+        "en": "What's for dinner?",
+        "fr": "Qu'est-ce qu'on mange ce soir ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1117,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-truth",
+      "en": "truth",
+      "fr": "vérité",
+      "phonetic": "trouth",
+      "example": {
+        "en": "Tell me the truth.",
+        "fr": "Dis-moi la vérité."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1102,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.72,
+        "pitfalls": [
+          "th",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-count",
+      "en": "count",
+      "fr": "compter",
+      "phonetic": "kaount",
+      "example": {
+        "en": "Count to three.",
+        "fr": "Compte jusqu'à trois."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1022,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-ride",
+      "en": "ride",
+      "fr": "faire (du vélo, du cheval)",
+      "phonetic": "raïd",
+      "example": {
+        "en": "She rides her bike to work.",
+        "fr": "Elle va au travail à vélo."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1050,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sea",
+      "en": "sea",
+      "fr": "mer",
+      "phonetic": "sii",
+      "example": {
+        "en": "The sea is calm this morning.",
+        "fr": "La mer est calme ce matin."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 987,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-rich",
+      "en": "rich",
+      "fr": "riche",
+      "phonetic": "ritch",
+      "example": {
+        "en": "He wants to be rich and famous.",
+        "fr": "Il veut être riche et célèbre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1012,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-famous",
+      "en": "famous",
+      "fr": "célèbre, connu",
+      "phonetic": "féï-meuss",
+      "example": {
+        "en": "This bakery is famous for its bread.",
+        "fr": "Cette boulangerie est connue pour son pain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1017,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-crime",
+      "en": "crime",
+      "fr": "crime, délinquance",
+      "phonetic": "kraïm",
+      "example": {
+        "en": "There is very little crime here.",
+        "fr": "Il y a très peu de délinquance ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1128,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-warn",
+      "en": "warn",
+      "fr": "prévenir, avertir",
+      "phonetic": "wôrn",
+      "example": {
+        "en": "The doctor warned him about smoking.",
+        "fr": "Le médecin l'a mis en garde contre le tabac."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1132,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-dry",
+      "en": "dry",
+      "fr": "sec",
+      "phonetic": "draï",
+      "example": {
+        "en": "My clothes are still not dry.",
+        "fr": "Mes vêtements ne sont toujours pas secs."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1135,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-partner",
+      "en": "partner",
+      "fr": "partenaire, conjoint",
+      "phonetic": "pârt-neur",
+      "example": {
+        "en": "You can bring your partner.",
+        "fr": "Vous pouvez venir avec votre conjoint."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1136,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-horse",
+      "en": "horse",
+      "fr": "cheval",
+      "phonetic": "hôrs",
+      "example": {
+        "en": "She rides her horse every weekend.",
+        "fr": "Elle monte à cheval tous les week-ends."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1139,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-eventually",
+      "en": "eventually",
+      "fr": "finalement, au bout du compte",
+      "phonetic": "i-vèn-tchou-eu-li",
+      "example": {
+        "en": "We eventually found the hotel.",
+        "fr": "On a fini par trouver l'hôtel."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1140,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-heat",
+      "en": "heat",
+      "fr": "chaleur",
+      "phonetic": "hiit",
+      "example": {
+        "en": "I can't sleep in this heat.",
+        "fr": "Je n'arrive pas à dormir avec cette chaleur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1141,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-guide",
+      "en": "guide",
+      "fr": "guide",
+      "phonetic": "gaïd",
+      "example": {
+        "en": "Our guide knows the city very well.",
+        "fr": "Notre guide connaît très bien la ville."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1146,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-pain",
+      "en": "pain",
+      "fr": "douleur",
+      "phonetic": "péïn",
+      "example": {
+        "en": "I have a pain in my shoulder.",
+        "fr": "J'ai une douleur à l'épaule."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1150,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-mistake",
+      "en": "mistake",
+      "fr": "erreur",
+      "phonetic": "mi-stéïk",
+      "example": {
+        "en": "Everybody makes mistakes.",
+        "fr": "Tout le monde fait des erreurs."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1152,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cool",
+      "en": "cool",
+      "fr": "frais, cool",
+      "phonetic": "koul",
+      "example": {
+        "en": "It's cool in the evening.",
+        "fr": "Il fait frais le soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1156,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wave",
+      "en": "wave",
+      "fr": "vague",
+      "phonetic": "wéïv",
+      "example": {
+        "en": "The waves are huge today.",
+        "fr": "Les vagues sont énormes aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1158,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-south",
+      "en": "south",
+      "fr": "sud",
+      "phonetic": "saouth",
+      "example": {
+        "en": "They live in the south of France.",
+        "fr": "Ils habitent dans le sud de la France."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1159,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-library",
+      "en": "library",
+      "fr": "bibliothèque",
+      "phonetic": "laï-brè-ri",
+      "example": {
+        "en": "I study at the library.",
+        "fr": "J'étudie à la bibliothèque."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1162,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-edge",
+      "en": "edge",
+      "fr": "bord",
+      "phonetic": "èdj",
+      "example": {
+        "en": "Don't stand near the edge.",
+        "fr": "Ne reste pas près du bord."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1164,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-camp",
+      "en": "camp",
+      "fr": "camp, colonie",
+      "phonetic": "kammp",
+      "example": {
+        "en": "The kids are at summer camp.",
+        "fr": "Les enfants sont en colonie de vacances."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1165,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-audience",
+      "en": "audience",
+      "fr": "public",
+      "phonetic": "â-di-eunss",
+      "example": {
+        "en": "The audience clapped for ten minutes.",
+        "fr": "Le public a applaudi pendant dix minutes."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1166,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-lift",
+      "en": "lift",
+      "fr": "soulever",
+      "phonetic": "lift",
+      "example": {
+        "en": "This box is too heavy to lift.",
+        "fr": "Ce carton est trop lourd à soulever."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1167,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-struggle",
+      "en": "struggle",
+      "fr": "avoir du mal, lutter",
+      "phonetic": "streu-gueul",
+      "example": {
+        "en": "I struggle to get up early.",
+        "fr": "J'ai du mal à me lever tôt."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1171,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-river",
+      "en": "river",
+      "fr": "rivière, fleuve",
+      "phonetic": "ri-veur",
+      "example": {
+        "en": "We swam in the river.",
+        "fr": "On s'est baigné dans la rivière."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1176,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-artist",
+      "en": "artist",
+      "fr": "artiste",
+      "phonetic": "âr-dist",
+      "example": {
+        "en": "His sister is an artist.",
+        "fr": "Sa sœur est artiste."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1183,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-entire",
+      "en": "entire",
+      "fr": "entier",
+      "phonetic": "inn-taï-eur",
+      "example": {
+        "en": "She read the entire book in one day.",
+        "fr": "Elle a lu tout le livre en un jour."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1185,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-crowd",
+      "en": "crowd",
+      "fr": "foule",
+      "phonetic": "kraoud",
+      "example": {
+        "en": "I lost him in the crowd.",
+        "fr": "Je l'ai perdu dans la foule."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1187,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-gas",
+      "en": "gas",
+      "fr": "gaz, essence (US)",
+      "phonetic": "gass",
+      "example": {
+        "en": "We need to stop for gas.",
+        "fr": "Il faut s'arrêter prendre de l'essence."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1189,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-driver",
+      "en": "driver",
+      "fr": "conducteur, chauffeur",
+      "phonetic": "draï-veur",
+      "example": {
+        "en": "The bus driver was very kind.",
+        "fr": "Le chauffeur du bus était très gentil."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1200,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-ball",
+      "en": "ball",
+      "fr": "balle, ballon",
+      "phonetic": "bâl",
+      "example": {
+        "en": "The dog wants his ball.",
+        "fr": "Le chien veut sa balle."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1201,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cry",
+      "en": "cry",
+      "fr": "pleurer",
+      "phonetic": "kraï",
+      "example": {
+        "en": "The baby is crying again.",
+        "fr": "Le bébé pleure encore."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1202,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-island",
+      "en": "island",
+      "fr": "île",
+      "phonetic": "aï-leund",
+      "example": {
+        "en": "They spent a week on a Greek island.",
+        "fr": "Ils ont passé une semaine sur une île grecque."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1214,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-football",
+      "en": "football",
+      "fr": "football (US : américain)",
+      "phonetic": "fout-bâl",
+      "example": {
+        "en": "He watches football every Sunday.",
+        "fr": "Il regarde le foot tous les dimanches."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1217,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-survive",
+      "en": "survive",
+      "fr": "survivre",
+      "phonetic": "seur-vaïv",
+      "example": {
+        "en": "Nobody can survive without water.",
+        "fr": "Personne ne peut survivre sans eau."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1218,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
     }
   ]
 }
