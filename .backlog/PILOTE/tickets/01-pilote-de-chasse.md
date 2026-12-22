@@ -94,7 +94,7 @@ Mesure du 2026-12-22 : chaque texte anglais du thème lu par Kokoro (voix en-US)
 |---|---|---|---|
 | A1 | 75 | 64 | 74 |
 | A2 | 91 | 73 | 89 |
-| B1 | 105 | 101 | 104 |
+| B1 | 105 | 86 | 101 |
 
 La cause principale des échecs : Whisper écrit les nombres en chiffres groupés (« Ninja 11 », « QNH 1013 », « squawk 4215 », « runway 23 »).
 La normalisation de l'app les lit comme un nombre (« eleven », « one thousand thirteen »), alors que la radio les dit chiffre par chiffre (« one one », « one zero one three »).
@@ -108,7 +108,7 @@ Autres cas :
 - « Magnum » est toujours reconnu.
 - « Batumi » devient « Bottom E » ou « Botomy », « Incirlik » devient « In Serlic » ; ces noms coûtent un mot par phrase, sans faire échouer la phrase en général.
 - Mots isolés courts : « splash » (« It's Flash »), « number one » (« 1 »), « field in sight » (« field and site ») échouent.
-- Avant la correction « SA-six », B1 validait 86 textes sur 105.
+- Avant la correction « SA-six », B1 validait 82 textes sur 105 (95 avec les chiffres épelés).
 
 Proposition, à ne pas coder dans ce lot : quand le texte attendu contient des chiffres épelés, ajouter une alternative où chaque nombre entendu est épelé chiffre par chiffre (« 4215 » → « four two one five », « 1-1 » → « one one »), et traiter « Q&H » comme « QNH ».
-Simulée sur ces enregistrements, elle fait passer A1 de 64 à 74 validés sur 75, A2 de 73 à 89 sur 91.
+Simulée sur ces enregistrements, elle fait passer A1 de 64 à 74 validés sur 75, A2 de 73 à 89 sur 91, B1 de 86 à 101 sur 105.
