@@ -1,6 +1,6 @@
 # Lot PILOTE — Thème « Pilote de chasse »
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement
