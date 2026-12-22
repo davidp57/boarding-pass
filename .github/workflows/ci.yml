@@ -131,7 +131,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: audio-cache
-          key: audio-${{ hashFiles('content/audio-index.json') }}
+          key: audio-${{ hashFiles('content/audio-index*.json') }}
           restore-keys: audio-
 
       - name: Cache des fichiers audio, injecté dans BuildKit
@@ -166,16 +166,18 @@ jobs:
           curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
           curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
 
-      - name: Audio des thèmes — généré à la construction et servi
+      - name: Audio des thèmes et du dictionnaire — généré à la construction et servi
         run: |
-          # Un fichier de l'index commité, pris au hasard : il doit être dans l'image
-          f=$(python3 -c "import json, random; v = json.load(open('content/audio-index.json'))['voices']; print(random.choice(list(v['en-US'].values())))")
-          echo "Fichier vérifié : $f"
-          curl -fsSI "http://localhost:8000/audio/$f" | tee headers.txt
-          grep -i "content-type: audio/mpeg" headers.txt
-          grep -i "immutable" headers.txt
+          # Un fichier de chaque index commité, pris au hasard : il doit être dans l'image
+          for index in content/audio-index.json content/audio-index-vocabulary.json; do
+            f=$(python3 -c "import json, random, sys; v = json.load(open(sys.argv[1]))['voices']; print(random.choice(list(v['en-US'].values())))" "$index")
+            echo "Fichier vérifié : $f ($index)"
+            curl -fsSI "http://localhost:8000/audio/$f" | tee headers.txt
+            grep -i "content-type: audio/mpeg" headers.txt
+            grep -i "immutable" headers.txt
+          done
           test "$(docker exec bp sh -c 'ls /app/frontend/dist/audio | wc -l')" -eq \
-            "$(python3 -c "import json; v = json.load(open('content/audio-index.json'))['voices']; print(len({f for a in v.values() for f in a.values()}))")"
+            "$(python3 -c "import glob, json; print(len({f for i in glob.glob('content/audio-index*.json') for a in json.load(open(i))['voices'].values() for f in a.values()}))")"
 
       - name: PWA — manifest et service worker servis, jamais en cache HTTP
         run: |
