@@ -15666,6 +15666,959 @@
           "stress"
         ]
       }
+    },
+    {
+      "id": "dico-cheers",
+      "en": "cheers",
+      "fr": "merci, santé !",
+      "phonetic": "tchirz",
+      "example": {
+        "en": "Cheers for your help!",
+        "fr": "Merci pour ton aide !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-mate",
+      "en": "mate",
+      "fr": "pote, mon vieux",
+      "phonetic": "méït",
+      "example": {
+        "en": "Are you coming, mate?",
+        "fr": "Tu viens, mon pote ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bloke",
+      "en": "bloke",
+      "fr": "type, mec",
+      "phonetic": "blo-ouk",
+      "example": {
+        "en": "He's a decent bloke.",
+        "fr": "C'est un type bien."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-lad",
+      "en": "lad",
+      "fr": "gars, garçon",
+      "phonetic": "lad",
+      "example": {
+        "en": "He's a good lad.",
+        "fr": "C'est un bon gars."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-quid",
+      "en": "quid",
+      "fr": "livre sterling",
+      "phonetic": "kwid",
+      "example": {
+        "en": "It only cost me ten quid.",
+        "fr": "Ça ne m'a coûté que dix livres."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-fiver",
+      "en": "fiver",
+      "fr": "billet de cinq livres",
+      "phonetic": "faï-veur",
+      "example": {
+        "en": "Can you lend me a fiver?",
+        "fr": "Tu peux me prêter cinq livres ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tenner",
+      "en": "tenner",
+      "fr": "billet de dix livres",
+      "phonetic": "tè-neur",
+      "example": {
+        "en": "I found a tenner in my coat.",
+        "fr": "J'ai trouvé un billet de dix livres dans mon manteau."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cheeky",
+      "en": "cheeky",
+      "fr": "effronté, coquin",
+      "phonetic": "tchii-ki",
+      "example": {
+        "en": "Don't be cheeky!",
+        "fr": "Ne sois pas insolent !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-knackered",
+      "en": "knackered",
+      "fr": "crevé, épuisé",
+      "phonetic": "na-keurd",
+      "example": {
+        "en": "I'm knackered, I'm going to bed.",
+        "fr": "Je suis {crevé|crevée|crevé·e}, je vais me coucher."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gutted",
+      "en": "gutted",
+      "fr": "dégoûté, très déçu",
+      "phonetic": "geu-tid",
+      "example": {
+        "en": "He was gutted about losing.",
+        "fr": "Il était dégoûté d'avoir perdu."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
+      }
+    },
+    {
+      "id": "dico-chuffed",
+      "en": "chuffed",
+      "fr": "ravi, tout content",
+      "phonetic": "tcheuft",
+      "example": {
+        "en": "She's chuffed with her new job.",
+        "fr": "Elle est ravie de son nouveau travail."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gobsmacked",
+      "en": "gobsmacked",
+      "fr": "sidéré, bouche bée",
+      "phonetic": "gâb-smakt",
+      "example": {
+        "en": "We were gobsmacked by the price.",
+        "fr": "On n'en revenait pas du prix."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-skint",
+      "en": "skint",
+      "fr": "fauché, sans argent",
+      "phonetic": "skinnt",
+      "example": {
+        "en": "I'm skint until payday.",
+        "fr": "Je n'ai plus un sou jusqu'à la paie."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-loo",
+      "en": "loo",
+      "fr": "petit coin, toilettes",
+      "phonetic": "lou",
+      "example": {
+        "en": "Where's the loo, please?",
+        "fr": "Où sont les toilettes, s'il vous plaît ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-telly",
+      "en": "telly",
+      "fr": "télé",
+      "phonetic": "tè-li",
+      "example": {
+        "en": "What's on telly tonight?",
+        "fr": "Il y a quoi à la télé ce soir ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-brolly",
+      "en": "brolly",
+      "fr": "parapluie, pépin",
+      "phonetic": "brâ-li",
+      "example": {
+        "en": "Take your brolly, it's going to rain.",
+        "fr": "Prends ton parapluie, il va pleuvoir."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cuppa",
+      "en": "cuppa",
+      "fr": "tasse de thé",
+      "phonetic": "keu-peu",
+      "example": {
+        "en": "Do you fancy a cuppa?",
+        "fr": "Un petit thé, ça te dit ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-brekkie",
+      "en": "brekkie",
+      "fr": "petit-déj",
+      "phonetic": "brè-ki",
+      "example": {
+        "en": "I had eggs for brekkie.",
+        "fr": "J'ai mangé des œufs au petit-déj."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-biccy",
+      "en": "biccy",
+      "fr": "biscuit, petit gâteau",
+      "phonetic": "bi-ki",
+      "example": {
+        "en": "Do you want a biccy with your tea?",
+        "fr": "Tu veux un petit gâteau avec ton thé ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-chippy",
+      "en": "chippy",
+      "fr": "marchand de fish and chips",
+      "phonetic": "tchi-pi",
+      "example": {
+        "en": "Let's get dinner from the chippy.",
+        "fr": "Allons acheter un fish and chips pour ce soir."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-dodgy",
+      "en": "dodgy",
+      "fr": "louche, douteux",
+      "phonetic": "dâ-dji",
+      "example": {
+        "en": "That website looks a bit dodgy.",
+        "fr": "Ce site a l'air un peu louche."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-naff",
+      "en": "naff",
+      "fr": "ringard, de mauvais goût",
+      "phonetic": "naf",
+      "example": {
+        "en": "Those curtains are a bit naff.",
+        "fr": "Ces rideaux sont un peu ringards."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-posh",
+      "en": "posh",
+      "fr": "chic, snob",
+      "phonetic": "pâch",
+      "example": {
+        "en": "They went to a posh restaurant.",
+        "fr": "Ils sont allés dans un restaurant chic."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-rubbish",
+      "en": "rubbish",
+      "fr": "nul, camelote",
+      "phonetic": "reu-bich",
+      "example": {
+        "en": "I'm rubbish at cooking.",
+        "fr": "Je suis {nul|nulle|nul·le} en cuisine."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-peckish",
+      "en": "peckish",
+      "fr": "qui a un petit creux",
+      "phonetic": "pè-kich",
+      "example": {
+        "en": "I'm feeling a bit peckish.",
+        "fr": "J'ai un petit creux."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-faff",
+      "en": "faff",
+      "fr": "complication inutile",
+      "phonetic": "faf",
+      "example": {
+        "en": "Changing the tickets was a real faff.",
+        "fr": "Changer les billets, c'était toute une histoire."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-skive",
+      "en": "skive",
+      "fr": "sécher (les cours, le travail)",
+      "phonetic": "skaïv",
+      "example": {
+        "en": "He skived school yesterday.",
+        "fr": "Il a séché les cours hier."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-nick",
+      "en": "nick",
+      "fr": "piquer, voler",
+      "phonetic": "nik",
+      "example": {
+        "en": "Someone nicked my bike!",
+        "fr": "On m'a piqué mon vélo !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-kip",
+      "en": "kip",
+      "fr": "somme, petit sommeil",
+      "phonetic": "kip",
+      "example": {
+        "en": "I need a quick kip.",
+        "fr": "J'ai besoin d'un petit somme."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-snog",
+      "en": "snog",
+      "fr": "embrasser, rouler une pelle",
+      "phonetic": "snâg",
+      "example": {
+        "en": "They were snogging on the bus.",
+        "fr": "Ils s'embrassaient à pleine bouche dans le bus."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-blimey",
+      "en": "blimey",
+      "fr": "ça alors, mince",
+      "phonetic": "blaï-mi",
+      "example": {
+        "en": "Blimey, it's cold today!",
+        "fr": "Bon sang, il fait froid aujourd'hui !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-ta",
+      "en": "ta",
+      "fr": "merci (très familier)",
+      "phonetic": "tâ",
+      "example": {
+        "en": "\"Here's your tea.\" \"Ta!\"",
+        "fr": "« Tiens, ton thé. » « Merci ! »"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-innit",
+      "en": "innit",
+      "fr": "n'est-ce pas, hein",
+      "phonetic": "i-nit",
+      "example": {
+        "en": "It's hot today, innit?",
+        "fr": "Il fait chaud aujourd'hui, hein ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-sorted",
+      "en": "sorted",
+      "fr": "réglé, arrangé",
+      "phonetic": "sôr-tid",
+      "example": {
+        "en": "Don't worry, it's all sorted.",
+        "fr": "Ne t'inquiète pas, tout est réglé."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "ed",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-bonkers",
+      "en": "bonkers",
+      "fr": "dingue, cinglé",
+      "phonetic": "bânng-keurz",
+      "example": {
+        "en": "The price is completely bonkers.",
+        "fr": "Le prix est complètement dingue."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-daft",
+      "en": "daft",
+      "fr": "bête, idiot",
+      "phonetic": "dâft",
+      "example": {
+        "en": "Don't be daft, stay for dinner!",
+        "fr": "Ne dis pas de bêtises, reste dîner !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-natter",
+      "en": "natter",
+      "fr": "papoter",
+      "phonetic": "na-teur",
+      "example": {
+        "en": "They nattered for hours.",
+        "fr": "Elles ont papoté pendant des heures."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-chinwag",
+      "en": "chinwag",
+      "fr": "causette, brin de causette",
+      "phonetic": "tchinn-wag",
+      "example": {
+        "en": "We had a good chinwag.",
+        "fr": "On a bien papoté."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-nosy-parker",
+      "en": "nosy parker",
+      "fr": "fouineur, curieux",
+      "phonetic": "no-ou-zi pâr-keur",
+      "example": {
+        "en": "Our neighbour is a real nosy parker.",
+        "fr": "Notre voisin est un vrai fouineur."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-jammy",
+      "en": "jammy",
+      "fr": "chanceux, veinard",
+      "phonetic": "dja-mi",
+      "example": {
+        "en": "You won again? You jammy thing!",
+        "fr": "Tu as encore gagné ? Quelle chance tu as !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wellies",
+      "en": "wellies",
+      "fr": "bottes en caoutchouc",
+      "phonetic": "wè-liz",
+      "example": {
+        "en": "Put your wellies on, it's muddy.",
+        "fr": "Mets tes bottes, il y a de la boue."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-footie",
+      "en": "footie",
+      "fr": "foot, ballon rond",
+      "phonetic": "fou-ti",
+      "example": {
+        "en": "They play footie in the park.",
+        "fr": "Ils jouent au foot dans le parc."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hiya",
+      "en": "hiya",
+      "fr": "salut, coucou",
+      "phonetic": "haï-yeu",
+      "example": {
+        "en": "Hiya, how's it going?",
+        "fr": "Coucou, ça va ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-fancy",
+      "en": "fancy",
+      "fr": "avoir envie de",
+      "phonetic": "fann-si",
+      "example": {
+        "en": "Do you fancy a curry tonight?",
+        "fr": "Ça te dit, un curry ce soir ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cracking",
+      "en": "cracking",
+      "fr": "excellent, super",
+      "phonetic": "kra-king",
+      "example": {
+        "en": "That was a cracking goal!",
+        "fr": "C'était un but superbe !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-brill",
+      "en": "brill",
+      "fr": "génial, super",
+      "phonetic": "bril",
+      "example": {
+        "en": "The concert was brill.",
+        "fr": "Le concert était génial."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-minging",
+      "en": "minging",
+      "fr": "dégoûtant, infect",
+      "phonetic": "minng-ing",
+      "example": {
+        "en": "This milk is minging!",
+        "fr": "Ce lait est infect !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-manky",
+      "en": "manky",
+      "fr": "crade, dégoûtant",
+      "phonetic": "manng-ki",
+      "example": {
+        "en": "Throw out that manky old sponge.",
+        "fr": "Jette cette vieille éponge crade."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-grotty",
+      "en": "grotty",
+      "fr": "miteux, minable",
+      "phonetic": "grâ-ti",
+      "example": {
+        "en": "We stayed in a grotty hotel.",
+        "fr": "On a logé dans un hôtel miteux."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-shattered",
+      "en": "shattered",
+      "fr": "épuisé, lessivé",
+      "phonetic": "cha-teurd",
+      "example": {
+        "en": "She was shattered after the flight.",
+        "fr": "Elle était épuisée après le vol."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
+      }
     }
   ]
 }
