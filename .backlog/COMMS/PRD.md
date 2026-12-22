@@ -88,11 +88,22 @@ Le pilote parle dans SRS, depuis son cockpit, sur la fréquence de la tour ; un 
 pilote (SRS) → passerelle : réception → Whisper → moteur : tirage et correction → passerelle : voix et émission → pilote
 ```
 
+**Le composant contrôleur** joue l'ATC ou l'AWACS.
+Pour chaque pilote, il suit une procédure étape par étape (approche, tour, roulage ; contrôle, interception, ravitailleur), et décide quoi dire ensuite : l'instruction suivante, « negative, I say again… » si le collationnement est faux, « say again » s'il n'a pas compris, une relance si le pilote ne répond pas.
+
+- Des règles écrites décident des instructions, pas un modèle de langage : une piste ou une altitude inventée serait pire que pas de contrôleur.
+  Un modèle de langage pourrait seulement aider à comprendre une demande libre du pilote ; à étudier le moment venu.
+- Il fonctionne d'abord sur un scénario fermé, où le trafic et la météo sont inventés.
+  Suivre une vraie mission demande en plus les positions des avions, le vent et la piste en service, fournis par le serveur DCS : c'est indispensable à l'AWACS, dont les annonces doivent correspondre aux vrais contacts.
+- Il parle à plusieurs pilotes sur une même fréquence, donc il gère les indicatifs et l'ordre des réponses.
+
+Le tirage (TEC-015) et la correction par éléments (BIZ-038) en sont les deux premières briques.
+
 La passerelle sait déjà recevoir toutes les fréquences, parler sur une fréquence et relayer un navigateur.
 Il manque deux choses : sortir l'audio reçu vers un autre service, ce que son API ne propose pas encore, et la transcription, reportée dans ce dépôt.
 Le moteur l'appelle comme un service à part, par son API : il reste ainsi sous sa propre licence, sans copie de code.
 Les joueurs d'un serveur écouté doivent être prévenus, comme pour l'enregistrement.
-Ordre proposé : le prototype, l'app dédiée, puis le contrôleur SRS sur un serveur d'entraînement.
+Ordre proposé : le prototype, l'app dédiée, puis le contrôleur SRS sur un serveur d'entraînement, l'ATC avant l'AWACS.
 
 **Ce que le prototype doit respecter dès maintenant**, pour ne pas avoir à tout refaire :
 
