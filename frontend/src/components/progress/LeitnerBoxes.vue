@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Mots par boîte Leitner : cinq boîtes puis les mots acquis. Chaque boîte se déplie sur ses mots.
 // Un mot entre en boîte 1 la première fois qu'il est dit juste, et monte à chaque révision réussie.
-// Avec `level`, seuls les mots de ce niveau des thèmes comptent.
+// Avec `level`, seuls les mots de ce niveau des thèmes comptent, ou ceux du dictionnaire.
 import { computed } from 'vue'
 
+import { dictionaryWords } from '@/content/dictionary'
 import { getAllLevels, levelOfWord } from '@/content/themes'
+import { DICTIONARY_ID } from '@/core/dictionary'
 import type { LevelId } from '@/core/levels'
 import type { WordProgress } from '@/core/state'
 
@@ -13,7 +15,7 @@ import { plural } from './labels'
 const props = defineProps<{
   words: Record<string, WordProgress>
   today: string
-  level?: LevelId
+  level?: LevelId | typeof DICTIONARY_ID
 }>()
 
 const BOXES: { key: number | 'acquired'; label: string; hint: string }[] = [
@@ -26,12 +28,22 @@ const BOXES: { key: number | 'acquired'; label: string; hint: string }[] = [
 ]
 
 function english(word: WordProgress): string {
+  if (word.themeId === DICTIONARY_ID)
+    // Liste pas encore chargée, ou mot retiré : l'identifiant dit le mot, au préfixe près
+    return (
+      dictionaryWords.value?.find((w) => w.id === word.wordId)?.en ??
+      word.wordId.replace(/^dico-/, '').replace(/-/g, ' ')
+    )
   return getAllLevels(word.themeId)?.words.find((w) => w.id === word.wordId)?.en ?? word.wordId
 }
 
 const shown = computed(() =>
   Object.values(props.words).filter(
-    (w) => !props.level || levelOfWord(w.themeId, w.wordId) === props.level,
+    (w) =>
+      !props.level ||
+      (props.level === DICTIONARY_ID
+        ? w.themeId === DICTIONARY_ID
+        : levelOfWord(w.themeId, w.wordId) === props.level),
   ),
 )
 

@@ -6,9 +6,11 @@ import {
   audioUrl,
   hasAudioIndex,
   loadAudioIndex,
+  loadVocabularyAudioIndex,
   playAudio,
   resetAudioPlayer,
   setAudioIndex,
+  setVocabularyAudioIndex,
   speechKey,
   START_TIMEOUT_MS,
   stopAudio,
@@ -34,6 +36,7 @@ beforeEach(() => {
 afterEach(() => {
   resetAudioPlayer()
   setAudioIndex(null)
+  setVocabularyAudioIndex(null)
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
@@ -67,6 +70,31 @@ describe('loadAudioIndex', () => {
   it('reste sans index si le chargement échoue', async () => {
     expect(await loadAudioIndex(() => Promise.reject(new Error('hors ligne')))).toBe(false)
     expect(hasAudioIndex()).toBe(false)
+  })
+})
+
+describe('index du dictionnaire', () => {
+  const VOCABULARY = {
+    version: 1,
+    generator: 'test',
+    voices: { 'en-US': { quid: 'us-quid.mp3', "I'd like a room.": 'autre.mp3' } },
+  }
+
+  it("complète l'index des thèmes, qui garde la priorité", async () => {
+    expect(audioUrl('quid', 'en-US')).toBeNull()
+    await loadVocabularyAudioIndex(async () => VOCABULARY)
+    expect(audioUrl('quid', 'en-US')).toBe('/audio/us-quid.mp3')
+    expect(audioUrl("I'd like a room.", 'en-US')).toBe('/audio/us-room.mp3')
+  })
+
+  it('un échec laisse la synthèse du navigateur, et se réessaie', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    await loadVocabularyAudioIndex(() => Promise.reject(new Error('hors ligne')))
+    expect(audioUrl('quid', 'en-US')).toBeNull()
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
+    await loadVocabularyAudioIndex(async () => VOCABULARY)
+    expect(audioUrl('quid', 'en-US')).toBe('/audio/us-quid.mp3')
   })
 })
 
@@ -171,14 +199,16 @@ describe('themeSpeechKeys', () => {
 })
 
 describe('index réel des fichiers audio', () => {
-  it('chaque texte lu des thèmes a son fichier, pour les deux accents', async () => {
+  it('chaque texte lu des thèmes et du dictionnaire a son fichier, pour les deux accents', async () => {
     const { themes } = await import('@/content/themes')
     const real = Object.values(
       import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default', eager: true }),
     )[0]!
     setAudioIndex(real)
-    const missing = themes
-      .flatMap((theme) => themeSpeechKeys(theme))
+    await loadVocabularyAudioIndex()
+    const { loadDictionary } = await import('@/content/dictionary')
+    const missing = [...themes, await loadDictionary()]
+      .flatMap((content) => themeSpeechKeys(content))
       .flatMap((text) =>
         ['en-US', 'en-GB'].filter((a) => !audioUrl(text, a)).map((a) => `${a} ${text}`),
       )

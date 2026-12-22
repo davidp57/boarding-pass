@@ -132,26 +132,30 @@ L'écran Mots de la maquette montre cette disposition : la carte, « Écouter »
 
 ## Coquille
 
-- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), missions du jour, récompenses à réclamer et la prochaine à venir.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
+- Dictionnaire (`/dictionnaire`, `DictionaryView`) : une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
+  L'exercice reprend l'activité Mots, avec deux ajouts : l'étiquette « UK », « US » ou « Familier » sur les deux faces de la carte (`badges`), et le bouton « L'exemple » une fois la carte retournée (`exampleAudio`).
+  La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
+- Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : pour jouer. Tableau des départs de tout le catalogue, filtré par niveau (celui du profil au départ) ; toute la ligne ouvre la page du thème.
   Mettre un thème à bord (thèmes des séances et des missions) se fait seulement dans les réglages (`#s-themes`).
 - Page d'un thème : les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
   Les quêtes n'y figurent pas : elles relèvent des activités bonus.
   Ces routes arrivent avec leurs propres lots (activités, Défi et Fiche) ; avant elles, le lien retombe sur l'accueil.
-- Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner, calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.
+- Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner (par niveau, ou « Dictionnaire »), calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.
 - Une récompense débloquée aujourd'hui s'anime une fois par appareil (tampon et confettis) sur l'accueil ou Progrès ; l'appareil retient celles déjà montrées dans `localStorage`.
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
 - Diagnostic du micro (`/diag-micro`, tout compte connecté, sans lien) : le verdict ✅ / ❌ de chaque essai en tête, une carte par essai avec le mot à dire et le bouton de l'étape suivante, puis le journal horodaté et « Copier le journal ».
-- Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
+- Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes et du dictionnaire avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
   Un texte sans fichier est signalé.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
   Chaque changement s'enregistre tout de suite par `useProfileStore().save`.

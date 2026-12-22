@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "ngsl",
+      "name": "New General Service List",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.newgeneralservicelist.com/"
+    },
+    {
+      "id": "wiktionary",
+      "name": "Wiktionary",
+      "license": "CC BY-SA 4.0",
+      "url": "https://en.wiktionary.org/"
+    }
+  ],
+  "words": [
+    {
+      "id": "dico-know",
+      "en": "know",
+      "fr": "savoir, connaître",
+      "phonetic": "nôou",
+      "example": {
+        "en": "I know this song.",
+        "fr": "Je connais cette chanson."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 50,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-think",
+      "en": "think",
+      "fr": "penser",
+      "phonetic": "THINK",
+      "example": {
+        "en": "I think it is a good idea.",
+        "fr": "Je pense que c'est une bonne idée."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 90,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "th",
+          "short-long-vowels"
+        ]
+      }
+    },
+    {
+      "id": "dico-house",
+      "en": "house",
+      "fr": "maison",
+      "phonetic": "Haouss",
+      "example": {
+        "en": "Their house is near the beach.",
+        "fr": "Leur maison est près de la plage."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 200,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-month",
+      "en": "month",
+      "fr": "mois",
+      "phonetic": "meunTH",
+      "example": {
+        "en": "I start a new job next month.",
+        "fr": "Je commence un nouveau travail le mois prochain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 300,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.8,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-weather",
+      "en": "weather",
+      "fr": "météo, temps",
+      "phonetic": "WÈ-Dheur",
+      "example": {
+        "en": "The weather is nice today.",
+        "fr": "Il fait beau aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 700,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-share",
+      "en": "share",
+      "fr": "partager",
+      "phonetic": "chèr",
+      "example": {
+        "en": "Let's share a dessert.",
+        "fr": "Partageons un dessert."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 650,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-huge",
+      "en": "huge",
+      "fr": "énorme",
+      "phonetic": "Hyoudj",
+      "example": {
+        "en": "They live in a huge building.",
+        "fr": "Ils habitent dans un immeuble énorme."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1100,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-borrow",
+      "en": "borrow",
+      "fr": "emprunter",
+      "phonetic": "BO-rôou",
+      "example": {
+        "en": "Can I borrow your pen?",
+        "fr": "Je peux emprunter ton stylo ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1500,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.6,
+        "pitfalls": [
+          "r",
+          "word-stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-answer",
+      "en": "answer",
+      "fr": "réponse",
+      "phonetic": "ÈN-seur",
+      "example": {
+        "en": "Nobody knows the answer.",
+        "fr": "Personne ne connaît la réponse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1050,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters",
+          "word-stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-thorough",
+      "en": "thorough",
+      "fr": "minutieux, approfondi",
+      "phonetic": "THEU-rôou",
+      "example": {
+        "en": "She did a thorough check.",
+        "fr": "Elle a fait une vérification minutieuse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2154,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.9,
+        "pitfalls": [
+          "th",
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-knee",
+      "en": "knee",
+      "fr": "genou",
+      "phonetic": "nii",
+      "example": {
+        "en": "My knee hurts.",
+        "fr": "J'ai mal au genou."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2000,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "silent-letters",
+          "short-long-vowels"
+        ]
+      }
+    },
+    {
+      "id": "dico-exhausted",
+      "en": "exhausted",
+      "fr": "épuisé",
+      "phonetic": "ig-ZO-stid",
+      "example": {
+        "en": "I am exhausted after this week.",
+        "fr": "Je suis {épuisé|épuisée|à bout de forces} après cette semaine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2600,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.8,
+        "pitfalls": [
+          "silent-letters",
+          "ed-ending",
+          "word-stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-stubborn",
+      "en": "stubborn",
+      "fr": "têtu",
+      "phonetic": "STEU-beurn",
+      "example": {
+        "en": "My cat is very stubborn.",
+        "fr": "Mon chat est très têtu."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2750,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "r",
+          "word-stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-knackered",
+      "en": "knackered",
+      "fr": "crevé",
+      "phonetic": "NA-keurd",
+      "example": {
+        "en": "I can't go out, I'm knackered.",
+        "fr": "Je ne peux pas sortir, je suis {crevé|crevée|à plat}."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "silent-letters",
+          "ed-ending"
+        ]
+      }
+    },
+    {
+      "id": "dico-cheers",
+      "en": "cheers",
+      "fr": "merci, santé",
+      "phonetic": "tchirz",
+      "example": {
+        "en": "Cheers for your help!",
+        "fr": "Merci pour ton aide !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "r",
+          "short-long-vowels"
+        ]
+      }
+    },
+    {
+      "id": "dico-quid",
+      "en": "quid",
+      "fr": "livre sterling (monnaie)",
+      "phonetic": "kwid",
+      "example": {
+        "en": "It only costs ten quid.",
+        "fr": "Ça ne coûte que dix livres."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.2,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-awesome",
+      "en": "awesome",
+      "fr": "génial",
+      "phonetic": "O-seum",
+      "example": {
+        "en": "This movie is awesome!",
+        "fr": "Ce film est génial !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "silent-letters",
+          "word-stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-buck",
+      "en": "buck",
+      "fr": "dollar",
+      "phonetic": "beuk",
+      "example": {
+        "en": "Coffee is three bucks here.",
+        "fr": "Le café est à trois dollars ici."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hang-out",
+      "en": "hang out",
+      "fr": "passer du temps ensemble",
+      "phonetic": "Hèng aout",
+      "example": {
+        "en": "Do you want to hang out tonight?",
+        "fr": "Tu veux qu'on passe la soirée ensemble ?"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-grumpy",
+      "en": "grumpy",
+      "fr": "grognon",
+      "phonetic": "GREUM-pi",
+      "example": {
+        "en": "He is grumpy in the morning.",
+        "fr": "Il est grognon le matin."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    }
+  ]
+}

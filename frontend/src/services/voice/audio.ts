@@ -25,6 +25,8 @@ export class AudioPlaybackError extends Error {
 }
 
 let index: AudioIndex | null = null
+/** Index des textes propres au dictionnaire, chargé avec lui. */
+let vocabularyIndex: AudioIndex | null = null
 
 /** Clé d'un texte : trous `[mot]` ouverts, espaces resserrés (même règle que le générateur). */
 export function speechKey(text: string): string {
@@ -61,9 +63,35 @@ export async function loadAudioIndex(
 const bundled = import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default' })
 const bundledIndex = Object.values(bundled)[0]
 
+const bundledVocabulary = import.meta.glob<AudioIndex>('@content/audio-index-vocabulary.json', {
+  import: 'default',
+})
+
+/**
+ * Charge l'index audio du dictionnaire, à la demande : il ne pèse pas sur l'ouverture de l'app.
+ * Sans lui, les mots se lisent avec la synthèse du navigateur.
+ */
+export async function loadVocabularyAudioIndex(
+  load: (() => Promise<AudioIndex>) | undefined = Object.values(bundledVocabulary)[0],
+): Promise<void> {
+  if (vocabularyIndex) return
+  try {
+    vocabularyIndex = load ? await load() : null
+  } catch (error) {
+    console.warn('Index audio du dictionnaire non chargé', error)
+  }
+}
+
+/** Pour les tests : pose ou oublie l'index audio du dictionnaire. */
+export function setVocabularyAudioIndex(value: AudioIndex | null): void {
+  vocabularyIndex = value
+}
+
 /** Adresse du fichier de `text` pour `accent`, ou null s'il n'y en a pas. */
 export function audioUrl(text: string, accent: string): string | null {
-  const file = index?.voices[accent]?.[speechKey(text)]
+  const key = speechKey(text)
+  // Un texte commun à un thème et au dictionnaire n'est que dans l'index des thèmes
+  const file = index?.voices[accent]?.[key] ?? vocabularyIndex?.voices[accent]?.[key]
   return file ? `${AUDIO_BASE}${file}` : null
 }
 

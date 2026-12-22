@@ -12,6 +12,7 @@ frontend/                Vue 3 + Vite, PWA
   src/core/              logique pure et testée (calcul de l'état, comparateur, séance)
   src/services/          voix (synthèse, reconnaissance), file d'événements, API
 content/themes/*.json    un fichier par thème, validé par le schéma Pydantic
+content/vocabulary.json  dictionnaire hors thème, validé de la même façon
 design/                  maquette cliquable (lot SOCLE)
 ```
 
@@ -279,15 +280,86 @@ Ces champs d'un niveau sont facultatifs : un niveau sans activité bonus les ome
 
 ### Validation et types
 
-- `python -m backend.content.validate content/themes/` valide chaque fichier ; la CI le lance.
+- `python -m backend.content.validate content/themes/ content/vocabulary.json` valide chaque fichier ; la CI le lance.
+  Sans argument, la commande valide les thèmes et le dictionnaire.
   Chaque problème s'affiche avec le fichier et le chemin du champ : `content/themes/x.json: levels.beginner.dialogues[0].lines[2].role: rôle « coach » absent de roles`.
-- `python scripts/export_theme_schema.py` exporte le JSON Schema dans `content/theme.schema.json`, commité.
-  Un test échoue tant que ce fichier ne suit pas le modèle : le relancer après toute modification du schéma.
-- `npm run gen:types` génère `frontend/src/types/generated/theme.ts` (non commité) depuis ce JSON Schema, avec `json-schema-to-typescript`.
+- `python scripts/export_theme_schema.py` exporte les JSON Schema dans `content/theme.schema.json` et `content/vocabulary.schema.json`, commités.
+  Un test échoue tant que ces fichiers ne suivent pas les modèles : le relancer après toute modification du schéma.
+- `npm run gen:types` génère `theme.ts` et `vocabulary.ts` dans `frontend/src/types/generated/` (non commités) depuis ces JSON Schema, avec `json-schema-to-typescript`.
   Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
 - `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
   `getTheme(id, profil)` rend le thème au niveau joué, `getAllLevels(id)` tous ses niveaux mis bout à bout (pour retrouver un mot cité par le journal), `getThemeFile(id)` le fichier brut.
   Les activités reçoivent un `Theme` de `core/levels.ts` : un niveau à plat, avec l'identité du thème et son `level`.
+
+## Dictionnaire
+
+Un vocabulaire hors thème, classé par difficulté, dans un seul fichier : `content/vocabulary.json`.
+Il alimente l'exercice « Dictionnaire », ouvert depuis l'accueil et hors de la séance de 10 minutes.
+
+### Format
+
+Le modèle Pydantic est dans `backend/content/vocabulary.py`.
+`content/vocabulary.schema.json` en est l'export commité ; le front en tire ses types.
+
+- `sources` : les listes d'où viennent les mots, chacune avec son nom, sa licence et son adresse.
+  Les listes prévues (NGSL, Wiktionary) sont sous CC BY-SA 4.0 ; le fichier de mots garde cette licence, le reste du dépôt est sous MIT.
+- `words` : un mot porte `id`, `en`, `fr`, `phonetic`, `example`, `source`, `register`, `rank`, `rarity` et `pronunciation`.
+- `id` s'écrit `dico-<mot>`.
+  Le journal le référence : il ne change plus une fois publié.
+- `register` vaut `standard`, `informal`, `uk` ou `us`.
+  Un mot `standard` a un rang de fréquence (`rank`) et un palier de rareté (`rarity`, de 1 à 5).
+  Un mot familier n'est dans aucun palier : `rank` et `rarity` y sont écrits, et valent `null`.
+- `pronunciation` porte un `score` de 0 (facile) à 1 (difficile) et la liste des pièges (`pitfalls`).
+- `fr` et `example.fr` acceptent les accords `{m|f|n}`, comme dans les thèmes.
+
+Le validateur refuse aussi un identifiant en double, une source inconnue et un mot dont l'identifiant existe déjà dans un thème.
+Aucun thème ne peut s'appeler `dictionary` : le journal emploie ce nom.
+Le fichier commité avec l'exercice contient 20 mots d'exemple, aux rangs illustratifs ; aucun test ne dépend de ces mots ni de leur nombre.
+
+### Tirage
+
+La logique est dans [`frontend/src/core/dictionary.ts`](../frontend/src/core/dictionary.ts), pure et testée ; le hasard vient d'une graine.
+
+- L'apprenant choisit un palier de rareté ou « Familier », qui réunit `informal`, `uk` et `us`.
+- Le filtre « Prononciation difficile » garde les mots dont le score atteint `HARD_PRONUNCIATION` = 0,6.
+  Ce seuil a été fixé avant la vraie liste : le revoir quand la répartition des scores sera connue.
+- Un tirage compte 10 mots (`DRAW_SIZE`) : 5 révisions dues au plus (`DRAW_REVIEWS`), les plus en retard d'abord, et des mots nouveaux au hasard.
+  Quand il manque des révisions, des mots nouveaux complètent ; quand il manque des mots nouveaux, d'autres révisions complètent.
+  Des mots déjà vus et pas encore dus comblent le reste.
+- Un choix de moins de 10 mots se joue en entier.
+  Un choix vide ne se lance pas : l'écran invite à en changer.
+
+L'exercice réutilise l'activité Mots (`WordCards`) : le tirage lui arrive comme un paquet de cartes.
+La prononciation figurée y est toujours visible, quel que soit le niveau du profil.
+
+### Journal, révisions et progrès
+
+Un mot du dictionnaire produit les événements des thèmes : `word_said` pour un mot nouveau, `word_reviewed` pour une révision due.
+Leur `themeId` vaut `dictionary`.
+Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement existant ne change de sens.
+
+| Ce qui compte | Ce qui ne bouge pas |
+|---|---|
+| XP d'un mot dit (3), série, tampons du premier mot, de 10 et de 50 mots | Séance de 10 minutes : `dueReviews` ne porte que sur les thèmes actifs |
+| Missions sans thème (« Dis 5 mots ») | Missions liées à un thème |
+| Boîtes Leitner, dans le filtre « Dictionnaire » des Progrès | Maîtrise des niveaux et tampon « thème complet » |
+
+L'accueil et l'écran de choix annoncent les mots à revoir du dictionnaire, puisque la séance ne les propose pas.
+
+### Chargement
+
+Le fichier de mots et son index audio sont deux morceaux du bundle, chargés à l'ouverture de l'exercice.
+Progrès charge les mots seulement si le journal contient un mot du dictionnaire, et `/ecoute` charge les deux.
+Le service worker les précache : l'exercice marche hors ligne.
+L'accueil compte les mots à revoir d'après le journal seul, sans charger la liste.
+
+| Bundle de démarrage | Brut | Compressé (gzip) |
+|---|---|---|
+| Avant l'exercice | 620,4 Ko | 201,9 Ko |
+| Avec l'exercice, 20 mots | 621,2 Ko | 202,1 Ko |
+| Avec l'exercice, simulation à 1 000 mots | — | 202,1 Ko |
+
+Dans cette simulation, les morceaux à la demande pèsent 75 Ko (mots) et 109 Ko (index audio) une fois compressés.
 
 ## Niveaux
 
@@ -395,6 +467,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
 - Une réussite ne fait monter le mot que s'il était dû : réviser deux fois le même jour ne saute pas de boîte.
 - L'échéance est le jour de la dernière révision plus le délai de la boîte : un mot en boîte 1 est dû le jour même.
 - Les révisions dues ne portent que sur les thèmes actifs, les plus en retard d'abord.
+  Celles du [dictionnaire](#dictionnaire) se font dans son exercice.
 
 ## Vérification vocale
 
@@ -471,13 +544,16 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Changer `GENERATOR_VERSION` refait tout.
 - **Index** : `content/audio-index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
   Le front l'importe en différé : il part dans un morceau du bundle, précaché, donc lisible hors ligne et sans attente au moment de jouer.
+- **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
+  La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
+  Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
 - **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (environ 6 000 fichiers et 60 Mo prévus pour 12 thèmes à 3 niveaux).
   L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
   Le serveur les sert comme le reste du front.
 - **Cache de construction** : la génération écrit dans un cache BuildKit (`RUN --mount=type=cache,target=/cache/audio`) qui survit aux constructions.
   Le script ne génère que les fichiers absents ; un texte inchangé garde son fichier.
   Sans changement de texte, la couche entière vient du cache de couches : rien ne se génère.
-  En CI, un runner neuf n'a pas ce cache : `actions/cache` le garde sous une clé qui suit `content/audio-index.json`, et `buildkit-cache-dance` le remet dans BuildKit avant la construction, puis l'en sort après.
+  En CI, un runner neuf n'a pas ce cache : `actions/cache` le garde sous une clé qui suit les deux index audio, et `buildkit-cache-dance` le remet dans BuildKit avant la construction, puis l'en sort après.
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
@@ -489,8 +565,8 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   En local, Vite sert ce dossier : c'est le moyen d'entendre les voix avec `npm run dev`.
   `--dry-run` dit ce qu'il ferait ; `--index-only` réécrit seulement l'index, sans modèle.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.
-- **Changer un texte** : relancer `generate_audio.py --index-only` et commiter `content/audio-index.json` avec le thème.
-  Un test compare l'index commité aux thèmes, et la construction de l'image refuse un index qui ne suit pas les fichiers générés.
+- **Changer un texte** : relancer `generate_audio.py --index-only` et commiter l'index avec le thème ou le dictionnaire.
+  Un test compare les index commités aux textes, et la construction de l'image refuse un index qui ne suit pas les fichiers générés.
 - **Lecture** : `speak()` (`services/voice/tts.ts`) joue le fichier du texte pour l'accent du profil (`services/voice/audio.ts`), sinon la synthèse du navigateur.
   `play()` part dans le geste de l'apprenant, sans attente avant : c'est la contrainte d'iOS.
   Un seul élément `<audio>` sert toutes les lectures ; iOS le débloque au premier geste, puis le laisse jouer les répliques qui s'enchaînent seules.
@@ -648,6 +724,7 @@ Chacune se termine par une production orale, et chaque texte français passe par
 - **Mots** : sous la carte, « Écouter », « Lentement », puis le micro, prêt à être maintenu ; après une réponse, « Mot suivant » prend la place du micro.
   Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
+  Un paquet peut aussi mêler les deux : `reviewIds` désigne alors les mots en révision (exercice [Dictionnaire](#tirage)).
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.

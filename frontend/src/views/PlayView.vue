@@ -22,24 +22,16 @@ import {
   type ActivityResult,
 } from '@/activities'
 import BpButton from '@/components/ui/BpButton.vue'
-import FlapText from '@/components/ui/FlapText.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import { useMicHold } from '@/components/voice'
-import PassportPage from '@/components/ui/PassportPage.vue'
-import PassportStamp from '@/components/ui/PassportStamp.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
-import { themes } from '@/content/themes'
-import { computeState } from '@/core/state'
 import { isAsrAvailable } from '@/services/voice/asr'
-import { useAuthStore } from '@/stores/auth'
-import { useGameStore } from '@/stores/game'
-import { useProfileStore } from '@/stores/profile'
+
+import ActivityEnd from './play/ActivityEnd.vue'
+import { useXpGain } from './play/useXpGain'
 
 const route = useRoute()
-const game = useGameStore()
-const auth = useAuthStore()
-const profileStore = useProfileStore()
 
 const kind = computed(() => String(route.params.activity))
 // Le niveau vient de `?level=` (onglet de la page du thème), sinon du profil
@@ -93,7 +85,7 @@ const problem = computed(() => {
   return null
 })
 
-/** Tampon de fin : le nom de l'activité, le lieu, la date. */
+/** Tampon de fin : le nom de l'activité, puis le lieu. */
 const STAMP_TITLES: Record<string, string> = {
   words: 'Mots dits',
   quiz: 'Quiz',
@@ -107,8 +99,7 @@ const STAMP_TITLES: Record<string, string> = {
   shadowing: 'Shadowing',
   chain: 'Chaîne',
 }
-const stampLines = computed(() => {
-  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+const stampPlace = computed(() => {
   const place =
     kind.value === 'quest'
       ? quest.value?.title
@@ -117,43 +108,29 @@ const stampLines = computed(() => {
         : isActivityKind(kind.value) && needsDialogue(kind.value)
           ? dialogue.value?.title
           : theme.value?.title
-  return [place?.split(/[:·]/)[0]?.trim() ?? '', date].filter(Boolean)
+  return place?.split(/[:·]/)[0]?.trim() ?? ''
 })
 
 const step = ref({ current: 1, total: 1 })
 const result = ref<ActivityResult | null>(null)
 // Rejouer remonte l'activité avec un tirage neuf
 const round = ref(0)
-// Le journal peut finir de se charger après l'ouverture de l'écran (lien direct, rechargement) :
-// l'XP de départ se recalcule donc à la fin, sur les événements antérieurs au lancement
-let startedAt = Date.now()
-const gained = ref<number | null>(null)
+const xp = useXpGain()
 // Le flux du micro reste ouvert d'une étape et d'une manche à l'autre, jusqu'au bilan
 useMicHold(() => !problem.value && !result.value)
-
-function xpBefore(instant: number): number | null {
-  const profile = profileStore.profile
-  const account = auth.account
-  if (!profile || !account || game.today === null) return null
-  const before = game.events.filter((event) => Date.parse(event.ts) < instant)
-  return computeState(before, { ...profile, id: String(account.id) }, themes, game.today).xp.total
-}
 
 function onProgress(current: number, total: number): void {
   step.value = { current, total }
 }
 
 function onDone(summary: ActivityResult): void {
-  const xpNow = game.state?.xp.total
-  const xpThen = xpBefore(startedAt)
-  gained.value = xpNow === undefined || xpThen === null ? null : xpNow - xpThen
+  xp.finish()
   result.value = summary
 }
 
 function replay(): void {
   result.value = null
-  gained.value = null
-  startedAt = Date.now()
+  xp.start()
   step.value = { current: 1, total: 1 }
   round.value += 1
 }
@@ -172,28 +149,16 @@ function replay(): void {
       <BpButton :to="{ name: 'themes' }">Voir les thèmes</BpButton>
     </div>
 
-    <section v-else-if="result" class="end" aria-labelledby="end-title">
-      <div class="end-head">
-        <h1 id="end-title">Bien joué !</h1>
-        <p>{{ result.summary }}</p>
-        <p v-if="gained !== null" class="gain">
-          <FlapText :text="`+${gained} XP`" animate />
-        </p>
-        <p v-if="gained === 0" class="note">
-          L'XP de cette activité est déjà gagnée pour aujourd'hui.
-        </p>
-      </div>
-      <div class="body end-actions">
-        <PassportPage shake>
-          <PassportStamp :title="STAMP_TITLES[kind] ?? 'Bravo'" :lines="stampLines" slam />
-        </PassportPage>
-        <div class="spacer" />
-        <div class="thumb-foot">
-          <BpButton @click="replay">Rejouer</BpButton>
-          <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
-        </div>
-      </div>
-    </section>
+    <ActivityEnd
+      v-else-if="result"
+      :summary="result.summary"
+      :gained="xp.gained.value"
+      :stamp="STAMP_TITLES[kind] ?? 'Bravo'"
+      :place="stampPlace"
+      @replay="replay"
+    >
+      <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
+    </ActivityEnd>
 
     <div v-else class="body">
       <WordCards
@@ -301,53 +266,5 @@ function replay(): void {
 
 .problem h1 {
   font-size: 40px;
-}
-
-.end {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.end-head {
-  background: var(--visa-head);
-  color: #fff;
-  padding: 26px var(--gutter) 30px;
-  text-align: center;
-}
-
-.end-head h1 {
-  font-size: 44px;
-}
-
-.end-head p {
-  font-weight: 600;
-  opacity: 0.92;
-}
-
-.gain {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 76px;
-  line-height: 1;
-  color: var(--sun);
-  margin-top: 10px;
-}
-
-.end-head .gain {
-  opacity: 1;
-}
-
-.note {
-  margin-top: 8px;
-  font-size: 15px;
-}
-
-.end-actions {
-  padding-top: 24px;
-}
-
-.spacer {
-  flex: 1;
 }
 </style>

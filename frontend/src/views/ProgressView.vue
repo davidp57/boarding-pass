@@ -19,7 +19,9 @@ import {
   SegmentedControl,
   toast,
 } from '@/components/ui'
+import { loadDictionary } from '@/content/dictionary'
 import { getAllLevels, themes } from '@/content/themes'
+import { DICTIONARY_ID, DICTIONARY_TITLE } from '@/core/dictionary'
 import { LEVEL_LABELS, LEVELS, levelsOf, playLevel, type LevelId } from '@/core/levels'
 import { dialoguesDone, levelMastery } from '@/core/mastery'
 import { BADGE_IDS } from '@/core/state'
@@ -59,12 +61,25 @@ const locked = computed(() => {
 
 const wordCount = computed(() => Object.keys(state.value?.words ?? {}).length)
 
-// Mots par boîte : ceux d'un niveau (celui du profil au départ), ou tous
-type WordsFilter = LevelId | 'all'
+// Mots par boîte : ceux d'un niveau (celui du profil au départ), ceux du dictionnaire, ou tous
+type WordsFilter = LevelId | typeof DICTIONARY_ID | 'all'
 const WORDS_FILTERS: { value: WordsFilter; label: string }[] = [
   ...LEVELS.map((value) => ({ value, label: LEVEL_LABELS[value] })),
+  { value: DICTIONARY_ID, label: DICTIONARY_TITLE },
   { value: 'all', label: 'Tous' },
 ]
+// Le dictionnaire ne se charge que si l'apprenant en a déjà dit un mot
+const hasDictionaryWords = computed(() =>
+  Object.values(state.value?.words ?? {}).some((w) => w.themeId === DICTIONARY_ID),
+)
+watch(
+  hasDictionaryWords,
+  (has) => {
+    if (has)
+      loadDictionary().catch((error: unknown) => console.warn('Dictionnaire non chargé', error))
+  },
+  { immediate: true },
+)
 const wordsFilter = ref<WordsFilter>(profileStore.profile?.level ?? 'beginner')
 let filterPicked = false
 watch(
