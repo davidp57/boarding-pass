@@ -345,11 +345,12 @@ def main(argv: list[str] | None = None) -> int:
     if (args.command == "add") != (args.slice is not None):
         parser.error("un fichier de tranche va avec la commande add, et seulement avec elle")
 
-    vocabulary = (
-        json.loads(args.file.read_text(encoding="utf-8"))
-        if args.file.is_file()
-        else empty_vocabulary()
-    )
+    if args.file.is_file():
+        vocabulary = json.loads(args.file.read_text(encoding="utf-8"))
+    elif args.command == "add":
+        vocabulary = empty_vocabulary()
+    else:
+        parser.error(f"fichier introuvable : {args.file}")
     if args.command == "stats":
         print_stats(vocabulary["words"])
         return 0

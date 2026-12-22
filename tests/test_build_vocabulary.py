@@ -234,3 +234,10 @@ def test_the_command_adds_then_checks(tmp_path: Path, monkeypatch: pytest.Monkey
     assert script.main(["check", *options]) == 1
     assert script.main(["classify", *options]) == 0
     assert script.main(["check", *options]) == 0
+
+
+@pytest.mark.parametrize("command", ["check", "classify", "stats"])
+def test_only_add_may_create_the_file(command: str, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        script.main([command, "--file", str(tmp_path / "absent.json")])
+    assert not (tmp_path / "absent.json").exists()
