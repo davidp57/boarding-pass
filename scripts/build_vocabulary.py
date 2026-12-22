@@ -385,13 +385,13 @@ def load_overrides(path: Path) -> dict[str, list[str]]:
     return {word: phonemes.split() for word, phonemes in data.items()}
 
 
-# ── Commandes ────────────────────────────────────────────────────────────────
-
-
 def load_spellings(path: Path) -> dict[str, list[str]]:
     """Autres graphies d'une forme, à accepter comme elle."""
     data: dict[str, list[str]] = json.loads(path.read_text(encoding="utf-8"))
     return data
+
+
+# ── Commandes ────────────────────────────────────────────────────────────────
 
 
 def print_stats(words: Sequence[Word]) -> None:
