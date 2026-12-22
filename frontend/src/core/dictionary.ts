@@ -24,9 +24,9 @@ export const DRAW_SIZE = 10
 export const DRAW_REVIEWS = 5
 /**
  * Score de prononciation (0 à 1) à partir duquel un mot est « difficile à prononcer ».
- * Au-dessus du milieu de l'échelle : le mot cumule des pièges, ou en porte un majeur (*th*).
+ * À la moitié de l'échelle, un seul piège majeur suffit (un *th*, une lettre muette).
  */
-export const HARD_PRONUNCIATION = 0.6
+export const HARD_PRONUNCIATION = 0.5
 
 export const RARITIES = [1, 2, 3, 4, 5] as const
 /** Ce que l'apprenant choisit : un palier de rareté, ou le langage familier (UK, US, général). */

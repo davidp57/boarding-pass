@@ -73,7 +73,7 @@ def _duplicate_source(d: Data) -> None:
     d["sources"].append(d["sources"][0])
 
 
-def _score(value: float) -> Callable[[Data], None]:
+def _score(value: object) -> Callable[[Data], None]:
     return _word(0, pronunciation={"score": value, "pitfalls": []})
 
 
@@ -84,6 +84,9 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ("identifiant en majuscules", _word(0, id="dico-Thorough"), "words[0].id", "pattern"),
     ("palier trop haut", _word(0, rarity=6), "words[0].rarity", "less than or equal to 5"),
     ("palier nul", _word(0, rarity=0), "words[0].rarity", "greater than or equal to 1"),
+    ("palier en chaîne", _word(0, rarity="1"), "words[0].rarity", "valid integer"),
+    ("rang en booléen", _word(0, rank=True), "words[0].rank", "valid integer"),
+    ("score en chaîne", _score("0.7"), "words[0].pronunciation.score", "valid number"),
     ("rang nul", _word(0, rank=0), "words[0].rank", "greater than or equal to 1"),
     ("mot standard sans palier", _word(0, rarity=None), "words[0].rarity", "obligatoire"),
     ("mot standard sans rang", _word(0, rank=None), "words[0].rank", "obligatoire"),

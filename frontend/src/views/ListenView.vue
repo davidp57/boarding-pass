@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Page d'écoute des fichiers audio (réservée à l'admin) : chaque texte anglais du catalogue avec
 // son fichier, pour repérer un mot mal prononcé. Rien ne se lance seul : chaque lecteur attend
-// un geste. Un mot raté se corrige par `speechFixes` dans le thème (docs/architecture.md).
+// un geste. Un mot raté d'un thème se corrige par `speechFixes` (docs/architecture.md) ; le
+// dictionnaire n'a pas encore de correction.
 import { computed, onMounted, ref } from 'vue'
 
 import BpCard from '@/components/ui/BpCard.vue'
@@ -23,12 +24,19 @@ import type { VoiceAccent } from '@/services/voice/tts'
 const accent = ref<VoiceAccent>('en-US')
 const filter = ref('')
 const ready = ref(hasAudioIndex())
+// Les index ne sont pas réactifs, et Progrès peut avoir chargé les mots sans leur index audio :
+// la section du dictionnaire attend donc que les deux soient là
+const dictionaryReady = ref(false)
 
 onMounted(async () => {
   if (!ready.value) ready.value = await loadAudioIndex()
   await loadVocabularyAudioIndex()
-  // La section du dictionnaire apparaît une fois ses mots et son index chargés
-  await loadDictionary().catch((error: unknown) => console.warn('Dictionnaire non chargé', error))
+  try {
+    await loadDictionary()
+    dictionaryReady.value = true
+  } catch (error) {
+    console.warn('Dictionnaire non chargé', error)
+  }
 })
 
 interface Row {
@@ -49,7 +57,7 @@ const sections = computed(() => {
     {
       id: DICTIONARY_ID,
       title: `📖 ${DICTIONARY_TITLE}`,
-      texts: themeSpeechKeys(dictionaryWords.value ?? []),
+      texts: themeSpeechKeys(dictionaryReady.value ? (dictionaryWords.value ?? []) : []),
     },
   ]
     .map(({ id, title, texts }) => {
@@ -78,7 +86,7 @@ const missing = computed(() =>
       <BpCard tone="sunk" class="howto">
         <p>
           Chaque texte anglais des thèmes et du dictionnaire, avec le fichier audio généré par
-          Kokoro. Un mot mal prononcé se corrige dans le thème par <code>speechFixes</code>, puis en
+          Kokoro. Un mot de thème mal prononcé se corrige par <code>speechFixes</code>, puis en
           relançant <code>scripts/generate_audio.py</code>.
         </p>
       </BpCard>

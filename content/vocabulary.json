@@ -200,24 +200,23 @@
       }
     },
     {
-      "id": "dico-thorough",
-      "en": "thorough",
-      "fr": "minutieux, approfondi",
-      "phonetic": "THEU-rôou",
+      "id": "dico-somehow",
+      "en": "somehow",
+      "fr": "d'une façon ou d'une autre",
+      "phonetic": "seum-haou",
       "example": {
-        "en": "She did a thorough check.",
-        "fr": "Elle a fait une vérification minutieuse."
+        "en": "We'll get there somehow.",
+        "fr": "On y arrivera d'une façon ou d'une autre."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 2154,
+      "rank": 1692,
       "rarity": 4,
       "pronunciation": {
-        "score": 0.9,
+        "score": 0.65,
         "pitfalls": [
-          "th",
           "silent-letters",
-          "r"
+          "h"
         ]
       }
     },
@@ -243,45 +242,43 @@
       }
     },
     {
-      "id": "dico-exhausted",
-      "en": "exhausted",
-      "fr": "épuisé",
-      "phonetic": "ig-ZO-stid",
+      "id": "dico-bath",
+      "en": "bath",
+      "fr": "bain",
+      "phonetic": "bath",
       "example": {
-        "en": "I am exhausted after this week.",
-        "fr": "Je suis {épuisé|épuisée|à bout de forces} après cette semaine."
+        "en": "I'm going to take a hot bath.",
+        "fr": "Je vais prendre un bain chaud."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 2600,
+      "rank": 2294,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.8,
+        "score": 0.5,
         "pitfalls": [
-          "silent-letters",
-          "ed-ending",
-          "word-stress"
+          "th"
         ]
       }
     },
     {
-      "id": "dico-stubborn",
-      "en": "stubborn",
-      "fr": "têtu",
-      "phonetic": "STEU-beurn",
+      "id": "dico-digital",
+      "en": "digital",
+      "fr": "numérique",
+      "phonetic": "di-dji-deul",
       "example": {
-        "en": "My cat is very stubborn.",
-        "fr": "Mon chat est très têtu."
+        "en": "I bought a digital camera.",
+        "fr": "J'ai acheté un appareil photo numérique."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 2750,
+      "rank": 2309,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.4,
+        "score": 0.55,
         "pitfalls": [
-          "r",
-          "word-stress"
+          "stress",
+          "vowel-length"
         ]
       }
     },
