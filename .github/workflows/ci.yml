@@ -195,7 +195,7 @@ jobs:
             -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
             -e ADMIN_USERNAME=ci-admin -e ADMIN_PASSWORD=ci-password-123 \
             -e COOKIE_SECURE=false \
-            --memory 512m \
+            --memory 512m --cpus 2 \
             boarding-pass:ci
           for i in $(seq 1 30); do
             curl -fsS http://localhost:8000/api/health && break
@@ -215,8 +215,17 @@ jobs:
             curl -fsS -b jar -H "Content-Type: ${f#*:}" -w ' %{time_total}s\n' \
               --data-binary "@tests/fixtures/asr/${f%%:*}" http://localhost:8000/api/asr | tee -a asr.txt
           done
+          # Mot isolé du dictionnaire : jugé contre ses voisins, en moins de 2 s sur deux cœurs
+          for w in death debt death debt death debt; do
+            curl -fsS -b jar -H 'Content-Type: audio/webm' -w ' %{time_total}s\n' \
+              --data-binary "@tests/fixtures/asr/word-$w.webm" \
+              'http://localhost:8000/api/asr?word=death' | tee -a word.txt
+          done
           kill %1
           grep -c 'seat free' asr.txt | grep -qx 10
+          grep -c '"heard":"death"' word.txt | grep -qx 3
+          grep -c '"heard":"debt"' word.txt | grep -qx 3
+          python3 -c "import re, sys; t = [float(x) for x in re.findall(r' ([\d.]+)s\n', open('word.txt').read())]; print('Mot isolé, en s :', t); sys.exit(len(t) != 6 or max(t) >= 2)"
           test "$(docker inspect -f '{{.State.OOMKilled}}' bp)" = false
           echo "Mémoire relevée pendant les transcriptions :"; sort -u mem.txt
           echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
