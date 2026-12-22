@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { pickChoice } from '../bonus/choice'
 import { matchUtterance, normalize, THRESHOLDS } from '../match'
-import { closestNumbers, fixWriting, plainWord, radioReader, spellsDigits } from '../radio'
+import { fixWriting, numberSound, plainWord, radioReader, spellsDigits } from '../radio'
 
 const score = (expected: string, ...heard: string[]) => matchUtterance(expected, heard).score
 
@@ -45,6 +45,17 @@ describe('radioReader', () => {
     expect(read('zero four five, forty', '04540')).toBe('zero four five forty')
   })
 
+  it('avance aussi après un chiffre seul', () => {
+    expect(read('ninja one one, eleven miles', 'ninja 1-1, 11 miles')).toBe(
+      'ninja one one eleven miles',
+    )
+  })
+
+  it('garde les zéros en tête et le point d’un nombre inattendu', () => {
+    expect(read('one one, seven', '07')).toBe('zero seven')
+    expect(read('one two', '1.2')).toBe('one decimal two')
+  })
+
   it('n’épelle jamais un ordinal', () => {
     expect(read('one one, eleventh', '11th')).toBe('eleventh')
   })
@@ -63,10 +74,16 @@ describe('fixWriting', () => {
   })
 })
 
-describe('closestNumbers', () => {
-  it('donne le nombre dont le mot est l’écho', () => {
-    expect(closestNumbers('for')).toEqual(['four'])
-    expect(closestNumbers('to')).toEqual(['two'])
+describe('numberSound', () => {
+  it.each([
+    ['four', 'four'],
+    ['for', 'four'],
+    ['third', 'third'],
+    ['twentieth', 'twentieth'],
+    ['night', undefined],
+    ['fine', undefined],
+  ])('%s → %s', (word, number) => {
+    expect(numberSound(word)).toBe(number)
   })
 })
 
@@ -128,11 +145,30 @@ describe('un mauvais nombre ne passe pas par la seconde lecture', () => {
     ['Heading zero six zero, Ninja one one.', 'Heading 60, Ninja 11.'],
     ['QNH one zero one three, Ninja one one.', 'Q&H 1012, Ninja 11.'],
     ['Four thousand feet, Ninja one one.', '5,000 feet, Ninja 11.'],
+    // Mot ressemblant, nombre en trop écrit en lettres, multiplicateur, zéro en tête
+    ['Ninja one one, eight miles.', 'Ninja 11, night miles.'],
+    ['Ninja one one, five miles.', 'Ninja 11, fine miles.'],
+    ['Ninja one one.', 'Ninja 11 to.'],
+    ['Ninja one one, five miles.', 'Ninja 11, 5 million miles.'],
+    ['Ninja one one, ten knots.', 'Ninja 11, 010 knots.'],
+    ['Ninja one one, runway three one.', 'Ninja 11, runway 31, 1st.'],
   ])('%s / %s', (expected, heard) => {
     expect(matchUtterance(expected, [heard], THRESHOLDS.lenient).ok).toBe(false)
   })
 
-  it('un mot ordinaire ne vaut que le nombre dont il est l’écho', () => {
+  it('un ordinal compte comme un nombre', () => {
+    const expected = 'Texaco, Ninja one one, my wingman goes first, lower on fuel.'
+    const right = 'Texaco, Ninja 11, my wingman goes 1st, lower on fuel.'
+    expect(score(expected, right)).toBe(1)
+    expect(score(expected, right.replace('1st', '3rd'))).toBeLessThan(0.75)
+  })
+
+  it('un nombre écrit pour son homophone passe', () => {
+    const expected = 'Ninja one one, runway one three, cleared for take-off.'
+    expect(score(expected, 'Ninja 11, runway 13, cleared 4 take-off.')).toBeGreaterThan(0.9)
+  })
+
+  it('un mot ordinaire ne vaut que le nombre dont il est l’homophone', () => {
     const heard = 'Ninja 11, confirmed to aircraft.'
     expect(score('Ninja one one, confirm two aircraft.', heard)).toBeGreaterThan(0.9)
     expect(score('Ninja one one, confirm eight aircraft.', heard)).toBeLessThan(0.6)

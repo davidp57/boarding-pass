@@ -4,8 +4,7 @@
 // le comparateur essaie une seconde lecture où chaque nombre entendu prend les mots de l'attendu,
 // à une condition : que ses chiffres soient exactement ceux de l'attendu, dans l'ordre.
 
-import { TENS, UNITS } from './numbers'
-import { wordSimilarity } from './phonetic'
+import { ordinalWord, TENS, UNITS } from './numbers'
 
 // Formes radio : le mot dit, et le mot courant qu'écrit la reconnaissance.
 const RADIO_FORMS = new Map([
@@ -18,23 +17,34 @@ const RADIO_FORMS = new Map([
 const DIGITS = new Map(UNITS.slice(0, 10).map((word, digit) => [word, String(digit)]))
 const TEENS = new Map(UNITS.slice(10).map((word, index) => [word, String(index + 10)]))
 const ROUND_TENS = new Map(TENS.map((word, tens) => [word, tens] as const).filter(([word]) => word))
-const NUMBER_WORDS = new Set([...UNITS, ...ROUND_TENS.keys(), 'hundred', 'thousand', 'decimal'])
+const SCALES = ['hundred', 'thousand', 'million', 'billion', 'dozen']
+const CARDINALS = [...UNITS, ...ROUND_TENS.keys(), ...SCALES]
+const NUMBER_WORDS = new Set([...CARDINALS, ...CARDINALS.map(ordinalWord), 'decimal'])
+
+// Mots courants qui se prononcent comme un nombre, ou presque (« for ») : la reconnaissance écrit
+// l'un pour l'autre.
+const HOMOPHONES = new Map([
+  ['won', 'one'],
+  ['to', 'two'],
+  ['too', 'two'],
+  ['for', 'four'],
+  ['ate', 'eight'],
+  ['oh', 'zero'],
+])
 
 /** Un mot sous sa forme courante : « niner » → « nine », « point » → « decimal ». */
 export function plainWord(word: string): string {
   return RADIO_FORMS.get(word) ?? word
 }
 
-/** Le mot, sous sa forme courante, écrit un nombre ou une partie de nombre. */
+/** Le mot, sous sa forme courante, écrit un nombre, un ordinal ou une partie de nombre. */
 export function isNumberWord(word: string): boolean {
   return NUMBER_WORDS.has(word)
 }
 
-/** Les nombres les plus proches d'un mot ordinaire, à égalité : « for » → « four ». */
-export function closestNumbers(word: string): string[] {
-  const scored = [...NUMBER_WORDS].map((number) => [number, wordSimilarity(number, word)] as const)
-  const best = Math.max(...scored.map(([, score]) => score))
-  return scored.filter(([, score]) => score === best).map(([number]) => number)
+/** Le nombre que l'on entend dans ce mot : lui-même, ou celui dont il est l'homophone. */
+export function numberSound(word: string): string | undefined {
+  return isNumberWord(word) ? word : HOMOPHONES.get(word)
 }
 
 /** La phrase (mots courants) épelle un nombre : au moins deux chiffres de suite. */
@@ -87,7 +97,8 @@ function numberPieces(words: readonly string[]): (Piece | null)[] {
  * Prépare la seconde lecture pour une phrase attendue (mots courants, voir `plainWord`).
  * La fonction rendue réécrit les nombres d'un texte entendu, morceau par morceau et dans l'ordre :
  * elle avance dans l'attendu, pour que « 270-20 » donne « two seven zero » puis « twenty », même
- * si « two zero » est épelé plus loin. Un nombre qui n'est pas dans l'attendu reste tel quel.
+ * si « two zero » est épelé plus loin. Un nombre qui n'est pas dans l'attendu garde sa lecture
+ * ordinaire, sans rien perdre : ses zéros en tête et son point se disent (« 07 », « 1.2 »).
  */
 export function radioReader(expected: readonly string[]): (text: string) => string {
   const pieces = numberPieces(expected)
@@ -109,10 +120,22 @@ export function radioReader(expected: readonly string[]): (text: string) => stri
     }
     return null
   }
-  // Un chiffre seul se lit déjà bien ; un ordinal (« 11th ») n'est jamais épelé
+  // Un chiffre seul se lit déjà bien : il fait seulement avancer dans l'attendu
+  const pass = (digit: string) => {
+    const next = pieces.findIndex((piece, i) => i >= position && piece !== null)
+    if (pieces[next]?.digits === digit) position = next + 1
+    return digit
+  }
+  const readOther = (digits: string) =>
+    digits.startsWith('0') || digits.includes('.')
+      ? digits
+          .replace(/^0+(?=\d)/, (zeros) => 'zero '.repeat(zeros.length))
+          .replace('.', ' decimal ')
+      : digits
   return (text) =>
-    text.replace(/\d+(?:\.\d+)?(?!\d|st\b|nd\b|rd\b|th\b)/gi, (digits) => {
-      const words = digits.length > 1 ? spell(digits) : null
-      return words === null ? digits : ` ${words} `
+    text.replace(/\d+(?:\.\d+)?(?:(?:st|nd|rd|th)\b)?/gi, (found) => {
+      // Un ordinal (« 11th ») n'est jamais épelé
+      if (/\D$/.test(found)) return found
+      return found.length === 1 ? pass(found) : ` ${spell(found) ?? readOther(found)} `
     })
 }

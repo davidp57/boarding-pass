@@ -3,12 +3,12 @@
 // après une normalisation appliquée des deux côtés. Un mot écorché (« walkout » pour
 // « workout ») compte selon sa proximité (`phonetic.ts`) ; le seuil dépend de l'exigence choisie.
 
-import { TENS, UNITS } from './numbers'
+import { ordinalWord, TENS, UNITS } from './numbers'
 import { wordSimilarity } from './phonetic'
 import {
-  closestNumbers,
   fixWriting,
   isNumberWord,
+  numberSound,
   plainWord,
   radioReader,
   spellsDigits,
@@ -97,16 +97,6 @@ const SUFFIXES: [string, string][] = [
   ["'m", ' am'],
 ]
 
-const ORDINAL_IRREGULAR: Record<string, string> = {
-  one: 'first',
-  two: 'second',
-  three: 'third',
-  five: 'fifth',
-  eight: 'eighth',
-  nine: 'ninth',
-  twelve: 'twelfth',
-}
-
 function below1000(n: number): string {
   const parts: string[] = []
   if (n >= 100) {
@@ -135,9 +125,7 @@ export function numberToWords(n: number): string {
 function ordinalToWords(n: number): string {
   const words = numberToWords(n).split(' ')
   const last = words.pop()!
-  let ordinal = ORDINAL_IRREGULAR[last]
-  if (!ordinal) ordinal = last.endsWith('y') ? `${last.slice(0, -1)}ieth` : `${last}th`
-  return [...words, ordinal].join(' ')
+  return [...words, ordinalWord(last)].join(' ')
 }
 
 function expandToken(token: string): string {
@@ -350,30 +338,20 @@ function scoreOne(expected: string[], alternative: string): Scored {
 }
 
 /**
- * Proximité minimale d'un mot ordinaire qui tient lieu de nombre : « for » vaut « four » (0,75),
- * « or » non (0,5).
- */
-const NUMBER_FLOOR = 0.75
-
-/**
  * Les nombres entendus sont ceux de l'attendu : aucun ne manque, aucun n'est en trop, aucun n'est
- * pris pour un autre. Un mot ordinaire peut tenir lieu de nombre (« for » pour « four »), mais une
- * seule fois, et seulement pour le nombre dont il est le plus proche : « to » vaut « two », pas
- * « eight ».
+ * pris pour un autre. Un nombre et son homophone se valent, dans les deux sens (« for » et
+ * « four », `numberSound`) ; un mot qui lui ressemble seulement (« night », « eight ») ne suffit pas.
  */
 function numbersAgree(expected: string[], heard: string[], alignment: Alignment): boolean {
-  const { scores, partners, extras } = alignment
-  if (extras.some((index) => isNumberWord(heard[index]!))) return false
+  const { partners, extras } = alignment
+  if (extras.some((index) => numberSound(heard[index]!) !== undefined)) return false
+  // Un mot entendu ne peut pas tenir lieu de deux mots attendus dont l'un est un nombre
+  const shared = (i: number) =>
+    [i - 1, i + 1].some((k) => partners[k]?.length && partners[k]![0] === partners[i]![0])
   return expected.every((word, i) => {
-    const isNumber = isNumberWord(word)
-    if (isNumber && scores[i]! < NUMBER_FLOOR) return false
-    if (isNumber && [i - 1, i + 1].some((k) => partners[k]?.[0] === partners[i]![0])) return false
     const said = partners[i]!.map((index) => heard[index]!)
-    if (said.some(isNumberWord)) {
-      // Deux nombres différents ; « too » entendu « two » a le même son, ce n'en est pas un autre
-      return scores[i] === 1
-    }
-    return !isNumber || closestNumbers(said.join('')).includes(word)
+    if (!isNumberWord(word) && !said.some(isNumberWord)) return true
+    return said.length === 1 && !shared(i) && numberSound(said[0]!) === numberSound(word)
   })
 }
 
@@ -387,7 +365,7 @@ function scoreRadio(expected: string[], alternative: string): Scored | null {
   const spelled = spellsDigits(plain)
   if (!spelled && fixWriting(alternative) === alternative) return null
   const target = spelled ? plain : expected
-  const spell = spelled ? radioReader(plain) : (text: string) => text
+  const spell = radioReader(target)
   const { raw, tokens } = tokenize(alternative, (piece) => {
     const words = normalize(spell(fixWriting(piece)))
     return spelled ? words.map(plainWord) : words
