@@ -38,8 +38,8 @@ def resample(audio: Audio, source: int, target: int) -> Audio:
     size = round(audio.size * target / source)
     spectrum = np.fft.rfft(audio)
     keep = size // 2 + 1
-    spectrum = spectrum[:keep] if keep <= spectrum.size else np.pad(
-        spectrum, (0, keep - spectrum.size)
+    spectrum = (
+        spectrum[:keep] if keep <= spectrum.size else np.pad(spectrum, (0, keep - spectrum.size))
     )
     return np.asarray(np.fft.irfft(spectrum, size) * (size / audio.size), dtype=np.float32)
 

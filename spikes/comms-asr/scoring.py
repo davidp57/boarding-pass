@@ -23,7 +23,7 @@ UNITS = {
     w: i
     for i, w in enumerate(
         "zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze "
-        "seize".split()
+        "seize".split()  # noqa: SIM905
     )
 }
 TENS = {"vingt": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60}
@@ -160,9 +160,7 @@ def tokenize(text: str) -> list[Token]:
         i += 1
     # Une « décimale » que ne suit aucun nombre est un mot (« piste 13, point d'attente »)
     for k, token in enumerate(tokens):
-        if token.kind == "decimal" and not (
-            k + 1 < len(tokens) and tokens[k + 1].kind == "number"
-        ):
+        if token.kind == "decimal" and not (k + 1 < len(tokens) and tokens[k + 1].kind == "number"):
             token.kind = "word"
     return tokens
 

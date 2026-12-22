@@ -29,7 +29,8 @@ SAY = {
     "F seize": "èf seize", "S A": "èsse a", "X-ray": "ixe ré",
     # Termes anglais
     "check-in": "tchèk ine", "bullseye": "boulzaille", "bulls": "boulze", "angels": "éndjeulze",
-    "declare": "diclère", "flank": "flannk", "engaging": "enn guédjinng", "east group": "iste groupe",
+    "declare": "diclère", "flank": "flannk", "engaging": "enn guédjinng",
+    "east group": "iste groupe",
     "fox": "foxe", "pump": "pammpe", "south": "saousse", "leader": "lideur",
     "trailer": "tréïleur", "cold": "colde", "bogey dope": "bogui dope", "bogey": "bogui",
     "judy": "djoudi", "single": "sinngueule", "hostile": "hostaïle", "maddog": "maddogue",

@@ -1,8 +1,8 @@
 """Note les transcriptions et écrit les tableaux en Markdown.
 
-    python report.py                       voix de synthèse
-    python report.py --series ninja tango  vraies voix : les séries nommées
-    python report.py --details whisper-small+hot   chaque erreur, pour comprendre
+python report.py                       voix de synthèse
+python report.py --series ninja tango  vraies voix : les séries nommées
+python report.py --details whisper-small+hot   chaque erreur, pour comprendre
 """
 
 import argparse
