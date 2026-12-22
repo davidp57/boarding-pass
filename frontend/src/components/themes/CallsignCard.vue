@@ -45,7 +45,9 @@ async function confirm(): Promise<void> {
     <p>C'est ton nom à la radio. Tu pourras en changer dans les réglages.</p>
     <SegmentedControl v-model="picked" label="Indicatif" :options="options" />
     <BpButton block :disabled="busy" @click="confirm"
-      >Je suis <span lang="en">{{ name }} one</span></BpButton
+      ><span
+        >Je suis <span lang="en">{{ name }} one</span></span
+      ></BpButton
     >
   </section>
 </template>
