@@ -4,6 +4,7 @@
   "title": "Pilote de chasse",
   "emoji": "🛩️",
   "tags": ["aviation", "jeu vidéo"],
+  "speechFixes": [{ "match": "SA-six", "say": "S A six" }],
   "levels": {
     "beginner": {
       "words": [
@@ -502,7 +503,7 @@
           "pron": "ri-port faï-nol",
           "example": {
             "en": "I forgot to report final, so the tower called me.",
-            "fr": "J'ai oublié d'annoncer la finale, alors la tour m'a appelé."
+            "fr": "J'ai oublié d'annoncer la finale, alors la tour m'a {appelé|appelée|appelé·e}."
           }
         },
         {
@@ -1038,7 +1039,7 @@
           "fr": "defending : en manœuvre défensive contre un missile sol-air",
           "example": {
             "en": "Two was defending, so I had to take the shot on my own.",
-            "fr": "Le numéro 2 était en défensive, alors j'ai dû tirer seul."
+            "fr": "Le numéro 2 était en défensive, alors j'ai dû tirer {seul|seule|sans aide}."
           }
         },
         {
