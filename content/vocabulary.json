@@ -3,35 +3,62 @@
   "sources": [
     {
       "id": "ngsl",
-      "name": "New General Service List",
+      "name": "New General Service List 1.2 (Browne, Culligan, Phillips)",
       "license": "CC BY-SA 4.0",
-      "url": "https://www.newgeneralservicelist.com/"
+      "url": "https://www.newgeneralservicelist.com/new-general-service-list"
     },
     {
       "id": "wiktionary",
       "name": "Wiktionary",
       "license": "CC BY-SA 4.0",
       "url": "https://en.wiktionary.org/"
+    },
+    {
+      "id": "cmudict",
+      "name": "CMU Pronouncing Dictionary (Carnegie Mellon University)",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/cmusphinx/cmudict"
     }
   ],
   "words": [
     {
-      "id": "dico-know",
-      "en": "know",
-      "fr": "savoir, connaître",
-      "phonetic": "nôou",
+      "id": "dico-people",
+      "en": "people",
+      "fr": "gens",
+      "phonetic": "pii-peul",
       "example": {
-        "en": "I know this song.",
-        "fr": "Je connais cette chanson."
+        "en": "There are a lot of people here.",
+        "fr": "Il y a beaucoup de monde ici."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 50,
+      "rank": 57,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.3,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters"
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-year",
+      "en": "year",
+      "fr": "année, an",
+      "phonetic": "yir",
+      "example": {
+        "en": "I moved here last year.",
+        "fr": "J'ai emménagé ici l'année dernière."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 58,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
         ]
       }
     },
@@ -39,388 +66,948 @@
       "id": "dico-think",
       "en": "think",
       "fr": "penser",
-      "phonetic": "THINK",
+      "phonetic": "thinngk",
       "example": {
-        "en": "I think it is a good idea.",
+        "en": "I think it's a good idea.",
         "fr": "Je pense que c'est une bonne idée."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 90,
+      "rank": 47,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.7,
+        "score": 0.62,
         "pitfalls": [
           "th",
-          "short-long-vowels"
+          "vowel-length"
         ]
+      }
+    },
+    {
+      "id": "dico-know",
+      "en": "know",
+      "fr": "savoir, connaître",
+      "phonetic": "no-ou",
+      "example": {
+        "en": "I don't know the answer.",
+        "fr": "Je ne connais pas la réponse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 41,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-want",
+      "en": "want",
+      "fr": "vouloir",
+      "phonetic": "wânnt",
+      "example": {
+        "en": "Do you want some cake?",
+        "fr": "Tu veux du gâteau ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 76,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-give",
+      "en": "give",
+      "fr": "donner",
+      "phonetic": "guiv",
+      "example": {
+        "en": "Can you give me a hand?",
+        "fr": "Tu peux me donner un coup de main ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 77,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-find",
+      "en": "find",
+      "fr": "trouver",
+      "phonetic": "faïnd",
+      "example": {
+        "en": "I can't find my phone.",
+        "fr": "Je ne trouve pas mon téléphone."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 81,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-because",
+      "en": "because",
+      "fr": "parce que",
+      "phonetic": "bi-kâz",
+      "example": {
+        "en": "I'm late because of the rain.",
+        "fr": "J'arrive en retard à cause de la pluie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 62,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-child",
+      "en": "child",
+      "fr": "enfant",
+      "phonetic": "tchaïld",
+      "example": {
+        "en": "The child is playing outside.",
+        "fr": "L'enfant joue dehors."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 102,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-work",
+      "en": "work",
+      "fr": "travailler",
+      "phonetic": "weurk",
+      "example": {
+        "en": "She works on Saturdays.",
+        "fr": "Elle travaille le samedi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 67,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-life",
+      "en": "life",
+      "fr": "vie",
+      "phonetic": "laïf",
+      "example": {
+        "en": "Life is short.",
+        "fr": "La vie est courte."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 111,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-change",
+      "en": "change",
+      "fr": "changer",
+      "phonetic": "tchéïndj",
+      "example": {
+        "en": "I want to change my hair.",
+        "fr": "Je veux changer de coiffure."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 113,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-woman",
+      "en": "woman",
+      "fr": "femme",
+      "phonetic": "wou-meun",
+      "example": {
+        "en": "That woman is my boss.",
+        "fr": "Cette femme est ma cheffe."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 169,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-feel",
+      "en": "feel",
+      "fr": "se sentir, ressentir",
+      "phonetic": "fiil",
+      "example": {
+        "en": "I feel better today.",
+        "fr": "Je me sens mieux aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 117,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-problem",
+      "en": "problem",
+      "fr": "problème",
+      "phonetic": "prâ-bleum",
+      "example": {
+        "en": "No problem, I can wait.",
+        "fr": "Pas de problème, je peux attendre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 120,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-leave",
+      "en": "leave",
+      "fr": "partir, quitter",
+      "phonetic": "liiv",
+      "example": {
+        "en": "We have to leave now.",
+        "fr": "Nous devons partir maintenant."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 126,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ask",
+      "en": "ask",
+      "fr": "demander",
+      "phonetic": "ask",
+      "example": {
+        "en": "Can I ask you a question?",
+        "fr": "Je peux te poser une question ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 134,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-start",
+      "en": "start",
+      "fr": "commencer",
+      "phonetic": "stârt",
+      "example": {
+        "en": "The movie starts at eight.",
+        "fr": "Le film commence à huit heures."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 136,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-talk",
+      "en": "talk",
+      "fr": "parler, discuter",
+      "phonetic": "tâk",
+      "example": {
+        "en": "We need to talk.",
+        "fr": "Il faut qu'on parle."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 137,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-something",
+      "en": "something",
+      "fr": "quelque chose",
+      "phonetic": "seum-thing",
+      "example": {
+        "en": "There is something in my shoe.",
+        "fr": "Il y a quelque chose dans ma chaussure."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 138,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.75,
+        "pitfalls": [
+          "th",
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-country",
+      "en": "country",
+      "fr": "pays",
+      "phonetic": "keunn-tri",
+      "example": {
+        "en": "France is a beautiful country.",
+        "fr": "La France est un beau pays."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 143,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-school",
+      "en": "school",
+      "fr": "école",
+      "phonetic": "skoul",
+      "example": {
+        "en": "The kids walk to school.",
+        "fr": "Les enfants vont à l'école à pied."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 146,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-high",
+      "en": "high",
+      "fr": "haut, élevé",
+      "phonetic": "haï",
+      "example": {
+        "en": "That wall is too high.",
+        "fr": "Ce mur est trop haut."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 148,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.65,
+        "pitfalls": [
+          "silent-letters",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-different",
+      "en": "different",
+      "fr": "différent",
+      "phonetic": "di-freunt",
+      "example": {
+        "en": "We have different tastes.",
+        "fr": "Nous avons des goûts différents."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 149,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-week",
+      "en": "week",
+      "fr": "semaine",
+      "phonetic": "wiik",
+      "example": {
+        "en": "See you next week!",
+        "fr": "À la semaine prochaine !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 157,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-play",
+      "en": "play",
+      "fr": "jouer",
+      "phonetic": "pléï",
+      "example": {
+        "en": "They play outside every day.",
+        "fr": "Ils jouent dehors tous les jours."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 158,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-always",
+      "en": "always",
+      "fr": "toujours",
+      "phonetic": "âl-wéïz",
+      "example": {
+        "en": "He always arrives early.",
+        "fr": "Il arrive toujours en avance."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 183,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-never",
+      "en": "never",
+      "fr": "jamais",
+      "phonetic": "nè-veur",
+      "example": {
+        "en": "I never drink coffee at night.",
+        "fr": "Je ne bois jamais de café le soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 162,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
       "id": "dico-house",
       "en": "house",
       "fr": "maison",
-      "phonetic": "Haouss",
+      "phonetic": "haouss",
       "example": {
-        "en": "Their house is near the beach.",
-        "fr": "Leur maison est près de la plage."
+        "en": "Their house has a big garden.",
+        "fr": "Leur maison a un grand jardin."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 200,
+      "rank": 165,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-book",
+      "en": "book",
+      "fr": "livre",
+      "phonetic": "bouk",
+      "example": {
+        "en": "This book is really funny.",
+        "fr": "Ce livre est vraiment drôle."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 171,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-seem",
+      "en": "seem",
+      "fr": "sembler, avoir l'air",
+      "phonetic": "siim",
+      "example": {
+        "en": "You seem happy today.",
+        "fr": "Tu sembles de bonne humeur aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 173,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-keep",
+      "en": "keep",
+      "fr": "garder",
+      "phonetic": "kiip",
+      "example": {
+        "en": "You can keep the change.",
+        "fr": "Vous pouvez garder la monnaie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 177,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hear",
+      "en": "hear",
+      "fr": "entendre",
+      "phonetic": "hir",
+      "example": {
+        "en": "Can you hear that noise?",
+        "fr": "Tu entends ce bruit ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 178,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.61,
+        "pitfalls": [
+          "h",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-question",
+      "en": "question",
+      "fr": "question",
+      "phonetic": "kwès-tcheun",
+      "example": {
+        "en": "That's a good question.",
+        "fr": "C'est une bonne question."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 181,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-during",
+      "en": "during",
+      "fr": "pendant",
+      "phonetic": "dou-ring",
+      "example": {
+        "en": "He fell asleep during the movie.",
+        "fr": "Il s'est endormi pendant le film."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 182,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-study",
+      "en": "study",
+      "fr": "étudier",
+      "phonetic": "steu-di",
+      "example": {
+        "en": "She is studying Spanish.",
+        "fr": "Elle étudie l'espagnol."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 187,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-begin",
+      "en": "begin",
+      "fr": "commencer, débuter",
+      "phonetic": "bi-guinn",
+      "example": {
+        "en": "The show begins in ten minutes.",
+        "fr": "Le spectacle commence dans dix minutes."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 189,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-important",
+      "en": "important",
+      "fr": "important",
+      "phonetic": "imm-pôr-teunt",
+      "example": {
+        "en": "Sleep is important.",
+        "fr": "Le sommeil est important."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 190,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-few",
+      "en": "few",
+      "fr": "peu de",
+      "phonetic": "fiou",
+      "example": {
+        "en": "Few people know this place.",
+        "fr": "Peu de gens connaissent cet endroit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 195,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-bring",
+      "en": "bring",
+      "fr": "apporter",
+      "phonetic": "bring",
+      "example": {
+        "en": "Can I bring a friend?",
+        "fr": "Je peux amener quelqu'un ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 196,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-early",
+      "en": "early",
+      "fr": "tôt, en avance",
+      "phonetic": "eur-li",
+      "example": {
+        "en": "I get up early on Mondays.",
+        "fr": "Je me lève tôt le lundi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 197,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-hand",
+      "en": "hand",
+      "fr": "main",
+      "phonetic": "hannd",
+      "example": {
+        "en": "Hold my hand.",
+        "fr": "Tiens-moi la main."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 198,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-money",
+      "en": "money",
+      "fr": "argent",
+      "phonetic": "meu-ni",
+      "example": {
+        "en": "I have no money on me.",
+        "fr": "Je n'ai pas d'argent sur moi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 201,
       "rarity": 1,
       "pronunciation": {
         "score": 0.5,
         "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-however",
+      "en": "however",
+      "fr": "cependant, pourtant",
+      "phonetic": "haou-è-veur",
+      "example": {
+        "en": "It's small. However, I like it.",
+        "fr": "C'est petit. Pourtant, ça me plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 203,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
           "h"
         ]
+      }
+    },
+    {
+      "id": "dico-name",
+      "en": "name",
+      "fr": "nom, prénom",
+      "phonetic": "néïm",
+      "example": {
+        "en": "What's the name of this street?",
+        "fr": "Comment s'appelle cette rue ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 206,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
       "id": "dico-month",
       "en": "month",
       "fr": "mois",
-      "phonetic": "meunTH",
+      "phonetic": "meunth",
       "example": {
-        "en": "I start a new job next month.",
-        "fr": "Je commence un nouveau travail le mois prochain."
+        "en": "The baby is six months old.",
+        "fr": "Le bébé a six mois."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 300,
+      "rank": 209,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.8,
+        "score": 0.5,
         "pitfalls": [
           "th"
         ]
       }
     },
     {
-      "id": "dico-weather",
-      "en": "weather",
-      "fr": "météo, temps",
-      "phonetic": "WÈ-Dheur",
+      "id": "dico-large",
+      "en": "large",
+      "fr": "grand, large",
+      "phonetic": "lârdj",
       "example": {
-        "en": "The weather is nice today.",
-        "fr": "Il fait beau aujourd'hui."
+        "en": "A large coffee, please.",
+        "fr": "Un grand café, s'il vous plaît."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 700,
-      "rarity": 2,
+      "rank": 210,
+      "rarity": 1,
       "pronunciation": {
-        "score": 0.7,
-        "pitfalls": [
-          "th",
-          "r"
-        ]
-      }
-    },
-    {
-      "id": "dico-share",
-      "en": "share",
-      "fr": "partager",
-      "phonetic": "chèr",
-      "example": {
-        "en": "Let's share a dessert.",
-        "fr": "Partageons un dessert."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 650,
-      "rarity": 2,
-      "pronunciation": {
-        "score": 0.3,
+        "score": 0.25,
         "pitfalls": [
           "r"
         ]
       }
     },
     {
-      "id": "dico-huge",
-      "en": "huge",
-      "fr": "énorme",
-      "phonetic": "Hyoudj",
+      "id": "dico-business",
+      "en": "business",
+      "fr": "entreprise, affaires",
+      "phonetic": "biz-neuss",
       "example": {
-        "en": "They live in a huge building.",
-        "fr": "Ils habitent dans un immeuble énorme."
+        "en": "She runs a small business.",
+        "fr": "Elle dirige une petite entreprise."
       },
       "source": "ngsl",
       "register": "standard",
-      "rank": 1100,
-      "rarity": 3,
+      "rank": 211,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-word",
+      "en": "word",
+      "fr": "mot",
+      "phonetic": "weurd",
+      "example": {
+        "en": "How do you spell this word?",
+        "fr": "Comment s'écrit ce mot ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 217,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pay",
+      "en": "pay",
+      "fr": "payer",
+      "phonetic": "péï",
+      "example": {
+        "en": "Can I pay by card?",
+        "fr": "Je peux payer par carte ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 220,
+      "rarity": 1,
       "pronunciation": {
         "score": 0.5,
         "pitfalls": [
-          "h"
-        ]
-      }
-    },
-    {
-      "id": "dico-borrow",
-      "en": "borrow",
-      "fr": "emprunter",
-      "phonetic": "BO-rôou",
-      "example": {
-        "en": "Can I borrow your pen?",
-        "fr": "Je peux emprunter ton stylo ?"
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 1500,
-      "rarity": 3,
-      "pronunciation": {
-        "score": 0.6,
-        "pitfalls": [
-          "r",
-          "word-stress"
-        ]
-      }
-    },
-    {
-      "id": "dico-answer",
-      "en": "answer",
-      "fr": "réponse",
-      "phonetic": "ÈN-seur",
-      "example": {
-        "en": "Nobody knows the answer.",
-        "fr": "Personne ne connaît la réponse."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 1050,
-      "rarity": 3,
-      "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters",
-          "word-stress"
-        ]
-      }
-    },
-    {
-      "id": "dico-thorough",
-      "en": "thorough",
-      "fr": "minutieux, approfondi",
-      "phonetic": "THEU-rôou",
-      "example": {
-        "en": "She did a thorough check.",
-        "fr": "Elle a fait une vérification minutieuse."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 2154,
-      "rarity": 4,
-      "pronunciation": {
-        "score": 0.9,
-        "pitfalls": [
-          "th",
-          "silent-letters",
-          "r"
-        ]
-      }
-    },
-    {
-      "id": "dico-knee",
-      "en": "knee",
-      "fr": "genou",
-      "phonetic": "nii",
-      "example": {
-        "en": "My knee hurts.",
-        "fr": "J'ai mal au genou."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 2000,
-      "rarity": 4,
-      "pronunciation": {
-        "score": 0.4,
-        "pitfalls": [
-          "silent-letters",
-          "short-long-vowels"
-        ]
-      }
-    },
-    {
-      "id": "dico-exhausted",
-      "en": "exhausted",
-      "fr": "épuisé",
-      "phonetic": "ig-ZO-stid",
-      "example": {
-        "en": "I am exhausted after this week.",
-        "fr": "Je suis {épuisé|épuisée|à bout de forces} après cette semaine."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 2600,
-      "rarity": 5,
-      "pronunciation": {
-        "score": 0.8,
-        "pitfalls": [
-          "silent-letters",
-          "ed-ending",
-          "word-stress"
-        ]
-      }
-    },
-    {
-      "id": "dico-stubborn",
-      "en": "stubborn",
-      "fr": "têtu",
-      "phonetic": "STEU-beurn",
-      "example": {
-        "en": "My cat is very stubborn.",
-        "fr": "Mon chat est très têtu."
-      },
-      "source": "ngsl",
-      "register": "standard",
-      "rank": 2750,
-      "rarity": 5,
-      "pronunciation": {
-        "score": 0.4,
-        "pitfalls": [
-          "r",
-          "word-stress"
-        ]
-      }
-    },
-    {
-      "id": "dico-knackered",
-      "en": "knackered",
-      "fr": "crevé",
-      "phonetic": "NA-keurd",
-      "example": {
-        "en": "I can't go out, I'm knackered.",
-        "fr": "Je ne peux pas sortir, je suis {crevé|crevée|à plat}."
-      },
-      "source": "wiktionary",
-      "register": "uk",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.7,
-        "pitfalls": [
-          "silent-letters",
-          "ed-ending"
-        ]
-      }
-    },
-    {
-      "id": "dico-cheers",
-      "en": "cheers",
-      "fr": "merci, santé",
-      "phonetic": "tchirz",
-      "example": {
-        "en": "Cheers for your help!",
-        "fr": "Merci pour ton aide !"
-      },
-      "source": "wiktionary",
-      "register": "uk",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.4,
-        "pitfalls": [
-          "r",
-          "short-long-vowels"
-        ]
-      }
-    },
-    {
-      "id": "dico-quid",
-      "en": "quid",
-      "fr": "livre sterling (monnaie)",
-      "phonetic": "kwid",
-      "example": {
-        "en": "It only costs ten quid.",
-        "fr": "Ça ne coûte que dix livres."
-      },
-      "source": "wiktionary",
-      "register": "uk",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.2,
-        "pitfalls": []
-      }
-    },
-    {
-      "id": "dico-awesome",
-      "en": "awesome",
-      "fr": "génial",
-      "phonetic": "O-seum",
-      "example": {
-        "en": "This movie is awesome!",
-        "fr": "Ce film est génial !"
-      },
-      "source": "wiktionary",
-      "register": "us",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.4,
-        "pitfalls": [
-          "silent-letters",
-          "word-stress"
-        ]
-      }
-    },
-    {
-      "id": "dico-buck",
-      "en": "buck",
-      "fr": "dollar",
-      "phonetic": "beuk",
-      "example": {
-        "en": "Coffee is three bucks here.",
-        "fr": "Le café est à trois dollars ici."
-      },
-      "source": "wiktionary",
-      "register": "us",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.3,
-        "pitfalls": []
-      }
-    },
-    {
-      "id": "dico-hang-out",
-      "en": "hang out",
-      "fr": "passer du temps ensemble",
-      "phonetic": "Hèng aout",
-      "example": {
-        "en": "Do you want to hang out tonight?",
-        "fr": "Tu veux qu'on passe la soirée ensemble ?"
-      },
-      "source": "wiktionary",
-      "register": "informal",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "h"
-        ]
-      }
-    },
-    {
-      "id": "dico-grumpy",
-      "en": "grumpy",
-      "fr": "grognon",
-      "phonetic": "GREUM-pi",
-      "example": {
-        "en": "He is grumpy in the morning.",
-        "fr": "Il est grognon le matin."
-      },
-      "source": "wiktionary",
-      "register": "informal",
-      "rank": null,
-      "rarity": null,
-      "pronunciation": {
-        "score": 0.4,
-        "pitfalls": [
-          "r"
+          "silent-letters"
         ]
       }
     }
