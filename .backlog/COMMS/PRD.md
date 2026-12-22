@@ -81,9 +81,23 @@ Demande de David (2026-12-22) : l'app dédiée devra pouvoir s'intégrer à l'é
 - une adresse à elle et un lien dans le menu du site, plutôt qu'une page intégrée au site : le micro et l'installation en PWA marchent mal dans un cadre (iframe), surtout sur iPhone ;
 - pas de second compte : le membre arrive du site avec un ticket à usage unique, comme pour la passerelle SRS ; le secret JWT du site n'est jamais partagé.
 
+**Piste suivante : un contrôleur simulé sur SRS** (idée de David, 2026-12-22).
+Le pilote parle dans SRS, depuis son cockpit, sur la fréquence de la tour ; un contrôleur simulé l'entend, vérifie son collationnement et lui répond sur la même fréquence.
+
+```text
+pilote (SRS) → passerelle : réception → Whisper → moteur : tirage et correction → passerelle : voix et émission → pilote
+```
+
+La passerelle sait déjà recevoir toutes les fréquences, parler sur une fréquence et relayer un navigateur.
+Il manque deux choses : sortir l'audio reçu vers un autre service, ce que son API ne propose pas encore, et la transcription, reportée dans ce dépôt.
+Le moteur l'appelle comme un service à part, par son API : il reste ainsi sous sa propre licence, sans copie de code.
+Les joueurs d'un serveur écouté doivent être prévenus, comme pour l'enregistrement.
+Ordre proposé : le prototype, l'app dédiée, puis le contrôleur SRS sur un serveur d'entraînement.
+
 **Ce que le prototype doit respecter dès maintenant**, pour ne pas avoir à tout refaire :
 
 - les modèles de messages, le tirage, la correction et l'assemblage audio ne dépendent ni des comptes, ni des thèmes, ni de la séance de Boarding Pass ;
+- cette logique est du TypeScript pur, sans rien du navigateur : elle doit tourner aussi sous Node, pour servir un jour au contrôleur SRS ;
 - le contenu radio a ses propres fichiers et son propre index audio ;
 - aucune adresse ni nom d'hôte dans le code.
 
@@ -97,6 +111,7 @@ Demande de David (2026-12-22) : l'app dédiée devra pouvoir s'intégrer à l'é
 ## Hors champ
 
 - L'app dédiée elle-même, son nom, son adresse et la connexion par le site de la VEAF.
+- Le contrôleur simulé sur SRS.
 - Le français : il demande un modèle Whisper multilingue et une autre comparaison phonétique.
   Les voix et les règles de prononciation existent déjà dans VEAF-SRS-Gateway.
 - La conversation libre avec un contrôleur.
