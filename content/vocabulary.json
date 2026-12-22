@@ -16619,6 +16619,993 @@
           "ed"
         ]
       }
+    },
+    {
+      "id": "dico-cheesed-off",
+      "en": "cheesed off",
+      "fr": "en rogne, agacé",
+      "phonetic": "tchiizd âf",
+      "example": {
+        "en": "He's cheesed off with his boss.",
+        "fr": "Il en a marre de son chef."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "ed",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-miffed",
+      "en": "miffed",
+      "fr": "vexé, contrarié",
+      "phonetic": "mift",
+      "example": {
+        "en": "She was miffed about not being invited.",
+        "fr": "Elle était vexée de ne pas être invitée."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-throw-a-wobbly",
+      "en": "throw a wobbly",
+      "fr": "piquer une crise",
+      "phonetic": "thro-ou eu wâ-bli",
+      "example": {
+        "en": "My boss threw a wobbly this morning.",
+        "fr": "Mon chef a piqué une crise ce matin."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.78,
+        "pitfalls": [
+          "th",
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-take-the-mickey",
+      "en": "take the mickey",
+      "fr": "se moquer, charrier",
+      "phonetic": "téïk zeu mi-ki",
+      "example": {
+        "en": "Are you taking the mickey?",
+        "fr": "Tu te moques de moi ?"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.81,
+        "pitfalls": [
+          "th",
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-bobs-your-uncle",
+      "en": "Bob's your uncle",
+      "fr": "et voilà, le tour est joué",
+      "phonetic": "bâbz iôr eunng-keul",
+      "example": {
+        "en": "Add water, stir, and Bob's your uncle!",
+        "fr": "Ajoute de l'eau, remue, et le tour est joué !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-lurgy",
+      "en": "lurgy",
+      "fr": "crève, microbe (pour rire)",
+      "phonetic": "leur-gui",
+      "example": {
+        "en": "Stay away, I've got the lurgy.",
+        "fr": "Ne t'approche pas, j'ai la crève."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-poorly",
+      "en": "poorly",
+      "fr": "malade, souffrant",
+      "phonetic": "pour-li",
+      "example": {
+        "en": "My little boy is poorly today.",
+        "fr": "Mon petit garçon est malade aujourd'hui."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-dosh",
+      "en": "dosh",
+      "fr": "fric, pognon",
+      "phonetic": "dâch",
+      "example": {
+        "en": "I haven't got enough dosh.",
+        "fr": "Je n'ai pas assez de fric."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-spud",
+      "en": "spud",
+      "fr": "patate",
+      "phonetic": "speud",
+      "example": {
+        "en": "We're having spuds for dinner.",
+        "fr": "On mange des patates ce soir."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-sarnie",
+      "en": "sarnie",
+      "fr": "sandwich, casse-croûte",
+      "phonetic": "sâr-ni",
+      "example": {
+        "en": "I made a cheese sarnie.",
+        "fr": "Je me suis fait un sandwich au fromage."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pub-crawl",
+      "en": "pub crawl",
+      "fr": "tournée des bars",
+      "phonetic": "peub krâl",
+      "example": {
+        "en": "They went on a pub crawl.",
+        "fr": "Ils ont fait la tournée des bars."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-crack-on",
+      "en": "crack on",
+      "fr": "s'y mettre, continuer",
+      "phonetic": "krak ânn",
+      "example": {
+        "en": "Right, let's crack on!",
+        "fr": "Bon, on s'y met !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-bodge",
+      "en": "bodge",
+      "fr": "bricoler à la va-vite",
+      "phonetic": "bâdj",
+      "example": {
+        "en": "He bodged the repair with tape.",
+        "fr": "Il a bricolé la réparation avec du scotch."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-dogs-dinner",
+      "en": "dog's dinner",
+      "fr": "vrai gâchis, travail bâclé",
+      "phonetic": "dâgz di-neur",
+      "example": {
+        "en": "He made a dog's dinner of it.",
+        "fr": "Il a complètement raté son coup."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-donkeys-years",
+      "en": "donkey's years",
+      "fr": "une éternité",
+      "phonetic": "dânng-kiz yirz",
+      "example": {
+        "en": "I haven't seen her in donkey's years.",
+        "fr": "Je ne l'ai pas vue depuis une éternité."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.72,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-go-pear-shaped",
+      "en": "go pear-shaped",
+      "fr": "mal tourner",
+      "phonetic": "go-ou pèr-chéïpt",
+      "example": {
+        "en": "Our plans went pear-shaped.",
+        "fr": "Notre projet a mal tourné."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "ed",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-elevenses",
+      "en": "elevenses",
+      "fr": "pause gourmande de onze heures",
+      "phonetic": "i-lè-veun-ziz",
+      "example": {
+        "en": "We stop for elevenses every day.",
+        "fr": "On fait une pause tous les jours à onze heures."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-builders-tea",
+      "en": "builder's tea",
+      "fr": "thé noir bien fort, au lait",
+      "phonetic": "bil-deurz tii",
+      "example": {
+        "en": "I'll have a builder's tea, please.",
+        "fr": "Je prendrai un thé bien fort au lait, s'il te plaît."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-bits-and-bobs",
+      "en": "bits and bobs",
+      "fr": "bricoles, petites choses",
+      "phonetic": "bits eund bâbz",
+      "example": {
+        "en": "I bought a few bits and bobs.",
+        "fr": "J'ai acheté quelques bricoles."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-chock-a-block",
+      "en": "chock-a-block",
+      "fr": "plein à craquer",
+      "phonetic": "tchâk-eu-blâk",
+      "example": {
+        "en": "The car park was chock-a-block.",
+        "fr": "Le parking était plein à craquer."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-waffle",
+      "en": "waffle",
+      "fr": "parler pour ne rien dire",
+      "phonetic": "wâ-feul",
+      "example": {
+        "en": "He waffled for an hour.",
+        "fr": "Il a parlé une heure pour ne rien dire."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-whinge",
+      "en": "whinge",
+      "fr": "râler, geindre",
+      "phonetic": "winndj",
+      "example": {
+        "en": "Stop whingeing and help me!",
+        "fr": "Arrête de râler et aide-moi !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-stroppy",
+      "en": "stroppy",
+      "fr": "de mauvais poil, grincheux",
+      "phonetic": "strâ-pi",
+      "example": {
+        "en": "Teenagers can be stroppy.",
+        "fr": "Les ados sont parfois de mauvais poil."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-moreish",
+      "en": "moreish",
+      "fr": "qui a un goût de reviens-y",
+      "phonetic": "mô-rich",
+      "example": {
+        "en": "These crisps are so moreish!",
+        "fr": "Ces chips ont un goût de reviens-y !"
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-nippy",
+      "en": "nippy",
+      "fr": "frisquet",
+      "phonetic": "ni-pi",
+      "example": {
+        "en": "It's a bit nippy this morning.",
+        "fr": "Il fait un peu frisquet ce matin."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-leg-it",
+      "en": "leg it",
+      "fr": "filer, prendre ses jambes à son cou",
+      "phonetic": "lèg it",
+      "example": {
+        "en": "We legged it to the station.",
+        "fr": "On a couru à toute vitesse jusqu'à la gare."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-on-the-blink",
+      "en": "on the blink",
+      "fr": "détraqué, en panne",
+      "phonetic": "ânn zeu blinngk",
+      "example": {
+        "en": "The boiler is on the blink again.",
+        "fr": "La chaudière est encore détraquée."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-yonks",
+      "en": "yonks",
+      "fr": "des lustres, une éternité",
+      "phonetic": "yânngks",
+      "example": {
+        "en": "I haven't been there for yonks.",
+        "fr": "Ça fait des lustres que je n'y ai pas mis les pieds."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bunk-off",
+      "en": "bunk off",
+      "fr": "sécher les cours",
+      "phonetic": "beunngk âf",
+      "example": {
+        "en": "We bunked off school once.",
+        "fr": "Une fois, on a séché les cours."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hoover",
+      "en": "hoover",
+      "fr": "passer l'aspirateur",
+      "phonetic": "hou-veur",
+      "example": {
+        "en": "I hoover on Sundays.",
+        "fr": "Je passe l'aspirateur le dimanche."
+      },
+      "source": "wiktionary",
+      "register": "uk",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-dude",
+      "en": "dude",
+      "fr": "mec, mon gars",
+      "phonetic": "doud",
+      "example": {
+        "en": "Dude, that was amazing!",
+        "fr": "Mec, c'était incroyable !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-buddy",
+      "en": "buddy",
+      "fr": "copain, pote",
+      "phonetic": "beu-di",
+      "example": {
+        "en": "He's an old buddy of mine.",
+        "fr": "C'est un vieux copain à moi."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-yall",
+      "en": "y'all",
+      "fr": "vous tous, vous autres",
+      "phonetic": "yâl",
+      "example": {
+        "en": "Are y'all hungry?",
+        "fr": "Vous avez faim, vous autres ?"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-awesome",
+      "en": "awesome",
+      "fr": "génial, super",
+      "phonetic": "â-seum",
+      "example": {
+        "en": "Your new haircut is awesome!",
+        "fr": "Ta nouvelle coupe est géniale !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-buck",
+      "en": "buck",
+      "fr": "dollar",
+      "phonetic": "beuk",
+      "example": {
+        "en": "This T-shirt cost me five bucks.",
+        "fr": "Ce T-shirt m'a coûté cinq dollars."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bummer",
+      "en": "bummer",
+      "fr": "tuile, déception",
+      "phonetic": "beu-meur",
+      "example": {
+        "en": "You can't come? What a bummer!",
+        "fr": "Tu ne peux pas venir ? C'est trop bête !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-ride-shotgun",
+      "en": "ride shotgun",
+      "fr": "voyager à l'avant de la voiture",
+      "phonetic": "raïd chât-geunn",
+      "example": {
+        "en": "Can I ride shotgun?",
+        "fr": "Je peux monter devant ?"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-rain-check",
+      "en": "rain check",
+      "fr": "partie remise",
+      "phonetic": "réïn tchèk",
+      "example": {
+        "en": "Can I take a rain check on dinner?",
+        "fr": "On remet le dîner à une autre fois ?"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-ballpark-figure",
+      "en": "ballpark figure",
+      "fr": "chiffre approximatif",
+      "phonetic": "bâl-pârk fi-gyeur",
+      "example": {
+        "en": "Just give me a ballpark figure.",
+        "fr": "Donne-moi juste un ordre de grandeur."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-touch-base",
+      "en": "touch base",
+      "fr": "faire le point",
+      "phonetic": "teutch béïss",
+      "example": {
+        "en": "Let's touch base on Friday.",
+        "fr": "Faisons le point vendredi."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-heads-up",
+      "en": "heads-up",
+      "fr": "avertissement, info à l'avance",
+      "phonetic": "hèdz-eup",
+      "example": {
+        "en": "Thanks for the heads-up!",
+        "fr": "Merci pour l'info !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-ace",
+      "en": "ace",
+      "fr": "réussir haut la main",
+      "phonetic": "éïss",
+      "example": {
+        "en": "She aced her math test.",
+        "fr": "Elle a cartonné à son contrôle de maths."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-flunk",
+      "en": "flunk",
+      "fr": "rater (un examen)",
+      "phonetic": "fleunngk",
+      "example": {
+        "en": "He flunked his history exam.",
+        "fr": "Il a raté son examen d'histoire."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-all-nighter",
+      "en": "all-nighter",
+      "fr": "nuit blanche",
+      "phonetic": "âl-naï-deur",
+      "example": {
+        "en": "I pulled an all-nighter to finish.",
+        "fr": "J'ai passé une nuit blanche pour finir."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-klutz",
+      "en": "klutz",
+      "fr": "empoté, maladroit",
+      "phonetic": "kleuts",
+      "example": {
+        "en": "I'm such a klutz!",
+        "fr": "Qu'est-ce que je suis {maladroit|maladroite|maladroit·e} !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-boonies",
+      "en": "boonies",
+      "fr": "trou perdu",
+      "phonetic": "bou-niz",
+      "example": {
+        "en": "They live out in the boonies.",
+        "fr": "Ils habitent dans un trou perdu."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hit-the-books",
+      "en": "hit the books",
+      "fr": "se mettre à réviser",
+      "phonetic": "hit zeu bouks",
+      "example": {
+        "en": "I have to hit the books tonight.",
+        "fr": "Il faut que je bosse mes cours ce soir."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.74,
+        "pitfalls": [
+          "th",
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-shoot-the-breeze",
+      "en": "shoot the breeze",
+      "fr": "bavarder, tailler une bavette",
+      "phonetic": "chout zeu briiz",
+      "example": {
+        "en": "They were shooting the breeze outside.",
+        "fr": "Ils bavardaient dehors."
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.72,
+        "pitfalls": [
+          "th",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-gross",
+      "en": "gross",
+      "fr": "dégoûtant, beurk",
+      "phonetic": "gro-ouss",
+      "example": {
+        "en": "There's a hair in my soup. Gross!",
+        "fr": "Il y a un cheveu dans ma soupe. Beurk !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-howdy",
+      "en": "howdy",
+      "fr": "salut, bonjour",
+      "phonetic": "haou-di",
+      "example": {
+        "en": "Howdy, folks!",
+        "fr": "Salut, tout le monde !"
+      },
+      "source": "wiktionary",
+      "register": "us",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
     }
   ]
 }
