@@ -742,7 +742,7 @@ Avec la reconnaissance du serveur, ces mots se jugent donc autrement (`backend/s
   Si elle a entendu un autre mot bien plus vraisemblable (avance de 4, ou de 5 pour plusieurs mots), la réponse est « autre chose » et la marge vaut `null`.
   Le serveur n'est donc jamais forcé de choisir dans sa liste.
   En deçà de cette avance, un mot entendu librement compte comme un voisin de plus, avec un handicap de 2.
-  Le mot attendu suivi de « it » (« Touch it. ») n'est pas autre chose : c'est la suite que Whisper invente le plus souvent.
+  Le mot attendu suivi de « it » (« Touch it. ») n'est pas autre chose : c'est une suite que Whisper invente, vue au banc sur « touch », « posh » et « snog ».
 - **Pourquoi ce n'est pas souffler la réponse** : le mot attendu n'entre ni dans l'amorce ni dans la transcription libre.
   Il est noté comme ses voisins, après coup, sur le même audio.
   Le risque de pencher vers lui se mesure : c'est le taux de mots faux acceptés, plus bas.
