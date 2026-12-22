@@ -12,8 +12,8 @@ describe('catalogue des thèmes', () => {
   })
 
   it('donne accès au contenu typé, niveau par niveau', () => {
-    expect(getThemeFile('travel-airport-hotel')?.schemaVersion).toBe(2)
-    const travel = getTheme('travel-airport-hotel')
+    expect(getThemeFile('travel-airport-hotel', {})?.schemaVersion).toBe(2)
+    const travel = getTheme('travel-airport-hotel', {})
     expect(travel?.level).toBe('beginner')
     expect(travel?.words.length).toBeGreaterThan(0)
     expect(travel?.dialogues[0]?.roles.some((role) => role.learner)).toBe(true)
@@ -24,7 +24,7 @@ describe('catalogue des thèmes', () => {
     expect(getTheme('kdramas', {}, 'intermediate')?.level).toBe('intermediate')
     expect(getTheme('kdramas', {}, 'beginner')?.level).toBe('beginner')
     // Un niveau demandé mais pas écrit ne s'ouvre pas
-    const kdramas = getThemeFile('kdramas')!
+    const kdramas = getThemeFile('kdramas', {})!
     const beginnerOnly = createCatalog([
       { ...kdramas, levels: { beginner: kdramas.levels.beginner } },
     ])
@@ -33,7 +33,7 @@ describe('catalogue des thèmes', () => {
   })
 
   it('retrouve un mot de n’importe quel niveau', () => {
-    const all = getAllLevels('kdramas')!
+    const all = getAllLevels('kdramas', {})!
     const levels = ['beginner', 'intermediate', 'advanced'] as const
     const total = levels.reduce(
       (sum, level) => sum + getTheme('kdramas', {}, level)!.words.length,
@@ -46,8 +46,8 @@ describe('catalogue des thèmes', () => {
   })
 
   it('renvoie undefined pour un thème inconnu', () => {
-    expect(getTheme('nowhere')).toBeUndefined()
-    expect(getThemeFile('nowhere')).toBeUndefined()
-    expect(getAllLevels('nowhere')).toBeUndefined()
+    expect(getTheme('nowhere', {})).toBeUndefined()
+    expect(getThemeFile('nowhere', {})).toBeUndefined()
+    expect(getAllLevels('nowhere', {})).toBeUndefined()
   })
 })

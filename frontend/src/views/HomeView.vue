@@ -48,7 +48,9 @@ const ready = computed(() =>
 
 /** Thèmes à bord encore au catalogue, dans l'ordre du profil. */
 const myThemes = computed(() =>
-  (profile.value?.activeThemes ?? []).map(getThemeFile).filter((theme) => theme !== undefined),
+  (profile.value?.activeThemes ?? [])
+    .map((id) => getThemeFile(id, profile.value ?? {}))
+    .filter((theme) => theme !== undefined),
 )
 
 /** Mots du dictionnaire à revoir : la séance ne les propose pas, l'accueil les signale. */
@@ -67,9 +69,7 @@ function levelCode(theme: NonNullable<ReturnType<typeof getThemeFile>>): string 
 }
 
 /** Premier thème à bord : il donne le vol et la destination de la carte. */
-const mainTheme = computed(() =>
-  (profile.value?.activeThemes ?? []).map(getThemeFile).find((theme) => theme !== undefined),
-)
+const mainTheme = computed(() => myThemes.value[0])
 const flight = computed(() => `BP ${mainTheme.value ? flightNumber(mainTheme.value.id) : '100'}`)
 const from: PassCity = { code: 'FRA', name: 'Français' }
 const to = computed<PassCity>(() =>

@@ -10,7 +10,8 @@ import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TextField from '@/components/ui/TextField.vue'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
-import { themes } from '@/content/themes'
+import { getThemeFile, themes, usesCallsign } from '@/content/themes'
+import { FLIGHTS, resolveFlight } from '@/core/callsign'
 import { DICTIONARY_ID, DICTIONARY_TITLE } from '@/core/dictionary'
 import {
   audioUrl,
@@ -20,8 +21,13 @@ import {
   themeSpeechKeys,
 } from '@/services/voice/audio'
 import type { VoiceAccent } from '@/services/voice/tts'
+import { useProfileStore } from '@/stores/profile'
 
 const accent = ref<VoiceAccent>('en-US')
+// Un seul indicatif à la fois : dix patrouilles d'un coup noieraient la liste
+const callsign = ref(resolveFlight(useProfileStore().profile?.callsign).id)
+const callsigns = FLIGHTS.map(({ id, name }) => ({ value: id, label: name }))
+const withCallsign = themes.filter((theme) => usesCallsign(theme.id)).map((theme) => theme.title)
 const filter = ref('')
 const ready = ref(hasAudioIndex())
 // Les index ne sont pas réactifs, et Progrès peut avoir chargé les mots sans leur index audio :
@@ -52,7 +58,7 @@ const sections = computed(() => {
     ...themes.map((theme) => ({
       id: theme.id,
       title: `${theme.emoji} ${theme.title}`,
-      texts: themeSpeechKeys(theme),
+      texts: themeSpeechKeys(getThemeFile(theme.id, { callsign: callsign.value })),
     })),
     {
       id: DICTIONARY_ID,
@@ -98,6 +104,10 @@ const missing = computed(() =>
           { value: 'en-GB', label: 'Britannique' },
         ]"
       />
+      <template v-if="withCallsign.length">
+        <p class="note">Indicatif, pour {{ withCallsign.join(', ') }} :</p>
+        <SegmentedControl v-model="callsign" label="Indicatif" :options="callsigns" />
+      </template>
       <TextField v-model="filter" label="Filtrer les textes" />
       <p v-if="!ready" class="note">
         Aucun index de fichiers audio : l'app lit avec la voix du navigateur.

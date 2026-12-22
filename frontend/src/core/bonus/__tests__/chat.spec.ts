@@ -116,7 +116,7 @@ function playThrough(scenario: ChatScenario, answer: (state: ChatState) => ChatS
 }
 
 describe('scénario Diablo 4, de bout en bout', () => {
-  const theme = getTheme('diablo4-coop')!
+  const theme = getTheme('diablo4-coop', {})!
   const scenario = theme.chats![0]!
   const replies = scenario.messages.filter((m) => m.reply).length
 

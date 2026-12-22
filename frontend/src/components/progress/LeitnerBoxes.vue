@@ -9,6 +9,7 @@ import { getAllLevels, levelOfWord } from '@/content/themes'
 import { DICTIONARY_ID } from '@/core/dictionary'
 import type { LevelId } from '@/core/levels'
 import type { WordProgress } from '@/core/state'
+import { useProfileStore } from '@/stores/profile'
 
 import { plural } from './labels'
 
@@ -17,6 +18,8 @@ const props = defineProps<{
   today: string
   level?: LevelId | typeof DICTIONARY_ID
 }>()
+
+const profile = useProfileStore()
 
 const BOXES: { key: number | 'acquired'; label: string; hint: string }[] = [
   { key: 1, label: 'Boîte 1', hint: 'revient le jour même' },
@@ -34,7 +37,10 @@ function english(word: WordProgress): string {
       dictionaryWords.value?.find((w) => w.id === word.wordId)?.en ??
       word.wordId.replace(/^dico-/, '').replace(/-/g, ' ')
     )
-  return getAllLevels(word.themeId)?.words.find((w) => w.id === word.wordId)?.en ?? word.wordId
+  return (
+    getAllLevels(word.themeId, profile.profile ?? {})?.words.find((w) => w.id === word.wordId)
+      ?.en ?? word.wordId
+  )
 }
 
 const shown = computed(() =>

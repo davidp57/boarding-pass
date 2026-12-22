@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 const tick = () => vi.advanceTimersByTimeAsync(10_000)
-const THEME = getTheme('diablo4-coop')!
+const THEME = getTheme('diablo4-coop', {})!
 const CHAT = THEME.chats!.find((c) => c.id === 'dungeon-run')!
 const REPLIES = CHAT.messages.filter((m) => m.reply)
 

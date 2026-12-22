@@ -20,7 +20,7 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-const THEME = getTheme('diablo4-coop')!
+const THEME = getTheme('diablo4-coop', {})!
 
 /** Verrou d'écran simulé : compte les demandes et les relâchements. */
 function stubWakeLock() {

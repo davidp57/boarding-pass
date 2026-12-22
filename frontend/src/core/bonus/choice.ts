@@ -3,7 +3,7 @@
 // Une réplique nettement en tête est choisie ; deux répliques trop proches, ou un score moyen,
 // laissent un doute : l'interface propose alors les deux plus proches, à toucher.
 
-import { DEFAULT_THRESHOLD, matchUtterance } from '../match'
+import { DEFAULT_THRESHOLD, matchUtterance, type MatchResult } from '../match'
 
 /** Sous ce score, aucune réplique ne ressemble à ce qui a été dit : il faut redire. */
 export const CHOICE_DOUBT_MIN = 0.4
@@ -20,6 +20,8 @@ export interface ChoiceResult {
   pick: ChoicePick
   /** Score de chaque réplique, dans l'ordre de la roue. */
   scores: number[]
+  /** Rien de choisi parce que la réplique la plus proche a été dite sans le bon indicatif. */
+  lacking?: MatchResult['lacking']
 }
 
 /** `threshold` : seuil de validation de l'exigence de prononciation (`THRESHOLDS`). */
@@ -28,13 +30,22 @@ export function pickChoice(
   alternatives: readonly string[],
   threshold: number = DEFAULT_THRESHOLD,
 ): ChoiceResult {
-  const scores = choices.map((choice) => matchUtterance(choice.en, [...alternatives]).score)
+  const results = choices.map((choice) => matchUtterance(choice.en, [...alternatives]))
+  // Une réplique dite sous un autre indicatif n'est pas dite, aussi juste que soit le reste
+  const scores = results.map(({ score, lacking }) => (lacking ? 0 : score))
   // Classement par score décroissant ; à égalité, l'ordre de la roue.
   const ranked = scores
     .map((score, index) => ({ score, index }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
   const [best, second] = ranked
-  if (!best || best.score < CHOICE_DOUBT_MIN) return { pick: { kind: 'none' }, scores }
+  if (!best || best.score < CHOICE_DOUBT_MIN) {
+    const closest = results.reduce<MatchResult | null>(
+      (top, result) => (top && top.score >= result.score ? top : result),
+      null,
+    )
+    const lacking = closest && closest.score >= CHOICE_DOUBT_MIN ? closest.lacking : undefined
+    return { pick: { kind: 'none' }, scores, ...(lacking ? { lacking } : {}) }
+  }
   if (!second) {
     return {
       pick: best.score >= threshold ? { kind: 'picked', index: best.index } : { kind: 'none' },

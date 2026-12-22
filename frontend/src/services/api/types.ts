@@ -28,6 +28,11 @@ export interface Profile {
   themeLevels?: Record<string, Level>
   /** Propositions de monter refusées : `<thème>:<niveau maîtrisé>` (`core/mastery.ts`). */
   dismissedLevelUps?: string[]
+  /**
+   * Patrouille choisie (`core/callsign.ts`), nulle tant que l'apprenant n'a pas choisi.
+   * Absent d'un profil gardé en cache par une version précédente de l'app.
+   */
+  callsign?: string | null
   activeThemes: string[]
   voice: Voice
   slowSpeech: boolean

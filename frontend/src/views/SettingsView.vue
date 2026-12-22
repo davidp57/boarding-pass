@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toasts'
 import type { SegmentOption } from '@/components/ui/types'
 import SpeakButton from '@/components/voice/SpeakButton.vue'
 import { themes } from '@/content/themes'
+import { FLIGHTS, resolveFlight } from '@/core/callsign'
 import { resolveStrictness, type PronunciationSetting, type Strictness } from '@/core/match'
 import type { Genre } from '@/core/state'
 import { NetworkError, type Level, type Profile, type Voice } from '@/services/api'
@@ -98,6 +99,16 @@ const pronunciationHint = computed(() => {
     ? `Selon ton niveau : ${name}. Un mot un peu écorché passe quand même, et je te le montre.`
     : `Exigence ${name}, quel que soit ton niveau.`
 })
+// Pas `bind` : une patrouille retirée de la liste s'affiche sous celle qui la remplace
+const callsign = computed<string>({
+  get: () => resolveFlight(profile.value?.callsign).id,
+  set: (value) => void save({ callsign: value }),
+})
+const callsignName = computed(() => resolveFlight(profile.value?.callsign).name)
+const CALLSIGNS: SegmentOption<string>[] = FLIGHTS.map(({ id, name }) => ({
+  value: id,
+  label: name,
+}))
 const speed = computed<'normal' | 'slow'>({
   get: () => (profile.value?.slowSpeech ? 'slow' : 'normal'),
   set: (value) => void save({ slowSpeech: value === 'slow' }),
@@ -230,6 +241,19 @@ async function logout(): Promise<void> {
           v-model="pronunciation"
           label="Exigence de prononciation"
           :options="PRONUNCIATIONS"
+        />
+      </div>
+      <div id="indicatif" class="setting">
+        <p class="label">Ton indicatif à la radio</p>
+        <p class="hint">
+          Dans le thème Pilote de chasse, tu es
+          <span lang="en">{{ callsignName }} one</span> et ton ailier
+          <span lang="en">{{ callsignName }} two</span>.
+        </p>
+        <SegmentedControl
+          v-model="callsign"
+          label="Ton indicatif à la radio"
+          :options="CALLSIGNS"
         />
       </div>
     </section>

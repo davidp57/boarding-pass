@@ -16,7 +16,7 @@ vi.mock('@/components/ui/sounds', () => ({
   playSound: vi.fn(),
 }))
 
-const theme = getTheme(TRAVEL)!
+const theme = getTheme(TRAVEL, {})!
 const SEED = 'seed'
 const series = drawSprint(theme, SEED).map((id) => theme.words.find((w) => w.id === id)!)
 /** Ce qui se dit pour chaque mot de la série : sa phrase d'exemple, ou l'expression seule. */

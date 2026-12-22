@@ -9,7 +9,7 @@ import { useProfileStore } from '@/stores/profile'
 
 import ConversationSheet from '../ConversationSheet.vue'
 
-const theme = getTheme('travel-airport-hotel')!
+const theme = getTheme('travel-airport-hotel', {})!
 
 async function mountSheet(themeId = theme.id) {
   const pinia = createPinia()

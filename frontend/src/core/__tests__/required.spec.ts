@@ -163,7 +163,7 @@ describe('chaque mot dans la phrase qu’il fait dire', () => {
   const everyWord = (): { deck: string; word: DeckWord }[] => [
     ...dictionary.map((word) => ({ deck: 'dico', word: word as unknown as DeckWord })),
     ...themes.flatMap((file) =>
-      getAllLevels(file.id)!.words.map((word) => ({ deck: file.id, word })),
+      getAllLevels(file.id, {})!.words.map((word) => ({ deck: file.id, word })),
     ),
   ]
   const failing = (check: (word: DeckWord) => boolean) =>
@@ -258,7 +258,7 @@ describe('ce que l’apprenant dit', () => {
   it('la phrase à trou cache toujours quelque chose, jamais plus que l’expression apprise', () => {
     const count = (text: string) => text.trim().split(/\s+/).length
     const wrong = themes
-      .flatMap((file) => getAllLevels(file.id)!.words)
+      .flatMap((file) => getAllLevels(file.id, {})!.words)
       .filter((w) => {
         const parts = utterance(w).parts
         if (!parts) return false

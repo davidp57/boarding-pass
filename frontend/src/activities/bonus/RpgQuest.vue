@@ -88,9 +88,9 @@ const wheelKey = computed(() => choices.value.map((c) => c.en).join(' | '))
 
 /** Juge du micro sur la roue : la réplique la plus proche, ou un doute entre deux (`pickChoice`). */
 function judge(alternatives: string[]): MatchResult {
-  const { pick, scores } = pickChoice(choices.value, alternatives, threshold.value)
+  const { pick, scores, lacking } = pickChoice(choices.value, alternatives, threshold.value)
   pendingPick = pick.kind === 'none' ? null : pick
-  return { ok: pick.kind !== 'none', score: Math.max(0, ...scores), missing: [] }
+  return { ok: pick.kind !== 'none', score: Math.max(0, ...scores), missing: [], lacking }
 }
 
 /** Fait parler le personnage jusqu'au prochain tour de l'apprenant, ou jusqu'à une fin. */

@@ -143,7 +143,7 @@ const sprints = computed(() =>
   Object.entries(state.value?.bonus.sprintRecords ?? {})
     .map(([key, record]) => {
       const [themeId = '', wordId = '', sentence] = key.split('/')
-      const theme = getAllLevels(themeId)
+      const theme = getAllLevels(themeId, profileStore.profile ?? {})
       const word = theme?.words.find((w) => w.id === wordId)
       return {
         key,
@@ -161,7 +161,9 @@ const sprints = computed(() =>
 const quests = computed(() =>
   Object.entries(state.value?.bonus.questEndings ?? {}).map(([key, found]) => {
     const [themeId = '', dialogueId = ''] = key.split('/')
-    const dialogue = getAllLevels(themeId)?.dialogues.find((d) => d.id === dialogueId)
+    const dialogue = getAllLevels(themeId, profileStore.profile ?? {})?.dialogues.find(
+      (d) => d.id === dialogueId,
+    )
     const endings = (dialogue?.lines ?? []).filter((line) => line.ending)
     return {
       key,
