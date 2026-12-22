@@ -8,8 +8,16 @@ import BpCard from '@/components/ui/BpCard.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import { themes } from '@/content/themes'
-import { audioUrl, hasAudioIndex, loadAudioIndex, themeSpeechKeys } from '@/services/voice/audio'
+import { DICTIONARY_ID, DICTIONARY_TITLE } from '@/core/dictionary'
+import {
+  audioUrl,
+  hasAudioIndex,
+  loadAudioIndex,
+  loadVocabularyAudioIndex,
+  themeSpeechKeys,
+} from '@/services/voice/audio'
 import type { VoiceAccent } from '@/services/voice/tts'
 
 const accent = ref<VoiceAccent>('en-US')
@@ -18,6 +26,9 @@ const ready = ref(hasAudioIndex())
 
 onMounted(async () => {
   if (!ready.value) ready.value = await loadAudioIndex()
+  await loadVocabularyAudioIndex()
+  // La section du dictionnaire apparaît une fois ses mots et son index chargés
+  await loadDictionary().catch((error: unknown) => console.warn('Dictionnaire non chargé', error))
 })
 
 interface Row {
@@ -29,12 +40,23 @@ const sections = computed(() => {
   // `ready` relu ici : les adresses dépendent de l'index chargé
   if (!ready.value) return []
   const needle = filter.value.trim().toLowerCase()
-  return themes
-    .map((theme) => {
-      const rows: Row[] = themeSpeechKeys(theme)
+  return [
+    ...themes.map((theme) => ({
+      id: theme.id,
+      title: `${theme.emoji} ${theme.title}`,
+      texts: themeSpeechKeys(theme),
+    })),
+    {
+      id: DICTIONARY_ID,
+      title: `📖 ${DICTIONARY_TITLE}`,
+      texts: themeSpeechKeys(dictionaryWords.value ?? []),
+    },
+  ]
+    .map(({ id, title, texts }) => {
+      const rows: Row[] = texts
         .filter((text) => !needle || text.toLowerCase().includes(needle))
         .map((text) => ({ text, url: audioUrl(text, accent.value) }))
-      return { id: theme.id, title: `${theme.emoji} ${theme.title}`, rows }
+      return { id, title, rows }
     })
     .filter((section) => section.rows.length > 0)
 })
@@ -55,9 +77,9 @@ const missing = computed(() =>
     <div class="body">
       <BpCard tone="sunk" class="howto">
         <p>
-          Chaque texte anglais des thèmes, avec le fichier audio généré par Kokoro. Un mot mal
-          prononcé se corrige dans le thème par <code>speechFixes</code>, puis en relançant
-          <code>scripts/generate_audio.py</code>.
+          Chaque texte anglais des thèmes et du dictionnaire, avec le fichier audio généré par
+          Kokoro. Un mot mal prononcé se corrige dans le thème par <code>speechFixes</code>, puis en
+          relançant <code>scripts/generate_audio.py</code>.
         </p>
       </BpCard>
       <SegmentedControl
