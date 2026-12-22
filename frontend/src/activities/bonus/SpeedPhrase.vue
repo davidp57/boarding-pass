@@ -166,7 +166,7 @@ onBeforeUnmount(stopTimer)
           :word="word"
           :data-word="word.id"
         />
-        <p class="pron">
+        <p class="pron-line">
           <b v-if="sentence" lang="en">{{ word.en }}</b>
           <PronText :text="word.pron" :level="pronLevel(theme, word.id)" />
         </p>
@@ -276,13 +276,13 @@ onBeforeUnmount(stopTimer)
   opacity: 0.6;
 }
 
-.pron {
+.pron-line {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
 }
 
-.pron,
+.pron-line,
 .best {
   font-weight: 600;
   opacity: 0.9;
