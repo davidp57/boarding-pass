@@ -183,6 +183,10 @@ export class FakeAudio extends EventTarget {
 /** Doubles de `MediaStream` et `MediaRecorder` : rien n'est capté. */
 export class FakeTrack {
   stopped = false
+  constructor(private readonly settings: MediaTrackSettings = {}) {}
+  getSettings(): MediaTrackSettings {
+    return this.settings
+  }
   get readyState(): 'live' | 'ended' {
     return this.stopped ? 'ended' : 'live'
   }
@@ -192,8 +196,14 @@ export class FakeTrack {
 }
 
 export class FakeStream {
-  tracks = [new FakeTrack()]
+  tracks: FakeTrack[]
+  constructor(settings: MediaTrackSettings = {}) {
+    this.tracks = [new FakeTrack(settings)]
+  }
   getTracks() {
+    return this.tracks
+  }
+  getAudioTracks() {
     return this.tracks
   }
 }
