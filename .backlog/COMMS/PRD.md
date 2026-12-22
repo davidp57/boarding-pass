@@ -6,6 +6,7 @@ Ordre : TEC-017 seul, puis décision de David, puis le reste
 
 **En attente** (décision de David, 2026-12-22) : on se concentre sur Boarding Pass, ce lot est seulement préparé.
 Reprendre par le résultat de TEC-017, puis par les enregistrements de vraies voix ; ne rien lancer sans son accord.
+L'idée du simulateur complet est rangée côté VEAF : [VEAF/website-2026#358](https://github.com/VEAF/website-2026/issues/358).
 
 ## Problem Statement
 
