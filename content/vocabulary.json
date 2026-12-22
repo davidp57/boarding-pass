@@ -13717,6 +13717,984 @@
         "score": 0.0,
         "pitfalls": []
       }
+    },
+    {
+      "id": "dico-pig",
+      "en": "pig",
+      "fr": "cochon",
+      "phonetic": "pig",
+      "example": {
+        "en": "The farmer has ten pigs.",
+        "fr": "Le fermier a dix cochons."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2519,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-creature",
+      "en": "creature",
+      "fr": "créature",
+      "phonetic": "krii-tcheur",
+      "example": {
+        "en": "The sea is full of strange creatures.",
+        "fr": "La mer est pleine de créatures étranges."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2526,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-poetry",
+      "en": "poetry",
+      "fr": "poésie",
+      "phonetic": "po-ou-eu-tri",
+      "example": {
+        "en": "She loves poetry.",
+        "fr": "Elle adore la poésie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2533,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-clothing",
+      "en": "clothing",
+      "fr": "vêtements",
+      "phonetic": "klo-ou-zing",
+      "example": {
+        "en": "Bring warm clothing.",
+        "fr": "Apportez des vêtements chauds."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2535,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-shelf",
+      "en": "shelf",
+      "fr": "étagère",
+      "phonetic": "chèlf",
+      "example": {
+        "en": "The book is on the top shelf.",
+        "fr": "Le livre est sur l'étagère du haut."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2538,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tail",
+      "en": "tail",
+      "fr": "queue",
+      "phonetic": "téïl",
+      "example": {
+        "en": "The dog is wagging its tail.",
+        "fr": "Le chien remue la queue."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2540,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-curious",
+      "en": "curious",
+      "fr": "curieux",
+      "phonetic": "kiou-ri-euss",
+      "example": {
+        "en": "Cats are very curious.",
+        "fr": "Les chats sont très curieux."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2543,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-wooden",
+      "en": "wooden",
+      "fr": "en bois",
+      "phonetic": "wou-deun",
+      "example": {
+        "en": "They have a wooden floor.",
+        "fr": "Ils ont un sol en bois."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2544,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-pot",
+      "en": "pot",
+      "fr": "casserole, pot",
+      "phonetic": "pât",
+      "example": {
+        "en": "Put the pasta in the pot.",
+        "fr": "Mets les pâtes dans la casserole."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2550,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cow",
+      "en": "cow",
+      "fr": "vache",
+      "phonetic": "kaou",
+      "example": {
+        "en": "The cows are in the field.",
+        "fr": "Les vaches sont dans le pré."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2551,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fold",
+      "en": "fold",
+      "fr": "plier",
+      "phonetic": "fo-ould",
+      "example": {
+        "en": "Can you fold the towels?",
+        "fr": "Tu peux plier les serviettes ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2555,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-pretend",
+      "en": "pretend",
+      "fr": "faire semblant",
+      "phonetic": "pri-tènd",
+      "example": {
+        "en": "He's pretending to sleep.",
+        "fr": "Il fait semblant de dormir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2560,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cheese",
+      "en": "cheese",
+      "fr": "fromage",
+      "phonetic": "tchiiz",
+      "example": {
+        "en": "French people love cheese.",
+        "fr": "Les Français adorent le fromage."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2585,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-guitar",
+      "en": "guitar",
+      "fr": "guitare",
+      "phonetic": "gui-târ",
+      "example": {
+        "en": "He plays the guitar.",
+        "fr": "Il joue de la guitare."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2589,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-flag",
+      "en": "flag",
+      "fr": "drapeau",
+      "phonetic": "flag",
+      "example": {
+        "en": "The French flag is blue, white and red.",
+        "fr": "Le drapeau français est bleu, blanc, rouge."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2590,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-piano",
+      "en": "piano",
+      "fr": "piano",
+      "phonetic": "pi-a-no-ou",
+      "example": {
+        "en": "We have an old piano.",
+        "fr": "On a un vieux piano."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2591,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-magic",
+      "en": "magic",
+      "fr": "magie, magique",
+      "phonetic": "ma-djik",
+      "example": {
+        "en": "Do you believe in magic?",
+        "fr": "Tu crois à la magie ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2592,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-mystery",
+      "en": "mystery",
+      "fr": "mystère",
+      "phonetic": "mis-teu-ri",
+      "example": {
+        "en": "It's a complete mystery.",
+        "fr": "C'est un mystère complet."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2593,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ski",
+      "en": "ski",
+      "fr": "skier",
+      "phonetic": "skii",
+      "example": {
+        "en": "We ski in the Alps every winter.",
+        "fr": "On skie dans les Alpes chaque hiver."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2594,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-whisper",
+      "en": "whisper",
+      "fr": "chuchoter",
+      "phonetic": "wis-peur",
+      "example": {
+        "en": "Why are you whispering?",
+        "fr": "Pourquoi tu chuchotes ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2595,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-moon",
+      "en": "moon",
+      "fr": "lune",
+      "phonetic": "moun",
+      "example": {
+        "en": "The moon is full tonight.",
+        "fr": "C'est la pleine lune ce soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2599,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-airline",
+      "en": "airline",
+      "fr": "compagnie aérienne",
+      "phonetic": "èr-laïn",
+      "example": {
+        "en": "The airline lost my suitcase.",
+        "fr": "La compagnie aérienne a perdu ma valise."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2602,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-grandmother",
+      "en": "grandmother",
+      "fr": "grand-mère",
+      "phonetic": "grannd-meu-zeur",
+      "example": {
+        "en": "My grandmother makes the best jam.",
+        "fr": "Ma grand-mère fait la meilleure confiture."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2604,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.78,
+        "pitfalls": [
+          "th",
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-coin",
+      "en": "coin",
+      "fr": "pièce (de monnaie)",
+      "phonetic": "koïn",
+      "example": {
+        "en": "I found an old coin.",
+        "fr": "J'ai trouvé une pièce ancienne."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2609,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bunch",
+      "en": "bunch",
+      "fr": "bouquet, botte, bande",
+      "phonetic": "beuntch",
+      "example": {
+        "en": "He bought a bunch of flowers.",
+        "fr": "Il a acheté un bouquet de fleurs."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2612,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-trick",
+      "en": "trick",
+      "fr": "tour, astuce",
+      "phonetic": "trik",
+      "example": {
+        "en": "He showed us a card trick.",
+        "fr": "Il nous a fait un tour de cartes."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2617,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-chocolate",
+      "en": "chocolate",
+      "fr": "chocolat",
+      "phonetic": "tchâk-leut",
+      "example": {
+        "en": "Would you like a hot chocolate?",
+        "fr": "Tu veux un chocolat chaud ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2620,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-belt",
+      "en": "belt",
+      "fr": "ceinture",
+      "phonetic": "bèlt",
+      "example": {
+        "en": "I need a belt for these pants.",
+        "fr": "Il me faut une ceinture pour ce pantalon."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2622,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-potato",
+      "en": "potato",
+      "fr": "pomme de terre",
+      "phonetic": "peu-téï-do-ou",
+      "example": {
+        "en": "I'm peeling the potatoes.",
+        "fr": "J'épluche les pommes de terre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2623,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-invent",
+      "en": "invent",
+      "fr": "inventer",
+      "phonetic": "inn-vènt",
+      "example": {
+        "en": "Who invented the telephone?",
+        "fr": "Qui a inventé le téléphone ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2627,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-barely",
+      "en": "barely",
+      "fr": "à peine",
+      "phonetic": "bèr-li",
+      "example": {
+        "en": "I can barely hear you.",
+        "fr": "Je t'entends à peine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2626,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-hesitate",
+      "en": "hesitate",
+      "fr": "hésiter",
+      "phonetic": "hè-zeu-téït",
+      "example": {
+        "en": "Don't hesitate to call me.",
+        "fr": "N'hésite pas à m'appeler."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2631,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-shine",
+      "en": "shine",
+      "fr": "briller",
+      "phonetic": "chaïn",
+      "example": {
+        "en": "The sun is shining.",
+        "fr": "Le soleil brille."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2632,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-romantic",
+      "en": "romantic",
+      "fr": "romantique",
+      "phonetic": "ro-ou-mann-tik",
+      "example": {
+        "en": "What a romantic dinner!",
+        "fr": "Quel dîner romantique !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2634,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-stomach",
+      "en": "stomach",
+      "fr": "ventre, estomac",
+      "phonetic": "steu-meuk",
+      "example": {
+        "en": "My stomach hurts.",
+        "fr": "J'ai mal au ventre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2637,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-nowhere",
+      "en": "nowhere",
+      "fr": "nulle part",
+      "phonetic": "no-ou-wèr",
+      "example": {
+        "en": "There's nowhere to park.",
+        "fr": "Il n'y a nulle part où se garer."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2638,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pray",
+      "en": "pray",
+      "fr": "prier",
+      "phonetic": "préï",
+      "example": {
+        "en": "She prays every night.",
+        "fr": "Elle prie tous les soirs."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2639,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-golden",
+      "en": "golden",
+      "fr": "doré, en or",
+      "phonetic": "go-oul-deun",
+      "example": {
+        "en": "The beach has golden sand.",
+        "fr": "La plage a du sable doré."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2653,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-knife",
+      "en": "knife",
+      "fr": "couteau",
+      "phonetic": "naïf",
+      "example": {
+        "en": "I need a knife and fork.",
+        "fr": "J'ai besoin d'un couteau et d'une fourchette."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2657,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-luxury",
+      "en": "luxury",
+      "fr": "luxe",
+      "phonetic": "leug-jeu-ri",
+      "example": {
+        "en": "They stayed in a luxury hotel.",
+        "fr": "Ils ont logé dans un hôtel de luxe."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2660,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-bite",
+      "en": "bite",
+      "fr": "mordre",
+      "phonetic": "baït",
+      "example": {
+        "en": "Don't worry, my dog doesn't bite.",
+        "fr": "Ne t'inquiète pas, mon chien ne mord pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2663,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-printer",
+      "en": "printer",
+      "fr": "imprimante",
+      "phonetic": "prinn-teur",
+      "example": {
+        "en": "The printer is out of paper.",
+        "fr": "L'imprimante n'a plus de papier."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2664,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-anxious",
+      "en": "anxious",
+      "fr": "anxieux, inquiet",
+      "phonetic": "anngk-cheuss",
+      "example": {
+        "en": "He gets anxious before exams.",
+        "fr": "Il est anxieux avant les examens."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2666,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-adventure",
+      "en": "adventure",
+      "fr": "aventure",
+      "phonetic": "eud-vèn-tcheur",
+      "example": {
+        "en": "Our trip was a real adventure.",
+        "fr": "Notre voyage a été une vraie aventure."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2667,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-ocean",
+      "en": "ocean",
+      "fr": "océan",
+      "phonetic": "o-ou-cheun",
+      "example": {
+        "en": "I can see the ocean from my window.",
+        "fr": "Je vois l'océan de ma fenêtre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2671,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-quietly",
+      "en": "quietly",
+      "fr": "doucement, sans bruit",
+      "phonetic": "kwaï-eut-li",
+      "example": {
+        "en": "Close the door quietly.",
+        "fr": "Ferme la porte sans bruit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2672,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-castle",
+      "en": "castle",
+      "fr": "château",
+      "phonetic": "ka-seul",
+      "example": {
+        "en": "We visited an old castle in Scotland.",
+        "fr": "On a visité un vieux château en Écosse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2673,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-carpet",
+      "en": "carpet",
+      "fr": "moquette, tapis",
+      "phonetic": "kâr-peut",
+      "example": {
+        "en": "I spilled coffee on the carpet.",
+        "fr": "J'ai renversé du café sur la moquette."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2680,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-logic",
+      "en": "logic",
+      "fr": "logique",
+      "phonetic": "lâ-djik",
+      "example": {
+        "en": "I don't understand your logic.",
+        "fr": "Je ne comprends pas ta logique."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2684,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-grammar",
+      "en": "grammar",
+      "fr": "grammaire",
+      "phonetic": "gra-meur",
+      "example": {
+        "en": "English grammar is not so hard.",
+        "fr": "La grammaire anglaise n'est pas si difficile."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2687,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
     }
   ]
 }
