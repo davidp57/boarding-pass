@@ -8,6 +8,7 @@ Voir docs/architecture.md, « Dictionnaire ».
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
@@ -29,7 +30,7 @@ Register = Literal["standard", "informal", "uk", "us"]
 
 
 class _Model(BaseModel):
-    """Clés en camelCase, aucune clé inconnue ; `null` n'est permis que pour rank et rarity."""
+    """Clés en camelCase, aucune clé inconnue ; `null` n'est utile que pour rank et rarity."""
 
     model_config = ConfigDict(alias_generator=to_camel, extra="forbid", frozen=True)
 
@@ -62,6 +63,17 @@ class VocabularyWord(_Model):
         description="Prononciation figurée, écrite pour l'accent américain, comme dans les thèmes."
     )
     example: Example
+    form: NonEmpty | None = Field(
+        default=None,
+        description=(
+            "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`."
+        ),
+    )
+    homophones: list[Annotated[str, Field(pattern=r"^[a-z]+$")]] | None = Field(
+        default=None,
+        min_length=1,
+        description="Mots qui sonnent comme la forme employée dans l'exemple, ou qui l'écrivent.",
+    )
     source: Identifier = Field(description="Identifiant d'une source de `sources`.")
     register_: Register = Field(alias="register")
     rank: Annotated[int, Field(strict=True, ge=1)] | None = Field(
@@ -90,6 +102,26 @@ class Vocabulary(_Model):
         return self
 
 
+def occurrences(form: str, text: str) -> int:
+    """Nombre de fois où `form` apparaît dans `text`, en mots entiers, sans égard à la casse."""
+    pattern = rf"(?<![\w'’-]){re.escape(form)}(?![\w'’-])"
+    return len(re.findall(pattern, text, re.IGNORECASE))
+
+
+def _form_issues(word: VocabularyWord) -> list[tuple[str, str]]:
+    """L'apprenant dit la phrase et doit y dire le mot : on doit savoir où il est."""
+    text = word.example.en
+    if word.form is None:
+        count = occurrences(word.en, text)
+        if count != 1:
+            return [("form", f"« {word.en} » apparaît {count} fois dans « {text} » : forme à dire")]
+    elif occurrences(word.en, text):
+        return [("form", f"inutile : « {word.en} » est déjà dans « {text} »")]
+    elif (count := occurrences(word.form, text)) != 1:
+        return [("form", f"« {word.form} » apparaît {count} fois dans « {text} », pas une seule")]
+    return []
+
+
 def vocabulary_issues(vocabulary: Vocabulary) -> list[Issue]:
     """Règles qui dépassent les types ; chaque problème porte le chemin du champ."""
     issues: list[Issue] = []
@@ -113,6 +145,7 @@ def vocabulary_issues(vocabulary: Vocabulary) -> list[Issue]:
             first_seen[word.id] = i
         if word.source not in source_ids:
             issues.append((f"{path}.source", f"source « {word.source} » absente de sources"))
+        issues.extend((f"{path}.{field}", message) for field, message in _form_issues(word))
         for name, value in (("rank", word.rank), ("rarity", word.rarity)):
             if word.register_ == "standard" and value is None:
                 issues.append((f"{path}.{name}", f"{name} obligatoire pour un mot standard"))
