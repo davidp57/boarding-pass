@@ -850,6 +850,9 @@ Un mot faux est un piège d'un francophone (« sink » pour « think »), un mot
   Avec elles, le refus en voix propre passe de 2,1 à 1,8 en automatique, et de 1,6 à 1,4 en normale ; l'accent ne change pas.
   Depuis la revue, neuf expressions de deux mots (« I'm sorry ») se disent dans leur phrase : en normale avec l'accent, le refus passe de 8,0 à 8,2.
   Le tableau garde les chiffres d'avant.
+- **Shadowing et activités bonus** : l'option `--alone` mesure le mot ou l'expression sans sa phrase, et le rapport a une ligne par exercice.
+  Pour les textes que le shadowing peut tirer, en automatique, dire la phrase au lieu de l'expression fait passer le refus de 2,8 à 1,8 en voix propre, et de 13,4 à 8,8 avec l'accent.
+  Le détail est dans le ticket [BIZ-044](../.backlog/DICO/tickets/07-shadowing-dire-la-phrase.md).
 
 ## Micro gardé ouvert
 
