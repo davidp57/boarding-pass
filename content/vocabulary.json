@@ -6884,6 +6884,982 @@
         "score": 0.0,
         "pitfalls": []
       }
+    },
+    {
+      "id": "dico-neighbor",
+      "en": "neighbor",
+      "fr": "voisin",
+      "phonetic": "néï-beur",
+      "example": {
+        "en": "Our neighbor has three cats.",
+        "fr": "Notre voisin a trois chats."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1222,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-photo",
+      "en": "photo",
+      "fr": "photo",
+      "phonetic": "fo-ou-do-ou",
+      "example": {
+        "en": "I love this photo of you.",
+        "fr": "J'adore cette photo de toi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1208,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-smoke",
+      "en": "smoke",
+      "fr": "fumer",
+      "phonetic": "smo-ouk",
+      "example": {
+        "en": "He doesn't smoke anymore.",
+        "fr": "Il ne fume plus."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1230,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-brain",
+      "en": "brain",
+      "fr": "cerveau",
+      "phonetic": "bréïn",
+      "example": {
+        "en": "My brain needs coffee.",
+        "fr": "Mon cerveau a besoin de café."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1235,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-schedule",
+      "en": "schedule",
+      "fr": "emploi du temps, horaire",
+      "phonetic": "skè-djoul",
+      "example": {
+        "en": "My schedule is full this week.",
+        "fr": "Mon emploi du temps est plein cette semaine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1240,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-mountain",
+      "en": "mountain",
+      "fr": "montagne",
+      "phonetic": "maoun-teun",
+      "example": {
+        "en": "We could see the mountains from our room.",
+        "fr": "On voyait les montagnes depuis notre chambre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1245,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-waste",
+      "en": "waste",
+      "fr": "gaspiller",
+      "phonetic": "wéïst",
+      "example": {
+        "en": "Don't waste water.",
+        "fr": "Ne gaspille pas l'eau."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1246,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-marriage",
+      "en": "marriage",
+      "fr": "mariage",
+      "phonetic": "ma-ridj",
+      "example": {
+        "en": "They had a long and happy marriage.",
+        "fr": "Ils ont eu un mariage long et heureux."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1248,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-meal",
+      "en": "meal",
+      "fr": "repas",
+      "phonetic": "miil",
+      "example": {
+        "en": "Dinner is my favorite meal.",
+        "fr": "Le dîner est mon repas préféré."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1250,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-colleague",
+      "en": "colleague",
+      "fr": "collègue",
+      "phonetic": "kâ-liig",
+      "example": {
+        "en": "I had lunch with a colleague.",
+        "fr": "J'ai déjeuné avec une collègue."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1251,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-repeat",
+      "en": "repeat",
+      "fr": "répéter",
+      "phonetic": "ri-piit",
+      "example": {
+        "en": "Could you repeat that, please?",
+        "fr": "Vous pouvez répéter, s'il vous plaît ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1253,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-extremely",
+      "en": "extremely",
+      "fr": "extrêmement",
+      "phonetic": "ik-striim-li",
+      "example": {
+        "en": "The soup is extremely hot.",
+        "fr": "La soupe est extrêmement chaude."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1257,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.83,
+        "pitfalls": [
+          "silent-letters",
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-owner",
+      "en": "owner",
+      "fr": "propriétaire",
+      "phonetic": "o-ou-neur",
+      "example": {
+        "en": "Who is the owner of this car?",
+        "fr": "À qui appartient cette voiture ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1258,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-plane",
+      "en": "plane",
+      "fr": "avion",
+      "phonetic": "pléïn",
+      "example": {
+        "en": "Our plane leaves at noon.",
+        "fr": "Notre avion part à midi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1259,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-lady",
+      "en": "lady",
+      "fr": "dame",
+      "phonetic": "léï-di",
+      "example": {
+        "en": "An old lady helped me.",
+        "fr": "Une vieille dame m'a {aidé|aidée|aidé·e}."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1261,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-strength",
+      "en": "strength",
+      "fr": "force",
+      "phonetic": "strèngth",
+      "example": {
+        "en": "I have no strength left.",
+        "fr": "Je n'ai plus de force."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1263,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-connect",
+      "en": "connect",
+      "fr": "connecter, relier",
+      "phonetic": "keu-nèkt",
+      "example": {
+        "en": "I can't connect to the Wi-Fi.",
+        "fr": "Je n'arrive pas à me connecter au wifi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1264,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bird",
+      "en": "bird",
+      "fr": "oiseau",
+      "phonetic": "beurd",
+      "example": {
+        "en": "A bird is singing outside.",
+        "fr": "Un oiseau chante dehors."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1271,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-secret",
+      "en": "secret",
+      "fr": "secret",
+      "phonetic": "sii-kreut",
+      "example": {
+        "en": "Can you keep a secret?",
+        "fr": "Tu sais garder un secret ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1276,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-burn",
+      "en": "burn",
+      "fr": "brûler",
+      "phonetic": "beurn",
+      "example": {
+        "en": "I burned the toast again.",
+        "fr": "J'ai encore brûlé les tartines."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1280,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pleasure",
+      "en": "pleasure",
+      "fr": "plaisir",
+      "phonetic": "plè-jeur",
+      "example": {
+        "en": "It was a pleasure to meet you.",
+        "fr": "C'était un plaisir de vous rencontrer."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1283,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-mostly",
+      "en": "mostly",
+      "fr": "surtout, principalement",
+      "phonetic": "mo-oust-li",
+      "example": {
+        "en": "We mostly eat at home.",
+        "fr": "On mange surtout à la maison."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1287,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-earth",
+      "en": "earth",
+      "fr": "terre",
+      "phonetic": "eurth",
+      "example": {
+        "en": "The earth goes around the sun.",
+        "fr": "La Terre tourne autour du Soleil."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1288,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-path",
+      "en": "path",
+      "fr": "chemin, sentier",
+      "phonetic": "path",
+      "example": {
+        "en": "This path goes to the lake.",
+        "fr": "Ce sentier mène au lac."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1295,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-powerful",
+      "en": "powerful",
+      "fr": "puissant",
+      "phonetic": "paou-eur-feul",
+      "example": {
+        "en": "This engine is very powerful.",
+        "fr": "Ce moteur est très puissant."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1300,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-flower",
+      "en": "flower",
+      "fr": "fleur",
+      "phonetic": "flaou-eur",
+      "example": {
+        "en": "He gave her flowers.",
+        "fr": "Il lui a offert des fleurs."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1301,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-boat",
+      "en": "boat",
+      "fr": "bateau",
+      "phonetic": "bo-out",
+      "example": {
+        "en": "We rented a small boat.",
+        "fr": "On a loué un petit bateau."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1304,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fan",
+      "en": "fan",
+      "fr": "fan, ventilateur",
+      "phonetic": "fann",
+      "example": {
+        "en": "I'm a big fan of this band.",
+        "fr": "J'adore ce groupe."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1306,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-kitchen",
+      "en": "kitchen",
+      "fr": "cuisine (pièce)",
+      "phonetic": "ki-tcheun",
+      "example": {
+        "en": "Mom is in the kitchen.",
+        "fr": "Maman est dans la cuisine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1307,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-twice",
+      "en": "twice",
+      "fr": "deux fois",
+      "phonetic": "twaïss",
+      "example": {
+        "en": "I've seen this show twice.",
+        "fr": "J'ai vu cette série deux fois."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1308,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fresh",
+      "en": "fresh",
+      "fr": "frais",
+      "phonetic": "frèch",
+      "example": {
+        "en": "I love the smell of fresh bread.",
+        "fr": "J'adore l'odeur du pain frais."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1309,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-delay",
+      "en": "delay",
+      "fr": "retard",
+      "phonetic": "di-léï",
+      "example": {
+        "en": "Sorry for the delay.",
+        "fr": "Excusez-nous pour ce retard."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1310,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-safety",
+      "en": "safety",
+      "fr": "sécurité",
+      "phonetic": "séïf-ti",
+      "example": {
+        "en": "Wear a helmet for your safety.",
+        "fr": "Porte un casque pour ta sécurité."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1311,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-engineer",
+      "en": "engineer",
+      "fr": "ingénieur",
+      "phonetic": "èn-djeu-nir",
+      "example": {
+        "en": "He works as an engineer.",
+        "fr": "Il est ingénieur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1312,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-insurance",
+      "en": "insurance",
+      "fr": "assurance",
+      "phonetic": "inn-chou-reunss",
+      "example": {
+        "en": "Do you have travel insurance?",
+        "fr": "Vous avez une assurance voyage ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1314,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-nurse",
+      "en": "nurse",
+      "fr": "infirmier, infirmière",
+      "phonetic": "neurs",
+      "example": {
+        "en": "The nurse took my temperature.",
+        "fr": "L'infirmière a pris ma température."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1315,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-somewhere",
+      "en": "somewhere",
+      "fr": "quelque part",
+      "phonetic": "seum-wèr",
+      "example": {
+        "en": "I left my glasses somewhere.",
+        "fr": "J'ai laissé mes lunettes quelque part."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1320,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-obvious",
+      "en": "obvious",
+      "fr": "évident",
+      "phonetic": "âb-vi-euss",
+      "example": {
+        "en": "The answer is obvious.",
+        "fr": "La réponse est évidente."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1323,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-jump",
+      "en": "jump",
+      "fr": "sauter",
+      "phonetic": "djeump",
+      "example": {
+        "en": "The cat jumped on the table.",
+        "fr": "Le chat a sauté sur la table."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1324,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-winter",
+      "en": "winter",
+      "fr": "hiver",
+      "phonetic": "winn-teur",
+      "example": {
+        "en": "Winters are cold here.",
+        "fr": "Les hivers sont froids ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1328,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-spring",
+      "en": "spring",
+      "fr": "printemps",
+      "phonetic": "spring",
+      "example": {
+        "en": "The garden is beautiful in spring.",
+        "fr": "Le jardin est magnifique au printemps."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1332,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-lunch",
+      "en": "lunch",
+      "fr": "déjeuner",
+      "phonetic": "leuntch",
+      "example": {
+        "en": "What did you have for lunch?",
+        "fr": "Tu as mangé quoi ce midi ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1334,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-pool",
+      "en": "pool",
+      "fr": "piscine",
+      "phonetic": "poul",
+      "example": {
+        "en": "The hotel has a pool.",
+        "fr": "L'hôtel a une piscine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1336,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-battle",
+      "en": "battle",
+      "fr": "bataille",
+      "phonetic": "ba-deul",
+      "example": {
+        "en": "They won the battle.",
+        "fr": "Ils ont gagné la bataille."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1337,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hardly",
+      "en": "hardly",
+      "fr": "à peine, presque pas",
+      "phonetic": "hârd-li",
+      "example": {
+        "en": "I hardly slept last night.",
+        "fr": "Je n'ai presque pas dormi cette nuit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1340,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-accident",
+      "en": "accident",
+      "fr": "accident",
+      "phonetic": "ak-si-deunt",
+      "example": {
+        "en": "There was an accident on the highway.",
+        "fr": "Il y a eu un accident sur l'autoroute."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1349,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-impossible",
+      "en": "impossible",
+      "fr": "impossible",
+      "phonetic": "imm-pâ-seu-beul",
+      "example": {
+        "en": "Nothing is impossible.",
+        "fr": "Rien n'est impossible."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1350,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-afraid",
+      "en": "afraid",
+      "fr": "qui a peur",
+      "phonetic": "eu-fréïd",
+      "example": {
+        "en": "I'm afraid of spiders.",
+        "fr": "J'ai peur des araignées."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1353,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sun",
+      "en": "sun",
+      "fr": "soleil",
+      "phonetic": "seunn",
+      "example": {
+        "en": "The sun is out today.",
+        "fr": "Il y a du soleil aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1361,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-healthy",
+      "en": "healthy",
+      "fr": "sain, en bonne santé",
+      "phonetic": "hèl-thi",
+      "example": {
+        "en": "We try to eat healthy food.",
+        "fr": "On essaie de manger sainement."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1362,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.65,
+        "pitfalls": [
+          "th",
+          "h"
+        ]
+      }
     }
   ]
 }
