@@ -50,6 +50,15 @@ KNOWN = {
         "tire": "T AY1 ER0",
         "tired": "T AY1 ER0 D",
         "need": "N IY1 D",
+        "want": "W AA1 N T",
+        "wanted": "W AA1 N T AH0 D",
+        "chuffed": "CH AH1 F T",
+        "knackered": "N AE1 K ER0 D",
+        "bomb": "B AA1 M",
+        "autumn": "AO1 T AH0 M",
+        "play": "P L EY1",
+        "holiday": "HH AA1 L AH0 D EY2",
+        "young": "Y AH1 NG",
         "hundred": "HH AH1 N D R AH0 D",
         "ship": "SH IH1 P",
         "it": "IH1 T",
@@ -111,6 +120,14 @@ def test_rarity_refuses_a_rank_outside_the_list(rank: int) -> None:
         ("photograph", ["stress", "r"]),
         ("understand", []),
         ("tired", ["ed"]),
+        ("wanted", ["ed"]),
+        ("chuffed", ["ed"]),
+        ("knackered", ["silent-letters", "ed"]),
+        ("bomb", ["silent-letters"]),
+        ("autumn", ["silent-letters"]),
+        ("play", []),
+        ("holiday", ["stress", "h"]),
+        ("young", []),
         ("need", ["vowel-length"]),
         ("hundred", ["h", "r"]),
     ],
@@ -140,7 +157,7 @@ def test_an_override_wins_over_the_dictionary() -> None:
 
 def test_an_unknown_word_is_refused() -> None:
     with pytest.raises(KeyError, match="phonèmes inconnus"):
-        script.pronunciation("chuffed", KNOWN, {})
+        script.pronunciation("zzz", KNOWN, {})
 
 
 @pytest.mark.parametrize(

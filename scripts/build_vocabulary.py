@@ -125,12 +125,9 @@ _LETTER_SOUNDS = {
 }
 # Graphie et son attendu : la lettre est muette si le son manque
 _SILENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"^kn"), "K"),
     (re.compile(r"^(wr|who)|^answer|sword"), "W"),
     (re.compile(r"^ps|pboard"), "P"),
-    (re.compile(r"mb$"), "B"),
     (re.compile(r"st(le|en)|ften"), "T"),
-    (re.compile(r"mn$"), "N"),
     (re.compile(r"scle"), "K"),
     (re.compile(r"(?<![csptgw])h"), "HH"),
     (re.compile(r"gu[eiy]|bui"), "W"),
@@ -142,10 +139,16 @@ def _bare(phonemes: Sequence[str]) -> list[str]:
 
 
 def _has_silent_letter(word: str, phonemes: Sequence[str]) -> bool:
-    sounds = set(_bare(phonemes))
+    sounds_in_order = _bare(phonemes)
+    sounds = set(sounds_in_order)
     if any(letter in word and not (wanted & sounds) for letter, wanted in _LETTER_SOUNDS.items()):
         return True
     if any(pattern.search(word) and sound not in sounds for pattern, sound in _SILENT_PATTERNS):
+        return True
+    # « knackered » a un K plus loin, « bomb » un B au début : seule la place du son compte
+    if word.startswith("kn") and sounds_in_order[0] != "K":
+        return True
+    if word.endswith(("mb", "mn")) and sounds_in_order[-1] == "M":
         return True
     # « gh » s'entend dans « ghost » (G) et « laugh » (F), pas dans « night » ; le g seul, dans
     # « sign », est muet dès qu'aucun de ses sons ne s'entend
@@ -155,7 +158,7 @@ def _has_silent_letter(word: str, phonemes: Sequence[str]) -> bool:
     spelled = re.sub(r"(?<=[^aeiouy])e[sd]?$", "", word.replace("qu", "q"))
     if re.search(r"[^aeiouy]l$", spelled) and word.endswith(("le", "les", "led")):
         spelled += "e"
-    groups = re.findall(r"[aeiou]+|(?<=.)y(?![aeiou])", spelled)
+    groups = re.findall(r"[aeiouy]+", spelled.removeprefix("y"))
     return len(groups) > _syllables(phonemes)
 
 
@@ -169,10 +172,13 @@ def _stress_is_early(phonemes: Sequence[str]) -> bool:
     return len(vowels) >= 3 and not vowels[-1].endswith("1")
 
 
-def _is_ed_form(word: str, known: Phonemes) -> bool:
-    """« tired », « bored » : un -ed ajouté à un mot connu, pas « need » ni « hundred »."""
+def _is_ed_form(word: str, phonemes: Sequence[str], known: Phonemes) -> bool:
+    """« tired », « wanted » : un -ed ajouté à un mot, pas « need » ni « hundred »."""
     if len(word) < 5 or not word.endswith("ed") or word.endswith("eed"):
         return False
+    # Le e ne s'entend pas (« chuffed ») : c'est toujours la terminaison -ed
+    if phonemes[-2].rstrip("012") not in {"AH", "EH", "IH"}:
+        return True
     stems = [word[:-2], word[:-1]]
     if word[-3] == word[-4]:
         stems.append(word[:-3])
@@ -197,7 +203,7 @@ def pitfalls(word: str, phonemes: Sequence[str], known: Phonemes) -> set[str]:
         found.add("silent-letters")
     if _stress_is_early(phonemes):
         found.add("stress")
-    if _is_ed_form(word, known):
+    if _is_ed_form(word, phonemes, known):
         found.add("ed")
     return found
 

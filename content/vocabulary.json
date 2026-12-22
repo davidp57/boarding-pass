@@ -526,10 +526,8 @@
       "rank": 158,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -546,10 +544,8 @@
       "rank": 183,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -865,10 +861,8 @@
       "rank": 201,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -1005,10 +999,8 @@
       "rank": 220,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -1105,10 +1097,8 @@
       "rank": 234,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -1201,10 +1191,8 @@
       "rank": 242,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -1239,10 +1227,8 @@
       "rank": 246,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -2291,10 +2277,8 @@
       "rank": 345,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -2606,10 +2590,8 @@
       "rank": 391,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -2875,10 +2857,8 @@
       "rank": 504,
       "rarity": 1,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -4261,9 +4241,8 @@
       "rank": 703,
       "rarity": 2,
       "pronunciation": {
-        "score": 0.7,
+        "score": 0.4,
         "pitfalls": [
-          "silent-letters",
           "stress"
         ]
       }
@@ -4572,9 +4551,8 @@
       "rank": 742,
       "rarity": 2,
       "pronunciation": {
-        "score": 0.79,
+        "score": 0.58,
         "pitfalls": [
-          "silent-letters",
           "stress",
           "h"
         ]
@@ -7496,10 +7474,8 @@
       "rank": 1310,
       "rarity": 3,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -8300,10 +8276,10 @@
       "rank": 1408,
       "rarity": 3,
       "pronunciation": {
-        "score": 0.69,
+        "score": 0.78,
         "pitfalls": [
+          "silent-letters",
           "stress",
-          "h",
           "vowel-length"
         ]
       }
@@ -8615,9 +8591,8 @@
       "rank": 1447,
       "rarity": 3,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters",
           "r"
         ]
       }
@@ -10107,9 +10082,8 @@
       "rank": 1849,
       "rarity": 4,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters",
           "r"
         ]
       }
@@ -10848,10 +10822,8 @@
       "rank": 1994,
       "rarity": 4,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -11993,9 +11965,8 @@
       "rank": 2210,
       "rarity": 4,
       "pronunciation": {
-        "score": 0.7,
+        "score": 0.4,
         "pitfalls": [
-          "silent-letters",
           "stress"
         ]
       }
@@ -13324,10 +13295,8 @@
       "rank": 2415,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -13654,10 +13623,8 @@
       "rank": 2510,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -14438,9 +14405,8 @@
       "rank": 2639,
       "rarity": 5,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters",
           "r"
         ]
       }
@@ -15832,8 +15798,11 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.0,
-        "pitfalls": []
+        "score": 0.7,
+        "pitfalls": [
+          "silent-letters",
+          "ed"
+        ]
       }
     },
     {
@@ -15870,8 +15839,10 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.0,
-        "pitfalls": []
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
       }
     },
     {
@@ -15888,8 +15859,10 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.0,
-        "pitfalls": []
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
       }
     },
     {
@@ -16248,10 +16221,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -16655,8 +16626,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
+        "score": 0.55,
         "pitfalls": [
+          "ed",
           "vowel-length"
         ]
       }
@@ -16697,10 +16669,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.81,
+        "score": 0.62,
         "pitfalls": [
           "th",
-          "silent-letters",
           "vowel-length"
         ]
       }
@@ -16914,9 +16885,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.72,
+        "score": 0.44,
         "pitfalls": [
-          "silent-letters",
           "vowel-length",
           "r"
         ]
@@ -17719,10 +17689,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -18232,8 +18200,9 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.25,
+        "score": 0.62,
         "pitfalls": [
+          "silent-letters",
           "vowel-length"
         ]
       }
@@ -19161,9 +19130,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters",
           "vowel-length"
         ]
       }
@@ -19356,10 +19324,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.5,
-        "pitfalls": [
-          "silent-letters"
-        ]
+        "score": 0.0,
+        "pitfalls": []
       }
     },
     {
@@ -19417,9 +19383,8 @@
       "rank": null,
       "rarity": null,
       "pronunciation": {
-        "score": 0.62,
+        "score": 0.25,
         "pitfalls": [
-          "silent-letters",
           "r"
         ]
       }
