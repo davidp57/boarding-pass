@@ -86,6 +86,8 @@ def judge_word(word: str, neighbors: Neighbors, result: WordScores) -> WordVerdi
     rival, rival_word = _best(scores, neighbors.others)
     # Un voisin entendu librement compte déjà dans la marge, qui le nomme
     known = mine.union(neighbors.others)
+    # « Touch it. » pour « touch » : la suite que Whisper invente n'est pas autre chose
+    known.update(f"{w} it" for w in mine)
     free = [h for h in map(plain, result.heard) if h and h not in known]
     free_word, free_name = _best(scores, (h for h in free if " " not in h))
     free_phrase, _ = _best(scores, (h for h in free if " " in h))

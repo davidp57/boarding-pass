@@ -188,6 +188,9 @@ class WhisperTranscriber:
             num_hypotheses=WORD_HYPOTHESES,
         )
         heard = tuple(tokenizer.decode(ids).strip() for ids in free.sequences_ids)
+        if not any(map(plain, heard)):
+            # Un bruit passé pour une voix : rien d'entendu, donc rien à juger
+            return None
         texts = [t for t in dict.fromkeys([*map(plain, words), *map(plain, heard)]) if t]
         scores: dict[str, float] = {}
         # Le même audio, répété pour chaque mot du lot : le lot reste petit, pour la mémoire

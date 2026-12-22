@@ -742,6 +742,7 @@ Avec la reconnaissance du serveur, ces mots se jugent donc autrement (`backend/s
   Si elle a entendu un autre mot bien plus vraisemblable (avance de 4, ou de 5 pour plusieurs mots), la réponse est « autre chose » et la marge vaut `null`.
   Le serveur n'est donc jamais forcé de choisir dans sa liste.
   En deçà de cette avance, un mot entendu librement compte comme un voisin de plus, avec un handicap de 2.
+  Le mot attendu suivi de « it » (« Touch it. ») n'est pas autre chose : c'est la suite que Whisper invente le plus souvent.
 - **Pourquoi ce n'est pas souffler la réponse** : le mot attendu n'entre ni dans l'amorce ni dans la transcription libre.
   Il est noté comme ses voisins, après coup, sur le même audio.
   Le risque de pencher vers lui se mesure : c'est le taux de mots faux acceptés, plus bas.
@@ -768,7 +769,7 @@ Mesures du 2026-12-22, avec `scripts/bench_words.py`, sur la part de mots qui n'
 | Bruit et bande du téléphone | souple | 55,0 | 45,5 | 14,3 | 10,0 |
 | Bruit et bande du téléphone | **normale** | **63,5** | **55,5** | **5,0** | **4,6** |
 | Bruit et bande du téléphone | stricte | 67,0 | 63,5 | 2,5 | 1,8 |
-| Accent français | souple | 26,0 | 14,0 | 35,0 | 19,3 |
+| Accent français | souple | 26,0 | 13,0 | 35,0 | 19,3 |
 | Accent français | **normale** | **34,0** | **24,0** | **20,0** | **7,9** |
 | Accent français | stricte | 36,0 | 34,0 | 8,6 | 6,4 |
 
@@ -780,6 +781,8 @@ Les mots faux sont pour moitié des pièges d'un francophone, puis des mots vois
   Elles servent à comparer deux méthodes, pas à prédire le taux d'un vrai francophone au micro.
 - **Point faible** : une expression dite à la place du mot passe parfois, alors qu'elle ne passait jamais (« nosy parker » pour « owe », 2 prises sur 30 au plus).
   Le total des mots faux acceptés baisse dans tous les cas.
+- **Une retouche après la mesure** : la règle « mot suivi de it » vient de la relecture du code, une fois cette part mesurée.
+  Elle change une seule valeur du tableau (accent, souple : 14 devient 13).
 - **Avec du bruit**, plus de la moitié des mots justes restent refusés : la qualité de la prise compte plus que le jugement.
 - **Silence ajouté seul** : 0,5 s avant et après le mot, sans rien changer d'autre, ne gagne que 0 à 4 points de mots justes, et accepte plus de mots faux avec du bruit.
   Les autres exercices gardent donc la transcription d'origine.

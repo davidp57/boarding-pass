@@ -45,7 +45,7 @@ def test_neighbor_ahead_is_named_with_a_negative_margin() -> None:
 
 def test_invented_sentence_does_not_beat_the_word() -> None:
     """« Touch it. » : ce que Whisper invente sur un mot seul ne le fait pas refuser."""
-    result = scores(["Sheep it."], sheep=-6.0, ship=-9.0, sheep_it=-1.5)
+    result = scores(["Sheep it."], sheep=-7.0, ship=-10.0, sheep_it=-0.5)
     assert judge_word("sheep", SHEEP, result) == WordVerdict(3.0, "sheep")
 
 

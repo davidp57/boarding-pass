@@ -24,7 +24,7 @@ Mesures du 2026-12-22, avec `scripts/bench_words.py`, sur la part de mots qui n'
 | Bruit et bande du téléphone | souple | 55,0 | 45,5 | 14,3 | 10,0 |
 | Bruit et bande du téléphone | **normale** | **63,5** | **55,5** | **5,0** | **4,6** |
 | Bruit et bande du téléphone | stricte | 67,0 | 63,5 | 2,5 | 1,8 |
-| Accent français | souple | 26,0 | 14,0 | 35,0 | 19,3 |
+| Accent français | souple | 26,0 | 13,0 | 35,0 | 19,3 |
 | Accent français | **normale** | **34,0** | **24,0** | **20,0** | **7,9** |
 | Accent français | stricte | 36,0 | 34,0 | 8,6 | 6,4 |
 
