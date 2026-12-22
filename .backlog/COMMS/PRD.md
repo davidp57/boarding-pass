@@ -39,6 +39,8 @@ Quand Whisper rend un résultat ambigu, l'app dit « Je n'ai pas compris » et f
 À la radio, les nombres se disent chiffre par chiffre : le message s'assemble à partir de morceaux générés avec Kokoro à la construction de l'image (débuts de phrase, chiffres, indicatifs, noms de terrain).
 Un filtre radio (bande passante étroite, léger souffle, déclic d'émission), en Web Audio, masque les raccords.
 Il se coupe dans l'exercice.
+Il s'inspire de l'effet radio de SRS, celui que les pilotes entendent en vol : la chaîne de traitement est décrite dans `src/srs_gateway/radio_effect.py` de [VEAF-SRS-Gateway](https://github.com/VEAF/VEAF-SRS-Gateway).
+Ce dépôt est sous GPL-3.0 et celui-ci sous MIT : on n'en copie ni le code ni les fichiers son, le filtre et le déclic sont écrits et produits ici.
 
 **Contenu : douze modèles, VEAF et DCS.**
 - Huit pour l'ATC : descente avec QNH, cap, transpondeur, changement de fréquence, entrée en tour de piste, autorisation d'atterrir, remise de gaz, roulage.
@@ -61,9 +63,41 @@ Les seuils sont ceux de la session de contrôle, à ajuster après les premiers 
 Si le prototype convient, un autre lot préparera l'app dédiée : moteur commun, seconde app dans le même dépôt, son contenu et son adresse.
 Sinon, l'exercice reste un complément du thème « Pilote de chasse ».
 
+## Intégration à l'écosystème VEAF
+
+Demande de David (2026-12-22) : l'app dédiée devra pouvoir s'intégrer à l'écosystème de la VEAF, en Docker et avec le site web.
+
+**Ce qui existe**, lu dans les dépôts publics le 2026-12-22 :
+
+- [website-2026](https://github.com/VEAF/website-2026) : FastAPI, Vue 3, PostgreSQL, Docker Compose, nginx ; comptes du site avec connexion Discord.
+  C'est presque la même pile que Boarding Pass.
+- [VEAF-SRS-Gateway](https://github.com/VEAF/VEAF-SRS-Gateway) : un service à part, en Docker, que le site utilise déjà.
+  Le site identifie le membre, demande au service un ticket à usage unique, et le navigateur se connecte avec ce ticket.
+  Il a aussi des voix françaises (Piper) et les règles de prononciation radio en français, d'après le manuel de phraséologie de la DGAC.
+
+**Cible proposée pour l'app dédiée** :
+
+- une image Docker autonome, configurée par variables d'environnement, derrière le proxy de la VEAF ;
+- une adresse à elle et un lien dans le menu du site, plutôt qu'une page intégrée au site : le micro et l'installation en PWA marchent mal dans un cadre (iframe), surtout sur iPhone ;
+- pas de second compte : le membre arrive du site avec un ticket à usage unique, comme pour la passerelle SRS ; le secret JWT du site n'est jamais partagé.
+
+**Ce que le prototype doit respecter dès maintenant**, pour ne pas avoir à tout refaire :
+
+- les modèles de messages, le tirage, la correction et l'assemblage audio ne dépendent ni des comptes, ni des thèmes, ni de la séance de Boarding Pass ;
+- le contenu radio a ses propres fichiers et son propre index audio ;
+- aucune adresse ni nom d'hôte dans le code.
+
+**À régler avant l'app dédiée**, pas dans ce lot :
+
+- l'accord des mainteneurs du site et de l'hébergement ;
+- la charge de Whisper sur la machine de la VEAF, avec plusieurs pilotes en même temps ;
+- la licence de l'app dédiée : GPL-3.0 si elle reprend du code de la passerelle SRS ;
+- les résultats des pilotes : gardés dans l'app, ou montrés aussi sur le site.
+
 ## Hors champ
 
-- L'app dédiée elle-même, son nom et son adresse.
-- Le français : il demande un modèle Whisper multilingue, d'autres voix et une autre comparaison phonétique.
+- L'app dédiée elle-même, son nom, son adresse et la connexion par le site de la VEAF.
+- Le français : il demande un modèle Whisper multilingue et une autre comparaison phonétique.
+  Les voix et les règles de prononciation existent déjà dans VEAF-SRS-Gateway.
 - La conversation libre avec un contrôleur.
 - Toute préparation à une qualification réelle : l'exercice affiche qu'il s'agit d'un entraînement pour la simulation.
