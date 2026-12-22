@@ -9804,6 +9804,977 @@
         "score": 0.0,
         "pitfalls": []
       }
+    },
+    {
+      "id": "dico-victory",
+      "en": "victory",
+      "fr": "victoire",
+      "phonetic": "vik-teu-ri",
+      "example": {
+        "en": "It was an easy victory.",
+        "fr": "La victoire a été facile."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1776,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-sweet",
+      "en": "sweet",
+      "fr": "sucré, gentil",
+      "phonetic": "swiit",
+      "example": {
+        "en": "This tea is too sweet for me.",
+        "fr": "Ce thé est trop sucré pour moi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1781,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-tall",
+      "en": "tall",
+      "fr": "grand (de taille)",
+      "phonetic": "tâl",
+      "example": {
+        "en": "My brother is very tall.",
+        "fr": "Mon frère est très grand."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1785,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-enemy",
+      "en": "enemy",
+      "fr": "ennemi",
+      "phonetic": "è-neu-mi",
+      "example": {
+        "en": "He has a lot of enemies.",
+        "fr": "Il a beaucoup d'ennemis."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1787,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-smell",
+      "en": "smell",
+      "fr": "sentir, odeur",
+      "phonetic": "smèl",
+      "example": {
+        "en": "It smells good in here!",
+        "fr": "Ça sent bon ici !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1791,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-pilot",
+      "en": "pilot",
+      "fr": "pilote",
+      "phonetic": "paï-leut",
+      "example": {
+        "en": "The pilot made a perfect landing.",
+        "fr": "Le pilote a fait un atterrissage parfait."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1796,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-childhood",
+      "en": "childhood",
+      "fr": "enfance",
+      "phonetic": "tchaïld-houd",
+      "example": {
+        "en": "I had a happy childhood.",
+        "fr": "J'ai eu une enfance heureuse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1808,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-lake",
+      "en": "lake",
+      "fr": "lac",
+      "phonetic": "léïk",
+      "example": {
+        "en": "There's a small lake behind the house.",
+        "fr": "Il y a un petit lac derrière la maison."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1822,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-yellow",
+      "en": "yellow",
+      "fr": "jaune",
+      "phonetic": "yè-lo-ou",
+      "example": {
+        "en": "He's wearing yellow socks.",
+        "fr": "Il porte des chaussettes jaunes."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1827,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-habit",
+      "en": "habit",
+      "fr": "habitude",
+      "phonetic": "ha-bit",
+      "example": {
+        "en": "Smoking is a bad habit.",
+        "fr": "Fumer est une mauvaise habitude."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1828,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-truly",
+      "en": "truly",
+      "fr": "vraiment",
+      "phonetic": "trou-li",
+      "example": {
+        "en": "I'm truly sorry.",
+        "fr": "Je regrette vraiment."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1825,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-bone",
+      "en": "bone",
+      "fr": "os",
+      "phonetic": "bo-oun",
+      "example": {
+        "en": "The dog buried his bone.",
+        "fr": "Le chien a enterré son os."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1836,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bother",
+      "en": "bother",
+      "fr": "déranger, embêter",
+      "phonetic": "bâ-zeur",
+      "example": {
+        "en": "Sorry to bother you.",
+        "fr": "Pardon de vous déranger."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1844,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-sharp",
+      "en": "sharp",
+      "fr": "coupant, pointu",
+      "phonetic": "chârp",
+      "example": {
+        "en": "Careful, this knife is sharp.",
+        "fr": "Attention, ce couteau coupe bien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1846,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-diet",
+      "en": "diet",
+      "fr": "régime, alimentation",
+      "phonetic": "daï-eut",
+      "example": {
+        "en": "I'm on a diet.",
+        "fr": "Je suis au régime."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1847,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gray",
+      "en": "gray",
+      "fr": "gris",
+      "phonetic": "gréï",
+      "example": {
+        "en": "The sky is gray this morning.",
+        "fr": "Le ciel est gris ce matin."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1849,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-plastic",
+      "en": "plastic",
+      "fr": "plastique",
+      "phonetic": "plas-tik",
+      "example": {
+        "en": "I don't need a plastic bag.",
+        "fr": "Je n'ai pas besoin de sac en plastique."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1850,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-disappoint",
+      "en": "disappoint",
+      "fr": "décevoir",
+      "phonetic": "di-seu-poïnt",
+      "example": {
+        "en": "I don't want to disappoint you.",
+        "fr": "Je ne veux pas te décevoir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1853,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-freeze",
+      "en": "freeze",
+      "fr": "geler, congeler",
+      "phonetic": "friiz",
+      "example": {
+        "en": "The lake freezes in winter.",
+        "fr": "Le lac gèle en hiver."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1856,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-coat",
+      "en": "coat",
+      "fr": "manteau",
+      "phonetic": "ko-out",
+      "example": {
+        "en": "Take your coat, it's cold.",
+        "fr": "Prends ton manteau, il fait froid."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1863,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-pocket",
+      "en": "pocket",
+      "fr": "poche",
+      "phonetic": "pâ-keut",
+      "example": {
+        "en": "My keys are in my pocket.",
+        "fr": "Mes clés sont dans ma poche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1865,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-meat",
+      "en": "meat",
+      "fr": "viande",
+      "phonetic": "miit",
+      "example": {
+        "en": "She doesn't eat meat.",
+        "fr": "Elle ne mange pas de viande."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1869,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-deserve",
+      "en": "deserve",
+      "fr": "mériter",
+      "phonetic": "di-zeurv",
+      "example": {
+        "en": "You deserve a break.",
+        "fr": "Tu mérites une pause."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1872,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-unusual",
+      "en": "unusual",
+      "fr": "inhabituel",
+      "phonetic": "eunn-iou-jou-eul",
+      "example": {
+        "en": "That's an unusual name.",
+        "fr": "C'est un prénom peu courant."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1873,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-defend",
+      "en": "defend",
+      "fr": "défendre",
+      "phonetic": "di-fènd",
+      "example": {
+        "en": "He always defends his sister.",
+        "fr": "Il défend toujours sa sœur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1874,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-king",
+      "en": "king",
+      "fr": "roi",
+      "phonetic": "king",
+      "example": {
+        "en": "The king lives in this palace.",
+        "fr": "Le roi vit dans ce palais."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1876,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-repair",
+      "en": "repair",
+      "fr": "réparer",
+      "phonetic": "ri-pèr",
+      "example": {
+        "en": "It's too expensive to repair.",
+        "fr": "Ça coûte trop cher à réparer."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1878,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-borrow",
+      "en": "borrow",
+      "fr": "emprunter",
+      "phonetic": "bâ-ro-ou",
+      "example": {
+        "en": "Can I borrow your pen?",
+        "fr": "Je peux t'emprunter ton stylo ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1880,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-dish",
+      "en": "dish",
+      "fr": "plat, vaisselle",
+      "phonetic": "dich",
+      "example": {
+        "en": "This is a traditional dish.",
+        "fr": "C'est un plat traditionnel."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1882,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-abroad",
+      "en": "abroad",
+      "fr": "à l'étranger",
+      "phonetic": "eu-brâd",
+      "example": {
+        "en": "She wants to work abroad.",
+        "fr": "Elle veut travailler à l'étranger."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1883,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-soul",
+      "en": "soul",
+      "fr": "âme",
+      "phonetic": "so-oul",
+      "example": {
+        "en": "This old house has a soul.",
+        "fr": "Cette vieille maison a une âme."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1884,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-perfectly",
+      "en": "perfectly",
+      "fr": "parfaitement",
+      "phonetic": "peur-fikt-li",
+      "example": {
+        "en": "He speaks French perfectly.",
+        "fr": "Il parle parfaitement français."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1888,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-proud",
+      "en": "proud",
+      "fr": "fier",
+      "phonetic": "praoud",
+      "example": {
+        "en": "I'm so proud of you!",
+        "fr": "Je suis tellement {fier|fière|fier·ère} de toi !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1890,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-emergency",
+      "en": "emergency",
+      "fr": "urgence",
+      "phonetic": "i-meur-djeun-si",
+      "example": {
+        "en": "Call this number in an emergency.",
+        "fr": "Appelez ce numéro en cas d'urgence."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1891,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-nearby",
+      "en": "nearby",
+      "fr": "à proximité, tout près",
+      "phonetic": "nir-baï",
+      "example": {
+        "en": "Is there a bank nearby?",
+        "fr": "Il y a une banque près d'ici ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1895,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-climate",
+      "en": "climate",
+      "fr": "climat",
+      "phonetic": "klaï-meut",
+      "example": {
+        "en": "The climate is changing.",
+        "fr": "Le climat change."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1906,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-shirt",
+      "en": "shirt",
+      "fr": "chemise",
+      "phonetic": "cheurt",
+      "example": {
+        "en": "You have a stain on your shirt.",
+        "fr": "Tu as une tache sur ta chemise."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1907,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-winner",
+      "en": "winner",
+      "fr": "gagnant",
+      "phonetic": "wi-neur",
+      "example": {
+        "en": "And the winner is...",
+        "fr": "Et le gagnant est..."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1911,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-brown",
+      "en": "brown",
+      "fr": "marron, brun",
+      "phonetic": "braoun",
+      "example": {
+        "en": "She has big brown eyes.",
+        "fr": "Elle a de grands yeux marron."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1913,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-breathe",
+      "en": "breathe",
+      "fr": "respirer",
+      "phonetic": "briiz",
+      "example": {
+        "en": "Breathe slowly.",
+        "fr": "Respire lentement."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1914,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.72,
+        "pitfalls": [
+          "th",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-confuse",
+      "en": "confuse",
+      "fr": "embrouiller, confondre",
+      "phonetic": "keun-fiouz",
+      "example": {
+        "en": "These instructions confuse me.",
+        "fr": "Ces instructions m'embrouillent."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1919,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-mouse",
+      "en": "mouse",
+      "fr": "souris",
+      "phonetic": "maouss",
+      "example": {
+        "en": "There's a mouse in the kitchen!",
+        "fr": "Il y a une souris dans la cuisine !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1926,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-luck",
+      "en": "luck",
+      "fr": "chance",
+      "phonetic": "leuk",
+      "example": {
+        "en": "Good luck with your exam!",
+        "fr": "Bonne chance pour ton examen !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1934,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-swing",
+      "en": "swing",
+      "fr": "se balancer, balançoire",
+      "phonetic": "swing",
+      "example": {
+        "en": "The kids are on the swings.",
+        "fr": "Les enfants sont sur les balançoires."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1937,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-illness",
+      "en": "illness",
+      "fr": "maladie",
+      "phonetic": "il-neuss",
+      "example": {
+        "en": "She is recovering from a long illness.",
+        "fr": "Elle se remet d'une longue maladie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1938,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-journalist",
+      "en": "journalist",
+      "fr": "journaliste",
+      "phonetic": "djeur-neu-list",
+      "example": {
+        "en": "She works as a journalist in London.",
+        "fr": "Elle est journaliste à Londres."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1939,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sudden",
+      "en": "sudden",
+      "fr": "soudain",
+      "phonetic": "seu-deun",
+      "example": {
+        "en": "There was a sudden noise.",
+        "fr": "Il y a eu un bruit soudain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1940,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-comfort",
+      "en": "comfort",
+      "fr": "confort, réconfort",
+      "phonetic": "keum-feurt",
+      "example": {
+        "en": "He likes his comfort.",
+        "fr": "Il aime son confort."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1945,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-snow",
+      "en": "snow",
+      "fr": "neige",
+      "phonetic": "sno-ou",
+      "example": {
+        "en": "The kids are playing in the snow.",
+        "fr": "Les enfants jouent dans la neige."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1950,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-neck",
+      "en": "neck",
+      "fr": "cou",
+      "phonetic": "nèk",
+      "example": {
+        "en": "My neck is stiff this morning.",
+        "fr": "J'ai le cou raide ce matin."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1952,
+      "rarity": 4,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
     }
   ]
 }
