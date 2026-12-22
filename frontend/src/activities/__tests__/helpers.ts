@@ -2,6 +2,7 @@
 // minimal, voix simulées. Chaque fichier neutralise aussi les confettis et les sons avec
 // `vi.mock` : jsdom n'a ni canvas ni audio.
 
+import type { WordVerdict } from '@/core/word'
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { vi, type Mock } from 'vitest'
@@ -67,7 +68,9 @@ export interface ServerVoice {
   /** Ouverture du micro, comptée. */
   getUserMedia: Mock
   /** Répond à la dernière requête de reconnaissance envoyée au serveur. */
-  respond: (alternatives: string[]) => void
+  respond: (alternatives: string[], word?: WordVerdict) => void
+  /** Adresses demandées au serveur, dans l'ordre. */
+  requested: string[]
 }
 
 /**
@@ -92,17 +95,22 @@ export function withServerRecognition(): ServerVoice {
     mediaDevices: { getUserMedia },
   })
   let pending: ((response: Response) => void) | null = null
+  const requested: string[] = []
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => new Promise<Response>((resolve) => (pending = resolve))),
+    vi.fn((url: string) => {
+      requested.push(url)
+      return new Promise<Response>((resolve) => (pending = resolve))
+    }),
   )
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
   detectVoiceSupport()
   return {
     getUserMedia,
-    respond: (alternatives) => {
-      pending?.(new Response(JSON.stringify({ alternatives }), { status: 200 }))
+    requested,
+    respond: (alternatives, word) => {
+      pending?.(new Response(JSON.stringify({ alternatives, word }), { status: 200 }))
       pending = null
     },
   }

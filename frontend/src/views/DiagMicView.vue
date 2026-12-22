@@ -5,6 +5,7 @@
 // dessous, et un bouton qui copie tout pour l'envoyer.
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
+import MicCompare from '@/components/diag/MicCompare.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpCard from '@/components/ui/BpCard.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
@@ -32,6 +33,9 @@ const outcomes = reactive<Record<string, StepOutcome[]>>(
 )
 const running = ref<string | null>(null)
 const tracks = ref(openTrackCount())
+/** Une prise de la comparaison des réglages tient le micro. */
+const comparing = ref(false)
+const compared = ref<string[]>([])
 
 function stamp(): string {
   return `+${((performance.now() - startedAt) / 1000).toFixed(3)} s`
@@ -124,6 +128,11 @@ function onStop(): void {
   stopSpeaking()
 }
 
+function onCompareBusy(value: boolean): void {
+  comparing.value = value
+  tracks.value = openTrackCount()
+}
+
 function restart(essay: DiagEssay): void {
   outcomes[essay.id] = []
   log(`── ${essay.title} : recommencé`)
@@ -136,6 +145,7 @@ async function copyJournal(): Promise<void> {
     '',
     ...summaryText.value,
     '',
+    ...(compared.value.length > 0 ? ['Réglages du micro', ...compared.value, ''] : []),
     ...lines.value,
   ].join('\n')
   try {
@@ -158,6 +168,14 @@ async function copyJournal(): Promise<void> {
         <p class="tracks">Pistes du micro ouvertes : {{ tracks }}</p>
       </BpCard>
 
+      <MicCompare
+        :disabled="running !== null"
+        @log="(text: string) => log(text, 'réglages · ')"
+        @busy="onCompareBusy"
+        @summary="(value: string[]) => (compared = value)"
+      />
+
+      <h2 class="part">Essais de reconnaissance</h2>
       <p class="note">
         Touche le bouton de chaque étape, puis dis le mot affiché. Un essai est réussi quand chaque
         écoute reçoit du texte. Les deux derniers servent à comparer.
@@ -193,7 +211,7 @@ async function copyJournal(): Promise<void> {
           </BpButton>
           <BpButton
             v-else
-            :disabled="running !== null || !essay.steps[outcomes[essay.id]!.length]"
+            :disabled="running !== null || comparing || !essay.steps[outcomes[essay.id]!.length]"
             @click="onStep(essay)"
           >
             {{ stepLabel(essay) }}
@@ -250,6 +268,10 @@ async function copyJournal(): Promise<void> {
 .essay h2 {
   font-size: 20px;
   line-height: 1.2;
+}
+
+.part {
+  font-size: 22px;
 }
 
 .extra {

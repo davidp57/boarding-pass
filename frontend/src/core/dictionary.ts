@@ -121,6 +121,14 @@ export function drawDictionary<T extends Pick<VocabularyWord, 'id'>>(
   }
 }
 
+/**
+ * Mot seul du dictionnaire, que le serveur sait comparer à ses voisins par le son. Une expression
+ * (« no worries ») se juge comme une phrase.
+ */
+export function isIsolatedWord(themeId: string, en: string): boolean {
+  return themeId === DICTIONARY_ID && /^[a-z]+$/i.test(en)
+}
+
 /** Ce que l'activité Mots lit de son thème. */
 export type WordDeck = Pick<Theme, 'id' | 'title' | 'level'> & { words: readonly Word[] }
 

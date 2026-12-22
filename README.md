@@ -48,8 +48,9 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
   Il apparaît aussi après deux essais ratés sur la même phrase.
 - Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
-- La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
+- La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
+  Elle compare aussi les réglages du micro : la même phrase, enregistrée avec et sans traitement du son, à réécouter.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
 - Le micro se maintient pour parler : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer ; deux appuis courts marchent aussi ([détails](docs/architecture.md#maintenir-pour-parler)).
   Le bouton dit « Parle ! » (et passe au bleu lagon) dès que le micro capte ; avant, « Une seconde… ».

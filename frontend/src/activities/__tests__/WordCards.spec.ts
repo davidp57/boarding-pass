@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
+import { DICTIONARY_ID } from '@/core/dictionary'
 import { openTrackCount } from '@/services/voice/recorder'
 
 import WordCards from '../WordCards.vue'
@@ -145,14 +146,42 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
     server = withServerRecognition()
   })
 
-  async function say(wrapper: ReturnType<typeof mountActivity>['wrapper'], text: string) {
+  const say = (wrapper: ReturnType<typeof mountActivity>['wrapper'], text: string) =>
+    answer(wrapper, [text])
+
+  async function answer(
+    wrapper: ReturnType<typeof mountActivity>['wrapper'],
+    ...args: Parameters<ServerVoice['respond']>
+  ) {
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
-    server.respond([text])
+    server.respond(...args)
     await flushPromises()
   }
+
+  it('un mot du dictionnaire est annoncé au serveur, et jugé contre ses voisins', async () => {
+    const theme = { ...THEME, id: DICTIONARY_ID }
+    const { wrapper, record } = mountActivity(WordCards, { theme, words })
+    // Le texte seul passerait : c'est la marge qui refuse
+    await answer(wrapper, ['ready'], { margin: -6, heard: 'reddy' })
+    expect(server.requested).toEqual(['/api/asr?word=ready'])
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(wrapper.get('.mic-heard').text()).toContain('reddy')
+    expect(record).not.toHaveBeenCalled()
+
+    await answer(wrapper, ['Ready it.'], { margin: 4, heard: 'ready' })
+    expect(wrapper.get('.mic-state').text()).toBe('Parfait !')
+    expect(record).toHaveBeenCalledOnce()
+  })
+
+  it('un mot de thème reste jugé par le comparateur, sans être annoncé', async () => {
+    const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
+    await say(wrapper, 'ready')
+    expect(server.requested).toEqual(['/api/asr'])
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+  })
 
   it('cinq mots de suite n’ouvrent le micro qu’une fois ; quitter l’activité le coupe', async () => {
     const five = THEME.words.slice(0, 5)

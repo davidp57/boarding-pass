@@ -131,11 +131,13 @@ export function hasKeptStream(): boolean {
  * `onStream` reçoit le flux du micro dès qu'il est ouvert (mesure du niveau sonore).
  * Avec `keep`, l'enregistrement part sur le flux gardé s'il est ouvert, et le flux ouvert ici
  * devient le flux gardé, sans être coupé à la fin de la tentative (voir `retainMic`).
+ * `audio` demande un réglage du micro : seule la page de diagnostic s'en sert (`mic-compare.ts`).
  */
 export async function startRecording(
   onAutoStop?: () => void,
   onStream?: (stream: MediaStream) => void,
   keep = false,
+  audio: true | MediaTrackConstraints = true,
 ): Promise<boolean> {
   startError = null
   if (!isRecordingAvailable()) return false
@@ -153,7 +155,7 @@ export async function startRecording(
     stream = kept!
   } else {
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream = await navigator.mediaDevices.getUserMedia({ audio })
     } catch (error) {
       const name = error instanceof Error ? error.name : ''
       startError =

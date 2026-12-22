@@ -155,6 +155,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, « Écouter »
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
 - Diagnostic du micro (`/diag-micro`, tout compte connecté, sans lien) : le verdict ✅ / ❌ de chaque essai en tête, une carte par essai avec le mot à dire et le bouton de l'étape suivante, puis le journal horodaté et « Copier le journal ».
+  Avant les essais, « Réglages du micro » compare cinq prises de la même phrase (`components/diag/MicCompare.vue`) : une carte par réglage, « Enregistrer » / « Arrêter », les mesures, puis « Réécouter ».
 - Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes et du dictionnaire avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
   Un texte sans fichier est signalé.
 - Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.

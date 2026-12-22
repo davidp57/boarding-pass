@@ -13,9 +13,10 @@ import itertools
 import threading
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import Protocol
+from dataclasses import dataclass
+from typing import Any, Protocol
 
 import av
 import numpy as np
@@ -23,9 +24,23 @@ import numpy.typing as npt
 from av.audio.resampler import AudioResampler
 
 from backend.config import get_settings
+from backend.services.word_asr import (
+    WordScores,
+    WordVerdict,
+    judge_word,
+    neighbors_of,
+    plain,
+)
 
 # Whisper travaille sur du mono à 16 kHz, en flottants
 SAMPLE_RATE = 16_000
+
+# Silence ajouté avant et après un mot isolé : collé au bord, il se transcrit moins bien
+WORD_PADDING_SECONDS = 0.5
+# Transcriptions libres comparées au mot attendu
+WORD_HYPOTHESES = 5
+# Mots notés à la fois
+WORD_BATCH = 4
 
 Audio = npt.NDArray[np.float32]
 
@@ -46,6 +61,18 @@ class Transcriber(Protocol):
     def transcribe(self, audio: Audio) -> list[str]:
         """Renvoie les alternatives reconnues, la plus probable d'abord ; vide sans parole."""
         ...
+
+    def score_word(self, audio: Audio, words: Sequence[str]) -> WordScores | None:
+        """Transcription libre d'un mot isolé, et vraisemblance de `words` ; None sans parole."""
+        ...
+
+
+@dataclass(frozen=True)
+class Recognition:
+    # Alternatives reconnues, la plus probable d'abord ; vide sans parole
+    alternatives: list[str]
+    # Jugement du mot attendu, si un mot du dictionnaire était annoncé et que quelqu'un a parlé
+    word: WordVerdict | None = None
 
 
 # Type MIME reçu -> démultiplexeur FFmpeg imposé : FFmpeg ne devine jamais le format lui-même.
@@ -105,10 +132,10 @@ class WhisperTranscriber:
     def __init__(self, model: str, threads: int) -> None:
         self._model_name = model
         self._threads = threads
-        self._model: object | None = None
+        self._model: Any = None
         self._loading = threading.Lock()
 
-    def _get_model(self) -> object:
+    def _get_model(self) -> Any:
         with self._loading:
             if self._model is None:
                 from faster_whisper import WhisperModel
@@ -125,7 +152,7 @@ class WhisperTranscriber:
         model = self._get_model()
         # Pas d'`initial_prompt` ni de `hotwords` : donner la phrase attendue ferait entendre au
         # modèle ce qu'il devait entendre, pas ce qui a été dit (voir docs/architecture.md).
-        segments, _info = model.transcribe(  # type: ignore[attr-defined]
+        segments, _info = model.transcribe(
             audio,
             language="en",
             beam_size=5,
@@ -138,6 +165,49 @@ class WhisperTranscriber:
         text = " ".join(segment.text.strip() for segment in segments).strip()
         # faster-whisper ne rend que la meilleure hypothèse : une seule alternative
         return [text] if text else []
+
+    def score_word(self, audio: Audio, words: Sequence[str]) -> WordScores | None:
+        import ctranslate2
+        from faster_whisper.audio import pad_or_trim
+        from faster_whisper.tokenizer import Tokenizer
+        from faster_whisper.vad import get_speech_timestamps
+
+        model = self._get_model()
+        # Même garde que `transcribe` : sans voix, Whisper inventerait un mot
+        if not get_speech_timestamps(audio):
+            return None
+        tokenizer = Tokenizer(model.hf_tokenizer, multilingual=False)
+        edge = np.zeros(int(WORD_PADDING_SECONDS * SAMPLE_RATE), dtype=np.float32)
+        features = model.feature_extractor(np.concatenate([edge, audio, edge]))
+        encoded = model.encode(pad_or_trim(features))
+        # D'abord ce que le modèle entend seul : aucun mot attendu ne lui est donné
+        [free] = model.model.generate(
+            encoded,
+            [[*tokenizer.sot_sequence, tokenizer.no_timestamps]],
+            beam_size=5,
+            num_hypotheses=WORD_HYPOTHESES,
+        )
+        heard = tuple(tokenizer.decode(ids).strip() for ids in free.sequences_ids)
+        if not any(map(plain, heard)):
+            # Un bruit passé pour une voix : rien d'entendu, donc rien à juger
+            return None
+        texts = [t for t in dict.fromkeys([*map(plain, words), *map(plain, heard)]) if t]
+        scores: dict[str, float] = {}
+        # Le même audio, répété pour chaque mot du lot : le lot reste petit, pour la mémoire
+        for start in range(0, len(texts), WORD_BATCH):
+            batch = texts[start : start + WORD_BATCH]
+            aligned = model.model.align(
+                ctranslate2.StorageView.from_array(
+                    np.repeat(np.asarray(encoded), len(batch), axis=0)
+                ),
+                tokenizer.sot_sequence,
+                [tokenizer.encode(f" {text[0].upper()}{text[1:]}.") for text in batch],
+                features.shape[-1],
+            )
+            for text, result in zip(batch, aligned, strict=True):
+                logs = np.log(np.maximum(result.text_token_probs, 1e-12))
+                scores[text] = float(np.sum(logs))
+        return WordScores(tuple(h for h in heard if h), scores)
 
 
 class RateLimiter:
@@ -188,21 +258,35 @@ class AsrService:
             self._transcriber = self._factory()
         return self._transcriber
 
-    def _work(self, data: bytes, max_seconds: float, container_format: str | None) -> list[str]:
+    def _work(
+        self, data: bytes, max_seconds: float, container_format: str | None, word: str | None
+    ) -> Recognition:
         audio = decode_audio(data, max_seconds, container_format)
-        return self._get().transcribe(audio)
+        neighbors = neighbors_of(word) if word else None
+        if word is None or neighbors is None:
+            return Recognition(self._get().transcribe(audio))
+        result = self._get().score_word(audio, [word, *neighbors.same, *neighbors.others])
+        if result is None:
+            return Recognition([])
+        verdict = judge_word(word, neighbors, result)
+        return Recognition([verdict.heard] if verdict.heard else [], verdict)
 
     def _release(self, _future: object) -> None:
         with self._count_lock:
             self._queued -= 1
 
-    async def transcribe(self, data: bytes, container_format: str | None = None) -> list[str]:
+    async def recognize(
+        self, data: bytes, container_format: str | None = None, word: str | None = None
+    ) -> Recognition:
+        """Transcrit l'enregistrement ; avec `word`, mot du dictionnaire, juge ce mot isolé."""
         settings = get_settings()
         with self._count_lock:
             if self._queued >= settings.asr_max_queue:
                 raise AsrBusyError
             self._queued += 1
-        future = self._executor.submit(self._work, data, settings.asr_max_seconds, container_format)
+        future = self._executor.submit(
+            self._work, data, settings.asr_max_seconds, container_format, word
+        )
         # Rappelé à la fin réelle du travail, ou dès l'annulation d'un travail pas commencé
         future.add_done_callback(self._release)
         return await asyncio.wrap_future(future)
