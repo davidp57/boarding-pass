@@ -49,6 +49,14 @@ def test_invented_sentence_does_not_beat_the_word() -> None:
     assert judge_word("sheep", SHEEP, result) == WordVerdict(3.0, "sheep")
 
 
+def test_word_heard_freely_is_one_more_rival_with_a_handicap() -> None:
+    """« pick » mal capté, entendu « puck » : « pig » ne passe pas de justesse."""
+    result = scores(["Cheap."], sheep=-4.5, ship=-9.0, cheap=-1.5)
+    assert judge_word("sheep", SHEEP, result) == WordVerdict(-1.0, "cheap")
+    result = scores(["Cheap."], sheep=-2.5, ship=-9.0, cheap=-1.5)
+    assert judge_word("sheep", SHEEP, result) == WordVerdict(1.0, "sheep")
+
+
 @pytest.mark.parametrize(
     ("heard", "values"),
     [

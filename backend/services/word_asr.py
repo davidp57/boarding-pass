@@ -20,6 +20,9 @@ NEIGHBORS_FILE = Path(__file__).resolve().parent.parent / "content" / "word_neig
 # attendu : au-delà, c'est autre chose qui a été dit. Réglé avec `scripts/bench_words.py`.
 FREE_WORD_LEAD = 4.0
 FREE_PHRASE_LEAD = 5.0
+# En deçà, un mot entendu librement compte comme un voisin de plus, avec ce handicap : il n'est
+# qu'une supposition, là où un voisin sonne vraiment comme le mot attendu
+FREE_WORD_HANDICAP = 2.0
 # Marge rendue au plus : celle d'un mot sans aucun voisin connu, que seul le veto peut refuser
 MAX_MARGIN = 10.0
 
@@ -44,7 +47,7 @@ class WordScores:
 
 @dataclass(frozen=True)
 class WordVerdict:
-    # Avance du mot attendu sur son meilleur voisin, en log-vraisemblance (négative : un voisin
+    # Avance du mot attendu sur son meilleur rival, en log-vraisemblance (négative : le rival
     # va mieux) ; None quand autre chose a été dit
     margin: float | None
     # Le mot le plus vraisemblable, ou la transcription libre quand autre chose a été dit
@@ -84,10 +87,11 @@ def judge_word(word: str, neighbors: Neighbors, result: WordScores) -> WordVerdi
     # Un voisin entendu librement compte déjà dans la marge, qui le nomme
     known = mine.union(neighbors.others)
     free = [h for h in map(plain, result.heard) if h and h not in known]
-    free_word, _ = _best(scores, (h for h in free if " " not in h))
+    free_word, free_name = _best(scores, (h for h in free if " " not in h))
     free_phrase, _ = _best(scores, (h for h in free if " " in h))
     if score < max(free_word - FREE_WORD_LEAD, free_phrase - FREE_PHRASE_LEAD):
         return WordVerdict(None, result.heard[0] if result.heard else "")
+    rival, rival_word = max((rival, rival_word), (free_word - FREE_WORD_HANDICAP, free_name))
     margin = min(score - rival, MAX_MARGIN)
     if margin < 0:
         return WordVerdict(margin, rival_word)

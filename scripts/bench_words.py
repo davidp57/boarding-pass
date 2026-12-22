@@ -292,16 +292,19 @@ def report(model: str, part: str, condition: str) -> None:
     rows = json.loads(result_file(model, part, condition).read_text(encoding="utf-8"))
     counts = Counter(row["kind"] for row in rows)
     print(f"{model}, part {part}, {condition} ({len(rows)} prises), en %")
-    print(f"{'':21}{'juste refusé':>13}" + "".join(f"{WRONG[k]:>13}" for k in WRONG))
-    print(f"{'':21}{'n=' + str(counts['right']):>13}", end="")
-    print("".join(f"{'n=' + str(counts[k]):>13}" for k in WRONG))
+    wrong_takes = sum(counts[k] for k in WRONG)
+    print(f"{'':21}{'juste refusé':>13}{'faux accepté':>13}  dont", end="")
+    print("".join(f"{WRONG[k]:>11}" for k in WRONG))
+    print(f"{'':21}{'n=' + str(counts['right']):>13}{'n=' + str(wrong_takes):>13}      ", end="")
+    print("".join(f"{'n=' + str(counts[k]):>11}" for k in WRONG))
     for name, how in (("avant", as_before), ("silence", with_silence), ("livré", as_shipped)):
         accepted = judge([how(row) for row in rows])
         for n, strictness in enumerate(STRICTNESS):
             ok = Counter(r["kind"] for r, a in zip(rows, accepted, strict=True) if a[n])
             refused = 100 * (1 - ok["right"] / counts["right"])
-            wrong = "".join(f"{100 * ok[k] / counts[k]:13.0f}" for k in WRONG)
-            print(f"{name + ', ' + strictness:21}{refused:13.0f}{wrong}")
+            passed = 100 * sum(ok[k] for k in WRONG) / wrong_takes
+            wrong = "".join(f"{100 * ok[k] / counts[k]:11.0f}" for k in WRONG)
+            print(f"{name + ', ' + strictness:21}{refused:13.1f}{passed:13.1f}      {wrong}")
 
 
 def main(argv: list[str] | None = None) -> int:
