@@ -7860,6 +7860,984 @@
           "h"
         ]
       }
+    },
+    {
+      "id": "dico-blow",
+      "en": "blow",
+      "fr": "souffler",
+      "phonetic": "blo-ou",
+      "example": {
+        "en": "Blow out the candles!",
+        "fr": "Souffle les bougies !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1363,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wash",
+      "en": "wash",
+      "fr": "laver",
+      "phonetic": "wâch",
+      "example": {
+        "en": "Wash your hands before dinner.",
+        "fr": "Lave-toi les mains avant de dîner."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1368,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-actor",
+      "en": "actor",
+      "fr": "acteur",
+      "phonetic": "ak-teur",
+      "example": {
+        "en": "He's my favorite actor.",
+        "fr": "C'est mon acteur préféré."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1369,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-glad",
+      "en": "glad",
+      "fr": "content",
+      "phonetic": "glad",
+      "example": {
+        "en": "I'm so glad you came.",
+        "fr": "Ça me fait très plaisir que tu sois là."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1370,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-opposite",
+      "en": "opposite",
+      "fr": "opposé, contraire",
+      "phonetic": "â-peu-zeut",
+      "example": {
+        "en": "He did the opposite of what I said.",
+        "fr": "Il a fait le contraire de ce que j'ai dit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1373,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-stone",
+      "en": "stone",
+      "fr": "pierre",
+      "phonetic": "sto-oun",
+      "example": {
+        "en": "They live in an old stone house.",
+        "fr": "Ils habitent une vieille maison en pierre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1374,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-soldier",
+      "en": "soldier",
+      "fr": "soldat",
+      "phonetic": "so-oul-djeur",
+      "example": {
+        "en": "His grandfather was a soldier.",
+        "fr": "Son grand-père était soldat."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1378,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hate",
+      "en": "hate",
+      "fr": "détester",
+      "phonetic": "héït",
+      "example": {
+        "en": "I hate getting up early.",
+        "fr": "Je déteste me lever tôt."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1380,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-egg",
+      "en": "egg",
+      "fr": "œuf",
+      "phonetic": "èg",
+      "example": {
+        "en": "I'd like two fried eggs.",
+        "fr": "Je voudrais deux œufs au plat."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1381,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-concert",
+      "en": "concert",
+      "fr": "concert",
+      "phonetic": "kânn-seurt",
+      "example": {
+        "en": "We're going to a concert tonight.",
+        "fr": "On va à un concert ce soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1382,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-shock",
+      "en": "shock",
+      "fr": "choc",
+      "phonetic": "châk",
+      "example": {
+        "en": "The news was a shock.",
+        "fr": "La nouvelle a été un choc."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1383,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-comfortable",
+      "en": "comfortable",
+      "fr": "confortable",
+      "phonetic": "keumf-teur-beul",
+      "example": {
+        "en": "These shoes are very comfortable.",
+        "fr": "Ces chaussures sont très confortables."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1384,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-usual",
+      "en": "usual",
+      "fr": "habituel",
+      "phonetic": "iou-jou-eul",
+      "example": {
+        "en": "I'll have the usual, please.",
+        "fr": "Comme d'habitude, s'il vous plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1385,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-carefully",
+      "en": "carefully",
+      "fr": "prudemment, avec soin",
+      "phonetic": "kèr-feu-li",
+      "example": {
+        "en": "Please drive carefully.",
+        "fr": "Conduis prudemment, s'il te plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1386,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.78,
+        "pitfalls": [
+          "silent-letters",
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pack",
+      "en": "pack",
+      "fr": "faire sa valise, emballer",
+      "phonetic": "pak",
+      "example": {
+        "en": "I haven't packed yet.",
+        "fr": "Je n'ai pas encore fait ma valise."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1387,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wine",
+      "en": "wine",
+      "fr": "vin",
+      "phonetic": "waïn",
+      "example": {
+        "en": "A glass of red wine, please.",
+        "fr": "Un verre de vin rouge, s'il vous plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1389,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-camera",
+      "en": "camera",
+      "fr": "appareil photo, caméra",
+      "phonetic": "kamm-reu",
+      "example": {
+        "en": "My camera takes great pictures.",
+        "fr": "Mon appareil prend de très belles photos."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1390,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-swim",
+      "en": "swim",
+      "fr": "nager",
+      "phonetic": "swimm",
+      "example": {
+        "en": "I can't swim.",
+        "fr": "Je ne sais pas nager."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1391,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-theater",
+      "en": "theater",
+      "fr": "théâtre, cinéma (US)",
+      "phonetic": "thii-eu-deur",
+      "example": {
+        "en": "The theater was full last night.",
+        "fr": "Le théâtre était plein hier soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1393,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.78,
+        "pitfalls": [
+          "th",
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-museum",
+      "en": "museum",
+      "fr": "musée",
+      "phonetic": "miou-zii-eum",
+      "example": {
+        "en": "The museum is free on Sundays.",
+        "fr": "Le musée est gratuit le dimanche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1397,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-freedom",
+      "en": "freedom",
+      "fr": "liberté",
+      "phonetic": "frii-deum",
+      "example": {
+        "en": "Teenagers want more freedom.",
+        "fr": "Les adolescents veulent plus de liberté."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1399,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-branch",
+      "en": "branch",
+      "fr": "branche",
+      "phonetic": "branntch",
+      "example": {
+        "en": "A branch fell on the car.",
+        "fr": "Une branche est tombée sur la voiture."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1407,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-vehicle",
+      "en": "vehicle",
+      "fr": "véhicule",
+      "phonetic": "vii-i-keul",
+      "example": {
+        "en": "Is this your vehicle?",
+        "fr": "C'est votre véhicule ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1408,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.69,
+        "pitfalls": [
+          "stress",
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-taste",
+      "en": "taste",
+      "fr": "avoir le goût de, goûter",
+      "phonetic": "téïst",
+      "example": {
+        "en": "This soup tastes great.",
+        "fr": "Cette soupe est délicieuse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1413,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tonight",
+      "en": "tonight",
+      "fr": "ce soir, cette nuit",
+      "phonetic": "teu-naït",
+      "example": {
+        "en": "Are you free tonight?",
+        "fr": "Tu es libre ce soir ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1414,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-fashion",
+      "en": "fashion",
+      "fr": "mode",
+      "phonetic": "fa-cheun",
+      "example": {
+        "en": "She works in fashion.",
+        "fr": "Elle travaille dans la mode."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1415,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-danger",
+      "en": "danger",
+      "fr": "danger",
+      "phonetic": "déïn-djeur",
+      "example": {
+        "en": "The driver is out of danger.",
+        "fr": "Le conducteur est hors de danger."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1416,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-army",
+      "en": "army",
+      "fr": "armée",
+      "phonetic": "âr-mi",
+      "example": {
+        "en": "He joined the army at eighteen.",
+        "fr": "Il est entré dans l'armée à dix-huit ans."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1418,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-dangerous",
+      "en": "dangerous",
+      "fr": "dangereux",
+      "phonetic": "déïn-djeu-reuss",
+      "example": {
+        "en": "It's dangerous to swim here.",
+        "fr": "C'est dangereux de se baigner ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1419,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-gift",
+      "en": "gift",
+      "fr": "cadeau",
+      "phonetic": "guift",
+      "example": {
+        "en": "This is a gift for your mother.",
+        "fr": "C'est un cadeau pour ta mère."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1427,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-anybody",
+      "en": "anybody",
+      "fr": "quelqu'un, n'importe qui",
+      "phonetic": "è-ni-beu-di",
+      "example": {
+        "en": "Is anybody home?",
+        "fr": "Il y a quelqu'un ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1431,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-bedroom",
+      "en": "bedroom",
+      "fr": "chambre",
+      "phonetic": "bèd-roum",
+      "example": {
+        "en": "The apartment has two bedrooms.",
+        "fr": "L'appartement a deux chambres."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1432,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-climb",
+      "en": "climb",
+      "fr": "grimper, escalader",
+      "phonetic": "klaïm",
+      "example": {
+        "en": "The kids love climbing trees.",
+        "fr": "Les enfants adorent grimper aux arbres."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1434,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-mouth",
+      "en": "mouth",
+      "fr": "bouche",
+      "phonetic": "maouth",
+      "example": {
+        "en": "Open your mouth, please.",
+        "fr": "Ouvrez la bouche, s'il vous plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1439,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-noise",
+      "en": "noise",
+      "fr": "bruit",
+      "phonetic": "noïz",
+      "example": {
+        "en": "What's that noise?",
+        "fr": "C'est quoi, ce bruit ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1440,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-square",
+      "en": "square",
+      "fr": "carré, place",
+      "phonetic": "skwèr",
+      "example": {
+        "en": "There's a market in the main square.",
+        "fr": "Il y a un marché sur la grande place."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1443,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-familiar",
+      "en": "familiar",
+      "fr": "familier, connu",
+      "phonetic": "feu-mil-yeur",
+      "example": {
+        "en": "Your face looks familiar.",
+        "fr": "Votre visage me dit quelque chose."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1445,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ignore",
+      "en": "ignore",
+      "fr": "ignorer",
+      "phonetic": "ig-nôr",
+      "example": {
+        "en": "Just ignore him.",
+        "fr": "Ne fais pas attention à lui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1446,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-destroy",
+      "en": "destroy",
+      "fr": "détruire",
+      "phonetic": "di-stroï",
+      "example": {
+        "en": "The storm destroyed the roof.",
+        "fr": "La tempête a détruit le toit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1447,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-temperature",
+      "en": "temperature",
+      "fr": "température",
+      "phonetic": "tèm-preu-tcheur",
+      "example": {
+        "en": "The temperature is dropping.",
+        "fr": "La température baisse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1452,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.78,
+        "pitfalls": [
+          "silent-letters",
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-gold",
+      "en": "gold",
+      "fr": "or",
+      "phonetic": "go-ould",
+      "example": {
+        "en": "She wears a gold ring.",
+        "fr": "Elle porte une bague en or."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1453,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-remind",
+      "en": "remind",
+      "fr": "rappeler (quelque chose à quelqu'un)",
+      "phonetic": "ri-maïnd",
+      "example": {
+        "en": "Remind me to call the dentist.",
+        "fr": "Rappelle-moi d'appeler le dentiste."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1459,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-skin",
+      "en": "skin",
+      "fr": "peau",
+      "phonetic": "skinn",
+      "example": {
+        "en": "My skin is very dry in winter.",
+        "fr": "J'ai la peau très sèche en hiver."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1461,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-prison",
+      "en": "prison",
+      "fr": "prison",
+      "phonetic": "pri-zeun",
+      "example": {
+        "en": "He spent two years in prison.",
+        "fr": "Il a passé deux ans en prison."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1462,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-switch",
+      "en": "switch",
+      "fr": "interrupteur",
+      "phonetic": "switch",
+      "example": {
+        "en": "Where is the light switch?",
+        "fr": "Où est l'interrupteur ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1463,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wood",
+      "en": "wood",
+      "fr": "bois",
+      "phonetic": "woud",
+      "example": {
+        "en": "This table is made of wood.",
+        "fr": "Cette table est en bois."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1467,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-shake",
+      "en": "shake",
+      "fr": "secouer, trembler",
+      "phonetic": "chéïk",
+      "example": {
+        "en": "Shake the bottle first.",
+        "fr": "Secoue d'abord la bouteille."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1474,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-shoe",
+      "en": "shoe",
+      "fr": "chaussure",
+      "phonetic": "chou",
+      "example": {
+        "en": "Take off your shoes, please.",
+        "fr": "Enlevez vos chaussures, s'il vous plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1476,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-escape",
+      "en": "escape",
+      "fr": "s'échapper",
+      "phonetic": "i-skéïp",
+      "example": {
+        "en": "The cat escaped through the window.",
+        "fr": "Le chat s'est échappé par la fenêtre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1482,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-relax",
+      "en": "relax",
+      "fr": "se détendre",
+      "phonetic": "ri-laks",
+      "example": {
+        "en": "I just want to relax this weekend.",
+        "fr": "Je veux juste me détendre ce week-end."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 1485,
+      "rarity": 3,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
     }
   ]
 }
