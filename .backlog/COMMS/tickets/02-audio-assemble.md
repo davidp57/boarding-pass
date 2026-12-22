@@ -1,0 +1,18 @@
+# TEC-016 — Audio assemblé et filtre radio
+
+Status: ⬜ ready
+Type: feature · P2
+Files: `scripts/generate_audio.py`, `Dockerfile`, `frontend/src/services/voice/`
+
+## What to build
+
+Générer les morceaux de messages à la construction de l'image, les enchaîner sans blanc audible dans le navigateur, et leur appliquer un filtre radio qui se coupe.
+Prévoir l'intonation : un chiffre en fin de message ne sonne pas comme un chiffre au milieu.
+
+## Acceptance criteria
+
+- [ ] Tout message tirable a tous ses morceaux : un test parcourt les modèles et l'index audio.
+- [ ] Le nombre de morceaux et leur poids sont mesurés et notés ici.
+- [ ] Repli sur la synthèse du navigateur si un morceau manque.
+- [ ] Lecture vérifiée sur WebKit, sans aucun son joué pendant les vérifications.
+- [ ] Une page d'écoute permet à David de juger dix messages assemblés, avec et sans filtre.
