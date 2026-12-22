@@ -23,7 +23,7 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   L'apprenant qui remonte lire n'est pas ramené en bas ; il suit de nouveau le fil dès qu'il redescend tout en bas.
   Un geste de sa part, comme le choix d'une réplique, fait descendre même s'il était remonté (`follow({ force: true })`).
 - Un bloc qui contient du texte du thème n'a pas de hauteur fixe : il grandit avec son contenu, car les expressions des niveaux A2 et B1 sont longues.
-  La carte de l'activité Mots empile ses deux faces dans une même case de grille : elle prend la hauteur de la plus haute, 340 px au moins.
+  La carte d'un mot (`SentenceCard`) et la question du quiz inverse réduisent leur titre quand il est long, pour laisser la place à la phrase et garder le micro visible en 375 × 667.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
@@ -130,7 +130,7 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 Le micro se montre directement, prêt à être maintenu : jamais derrière un bouton intermédiaire comme « À toi ».
 D'un mot ou d'une phrase à l'autre, l'activité garde le même `MicButton` et le remet au départ (nouvelle `expected`, ou `reset`), sans `v-if` ni `:key` qui le recréerait.
 Une page qui enchaîne des étapes ou des activités appelle `useMicHold(actif)` : en mode serveur, le flux du micro reste ouvert tant que `actif` est vrai, même quand un micro disparaît entre deux étapes (voir [architecture.md](architecture.md#micro-gardé-ouvert)).
-L'écran Mots de la maquette montre cette disposition : la carte, « Écouter » et « Lentement », puis le micro.
+L'écran Mots de la maquette montre cette disposition : la carte, l'écoute normale et lente, puis le micro.
 
 ## Coquille
 
@@ -142,7 +142,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, « Écouter »
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Dictionnaire (`/dictionnaire`, `DictionaryView`) : une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
-  L'exercice reprend l'activité Mots, mais fait dire la phrase d'exemple (`say="sentence"`).
+  L'exercice reprend l'activité Mots, avec la même carte et la même phrase à dire.
   Sa carte montre tout d'un coup : le mot, sa prononciation, son étiquette « UK », « US » ou « Familier » (`badges`), sa traduction, puis la phrase et sa traduction.
   Le mot appris est en mandarine et souligné dans la phrase.
   Le mot s'écoute par deux boutons ronds à côté de lui ; la phrase, par « La phrase » et « Lentement », sur la rangée de « Moi ».

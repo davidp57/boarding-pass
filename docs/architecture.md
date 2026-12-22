@@ -159,6 +159,7 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
     "advanced": {
       "words": [
         { "id": "run-late", "kind": "phrase", "en": "to run late", "fr": "être en retard",
+          "form": "running late",
           "example": { "en": "Sorry, my flight is running late.", "fr": "Désolé, mon vol a du retard." } }
       ],
       "dialogues": [],
@@ -198,6 +199,14 @@ Ces descriptions guident l'écriture du contenu ; le validateur ne contrôle que
 - Un thème a au moins un niveau ; un niveau inconnu (`expert`) est refusé.
 - `tags` est une liste d'étiquettes libres.
 - `kind` vaut `word` (un mot seul) ou `phrase` (une expression de plusieurs mots).
+- `form` et `homophones`, facultatifs, disent où est le mot dans sa phrase d'exemple et ce qui sonne comme lui.
+  Ce sont les champs du dictionnaire, avec les mêmes règles et le même code (voir [Format](#format)).
+- La traduction (`fr`) ne contient pas le mot anglais : « le bogey » pour `bogey` donnerait la réponse.
+  Le validateur refuse un mot de `en` dans `fr`, ou son verbe francisé (« nerfer » pour `nerf`).
+  Il ne regarde ni l'exemple traduit, ni les petits mots (« on », « a »).
+  Un mot qui s'écrit pareil dans les deux langues (`bus`, `table`) garde sa traduction : `FRENCH_WORDS`, dans `schema.py`, en tient la liste.
+  N'y entre qu'un mot qu'un francophone dirait sans connaître le jeu ou le métier.
+  Pour le reste, écrire l'équivalent français, ou une définition qui ne mène qu'à ce mot dans son niveau.
 - Une référence reste dans son niveau : une mission cite un dialogue du même niveau, une mission canapé des mots du même niveau.
 
 ### Trous
@@ -384,8 +393,7 @@ La logique est dans [`frontend/src/core/dictionary.ts`](../frontend/src/core/dic
   Un choix vide ne se lance pas : l'écran invite à en changer.
 
 L'exercice réutilise l'activité Mots (`WordCards`) : le tirage lui arrive comme un paquet de cartes.
-Avec `say="sentence"`, l'apprenant y dit la phrase d'exemple, où le mot appris est obligatoire (voir [Mot obligatoire](#mot-obligatoire)).
-Le mot seul s'écoute, mais n'est ni demandé ni noté.
+L'apprenant y dit la phrase d'exemple, comme dans les thèmes (voir [Dire la phrase](#dire-la-phrase)).
 La prononciation figurée y est toujours visible, quel que soit le niveau du profil.
 
 ### Journal, révisions et progrès
@@ -738,9 +746,20 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure).
   Aucun service tiers n'entend la voix : le modèle tourne dans le conteneur.
 
+## Dire la phrase
+
+Un mot s'apprend dans sa phrase d'exemple, dans les thèmes comme dans le dictionnaire : l'apprenant dit la phrase, et le mot appris doit y être.
+Le mot seul s'écoute, mais n'est ni demandé ni noté.
+La règle est dans [`frontend/src/core/sentence.ts`](../frontend/src/core/sentence.ts) (`utterance`) ; la carte et le micro sont `SentenceCard` et `SentenceMic`, communs à toutes les activités.
+
+**Quand le « mot » est déjà une phrase**, il se dit seul.
+La règle : `en` compte au moins trois mots, et c'est, à la ponctuation près, une phrase entière de son exemple.
+« I need a potion » se dit donc seul, car son exemple est « Help! I need a potion! ».
+La carte ne montre alors pas l'exemple, et il n'y a pas de mot obligatoire : toute la phrase compte, à l'exigence choisie.
+Aucun champ ne le dit dans le contenu : la règle suffit.
+
 ## Mot obligatoire
 
-Dans l'exercice « Dictionnaire », l'apprenant dit la phrase d'exemple, et le mot appris doit y être.
 Le comparateur de phrases juge la phrase, avec l'exigence de prononciation choisie.
 Seul, il laisserait passer « There is a long *dealing* today. » pour « There is a long *delay* today. » : un mot faux pèse peu dans une phrase.
 `matchUtterance` reçoit donc aussi le mot obligatoire (`RequiredWord`, `core/match.ts`), et refuse la phrase s'il n'y est pas, quel que soit son score.
@@ -757,7 +776,8 @@ Seul, il laisserait passer « There is a long *dealing* today. » pour « There 
   Quand rien n'y répond, ou qu'une tout autre phrase a été dite, le message est « Je n'ai pas entendu « delay ». ».
 - **Plusieurs alternatives** (reconnaissance du navigateur) : une alternative qui valide la phrase passe devant les autres.
 - **Où est le mot** : `form` et `homophones`, dans le contenu (voir [Format](#format)).
-  Un test vérifie les 1 000 mots : la phrase telle quelle est parfaite, et la phrase sans son mot est refusée.
+  Un test vérifie chaque mot du dictionnaire et de chaque thème : la phrase telle quelle est parfaite, et la phrase sans son mot est refusée.
+  Dans les thèmes, `python scripts/build_vocabulary.py themes` écrit les homophones et les autres écritures ; la commande se relance sans risque.
 
 Pourquoi la phrase, et plus le mot seul : Whisper est entraîné sur des phrases, et invente volontiers la suite d'un mot isolé.
 Un jugement propre au mot isolé (marge face à ses voisins par le son, BIZ-041) avait de bons chiffres au banc, mais n'a pas aidé sur un vrai iPhone : « delay » y était entendu « dealing ».
@@ -794,6 +814,33 @@ Un mot faux est un piège d'un francophone (« sink » pour « think »), un mot
   Trois autres mots, une écriture de « brekkie » et un correctif (« you all » pour « y'all ») sont venus de la lecture de cette part de test, une fois mesurée.
   « nosey » et « pricy » viennent de la revue de code.
   Avec eux, le refus en voix propre et exigence normale passe de 2,4 à 1,7 ; le tableau garde 2,4.
+
+**Les thèmes**, mesurés le même jour avec `--deck themes` : la part de phrases justes refusées, en %, sur 1 274 prises avec les voix propres (deux voix) et 637 avec l'accent.
+« Automatique » est l'exigence par défaut de chaque niveau : souple en débutant, normale en intermédiaire, stricte en avancé.
+
+| Thème | Voix propre, automatique | Voix propre, normale | Accent français, automatique | Accent français, normale |
+|---|---|---|---|---|
+| Pilote de chasse | 6,9 | 5,2 | 17,2 | 13,8 |
+| Se déplacer en ville | 4,2 | 4,2 | 12,5 | 12,5 |
+| Courses et santé | 3,1 | 1,0 | 8,3 | 8,3 |
+| Diablo 4 en coop | 3,0 | 3,0 | 12,0 | 8,0 |
+| Soirée jeux de société | 2,1 | 1,0 | 8,3 | 10,4 |
+| Premier rendez-vous | 2,1 | 2,1 | 6,4 | 8,5 |
+| Survie zombie | 2,1 | 2,1 | 6,2 | 8,3 |
+| Voyage : aéroport et hôtel | 1,9 | 0,9 | 7,4 | 7,4 |
+| Sport : salle, boxe, danse, gym | 1,1 | 0,0 | 8,7 | 6,5 |
+| Enquête au manoir | 0,0 | 0,0 | 6,4 | 6,4 |
+| Restaurant et café | 0,0 | 0,0 | 6,1 | 6,1 |
+| Faire connaissance | 0,0 | 0,0 | 4,2 | 6,2 |
+| K-dramas : émotions et relations | 0,0 | 0,0 | 2,2 | 0,0 |
+| **Tous les thèmes** | **2,1** | **1,6** | **8,3** | **8,0** |
+
+- Avec les voix propres et l'exigence automatique, le mot obligatoire compte pour la moitié des refus : la phrase seule en donnerait 1,1 % (4,4 % avec l'accent).
+- Le thème « Pilote de chasse » est le plus refusé : Whisper écrit mal les indicatifs, les chiffres radio et les mots de brevity.
+  Le détail des phrases est dans le ticket [BIZ-043](../.backlog/DICO/tickets/06-themes-dire-la-phrase.md).
+- Deux corrections sont venues de la lecture de ces refus : « $10 » se lit « ten dollars », et « Juliet » vaut « Juliett ».
+  Avec elles, le refus en voix propre passe de 2,1 à 1,8 en automatique, et de 1,6 à 1,4 en normale ; l'accent ne change pas.
+  Le tableau garde les chiffres d'avant.
 
 ## Micro gardé ouvert
 
@@ -870,15 +917,20 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Les activités bonus côté jeu y passent aussi : `couch` (mission canapé), `chat` avec `?chat=<id>` (par défaut, le premier chat du thème) et `quest` avec `?dialogue=<id>` (par défaut, la première quête).
   Un thème sans ce contenu affiche un refus ; la page du thème ne montre le lien que si le contenu existe.
   L'écran `PlayView` montre à la fin le bilan, l'XP gagnée (écart de `xp.total` entre le début et la fin) et un tampon.
-- **Mots** : sous la carte, « Écouter », « Lentement », puis le micro, prêt à être maintenu ; après une réponse, « Mot suivant » prend la place du micro.
+- **Mots** : la carte montre le mot, sa phrase et leurs traductions, et c'est la phrase qui se dit (voir [Dire la phrase](#dire-la-phrase)).
+  Sous la carte, « La phrase », « Lentement », puis le micro, prêt à être maintenu ; après une réponse, « Mot suivant » prend la place du micro.
   Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
   Un paquet peut aussi mêler les deux : `reviewIds` désigne alors les mots en révision (exercice [Dictionnaire](#tirage)).
-  Avec `say="sentence"` (Dictionnaire seulement), la carte ne se retourne pas : elle montre le mot, sa phrase et leurs traductions, et c'est la phrase qui se dit.
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.
-  Le quiz finit par un mot à dire au micro (le premier raté, sinon le dernier), puis `quiz_completed`.
+  La question porte sur le mot seul, à l'écoute : c'est le but de l'exercice.
+  Le quiz finit par un mot à dire dans sa phrase (le premier raté, sinon le dernier), avec la carte de l'activité Mots, puis `quiz_completed`.
+  En variante inverse, l'écran montre le sens français et la phrase anglaise, avec un trou à la place du mot ; l'apprenant dit la phrase entière.
+  Le trou a toujours la même largeur, et la traduction de la phrase ne vient qu'après la réponse, car elle contient parfois le mot anglais (« Magnum »).
+  Une expression qui se dit seule n'a que son sens français : il n'y a pas de phrase autour.
+  Le tirage évite les mots que leur traduction donne (« bus », `givesAway`), sauf si le niveau n'en a pas assez d'autres.
   En variante inverse, une réponse est juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable.
 - **Dialogue à trous** : la banque montre chaque texte de trou une fois, avec le nombre d'exemplaires restants ; un trou juste ne se vide plus.
   `dialogue_completed` part quand tout est juste, puis l'apprenant relit ses répliques au micro.
@@ -920,6 +972,7 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 3. Un quiz d'écoute sur ces mots : 4 questions au moins, complétées par les mots vus il y a le plus longtemps, puis par d'autres mots neufs du thème.
 4. Un dialogue à trous ou une scène jouée : une scène du thème (jamais une quête), le mode tiré au sort ; une scène sans trou se joue.
 5. Une production orale finale : le quiz inverse sur 3 des mots nouveaux, ou des mots du quiz quand il n'y en a pas (l'apprenant voit le français et dit l'anglais).
+   Un mot que sa traduction donne (« bus ») n'y passe que faute d'autres : des mots déjà vus le remplacent.
 
 - Les étapes 2 à 5 restent dans le niveau joué du thème (voir [Niveaux](#niveaux)) ; `SessionPlan.level` le donne.
   Les révisions portent sur tous les niveaux.
