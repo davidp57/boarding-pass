@@ -305,7 +305,8 @@ Le modèle Pydantic est dans `backend/content/vocabulary.py`.
   Voir [Sources et licence](#sources-et-licence).
 - `words` : un mot porte `id`, `en`, `fr`, `phonetic`, `example`, `source`, `register`, `rank`, `rarity` et `pronunciation`.
 - `id` s'écrit `dico-<mot>`.
-  Le journal le référence : il ne change plus une fois publié.
+  Le journal le référence : un mot publié ne change plus d'identifiant et ne se retire pas.
+  Un mot retiré resterait compté « à revoir » sur l'accueil, qui lit le journal seul.
 - `register` vaut `standard`, `informal`, `uk` ou `us`.
   Un mot `standard` a un rang de fréquence (`rank`) et un palier de rareté (`rarity`, de 1 à 5).
   Un mot familier n'est dans aucun palier : `rank` et `rarity` y sont écrits, et valent `null`.
@@ -365,8 +366,9 @@ Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/v
 La logique est dans [`frontend/src/core/dictionary.ts`](../frontend/src/core/dictionary.ts), pure et testée ; le hasard vient d'une graine.
 
 - L'apprenant choisit un palier de rareté ou « Familier », qui réunit `informal`, `uk` et `us`.
-- Le filtre « Prononciation difficile » garde les mots dont le score atteint `HARD_PRONUNCIATION` = 0,6.
-  Ce seuil a été fixé avant la vraie liste : le revoir quand la répartition des scores sera connue.
+- Le filtre « Prononciation difficile » garde les mots dont le score atteint `HARD_PRONUNCIATION` = 0,5.
+  À ce seuil, un seul piège majeur suffit : un *th* ou une lettre muette.
+  Sur la première tranche de 1 000 mots, chaque palier garde environ 30 mots ; à 0,6, il en resterait une douzaine, à peine un tirage.
 - Un tirage compte 10 mots (`DRAW_SIZE`) : 5 révisions dues au plus (`DRAW_REVIEWS`), les plus en retard d'abord, et des mots nouveaux au hasard.
   Quand il manque des révisions, des mots nouveaux complètent ; quand il manque des mots nouveaux, d'autres révisions complètent.
   Des mots déjà vus et pas encore dus comblent le reste.

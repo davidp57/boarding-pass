@@ -44,8 +44,12 @@ class Source(_Model):
 
 
 class Pronunciation(_Model):
+    # Nombres stricts, ici et plus bas : le front lit le JSON tel quel, et `"1"` n'y vaut pas `1`.
     score: float = Field(
-        ge=0, le=1, description="Difficulté pour un francophone, de 0 (facile) à 1 (difficile)."
+        strict=True,
+        ge=0,
+        le=1,
+        description="Difficulté pour un francophone, de 0 (facile) à 1 (difficile).",
     )
     pitfalls: list[Identifier] = Field(description="Pièges du mot : `th`, `silent-letters`…")
 
@@ -60,10 +64,10 @@ class VocabularyWord(_Model):
     example: Example
     source: Identifier = Field(description="Identifiant d'une source de `sources`.")
     register_: Register = Field(alias="register")
-    rank: Annotated[int, Field(ge=1)] | None = Field(
+    rank: Annotated[int, Field(strict=True, ge=1)] | None = Field(
         description="Rang de fréquence ; `null` pour un mot familier."
     )
-    rarity: Annotated[int, Field(ge=1, le=5)] | None = Field(
+    rarity: Annotated[int, Field(strict=True, ge=1, le=5)] | None = Field(
         description="Palier de rareté, de 1 (courant) à 5 (rare) ; `null` pour un mot familier."
     )
     pronunciation: Pronunciation
