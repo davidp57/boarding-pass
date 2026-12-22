@@ -1,6 +1,6 @@
 # BIZ-040 — Choisir son indicatif parmi les patrouilles VEAF
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `content/`, `backend/content/`, `scripts/generate_audio.py`, `frontend/src/core/`, `frontend/src/views/`
 
@@ -24,9 +24,33 @@ Cela règle aussi une ambiguïté : Whisper écrit souvent « Ninja 11 » pour �
 
 ## Acceptance criteria
 
-- [ ] Les identifiants du thème ne changent pas : le journal existant reste valide.
-- [ ] Un profil sans choix a un indicatif par défaut, et rien ne casse si une patrouille est retirée de la liste.
-- [ ] Le validateur refuse un marqueur inconnu ; l'index audio couvre toutes les patrouilles.
-- [ ] Reconnaissance Whisper mesurée pour chaque nom de patrouille ; les noms mal reconnus sont listés ici.
-- [ ] Vérifié au format mobile, en clair et en sombre, sans aucun son.
-- [ ] Doc mise à jour (`docs/architecture.md`).
+- [x] Les identifiants du thème ne changent pas : le journal existant reste valide.
+  Un test compare les identifiants du thème sous chaque patrouille ; le diff du thème ne touche aucun `id`.
+- [x] Un profil sans choix a un indicatif par défaut, et rien ne casse si une patrouille est retirée de la liste.
+- [x] Le validateur refuse un marqueur inconnu ; l'index audio couvre toutes les patrouilles.
+- [x] Reconnaissance Whisper mesurée pour chaque nom de patrouille ; les noms mal reconnus sont listés ici.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre, sans aucun son : le micro reste visible sans défiler.
+- [x] Doc mise à jour (`docs/architecture.md`).
+
+## Mesures
+
+Whisper `base.en` sur les 2 140 fichiers de l'app qui portent un indicatif (107 textes, dix patrouilles, deux voix).
+Le tableau complet est dans [architecture.md](../../../docs/architecture.md#indicatif-radio).
+
+- **Nom le moins bien reconnu : Pinder**, écrit tel quel dans 87 % des prises en voix américaine et 80 % en britannique (« Pender », « Pinda », « panda », « pin to »).
+  L'app accepte ces écritures : 2 refus sur 214.
+- **Autres noms parfois mal écrits** : Bengal (« Bingo », voix américaine, 92 %), Nitro (« Night true », britannique, 93 %), Astro (« Astra », britannique, 94 %).
+  Un refus chacun.
+- **Toujours écrits juste, ou presque** : Archer, Blade, Gordon (100 %), Arctic (99 à 100 %), Ninja et Nickel (98 à 100 %).
+- **Mauvais indicatif accepté** : 4 fois sur 19 260 comparaisons.
+- **Audio** : 107 textes par patrouille et par voix, soit 2 140 fichiers et 45,3 Mo.
+  L'index des thèmes passe de 6 552 à 8 478 fichiers (1 926 de plus).
+
+## À trancher
+
+**La prononciation de « Pinder ».**
+Les voix le lisent à l'anglaise (« PIN-deur »), alors que la patrouille le dit à la française, comme le cirque.
+
+- Garder la lecture anglaise : c'est ce qu'un contrôleur anglophone lirait, et il n'y a rien à faire.
+- La lecture française : ajouter `"say": "Pan-dare"` à Pinder dans `content/flights.json`, régénérer l'index, puis mesurer de nouveau la reconnaissance, car Whisper écrira sans doute autre chose.
+

@@ -3,7 +3,7 @@
 // après une normalisation appliquée des deux côtés. Un mot écorché (« walkout » pour
 // « workout ») compte selon sa proximité (`phonetic.ts`) ; le seuil dépend de l'exigence choisie.
 
-import { callsignsIn, soundsLikeFlight, type Flight } from './callsign'
+import { callsignsIn, readFlightNumber, soundsLikeFlight, type Flight } from './callsign'
 import { ordinalWord, TENS, UNITS } from './numbers'
 import { wordSimilarity } from './phonetic'
 import {
@@ -407,6 +407,15 @@ function placeAt(start: number, words: string[], word: RequiredWord): Required {
   }
 }
 
+/** Relit le numéro qui suit l'indicatif attendu (« Ninja I », « Pinderwan ») : voir `callsign.ts`. */
+function readCallsigns(tokens: Token[], places: readonly Required[]): Token[] {
+  const flights = places.flatMap((place) => place.flight ?? [])
+  if (flights.length === 0) return tokens
+  return tokens.flatMap(({ word, raw }, i) =>
+    readFlightNumber(word, tokens[i - 1]?.word, flights, WORD_FLOOR).map((w) => ({ word: w, raw })),
+  )
+}
+
 /** Réunit en un seul mot entendu chaque homophone long d'un mot obligatoire (« don't know »). */
 function joinLong(tokens: Token[], places: readonly Required[]): Token[] {
   let joined = tokens
@@ -520,7 +529,7 @@ function trimPunctuation(text: string): string {
 
 function scoreOne(expected: string[], alternative: string, places: readonly Required[]): Scored {
   const { raw, tokens: pieces } = tokenize(alternative)
-  const tokens = joinLong(pieces, places)
+  const tokens = joinLong(readCallsigns(pieces, places), places)
   const words = tokens.map((t) => t.word)
   return scoreAlignment(raw, tokens, align(expected, words, places), expected, places)
 }
@@ -562,7 +571,7 @@ function scoreRadio(
     const words = normalize(spell(fixWriting(piece)))
     return spelled ? words.map(plainWord) : words
   })
-  const tokens = joinLong(pieces, places)
+  const tokens = joinLong(readCallsigns(pieces, places), places)
   const words = tokens.map((t) => t.word)
   const alignment = align(target, words, places)
   return numbersAgree(target, words, alignment)

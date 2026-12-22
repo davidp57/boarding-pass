@@ -81,3 +81,23 @@ export function soundsLikeFlight(said: string, flight: Flight, floor: number): b
   const own = nearness(said, flight)
   return own >= floor && FLIGHTS.every((f) => f.id === flight.id || nearness(said, f) < own)
 }
+
+/** Ce que la reconnaissance écrit pour « one » après un nom propre : « Ninja I », « Pinder Wan ». */
+const ONE = ['i', 'wan', 'wans', 'wand', 'wands', 'won']
+
+/**
+ * Le mot entendu `word`, relu si c'est le numéro d'un indicatif attendu : « one » quand il suit le
+ * nom (`previous`), ou le nom et « one » quand ils sont collés (« pinderwan »). Rend les mots relus.
+ */
+export function readFlightNumber(
+  word: string,
+  previous: string | undefined,
+  flights: readonly Flight[],
+  floor: number,
+): string[] {
+  const named = (said: string) => flights.some((flight) => soundsLikeFlight(said, flight, floor))
+  if (previous !== undefined && ONE.includes(word) && named(previous)) return ['one']
+  const tail = [...ONE, 'one'].find((one) => one !== 'i' && word.endsWith(one))
+  const head = tail && word.slice(0, -tail.length)
+  return head && named(head) ? [head, 'one'] : [word]
+}

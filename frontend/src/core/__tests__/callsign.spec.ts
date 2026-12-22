@@ -161,6 +161,24 @@ describe('comparateur', () => {
     expect(say('Tower, Blade one, ready.', 'Tower, Blades 1, ready.').ok).toBe(true)
   })
 
+  it.each([
+    // Écritures relevées avec Whisper sur les voix de l'app (BIZ-040)
+    ['Wilco, Ninja one.', 'Wilco Ninja I.'],
+    ['Ninja one, downwind.', 'Ninja Wands Downwind'],
+    ['Wilco, Pinder one.', 'Wilco Pinderwans'],
+    ['Say again, Pinder one.', 'Say again, panda wan.'],
+    ['Runway one three, QNH one zero one three, Ninja one.', 'Runway 13, Q&H 1013, Ninja I.'],
+  ])('lit le numéro collé ou mal écrit : « %s »', (expected, heard) => {
+    const result = matchUtterance(expected, [heard], THRESHOLDS.strict)
+    expect(result.ok).toBe(true)
+  })
+
+  it('ne relit « I » qu’après l’indicatif attendu', () => {
+    expect(say('Wilco, Ninja one.', 'Wilco Blade I.').ok).toBe(false)
+    const elsewhere = say('Ninja one, one group.', 'Ninja 1, I group.')
+    expect(elsewhere.score).toBeLessThan(1)
+  })
+
   it('dit ce qui a été entendu à la place', () => {
     const result = say(
       'Tower, Archer one, ready for departure.',

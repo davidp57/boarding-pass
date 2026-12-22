@@ -42,6 +42,7 @@ La base n'en garde que l'empreinte SHA-256 ; c'est au front de construire le lie
 { "displayName": "", "timezone": "Europe/Paris", "level": "beginner",
   "themeLevels": { "kdramas": "intermediate" }, "dismissedLevelUps": ["sport-solo:beginner"],
   "activeThemes": [], "voice": "en-US", "slowSpeech": false, "genre": "neutre", "soundsEnabled": true, "pronunciation": "auto",
+  "callsign": "archer",
   "rewards": [{ "id": "resto", "label": "Soirée resto", "xp": 1000 }], "updatedAt": "2026-12-20T17:04:11Z" }
 ```
 
@@ -52,7 +53,9 @@ Un profil jamais modifié porte `updatedAt` au 1970-01-01 : la première modific
 Chaque récompense porte un `id` choisi par le client, unique dans la liste : l'événement `reward_claimed` s'y réfère.
 
 `themeLevels` donne les thèmes montés au-dessus du niveau du profil, `dismissedLevelUps` les propositions de monter refusées, sous la forme `<thème>:<niveau maîtrisé>` (voir [architecture.md](architecture.md#niveaux)).
-Un client qui n'envoie pas ces deux champs (une version de l'app d'avant les niveaux) les laisse tels quels.
+`callsign` est l'identifiant de la patrouille choisie dans `content/flights.json`, ou `null` tant que l'apprenant n'a pas choisi (voir [architecture.md](architecture.md#indicatif-radio)).
+Le serveur n'en contrôle que la forme : une patrouille retirée de la liste reste un profil valide.
+Un client qui n'envoie pas l'un de ces trois champs (une version de l'app plus ancienne) le laisse tel quel.
 
 Valeurs permises : `level`, et chaque valeur de `themeLevels`, parmi `beginner`, `intermediate`, `advanced` ; `voice` parmi `en-US`, `en-GB` ; `genre` parmi `f`, `m`, `neutre` ; `pronunciation` (exigence de prononciation) parmi `auto`, `lenient`, `normal`, `strict`, `auto` par défaut ; `timezone`, un fuseau IANA.
 
