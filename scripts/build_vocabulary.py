@@ -9,7 +9,7 @@ Usage, depuis la racine du dépôt :
 
 Une tranche est une liste JSON de mots rédigés à la main :
 
-    [{ "en": "thorough", "fr": "minutieux", "phonetic": "THEU-rô", "register": "standard",
+    [{ "en": "thorough", "fr": "minutieux", "phonetic": "theu-rô", "register": "standard",
        "example": { "en": "She did a thorough check.", "fr": "Elle a tout vérifié." } }]
 
 `add` déduit l'identifiant, la source, la rareté et la prononciation, puis ajoute les mots à la
@@ -130,8 +130,11 @@ _SILENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"st(le|en)|ften"), "T"),
     (re.compile(r"scle"), "K"),
     (re.compile(r"(?<![csptgw])h"), "HH"),
-    (re.compile(r"gu[eiy]|bui"), "W"),
+    (re.compile(r"(?<!r)gu[eiy]|bui"), "W"),
 )
+# Mots-outils que le CMU accentue, mais qui sont faibles dans une expression (« leg it »)
+_WEAK_WORDS = frozenset({"be", "he", "is", "it", "me", "she", "to", "we", "you"})
+_LETTERS_ONLY = re.compile(r"[a-z\s'’.,!?-]+")
 
 
 def _bare(phonemes: Sequence[str]) -> list[str]:
@@ -150,15 +153,22 @@ def _has_silent_letter(word: str, phonemes: Sequence[str]) -> bool:
         return True
     if word.endswith(("mb", "mn")) and sounds_in_order[-1] == "M":
         return True
-    # « gh » s'entend dans « ghost » (G) et « laugh » (F), pas dans « night » ; le g seul, dans
-    # « sign », est muet dès qu'aucun de ses sons ne s'entend
-    if "g" in word and not sounds & ({"G", "F"} if "gh" in word else {"G", "JH", "NG", "ZH"}):
+    # « gh » s'entend dans « ghost » (G) et « laugh » (F), pas dans « night ». Le F de « fight »
+    # est celui du f : on ne regarde qu'après la première voyelle
+    if "gh" in word:
+        first_vowel = next(i for i, p in enumerate(phonemes) if p[-1].isdigit())
+        if not word.startswith("gh") and not {"G", "F"} & set(sounds_in_order[first_vowel:]):
+            return True
+    # Le g seul, dans « sign », est muet dès qu'aucun de ses sons ne s'entend
+    elif "g" in word and not sounds & {"G", "JH", "NG", "ZH"}:
         return True
     # Voyelle écrite qui ne s'entend pas (« business », « vegetable ») ; le e final ne compte pas
     spelled = re.sub(r"(?<=[^aeiouy])e[sd]?$", "", word.replace("qu", "q"))
-    if re.search(r"[^aeiouy]l$", spelled) and word.endswith(("le", "les", "led")):
+    # Le e de « table » compte pour une syllabe, pas celui de « grilled »
+    if re.search(r"[^aeiouyl]l$", spelled) and word.endswith(("le", "les", "led")):
         spelled += "e"
-    groups = re.findall(r"[aeiouy]+", spelled.removeprefix("y"))
+    # « everyone » : le y et le o sont deux voyelles
+    groups = re.findall(r"[aeiouy]+", spelled.removeprefix("y").replace("yo", "y o"))
     return len(groups) > _syllables(phonemes)
 
 
@@ -215,12 +225,17 @@ def tokens(text: str) -> list[str]:
 
 def pronunciation(text: str, known: Phonemes, overrides: Phonemes) -> Word:
     """Score de 0 à 1 et liste des pièges d'un mot ou d'une expression."""
+    # Un chiffre ou un accent disparaîtrait sans bruit du calcul
+    if not _LETTERS_ONLY.fullmatch(text.lower()):
+        raise ValueError(f"« {text} » : à écrire en lettres, sans chiffre ni accent")
     found: set[str] = set()
-    for token in tokens(text):
+    words = tokens(text)
+    for token in words:
         phonemes = overrides.get(token) or known.get(token)
         if not phonemes:
             raise KeyError(f"« {token} » : phonèmes inconnus, à ajouter à {PHONEMES_FILE.name}")
-        found |= pitfalls(token, phonemes, known)
+        weak = len(words) > 1 and token in _WEAK_WORDS
+        found |= pitfalls(token, phonemes, known) - ({"vowel-length"} if weak else set())
     ease = 1.0
     for pitfall in found:
         ease *= 1 - PITFALL_WEIGHTS[pitfall]
@@ -296,7 +311,7 @@ def download_sources(cache_dir: Path) -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
     for name, (url, sha256) in SOURCE_FILES.items():
         target = cache_dir / name
-        if target.is_file():
+        if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == sha256:
             continue
         print(f"Téléchargement de {name}…")
         request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310

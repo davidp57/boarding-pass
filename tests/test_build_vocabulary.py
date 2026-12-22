@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import sys
@@ -39,6 +40,12 @@ KNOWN = {
         "laugh": "L AE1 F",
         "night": "N AY1 T",
         "ghost": "G OW1 S T",
+        "fight": "F AY1 T",
+        "argue": "AA1 R G Y UW0",
+        "grilled": "G R IH1 L D",
+        "everyone": "EH1 V R IY0 W AH2 N",
+        "beyond": "B IH0 AA1 N D",
+        "leg": "L EH1 G",
         "business": "B IH1 Z N AH0 S",
         "people": "P IY1 P AH0 L",
         "hour": "AW1 ER0",
@@ -105,6 +112,11 @@ def test_rarity_refuses_a_rank_outside_the_list(rank: int) -> None:
         ("strange", ["r"]),
         ("laugh", []),
         ("ghost", []),
+        ("fight", ["silent-letters"]),
+        ("argue", ["r"]),
+        ("grilled", ["ed", "vowel-length", "r"]),
+        ("everyone", ["silent-letters", "stress", "r"]),
+        ("beyond", []),
         ("people", ["vowel-length"]),
         ("ship", ["vowel-length"]),
         ("photo", []),
@@ -150,6 +162,17 @@ def test_an_expression_gathers_the_pitfalls_of_its_words() -> None:
     assert result["pitfalls"] == ["silent-letters", "h"]
 
 
+def test_a_weak_word_of_an_expression_is_not_a_vowel_pitfall() -> None:
+    assert script.pronunciation("leg it", KNOWN, {})["pitfalls"] == []
+    assert script.pronunciation("it", KNOWN, {})["pitfalls"] == ["vowel-length"]
+
+
+@pytest.mark.parametrize("text", ["24/7", "table 2", "café"])
+def test_a_digit_or_an_accent_is_refused(text: str) -> None:
+    with pytest.raises(ValueError, match="en lettres"):
+        script.pronunciation(text, KNOWN, {})
+
+
 def test_an_override_wins_over_the_dictionary() -> None:
     result = script.pronunciation("table", KNOWN, {"table": ["HH", "AH1"]})
     assert "h" in result["pitfalls"]
@@ -167,7 +190,7 @@ def test_an_unknown_word_is_refused() -> None:
         ("give it up", "dico-give-it-up"),
         ("Bob's your uncle", "dico-bobs-your-uncle"),
         ("y’all", "dico-yall"),
-        ("24/7", "dico-24-7"),
+        ("well-off", "dico-well-off"),
     ],
 )
 def test_word_id(text: str, expected: str) -> None:
@@ -232,11 +255,44 @@ def test_load_sources(tmp_path: Path) -> None:
     assert script.load_phonemes(cmu) == {"live": ["L", "AY1", "V"]}
 
 
+def test_a_stale_cached_source_is_downloaded_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    good = tmp_path / "source"
+    good.write_bytes(b"bonne version")
+    digest = hashlib.sha256(b"bonne version").hexdigest()
+    monkeypatch.setattr(script, "SOURCE_FILES", {"liste": (good.as_uri(), digest)})
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    (cache / "liste").write_bytes(b"tronq")
+    script.download_sources(cache)
+    assert (cache / "liste").read_bytes() == b"bonne version"
+
+
+def test_a_source_with_another_digest_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    changed = tmp_path / "source"
+    changed.write_bytes(b"autre version")
+    monkeypatch.setattr(script, "SOURCE_FILES", {"liste": (changed.as_uri(), "0" * 64)})
+    with pytest.raises(RuntimeError, match="empreinte inattendue"):
+        script.download_sources(tmp_path / "cache")
+    assert not (tmp_path / "cache" / "liste").exists()
+
+
 def test_the_command_adds_then_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     ngsl = "Lemma,SFI Rank\n" + "".join(f"{w},{r}\n" for w, r in RANKS.items())
     (tmp_path / script.NGSL_FILE).write_text(ngsl, encoding="utf-8")
     cmu = "".join(f"{w} {' '.join(p)}\n" for w, p in KNOWN.items())
     (tmp_path / script.CMUDICT_FILE).write_text(cmu, encoding="utf-8")
+    monkeypatch.setattr(
+        script,
+        "SOURCE_FILES",
+        {
+            name: ("file:///absent", hashlib.sha256((tmp_path / name).read_bytes()).hexdigest())
+            for name in (script.NGSL_FILE, script.CMUDICT_FILE)
+        },
+    )
     slice_file = tmp_path / "slice.json"
     slice_file.write_text(json.dumps([entry("table"), entry("doubt")]), encoding="utf-8")
     target = tmp_path / "vocabulary.json"

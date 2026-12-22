@@ -335,8 +335,10 @@ Rien ne vient de Merriam-Webster, d'Oxford ni de Cambridge.
 
 La première tranche compte 1 000 mots : 160 par palier de rareté, et 200 mots familiers (80 `uk`, 52 `us`, 68 `informal`).
 Les mots des thèmes débutants et les mots-outils (*the*, *of*) en sont absents, comme les mots vulgaires ou insultants.
-La prononciation figurée suit l'accent américain, sauf pour les mots `uk`, écrits à la britannique (*daft* : `dâft`).
+La prononciation figurée suit l'accent américain, comme dans les thèmes.
+Les mots `uk` gardent le *a* long de *daft* (`dâft`) et le *t* net de *grotty*, que l'accent américain transformerait.
 Un mot est `us` ou `uk` quand Wiktionary ou l'usage le rattache à un pays ; sinon il est `informal`.
+Le groupe `informal` compte aussi des expressions de la langue parlée que Wiktionary classe seulement « idiomatic » (*spill the beans*, *no way*).
 
 [`scripts/build_vocabulary.py`](../scripts/build_vocabulary.py) calcule le classement.
 Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/vocabulary`, et vérifie leur empreinte.
@@ -348,12 +350,12 @@ Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/v
 | Piège | Poids | Ce que le script cherche |
 |---|---|---|
 | `th` | 0,5 | les sons de *think* et de *this* |
-| `silent-letters` | 0,5 | une lettre écrite et muette (*knife*, *doubt*, *business*) ; le *e* final ne compte pas |
+| `silent-letters` | 0,5 | une lettre écrite et muette (*knife*, *doubt*, *business*) ; le *e* final et le *h* de *wh*, *ch* et *gh* ne comptent pas |
 | `stress` | 0,4 | trois syllabes ou plus, sans l'accent sur la dernière |
 | `ed` | 0,4 | la terminaison *-ed* |
 | `h` | 0,3 | un *h* prononcé |
 | `vowel-length` | 0,25 | une voyelle accentuée de *ship*, *sheep*, *foot* ou *food* |
-| `r` | 0,25 | un *r* devant une voyelle, ou la voyelle de *bird* |
+| `r` | 0,25 | un *r* prononcé, ou la voyelle accentuée de *bird* |
 
 - `scripts/vocabulary_phonemes.json` donne les phonèmes des mots absents du dictionnaire du CMU, surtout britanniques, ou mal servis par sa première prononciation.
 - **Ajouter une tranche** : écrire les mots dans un fichier JSON (forme décrite en tête du script), puis lancer `build_vocabulary.py add tranche.json`.
