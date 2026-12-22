@@ -1,6 +1,7 @@
 """Note une transcription par éléments : nombre, terme français, terme anglais, indicatif.
 
-Les règles ont été écrites avant de lire la moindre transcription.
+Les règles ont été écrites avant de lire la moindre transcription. Deux ajouts depuis, valables
+pour tous les modèles : « décimales » au pluriel, et « unity » pour « unité ».
 
 - Un nombre se compare en chiffres : « 13 », « treize » et « unité trois » se valent, comme
   « 3 000 » et « trois mille ». « Zéro six zéro » vaut « 060 », pas « 60 ».
@@ -140,7 +141,7 @@ def tokenize(text: str) -> list[Token]:
             tokens.append(Token("number", str(found[0])))
             i = found[1]
             continue
-        if w in ("unite", "unites", "zeros"):
+        if w in ("unite", "unites", "unity", "zeros"):
             tokens.append(Token("number", "0" if w == "zeros" else "1"))
         elif w in ("un", "une"):
             tokens.append(Token("number", "1", weak=True))

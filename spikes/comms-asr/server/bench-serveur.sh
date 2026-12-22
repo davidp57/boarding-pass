@@ -12,7 +12,7 @@
 #  - il télécharge les modèles depuis Hugging Face dans ./travail, qu'il efface à la fin.
 set -euo pipefail
 cd "$(dirname "$0")"
-IMAGE=python:3.13-slim
+IMAGE=${IMAGE:-python:3.13-slim}
 NOM=comms-asr-bench
 MODELES=("$@")
 [ ${#MODELES[@]} -gt 0 ] || MODELES=(@MODELES@)
