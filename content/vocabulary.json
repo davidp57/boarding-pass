@@ -18576,6 +18576,991 @@
           "r"
         ]
       }
+    },
+    {
+      "id": "dico-no-worries",
+      "en": "no worries",
+      "fr": "pas de souci",
+      "phonetic": "no-ou weu-riz",
+      "example": {
+        "en": "No worries, take your time.",
+        "fr": "Pas de souci, prends ton temps."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-see-ya",
+      "en": "see ya",
+      "fr": "à plus, salut",
+      "phonetic": "sii yeu",
+      "example": {
+        "en": "See ya tomorrow!",
+        "fr": "À demain !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hang-on",
+      "en": "hang on",
+      "fr": "attendre, patienter",
+      "phonetic": "hanng ânn",
+      "example": {
+        "en": "Hang on, I'm coming!",
+        "fr": "Attends, j'arrive !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-hang-out",
+      "en": "hang out",
+      "fr": "traîner, passer du temps ensemble",
+      "phonetic": "hanng aout",
+      "example": {
+        "en": "We hang out on weekends.",
+        "fr": "On se voit le week-end."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-piece-of-cake",
+      "en": "piece of cake",
+      "fr": "jeu d'enfant",
+      "phonetic": "piiss euv kéïk",
+      "example": {
+        "en": "The test was a piece of cake.",
+        "fr": "Le contrôle était un jeu d'enfant."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hit-the-sack",
+      "en": "hit the sack",
+      "fr": "aller se coucher",
+      "phonetic": "hit zeu sak",
+      "example": {
+        "en": "It's late, let's hit the sack.",
+        "fr": "Il est tard, allons nous coucher."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.74,
+        "pitfalls": [
+          "th",
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-under-the-weather",
+      "en": "under the weather",
+      "fr": "patraque, pas en forme",
+      "phonetic": "eunn-deur zeu wè-zeur",
+      "example": {
+        "en": "I feel a bit under the weather.",
+        "fr": "Je me sens un peu patraque."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-over-the-moon",
+      "en": "over the moon",
+      "fr": "aux anges",
+      "phonetic": "o-ou-veur zeu moun",
+      "example": {
+        "en": "They're over the moon about the baby.",
+        "fr": "Ils sont aux anges depuis l'annonce du bébé."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-cost-an-arm-and-a-leg",
+      "en": "cost an arm and a leg",
+      "fr": "coûter les yeux de la tête",
+      "phonetic": "kâst eun ârm eund eu lèg",
+      "example": {
+        "en": "The repair cost an arm and a leg.",
+        "fr": "La réparation a coûté les yeux de la tête."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-fed-up",
+      "en": "fed up",
+      "fr": "qui en a marre",
+      "phonetic": "fèd eup",
+      "example": {
+        "en": "I'm fed up with this rain.",
+        "fr": "J'en ai marre de cette pluie."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-freak-out",
+      "en": "freak out",
+      "fr": "paniquer, flipper",
+      "phonetic": "friik aout",
+      "example": {
+        "en": "Don't freak out, it's only a spider.",
+        "fr": "Ne panique pas, ce n'est qu'une araignée."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-mess-up",
+      "en": "mess up",
+      "fr": "rater, gâcher",
+      "phonetic": "mèss eup",
+      "example": {
+        "en": "I messed up my interview.",
+        "fr": "J'ai raté mon entretien."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-chicken-out",
+      "en": "chicken out",
+      "fr": "se dégonfler",
+      "phonetic": "tchi-keun aout",
+      "example": {
+        "en": "He chickened out at the last minute.",
+        "fr": "Il s'est dégonflé à la dernière minute."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-yummy",
+      "en": "yummy",
+      "fr": "miam, délicieux",
+      "phonetic": "yeu-mi",
+      "example": {
+        "en": "This cake is yummy!",
+        "fr": "Ce gâteau est délicieux !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-yuck",
+      "en": "yuck",
+      "fr": "beurk",
+      "phonetic": "yeuk",
+      "example": {
+        "en": "Yuck, this coffee is cold!",
+        "fr": "Beurk, ce café est froid !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-yikes",
+      "en": "yikes",
+      "fr": "aïe, oh là là",
+      "phonetic": "yaïks",
+      "example": {
+        "en": "Yikes, that looks painful!",
+        "fr": "Aïe, ça a l'air douloureux !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-oops",
+      "en": "oops",
+      "fr": "oups",
+      "phonetic": "oups",
+      "example": {
+        "en": "Oops, wrong room!",
+        "fr": "Oups, je me trompe de chambre !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ouch",
+      "en": "ouch",
+      "fr": "aïe",
+      "phonetic": "aoutch",
+      "example": {
+        "en": "Ouch, that hurts!",
+        "fr": "Aïe, ça fait mal !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-phew",
+      "en": "phew",
+      "fr": "ouf",
+      "phonetic": "fiou",
+      "example": {
+        "en": "Phew, we made it!",
+        "fr": "Ouf, on a réussi !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-tummy",
+      "en": "tummy",
+      "fr": "ventre, bidon",
+      "phonetic": "teu-mi",
+      "example": {
+        "en": "My tummy is full.",
+        "fr": "J'ai le ventre plein."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-comfy",
+      "en": "comfy",
+      "fr": "confortable, douillet",
+      "phonetic": "keum-fi",
+      "example": {
+        "en": "This couch is so comfy.",
+        "fr": "Ce canapé est super confortable."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-splurge",
+      "en": "splurge",
+      "fr": "faire une folie, craquer",
+      "phonetic": "spleurdj",
+      "example": {
+        "en": "I splurged on a new bag.",
+        "fr": "J'ai fait une folie, je me suis offert un nouveau sac."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-broke",
+      "en": "broke",
+      "fr": "fauché",
+      "phonetic": "bro-ouk",
+      "example": {
+        "en": "I'm broke until Friday.",
+        "fr": "Je n'ai plus un rond jusqu'à vendredi."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-rip-off",
+      "en": "rip-off",
+      "fr": "arnaque",
+      "phonetic": "rip-âf",
+      "example": {
+        "en": "Ten dollars for a coffee? What a rip-off!",
+        "fr": "Dix dollars le café ? Quelle arnaque !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-hangover",
+      "en": "hangover",
+      "fr": "gueule de bois",
+      "phonetic": "hanng-o-ou-veur",
+      "example": {
+        "en": "He woke up with a hangover.",
+        "fr": "Il s'est réveillé avec la gueule de bois."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-fingers-crossed",
+      "en": "fingers crossed",
+      "fr": "croisons les doigts",
+      "phonetic": "finng-gueurz krâst",
+      "example": {
+        "en": "Fingers crossed for tomorrow!",
+        "fr": "Croisons les doigts pour demain !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "ed",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-long-time-no-see",
+      "en": "long time no see",
+      "fr": "ça fait un bail",
+      "phonetic": "lâng taïm no-ou sii",
+      "example": {
+        "en": "Hey, long time no see!",
+        "fr": "Salut, ça fait un bail !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-whats-up",
+      "en": "what's up",
+      "fr": "quoi de neuf",
+      "phonetic": "wâts eup",
+      "example": {
+        "en": "Hey, what's up?",
+        "fr": "Salut, quoi de neuf ?"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-take-it-easy",
+      "en": "take it easy",
+      "fr": "se détendre, y aller doucement",
+      "phonetic": "téïk it ii-zi",
+      "example": {
+        "en": "Take it easy this weekend.",
+        "fr": "Repose-toi ce week-end."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-call-it-a-day",
+      "en": "call it a day",
+      "fr": "s'arrêter là pour aujourd'hui",
+      "phonetic": "kâl it eu déï",
+      "example": {
+        "en": "I'm tired, let's call it a day.",
+        "fr": "Je fatigue, arrêtons-nous là."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-nosy",
+      "en": "nosy",
+      "fr": "curieux, indiscret",
+      "phonetic": "no-ou-zi",
+      "example": {
+        "en": "Don't be so nosy!",
+        "fr": "Ne sois pas si indiscret !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-grumpy",
+      "en": "grumpy",
+      "fr": "grognon",
+      "phonetic": "greum-pi",
+      "example": {
+        "en": "He's always grumpy in the morning.",
+        "fr": "Il est toujours grognon le matin."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-picky",
+      "en": "picky",
+      "fr": "difficile (exigeant)",
+      "phonetic": "pi-ki",
+      "example": {
+        "en": "My son is a picky eater.",
+        "fr": "Mon fils est difficile à table."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-laid-back",
+      "en": "laid-back",
+      "fr": "décontracté, cool",
+      "phonetic": "léïd-bak",
+      "example": {
+        "en": "Our boss is very laid-back.",
+        "fr": "Notre cheffe est très décontractée."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bossy",
+      "en": "bossy",
+      "fr": "autoritaire, qui commande tout le monde",
+      "phonetic": "bâ-si",
+      "example": {
+        "en": "My big sister is so bossy.",
+        "fr": "Ma grande sœur veut toujours tout commander."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-chill-out",
+      "en": "chill out",
+      "fr": "se détendre, se calmer",
+      "phonetic": "tchil aout",
+      "example": {
+        "en": "Chill out, everything is under control.",
+        "fr": "Détends-toi, tout va bien."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-foodie",
+      "en": "foodie",
+      "fr": "passionné de cuisine",
+      "phonetic": "fou-di",
+      "example": {
+        "en": "This market is perfect for foodies.",
+        "fr": "Ce marché est parfait pour les gourmets."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-night-owl",
+      "en": "night owl",
+      "fr": "couche-tard",
+      "phonetic": "naït aoul",
+      "example": {
+        "en": "I'm a night owl.",
+        "fr": "Je me couche toujours tard."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-cheesy",
+      "en": "cheesy",
+      "fr": "kitsch, à l'eau de rose",
+      "phonetic": "tchii-zi",
+      "example": {
+        "en": "I love cheesy love songs.",
+        "fr": "J'adore les chansons d'amour à l'eau de rose."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-no-way",
+      "en": "no way",
+      "fr": "pas question, c'est pas vrai",
+      "phonetic": "no-ou wéï",
+      "example": {
+        "en": "No way, you met him?",
+        "fr": "C'est pas vrai, tu l'as rencontré ?"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-hold-your-horses",
+      "en": "hold your horses",
+      "fr": "minute, pas si vite",
+      "phonetic": "ho-ould iôr hôr-siz",
+      "example": {
+        "en": "Hold your horses, I'm not ready!",
+        "fr": "Minute, je ne suis pas {prêt|prête|prêt·e} !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-easy-peasy",
+      "en": "easy-peasy",
+      "fr": "facile comme bonjour",
+      "phonetic": "ii-zi pii-zi",
+      "example": {
+        "en": "The recipe is easy-peasy.",
+        "fr": "La recette est facile comme bonjour."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-pricey",
+      "en": "pricey",
+      "fr": "cher, pas donné",
+      "phonetic": "praï-si",
+      "example": {
+        "en": "This hotel is a bit pricey.",
+        "fr": "Cet hôtel n'est pas donné."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-tons",
+      "en": "tons",
+      "fr": "des tonnes, plein",
+      "phonetic": "teunnz",
+      "example": {
+        "en": "I have tons of work.",
+        "fr": "J'ai des tonnes de travail."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-freebie",
+      "en": "freebie",
+      "fr": "cadeau, truc gratuit",
+      "phonetic": "frii-bi",
+      "example": {
+        "en": "They're giving out freebies.",
+        "fr": "Ils distribuent des petits cadeaux."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-glitch",
+      "en": "glitch",
+      "fr": "bug, pépin technique",
+      "phonetic": "glitch",
+      "example": {
+        "en": "There's a glitch in the app.",
+        "fr": "Il y a un bug dans l'appli."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-couch-potato",
+      "en": "couch potato",
+      "fr": "pantouflard, accro au canapé",
+      "phonetic": "kaoutch peu-téï-do-ou",
+      "example": {
+        "en": "He's turning into a couch potato.",
+        "fr": "Il passe sa vie sur le canapé."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-no-brainer",
+      "en": "no-brainer",
+      "fr": "évidence, choix facile",
+      "phonetic": "no-ou-bréï-neur",
+      "example": {
+        "en": "Free pizza? That's a no-brainer!",
+        "fr": "Une pizza gratuite ? La question ne se pose pas !"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-thingy",
+      "en": "thingy",
+      "fr": "truc, machin",
+      "phonetic": "thing-i",
+      "example": {
+        "en": "Pass me that thingy.",
+        "fr": "Passe-moi ce truc."
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-gotcha",
+      "en": "gotcha",
+      "fr": "compris, pigé",
+      "phonetic": "gâ-tcheu",
+      "example": {
+        "en": "\"Meet me at six.\" \"Gotcha.\"",
+        "fr": "« On se retrouve à six heures. » « Compris. »"
+      },
+      "source": "wiktionary",
+      "register": "informal",
+      "rank": null,
+      "rarity": null,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
     }
   ]
 }
