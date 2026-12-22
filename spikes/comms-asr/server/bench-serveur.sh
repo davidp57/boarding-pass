@@ -37,7 +37,7 @@ nettoie() {
   [ -z "${VEILLE:-}" ] || kill "$VEILLE" 2>/dev/null || true
   docker rm -f "$NOM" >/dev/null 2>&1 || true
   # Les fichiers du conteneur appartiennent à root : on les efface depuis un conteneur
-  docker run --rm -v "$PWD/travail:/t" "$IMAGE" sh -c 'rm -rf /t/* /t/.[!.]*' || true
+  docker run --rm -u 0 --entrypoint sh -v "$PWD/travail:/t" "$IMAGE" -c 'rm -rf /t/* /t/.[!.]*' || true
   rmdir travail 2>/dev/null || true
 }
 trap nettoie EXIT
@@ -51,11 +51,11 @@ free -m; uptime
 
 dans_conteneur() { # mémoire en Mo, commande
   local memoire=$1; shift
-  docker run --rm --name "$NOM" --cpus 2 --cpu-shares 2 --blkio-weight 10 \
+  docker run --rm --name "$NOM" -u 0 --cpus 2 --cpu-shares 2 --blkio-weight 10 \
     --memory "${memoire}m" --memory-swap "${memoire}m" --oom-score-adj 1000 \
     -v "$PWD/essai:/essai:ro" -v "$PWD/travail:/travail" \
     -e COMMS_ASR_DATA=/travail -e PYTHONPATH=/travail/lib -e HF_HUB_DISABLE_TELEMETRY=1 \
-    -e PYTHONDONTWRITEBYTECODE=1 -w /essai "$IMAGE" nice -n 19 "$@"
+    -e PYTHONDONTWRITEBYTECODE=1 -w /essai --entrypoint nice "$IMAGE" -n 19 "$@"
 }
 
 echo "== Installation =="
