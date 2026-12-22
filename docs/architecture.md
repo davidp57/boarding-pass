@@ -726,8 +726,65 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   La conversion de Systran (`Systran/faster-whisper-base.en`) est sous licence MIT, comme les poids d'origine d'OpenAI ; sa fiche est gardée à côté des poids (`/app/models/whisper`).
   En production, `HF_HUB_OFFLINE=1` : le serveur ne télécharge rien.
 - **Vie privée** : l'audio est lu en mémoire, décodé depuis un tampon, puis oublié ; il n'est jamais écrit sur disque.
-  Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure).
+  Ni l'audio ni le texte reconnu ne passent dans les journaux du serveur (seule la ligne d'accès `POST /api/asr` y figure, avec le mot affiché quand c'est un mot du dictionnaire).
   Aucun service tiers n'entend la voix : le modèle tourne dans le conteneur.
+
+## Mot isolé
+
+Dans l'exercice « Dictionnaire », l'apprenant dit un mot seul.
+Whisper est entraîné sur des phrases : sur un mot seul, il invente volontiers la suite (« Touch it. » pour « touch », « That's it » pour « sit »).
+Avec la reconnaissance du serveur, ces mots se jugent donc autrement (`backend/services/word_asr.py`, `core/word.ts`).
+
+- **Principe** : le serveur demande à Whisper la vraisemblance du mot attendu, puis celle de mots proches par le son.
+  La **marge** est l'avance du mot attendu sur son meilleur rival, en log-vraisemblance.
+  Elle est négative quand un voisin va mieux : « ship » a été dit à la place de « sheep ».
+- **Droit de veto** : la transcription libre passe d'abord, sans rien savoir du mot attendu.
+  Si elle a entendu un autre mot bien plus vraisemblable (avance de 4, ou de 5 pour plusieurs mots), la réponse est « autre chose » et la marge vaut `null`.
+  Le serveur n'est donc jamais forcé de choisir dans sa liste.
+  En deçà de cette avance, un mot entendu librement compte comme un voisin de plus, avec un handicap de 2.
+- **Pourquoi ce n'est pas souffler la réponse** : le mot attendu n'entre ni dans l'amorce ni dans la transcription libre.
+  Il est noté comme ses voisins, après coup, sur le même audio.
+  Le risque de pencher vers lui se mesure : c'est le taux de mots faux acceptés, plus bas.
+- **Exigence de prononciation** : elle garde ses trois seuils, posés sur la marge.
+  Souple : un voisin peut dépasser le mot de 2 au plus ; normale : le mot fait au moins aussi bien ; stricte : il dépasse ses voisins de 2.
+- **Voisins** (`backend/content/word_neighbors.json`) : les pièges d'un francophone (un son pris pour un autre, un *h* perdu ou ajouté, une consonne finale qui change de voix), puis les huit autres mots les plus courants à un son près.
+  Les homophones comptent pour le mot attendu : « see » vaut « sea ».
+  Un mot vulgaire n'y figure pas, puisqu'un voisin s'affiche (« J'ai entendu : … »).
+  `python scripts/word_neighbors.py` réécrit le fichier ; le relancer après un ajout de mots, un test le rappelle.
+- **Limites** : un mot long n'a souvent aucun voisin, et seul le veto peut alors le refuser.
+  Les expressions (« no worries »), les mots des thèmes et la reconnaissance du navigateur gardent le comparateur de phrases.
+- **Coût** : les mots se notent par lots de quatre, pour que le pic de mémoire reste celui d'une transcription ordinaire.
+  La CI vérifie la réponse en moins de 2 s, sur deux cœurs et sous 512 Mo.
+
+### Mesures
+
+Mesures du 2026-12-22, avec `scripts/bench_words.py`, sur la part de mots qui n'a servi à aucun réglage, en % :
+
+| Voix | Exigence | Juste refusé, avant | après | Faux accepté, avant | après |
+|---|---|---|---|---|---|
+| Propre | souple | 6,5 | 6,0 | 44,3 | 11,4 |
+| Propre | **normale** | **16,5** | **9,5** | **23,2** | **5,0** |
+| Propre | stricte | 20,0 | 15,0 | 10,4 | 1,1 |
+| Bruit et bande du téléphone | souple | 55,0 | 45,5 | 14,3 | 10,0 |
+| Bruit et bande du téléphone | **normale** | **63,5** | **55,5** | **5,0** | **4,6** |
+| Bruit et bande du téléphone | stricte | 67,0 | 63,5 | 2,5 | 1,8 |
+| Accent français | souple | 26,0 | 14,0 | 35,0 | 19,3 |
+| Accent français | **normale** | **34,0** | **24,0** | **20,0** | **7,9** |
+| Accent français | stricte | 36,0 | 34,0 | 8,6 | 6,4 |
+
+« Juste refusé » porte sur 200 prises (100 avec l'accent), « faux accepté » sur 280 (140 avec l'accent).
+Les mots faux sont pour moitié des pièges d'un francophone, puis des mots voisins, des mots sans rapport, des expressions et du bruit seul.
+« Avant » est la transcription libre, jugée par le comparateur de phrases ; les homophones comptent pour justes des deux côtés.
+
+- **Ce que ces chiffres ne disent pas** : toutes les voix sont synthétiques (Kokoro), même l'accent, une voix française qui lit des phonèmes anglais.
+  Elles servent à comparer deux méthodes, pas à prédire le taux d'un vrai francophone au micro.
+- **Point faible** : une expression dite à la place du mot passe parfois, alors qu'elle ne passait jamais (« nosy parker » pour « owe », 2 prises sur 30 au plus).
+  Le total des mots faux acceptés baisse dans tous les cas.
+- **Avec du bruit**, plus de la moitié des mots justes restent refusés : la qualité de la prise compte plus que le jugement.
+- **Silence ajouté seul** : 0,5 s avant et après le mot, sans rien changer d'autre, ne gagne que 0 à 4 points de mots justes, et accepte plus de mots faux avec du bruit.
+  Les autres exercices gardent donc la transcription d'origine.
+- **`small.en`** : écarté pour sa mémoire, 715 Mo au pic, et pour sa durée, environ trois fois celle de `base.en`.
+  Son exactitude n'a pas été mesurée.
 
 ## Micro gardé ouvert
 
@@ -749,6 +806,29 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
   Il peut alors envoyer la lecture vers l'écouteur du haut, ou baisser le volume de « Modèle » et des voix.
   `navigator.audioSession.type` (Safari 16.4+) n'est pas réglé : rien ne garantit qu'il évite ce basculement, et on ne règle pas à l'aveugle ce qu'on ne peut pas mesurer.
   Si le défaut se voit, la parade est de couper le flux gardé avant chaque lecture : le micro se rouvre au prochain appui, en 0,4 s.
+
+## Réglages du micro
+
+L'app ouvre le micro avec `getUserMedia({ audio: true })`, sans réglage.
+La page `/diag-micro` compare cinq prises de la même phrase, avec et sans chaque traitement (`services/voice/mic-compare.ts`).
+Chaque prise se réécoute, et montre les réglages appliqués (`track.getSettings()`), la durée, le format, le débit et ce que Whisper a compris.
+
+Ce que ces options font dans WebKit, lu le 2026-12-22 :
+
+| Option | Sur iOS | Source |
+|---|---|---|
+| `echoCancellation` | Prise en charge, active par défaut. Active, la capture passe par l'unité audio d'Apple pour la voix (`VoiceProcessingIO`) ; à `false`, par l'unité ordinaire (`RemoteIO`). | [`CoreAudioCaptureUnit.cpp`](https://github.com/WebKit/WebKit/blob/5cfe7f7be963eba1e9d567ddf9a27c41b480daae/Source/WebCore/platform/mediastream/cocoa/CoreAudioCaptureUnit.cpp), [`BaseAudioCaptureUnit.h`](https://github.com/WebKit/WebKit/blob/5cfe7f7be963eba1e9d567ddf9a27c41b480daae/Source/WebCore/platform/mediastream/cocoa/BaseAudioCaptureUnit.h) |
+| `autoGainControl` | Ignorée : la demande est ouverte depuis 2019. Couper l'écho coupe aussi le volume automatique. | [bug 204444](https://bugs.webkit.org/show_bug.cgi?id=204444), [bug 179411, commentaire 19](https://bugs.webkit.org/show_bug.cgi?id=179411#c19) |
+| `noiseSuppression` | Ignorée : absente des contraintes connues de WebKit. | [`RealtimeMediaSourceSupportedConstraints.h`](https://github.com/WebKit/WebKit/blob/5cfe7f7be963eba1e9d567ddf9a27c41b480daae/Source/WebCore/platform/mediastream/RealtimeMediaSourceSupportedConstraints.h), [tables de MDN](https://github.com/mdn/browser-compat-data/blob/main/api/MediaStreamTrack.json) |
+
+Sur iPhone, les cinq prises se ramènent donc à deux sons : avec ou sans le traitement de la voix.
+La page montre « non réglable » pour les deux options ignorées.
+
+À confirmer sur iPhone :
+
+- le son est-il plus naturel sans traitement, et Whisper comprend-il mieux ;
+- le niveau n'est-il pas trop faible sans volume automatique ;
+- la lecture sort-elle toujours par le haut-parleur, avec le même volume.
 
 ## Limites connues des navigateurs
 
