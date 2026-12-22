@@ -30,6 +30,12 @@ describe('normalize', () => {
     expect(normalize("The receptionist's key")).toEqual(['the', 'receptionists', 'key'])
   })
 
+  it('lit un montant comme il se dit', () => {
+    expect(normalize('Only $10.')).toEqual(['only', 'ten', 'dollars'])
+    expect(normalize('$1')).toEqual(['one', 'dollar'])
+    expect(normalize('$3.50').join(' ')).not.toContain('dollar')
+  })
+
   it('écrit les nombres en lettres', () => {
     expect(normalize('3 nights')).toEqual(['three', 'nights'])
     expect(normalize('the 10th floor')).toEqual(['the', 'tenth', 'floor'])
