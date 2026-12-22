@@ -19,13 +19,10 @@ from typing import Any
 
 from common import load
 
-UNITS = {
-    w: i
-    for i, w in enumerate(
-        "zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze "
-        "seize".split()  # noqa: SIM905
-    )
-}
+_UNIT_WORDS = (
+    "zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"
+)
+UNITS = {w: i for i, w in enumerate(_UNIT_WORDS.split())}
 TENS = {"vingt": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60}
 DIGITS = {**{w: n for w, n in UNITS.items() if n < 10}, "unite": 1, "une": 1}
 DECIMAL = {"decimale", "decimales", "decimal", "virgule", "point"}
