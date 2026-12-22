@@ -329,7 +329,7 @@
         { "id": "pull-aggro", "kind": "phrase", "en": "to pull aggro", "fr": "attirer les monstres sur soi",
           "example": { "en": "Be careful, you'll pull aggro from the whole room.", "fr": "Attention, tu vas attirer tous les monstres de la salle." },
           "form": "pull aggro" },
-        { "id": "kite", "kind": "word", "en": "to kite", "fr": "faire courir un monstre derrière soi, en reculant",
+        { "id": "kite", "kind": "word", "en": "to kite", "fr": "se faire poursuivre par un monstre en gardant ses distances",
           "example": { "en": "Just kite the boss around the pillars until your skills are back.", "fr": "Fais tourner le boss autour des piliers jusqu'à ce que tes compétences reviennent." },
           "form": "kite",
           "homophones": ["kight", "kyte"] },

@@ -5,7 +5,7 @@ import { getAllLevels, themes } from '@/content/themes'
 
 import type { VocabularyWord } from '../dictionary'
 import { matchUtterance, THRESHOLDS, type RequiredWord, type Strictness } from '../match'
-import { requiredWord, splitExample, utterance, type DeckWord } from '../sentence'
+import { cloze, requiredWord, splitExample, utterance, type DeckWord } from '../sentence'
 
 const LEVELS = ['lenient', 'normal', 'strict'] as const
 
@@ -226,6 +226,7 @@ describe('ce que l’apprenant dit', () => {
     ['I need a potion', 'Help! I need a potion!', 'I need a potion'],
     ['is it far?', 'Is it far? Can I walk?', 'is it far?'],
     // Moins de trois mots : trop court pour être bien reconnu
+    ["I'm sorry", "I'm sorry. I'm late.", "I'm sorry. I'm late."],
     ['help!', 'Help! There are too many monsters!', 'Help! There are too many monsters!'],
     // L'expression n'est qu'un morceau de sa phrase
     ['you look great', 'Wow, you look great tonight!', 'Wow, you look great tonight!'],
@@ -235,6 +236,37 @@ describe('ce que l’apprenant dit', () => {
     expect(said.text).toBe(text)
     expect(said.required?.form).toBe(text === en ? undefined : en)
     expect(said.parts?.join('')).toBe(text === en ? undefined : example)
+  })
+
+  it.each([
+    ['to give someone a ride', 'give her a ride', '[give ]her [a ride]'],
+    [
+      'to feel under the weather',
+      'feeling a bit under the weather',
+      '[feeling ]a bit [under the weather]',
+    ],
+    ['be stood up', 'been stood up', 'been [stood up]'],
+    ['to be in shape', 'in the best shape', '[in ]the best [shape]'],
+    // « you » et « the » s'apprennent avec l'expression : ils restent à trouver
+    ['see you', 'see you', '[see you]'],
+    ['hit the road', 'hit the road', '[hit the road]'],
+  ])('« %s » : la phrase à trou montre ce qui ne se devine pas', (en, form, expected) => {
+    const pieces = cloze(en, form)
+    expect(pieces.map((p) => (p.hidden ? `[${p.text}]` : p.text)).join('')).toBe(expected)
+  })
+
+  it('la phrase à trou cache toujours quelque chose, jamais plus que l’expression apprise', () => {
+    const count = (text: string) => text.trim().split(/\s+/).length
+    const wrong = themes
+      .flatMap((file) => getAllLevels(file.id)!.words)
+      .filter((w) => {
+        const parts = utterance(w).parts
+        if (!parts) return false
+        const hidden = cloze(w.en, parts[1]).filter((p) => p.hidden)
+        const n = count(hidden.map((p) => p.text).join(' '))
+        return hidden.length === 0 || (n > count(w.en) && w.form !== 'niner niner')
+      })
+    expect(wrong.map((w) => w.id)).toEqual([])
   })
 
   it('l’infinitif sans « to » vaut la forme fléchie', () => {

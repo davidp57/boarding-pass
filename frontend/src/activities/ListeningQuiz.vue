@@ -15,7 +15,7 @@ import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { quizQuestions, spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
-import { utterance } from '@/core/sentence'
+import { cloze, utterance } from '@/core/sentence'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Word } from '@/types/generated/theme'
@@ -58,6 +58,8 @@ const index = ref(0)
 const question = computed(() => questions[index.value]!)
 /** Ce que la question inverse fait dire. */
 const saying = computed(() => utterance(question.value.word))
+const pieces = computed(() => cloze(question.value.word.en, saying.value.parts?.[1] ?? ''))
+const mic = ref<InstanceType<typeof MicButton> | null>(null)
 const picked = ref<string | null>(null)
 const answered = ref(false)
 const correct = ref(0)
@@ -149,6 +151,8 @@ function next(): void {
   picked.value = null
   answered.value = false
   failures = 0
+  // Deux mots peuvent avoir la même phrase : le micro ne verrait pas la question changer
+  mic.value?.reset(true)
   emit('progress', index.value + 1, total)
   if (!props.reverse) say(question.value.word)
 }
@@ -207,7 +211,11 @@ function optionState(option: string): string | undefined {
         </p>
         <p v-if="saying.parts" class="prompt-sentence" lang="en">
           {{ saying.parts[0] }}<mark v-if="answered">{{ saying.parts[1] }}</mark
-          ><span v-else class="gap" role="img" aria-label="mot à trouver" lang="fr"></span
+          ><template v-for="(piece, n) in answered ? [] : pieces" :key="n"
+            ><template v-if="piece.hidden"
+              ><span class="gap" role="img" aria-label="mot à trouver" lang="fr"></span
+              >{{ n < pieces.length - 1 ? ' ' : '' }}</template
+            ><template v-else>{{ piece.text }}</template></template
           >{{ saying.parts[2] }}
         </p>
         <p v-if="answered && saying.parts" class="prompt-sub">{{ fr(question.word.example.fr) }}</p>
@@ -236,6 +244,7 @@ function optionState(option: string): string | undefined {
           label="Écouter la réponse"
         />
         <MicButton
+          ref="mic"
           :expected="saying.text"
           :required="saying.required"
           :idle-help="

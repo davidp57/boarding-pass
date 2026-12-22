@@ -25,9 +25,10 @@ Files: `backend/content/schema.py`, `content/themes/*.json`, `frontend/src/core/
 - **Quiz inverse avec une phrase à trou.**
   Faire dire la phrase sans rien montrer demanderait de la connaître par cœur ; la montrer entière donnerait la réponse.
   Le trou garde le but : retrouver le mot à partir du français.
+  Les mots que rien ne laisse deviner restent visibles : « Can you ___ her ___ to the airport? » pour « to give someone a ride ».
   Il a toujours la même largeur, et la traduction de la phrase n'apparaît qu'après la réponse, car elle contient parfois le mot anglais (« Magnum »).
   Après un échec, le message du micro peut nommer le mot attendu ; la réponse compte déjà comme fausse.
-- **Quand le « mot » est déjà une phrase**, il se dit seul : au moins trois mots, et une phrase entière de son exemple, à la ponctuation près.
+- **Quand le « mot » est déjà une phrase**, il se dit seul : au moins trois mots écrits, et une phrase entière de son exemple, à la ponctuation près.
   « I need a potion » se dit seul, « nice to meet you » aussi.
 - **Vrais mots français** (`bus`, `table`, `hangar`, `alibi`) : la traduction reste.
   La liste est `FRENCH_WORDS`, dans `schema.py` ; le validateur refuse tout autre mot anglais dans une traduction.
@@ -76,7 +77,7 @@ Autres thèmes :
 | Diablo 4 en coop | `to nerf` | nerfer, affaiblir | affaiblir (une compétence, dans une mise à jour) |
 | Diablo 4 en coop | `to buff` | buffer, renforcer | renforcer (une compétence, dans une mise à jour) |
 | Diablo 4 en coop | `to pull aggro` | prendre l'aggro, attirer les monstres | attirer les monstres sur soi |
-| Diablo 4 en coop | `to kite` | kiter (faire courir un monstre en reculant) | faire courir un monstre derrière soi, en reculant |
+| Diablo 4 en coop | `to kite` | kiter (faire courir un monstre en reculant) | se faire poursuivre par un monstre en gardant ses distances |
 | Diablo 4 en coop | `to wipe` | wipe (toute l'équipe meurt) | mourir tous ensemble (toute l'équipe) |
 | Premier rendez-vous | `ghost someone` | disparaître sans prévenir, ghoster | disparaître sans prévenir, ne plus répondre |
 | K-dramas : émotions et relations | `cliffhanger` | cliffhanger, fin à suspense | fin à suspense |
@@ -107,6 +108,7 @@ Part de phrases justes refusées, en % (2026-12-22, `scripts/bench_sentences.py 
 - « Automatique » est l'exigence par défaut de chaque niveau : souple en débutant, normale en intermédiaire, stricte en avancé.
 - Deux corrections sont venues après la mesure : « $10 » se lit « ten dollars », et « Juliet » vaut « Juliett ».
   Le refus en voix propre passe alors de 2,1 à 1,8 (automatique), et de 6,9 à 5,2 pour « Pilote de chasse ».
+  Depuis la revue, neuf expressions de deux mots (« I'm sorry ») se disent dans leur phrase : en normale avec l'accent, le refus passe de 8,0 à 8,2.
 
 **Phrases du thème « Pilote de chasse » les plus mal reconnues** (refusées à l'exigence automatique)
 
@@ -135,8 +137,12 @@ Après un échec, le message peut cacher la traduction de la phrase, au bas d'un
 ## À décider par David
 
 - Relire les traductions réécrites, surtout celles du thème pilote.
+- Accepter ou non « good game » pour `gg` : le sens affiché est « bien joué (good game) », mais seul « gg » est accepté.
 - Garder ou non l'exigence stricte par défaut au niveau avancé : elle refuse des phrases où le mot appris est bien dit.
   Recommandation : attendre un essai avec une vraie voix avant d'y toucher.
+
+**Limite connue** : une expression qui se dit seule n'a pas de mot obligatoire.
+« It's your fault » passe donc pour « it's not your fault » en exigence souple ou normale, comme avant ce ticket.
 
 **Reste à faire, par une personne** : essayer sur l'iPhone, avec une vraie voix.
 

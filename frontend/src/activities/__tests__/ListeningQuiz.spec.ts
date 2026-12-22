@@ -208,6 +208,38 @@ describe('ListeningQuiz : variante inverse', () => {
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
   })
 
+  it('montre les mots de la phrase que rien ne laisse deviner', () => {
+    withRecognition()
+    const example = { en: 'Can you give her a ride home?', fr: 'Tu peux la ramener ?' }
+    const { wrapper } = reverse({
+      ...DROP,
+      en: 'to give someone a ride',
+      form: 'give her a ride',
+      example,
+    })
+    expect(wrapper.get('.prompt-sentence').text()).toBe('Can you  her  home?')
+    expect(wrapper.findAll('.gap')).toHaveLength(2)
+  })
+
+  it('le micro repart de zéro, même quand deux mots ont la même phrase', async () => {
+    withRecognition()
+    const example = { en: 'My room is on the fifth floor.', fr: 'Au cinquième.' }
+    const words = ['room', 'floor'].map((en) => ({ ...DROP, id: en, en, form: undefined, example }))
+    const { wrapper } = mountActivity(ListeningQuiz, {
+      theme: THEME,
+      words,
+      seed: 'r',
+      reverse: true,
+    })
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final(example.en)
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
+    await wrapper.get('.next').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('idle')
+  })
+
   it('une expression qui se dit seule n’a pas de phrase à trou', () => {
     withRecognition()
     const example = { en: 'Help! I need a potion!', fr: 'À l’aide !' }

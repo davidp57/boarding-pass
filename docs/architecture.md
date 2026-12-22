@@ -753,7 +753,7 @@ Le mot seul s'écoute, mais n'est ni demandé ni noté.
 La règle est dans [`frontend/src/core/sentence.ts`](../frontend/src/core/sentence.ts) (`utterance`) ; la carte et le micro sont `SentenceCard` et `SentenceMic`, communs à toutes les activités.
 
 **Quand le « mot » est déjà une phrase**, il se dit seul.
-La règle : `en` compte au moins trois mots, et c'est, à la ponctuation près, une phrase entière de son exemple.
+La règle : `en` compte au moins trois mots écrits (« I'm sorry » n'en a que deux), et c'est, à la ponctuation près, une phrase entière de son exemple.
 « I need a potion » se dit donc seul, car son exemple est « Help! I need a potion! ».
 La carte ne montre alors pas l'exemple, et il n'y a pas de mot obligatoire : toute la phrase compte, à l'exigence choisie.
 Aucun champ ne le dit dans le contenu : la règle suffit.
@@ -840,6 +840,7 @@ Un mot faux est un piège d'un francophone (« sink » pour « think »), un mot
   Le détail des phrases est dans le ticket [BIZ-043](../.backlog/DICO/tickets/06-themes-dire-la-phrase.md).
 - Deux corrections sont venues de la lecture de ces refus : « $10 » se lit « ten dollars », et « Juliet » vaut « Juliett ».
   Avec elles, le refus en voix propre passe de 2,1 à 1,8 en automatique, et de 1,6 à 1,4 en normale ; l'accent ne change pas.
+  Depuis la revue, neuf expressions de deux mots (« I'm sorry ») se disent dans leur phrase : en normale avec l'accent, le refus passe de 8,0 à 8,2.
   Le tableau garde les chiffres d'avant.
 
 ## Micro gardé ouvert
@@ -928,6 +929,7 @@ Chacune se termine par une production orale, et chaque texte français passe par
   La question porte sur le mot seul, à l'écoute : c'est le but de l'exercice.
   Le quiz finit par un mot à dire dans sa phrase (le premier raté, sinon le dernier), avec la carte de l'activité Mots, puis `quiz_completed`.
   En variante inverse, l'écran montre le sens français et la phrase anglaise, avec un trou à la place du mot ; l'apprenant dit la phrase entière.
+  Un mot que rien ne laisse deviner reste visible (`cloze`) : « ___ her ___ », pour « to give someone a ride ».
   Le trou a toujours la même largeur, et la traduction de la phrase ne vient qu'après la réponse, car elle contient parfois le mot anglais (« Magnum »).
   Une expression qui se dit seule n'a que son sens français : il n'y a pas de phrase autour.
   Le tirage évite les mots que leur traduction donne (« bus », `givesAway`), sauf si le niveau n'en a pas assez d'autres.

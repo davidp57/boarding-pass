@@ -14,7 +14,7 @@ export type DeckWord = Omit<Word, 'form' | 'homophones'> &
 /** Ce que l'activité Mots lit de son thème. */
 export type WordDeck = Pick<Theme, 'id' | 'title' | 'level'> & { words: readonly DeckWord[] }
 
-/** Mots, au moins, d'une expression qui se dit seule quand elle est déjà une phrase. */
+/** Mots écrits, au moins, d'une expression qui se dit seule quand elle est déjà une phrase. */
 export const MIN_OWN_SENTENCE = 3
 
 /** Le mot appris, à dire absolument dans sa phrase d'exemple. */
@@ -46,8 +46,9 @@ export function splitExample(word: DeckWord): [string, string, string] | null {
  * « I need a potion » dans « Help! I need a potion! » : le reste de l'exemple n'y ajoute rien.
  */
 function isOwnSentence(word: DeckWord): boolean {
+  // Mots écrits : « I'm sorry » n'en a que deux, trop peu pour être bien reconnu
+  if (word.en.split(/\s+/).length < MIN_OWN_SENTENCE) return false
   const own = normalize(word.en).join(' ')
-  if (own.split(' ').length < MIN_OWN_SENTENCE) return false
   const sentences = word.example.en.match(/[^.!?…]+/g) ?? []
   return sentences.some((sentence) => normalize(sentence).join(' ') === own)
 }
@@ -70,4 +71,38 @@ export function utterance(word: DeckWord): Utterance {
     required: requiredWord(word),
     parts: splitExample(word) ?? [word.example.en, '', ''],
   }
+}
+
+/**
+ * Mots qu'une phrase glisse dans l'expression apprise, et que rien ne laisse deviner : « give her a
+ * ride » pour « to give someone a ride », « my cup of tea » dit avec « really ».
+ */
+const GIVEN = new Set(
+  (
+    'me you him her it us them my your his our their ' + 'a the best bit been really well righthand'
+  ).split(' '),
+)
+
+/** Un morceau de la forme apprise : à trouver (`hidden`), ou montré. */
+export interface ClozePiece {
+  text: string
+  hidden: boolean
+}
+
+/**
+ * La forme `form` (le morceau du milieu d'`Utterance.parts`) découpée pour la phrase à trou : ce que
+ * l'apprenant doit trouver, et les mots de `GIVEN` absents de l'expression apprise, qu'on lui montre.
+ */
+export function cloze(en: string, form: string): ClozePiece[] {
+  const learned = new Set(normalize(en))
+  const pieces: ClozePiece[] = []
+  // Les espaces suivent leur voisin de gauche : les morceaux recollés redonnent la forme
+  for (const text of form.match(/\S+\s*/g) ?? []) {
+    const plain = normalize(text).join(' ')
+    const hidden = learned.has(plain) || !GIVEN.has(plain)
+    const last = pieces[pieces.length - 1]
+    if (last?.hidden === hidden) last.text += text
+    else pieces.push({ text, hidden })
+  }
+  return pieces
 }

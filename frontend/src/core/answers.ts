@@ -10,12 +10,13 @@ function plainWords(text: string): string[] {
 }
 
 /**
- * La traduction contient la réponse : « bus », « hôtel ». Le contenu n'a ce cas que pour de vrais
+ * La traduction contient la réponse : « bus », « hôtel », ou son verbe (« bluffer »). Le contenu n'a ce cas que pour de vrais
  * mots français (le validateur refuse le reste) ; « Comment dit-on en anglais ? » les évite.
  */
 export function givesAway(word: { en: string; fr: string }): boolean {
   const answer = plainWords(word.en.replace(/^to /, '')).join(' ')
-  return ` ${plainWords(word.fr).join(' ')} `.includes(` ${answer} `)
+  const meaning = ` ${plainWords(word.fr).join(' ')} `
+  return [answer, `${answer.replace(/e$/, '')}er`].some((given) => meaning.includes(` ${given} `))
 }
 
 /** Propositions d'une question du quiz d'écoute. */

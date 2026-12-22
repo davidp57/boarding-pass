@@ -28,6 +28,8 @@ describe('givesAway', () => {
     ['station', 'gare, station', true],
     ['stop!', 'stop, arrête !', true],
     ['to wipe', 'wipe (toute l’équipe meurt)', true],
+    ['bluff', 'bluffer', true],
+    ['to teleport', 'se téléporter', true],
     ['bus stop', 'arrêt de bus', false],
     ['group', 'des avions proches les uns des autres', false],
     ['ass', 'passer', false],
