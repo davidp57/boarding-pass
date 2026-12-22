@@ -2958,6 +2958,986 @@
           "r"
         ]
       }
+    },
+    {
+      "id": "dico-agree",
+      "en": "agree",
+      "fr": "être d'accord",
+      "phonetic": "eu-grii",
+      "example": {
+        "en": "I agree with you.",
+        "fr": "Je suis d'accord avec toi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 420,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-law",
+      "en": "law",
+      "fr": "loi",
+      "phonetic": "lâ",
+      "example": {
+        "en": "It's against the law.",
+        "fr": "C'est interdit par la loi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 421,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-special",
+      "en": "special",
+      "fr": "spécial, particulier",
+      "phonetic": "spè-cheul",
+      "example": {
+        "en": "Today is a special day.",
+        "fr": "Aujourd'hui, c'est un jour spécial."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 443,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-carry",
+      "en": "carry",
+      "fr": "porter",
+      "phonetic": "ka-ri",
+      "example": {
+        "en": "Can you carry this box?",
+        "fr": "Tu peux porter ce carton ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 446,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-choose",
+      "en": "choose",
+      "fr": "choisir",
+      "phonetic": "tchouz",
+      "example": {
+        "en": "Choose the one you like.",
+        "fr": "Choisis celui qui te plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 447,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-air",
+      "en": "air",
+      "fr": "air",
+      "phonetic": "èr",
+      "example": {
+        "en": "I need some fresh air.",
+        "fr": "J'ai besoin de prendre l'air."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 542,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-realize",
+      "en": "realize",
+      "fr": "se rendre compte",
+      "phonetic": "rii-eu-laïz",
+      "example": {
+        "en": "I didn't realize it was so late.",
+        "fr": "Je n'avais pas vu qu'il était si tard."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 554,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-news",
+      "en": "news",
+      "fr": "nouvelles, actualités",
+      "phonetic": "nouz",
+      "example": {
+        "en": "I have good news!",
+        "fr": "J'ai une bonne nouvelle !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 546,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wish",
+      "en": "wish",
+      "fr": "souhait, vœu",
+      "phonetic": "wich",
+      "example": {
+        "en": "Close your eyes and make a wish.",
+        "fr": "Ferme les yeux et fais un vœu."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 524,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wear",
+      "en": "wear",
+      "fr": "porter (un vêtement)",
+      "phonetic": "wèr",
+      "example": {
+        "en": "He never wears a tie.",
+        "fr": "Il ne porte jamais de cravate."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 526,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-choice",
+      "en": "choice",
+      "fr": "choix",
+      "phonetic": "tchoïss",
+      "example": {
+        "en": "You made the right choice.",
+        "fr": "Tu as fait le bon choix."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 565,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-save",
+      "en": "save",
+      "fr": "économiser, sauver",
+      "phonetic": "séïv",
+      "example": {
+        "en": "I'm saving money for a trip.",
+        "fr": "Je mets de l'argent de côté pour un voyage."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 566,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-common",
+      "en": "common",
+      "fr": "courant, commun",
+      "phonetic": "kâ-meun",
+      "example": {
+        "en": "It's a very common mistake.",
+        "fr": "C'est une erreur très courante."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 567,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-limit",
+      "en": "limit",
+      "fr": "limite",
+      "phonetic": "li-mit",
+      "example": {
+        "en": "There is a time limit.",
+        "fr": "Il y a une limite de temps."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 572,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-listen",
+      "en": "listen",
+      "fr": "écouter",
+      "phonetic": "li-seun",
+      "example": {
+        "en": "Listen to this song.",
+        "fr": "Écoute cette chanson."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 573,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wrong",
+      "en": "wrong",
+      "fr": "faux, mauvais",
+      "phonetic": "râng",
+      "example": {
+        "en": "You have the wrong number.",
+        "fr": "Vous avez fait un mauvais numéro."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 575,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-foot",
+      "en": "foot",
+      "fr": "pied",
+      "phonetic": "fout",
+      "example": {
+        "en": "My left foot hurts.",
+        "fr": "J'ai mal au pied gauche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 576,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-effort",
+      "en": "effort",
+      "fr": "effort",
+      "phonetic": "è-feurt",
+      "example": {
+        "en": "Thanks for your effort.",
+        "fr": "Merci pour tes efforts."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 577,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-attention",
+      "en": "attention",
+      "fr": "attention",
+      "phonetic": "eu-tèn-cheun",
+      "example": {
+        "en": "May I have your attention, please?",
+        "fr": "Votre attention, s'il vous plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 578,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-lie",
+      "en": "lie",
+      "fr": "mentir",
+      "phonetic": "laï",
+      "example": {
+        "en": "Don't lie to me.",
+        "fr": "Ne me mens pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 582,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-pick",
+      "en": "pick",
+      "fr": "choisir",
+      "phonetic": "pik",
+      "example": {
+        "en": "Pick a number from one to ten.",
+        "fr": "Choisis un nombre entre un et dix."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 583,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-ground",
+      "en": "ground",
+      "fr": "sol, terre",
+      "phonetic": "graound",
+      "example": {
+        "en": "He was sitting on the ground.",
+        "fr": "Il était assis par terre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 586,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-animal",
+      "en": "animal",
+      "fr": "animal",
+      "phonetic": "a-neu-meul",
+      "example": {
+        "en": "What's your favorite animal?",
+        "fr": "Quel est ton animal préféré ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 587,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-arrive",
+      "en": "arrive",
+      "fr": "arriver",
+      "phonetic": "eu-raïv",
+      "example": {
+        "en": "What time does the plane arrive?",
+        "fr": "À quelle heure arrive l'avion ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 588,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-patient",
+      "en": "patient",
+      "fr": "patient",
+      "phonetic": "péï-cheunt",
+      "example": {
+        "en": "You have to be patient.",
+        "fr": "Il faut être patient."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 589,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-similar",
+      "en": "similar",
+      "fr": "semblable, similaire",
+      "phonetic": "si-meu-leur",
+      "example": {
+        "en": "We have similar jobs.",
+        "fr": "Nous avons des métiers semblables."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 594,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-fight",
+      "en": "fight",
+      "fr": "se battre, se disputer",
+      "phonetic": "faït",
+      "example": {
+        "en": "My brothers fight all the time.",
+        "fr": "Mes frères se disputent tout le temps."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 595,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-leader",
+      "en": "leader",
+      "fr": "meneur, dirigeant",
+      "phonetic": "lii-deur",
+      "example": {
+        "en": "She is a natural leader.",
+        "fr": "C'est une meneuse née."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 596,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-sport",
+      "en": "sport",
+      "fr": "sport",
+      "phonetic": "spôrt",
+      "example": {
+        "en": "What sport do you play?",
+        "fr": "Tu fais quel sport ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 603,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-prepare",
+      "en": "prepare",
+      "fr": "préparer",
+      "phonetic": "pri-pèr",
+      "example": {
+        "en": "I have to prepare dinner.",
+        "fr": "Je dois préparer le dîner."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 604,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-discuss",
+      "en": "discuss",
+      "fr": "discuter de",
+      "phonetic": "di-skeuss",
+      "example": {
+        "en": "Let's discuss it tomorrow.",
+        "fr": "Parlons-en demain."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 605,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-voice",
+      "en": "voice",
+      "fr": "voix",
+      "phonetic": "voïss",
+      "example": {
+        "en": "She has a beautiful voice.",
+        "fr": "Elle a une très belle voix."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 607,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-piece",
+      "en": "piece",
+      "fr": "morceau",
+      "phonetic": "piiss",
+      "example": {
+        "en": "Would you like a piece of cake?",
+        "fr": "Tu veux une part de gâteau ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 608,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-finish",
+      "en": "finish",
+      "fr": "finir",
+      "phonetic": "fi-nich",
+      "example": {
+        "en": "What time do you finish work?",
+        "fr": "Tu finis le travail à quelle heure ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 609,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-laugh",
+      "en": "laugh",
+      "fr": "rire",
+      "phonetic": "laf",
+      "example": {
+        "en": "He always makes me laugh.",
+        "fr": "Il me fait toujours rire."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 620,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-arm",
+      "en": "arm",
+      "fr": "bras",
+      "phonetic": "ârm",
+      "example": {
+        "en": "She broke her arm.",
+        "fr": "Elle s'est cassé le bras."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 621,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-heart",
+      "en": "heart",
+      "fr": "cœur",
+      "phonetic": "hârt",
+      "example": {
+        "en": "My heart is beating fast.",
+        "fr": "Mon cœur bat vite."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 622,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-fire",
+      "en": "fire",
+      "fr": "feu, incendie",
+      "phonetic": "faï-eur",
+      "example": {
+        "en": "We sat around the fire.",
+        "fr": "On s'est assis autour du feu."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 613,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-compare",
+      "en": "compare",
+      "fr": "comparer",
+      "phonetic": "keumm-pèr",
+      "example": {
+        "en": "Compare the prices before you buy.",
+        "fr": "Compare les prix avant d'acheter."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 614,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-police",
+      "en": "police",
+      "fr": "police",
+      "phonetic": "peu-liiss",
+      "example": {
+        "en": "Someone called the police.",
+        "fr": "Quelqu'un a appelé la police."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 616,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-poor",
+      "en": "poor",
+      "fr": "pauvre",
+      "phonetic": "pour",
+      "example": {
+        "en": "They were very poor.",
+        "fr": "Ils étaient très pauvres."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 618,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-knowledge",
+      "en": "knowledge",
+      "fr": "connaissances, savoir",
+      "phonetic": "nâ-lidj",
+      "example": {
+        "en": "He has a good knowledge of history.",
+        "fr": "Il a de bonnes connaissances en histoire."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 619,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-simply",
+      "en": "simply",
+      "fr": "simplement",
+      "phonetic": "simm-pli",
+      "example": {
+        "en": "I simply forgot.",
+        "fr": "J'ai tout simplement oublié."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 626,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-bank",
+      "en": "bank",
+      "fr": "banque",
+      "phonetic": "banngk",
+      "example": {
+        "en": "The bank is closed on Sundays.",
+        "fr": "La banque est fermée le dimanche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 627,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fast",
+      "en": "fast",
+      "fr": "rapide, vite",
+      "phonetic": "fast",
+      "example": {
+        "en": "You drive too fast.",
+        "fr": "Tu conduis trop vite."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 631,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-foreign",
+      "en": "foreign",
+      "fr": "étranger",
+      "phonetic": "fô-reun",
+      "example": {
+        "en": "She speaks two foreign languages.",
+        "fr": "Elle parle deux langues étrangères."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 633,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-surprise",
+      "en": "surprise",
+      "fr": "surprise",
+      "phonetic": "seur-praïz",
+      "example": {
+        "en": "Don't tell him, it's a surprise.",
+        "fr": "Ne lui dis rien, c'est une surprise."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 634,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pretty",
+      "en": "pretty",
+      "fr": "joli",
+      "phonetic": "pri-di",
+      "example": {
+        "en": "What a pretty dress!",
+        "fr": "Quelle jolie robe !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 637,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-recently",
+      "en": "recently",
+      "fr": "récemment",
+      "phonetic": "rii-seunt-li",
+      "example": {
+        "en": "Have you seen her recently?",
+        "fr": "Tu l'as vue récemment ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 638,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-drop",
+      "en": "drop",
+      "fr": "faire tomber",
+      "phonetic": "drâp",
+      "example": {
+        "en": "Don't drop the eggs!",
+        "fr": "Ne fais pas tomber les œufs !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 640,
+      "rarity": 2,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
     }
   ]
 }
