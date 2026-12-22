@@ -1010,6 +1010,984 @@
           "silent-letters"
         ]
       }
+    },
+    {
+      "id": "dico-build",
+      "en": "build",
+      "fr": "construire",
+      "phonetic": "bild",
+      "example": {
+        "en": "They are building a new bridge.",
+        "fr": "Ils construisent un nouveau pont."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 221,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-believe",
+      "en": "believe",
+      "fr": "croire",
+      "phonetic": "bi-liiv",
+      "example": {
+        "en": "I don't believe you!",
+        "fr": "Je ne te crois pas !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 225,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-increase",
+      "en": "increase",
+      "fr": "augmenter",
+      "phonetic": "inn-kriiss",
+      "example": {
+        "en": "Prices increase every year.",
+        "fr": "Les prix augmentent chaque année."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 230,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-plan",
+      "en": "plan",
+      "fr": "projet, plan",
+      "phonetic": "plann",
+      "example": {
+        "en": "Do you have any plans tonight?",
+        "fr": "Tu as quelque chose de prévu ce soir ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 232,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-away",
+      "en": "away",
+      "fr": "loin, absent",
+      "phonetic": "eu-wéï",
+      "example": {
+        "en": "The beach is two miles away.",
+        "fr": "La plage est à trois kilomètres."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 234,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-example",
+      "en": "example",
+      "fr": "exemple",
+      "phonetic": "ig-zamm-peul",
+      "example": {
+        "en": "Can you give me an example?",
+        "fr": "Tu peux me donner un exemple ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 235,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-happen",
+      "en": "happen",
+      "fr": "arriver, se passer",
+      "phonetic": "ha-peun",
+      "example": {
+        "en": "What will happen next?",
+        "fr": "Que va-t-il se passer ensuite ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 236,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-offer",
+      "en": "offer",
+      "fr": "proposer, offrir",
+      "phonetic": "â-feur",
+      "example": {
+        "en": "He offered me a drink.",
+        "fr": "Il m'a proposé un verre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 237,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-young",
+      "en": "young",
+      "fr": "jeune",
+      "phonetic": "yeung",
+      "example": {
+        "en": "She looks very young.",
+        "fr": "Elle fait très jeune."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 238,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-buy",
+      "en": "buy",
+      "fr": "acheter",
+      "phonetic": "baï",
+      "example": {
+        "en": "I need to buy some milk.",
+        "fr": "Il faut que j'achète du lait."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 242,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-understand",
+      "en": "understand",
+      "fr": "comprendre",
+      "phonetic": "eunn-deur-stannd",
+      "example": {
+        "en": "Sorry, I don't understand.",
+        "fr": "Pardon, je ne comprends pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 243,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-today",
+      "en": "today",
+      "fr": "aujourd'hui",
+      "phonetic": "teu-déï",
+      "example": {
+        "en": "It's really hot today.",
+        "fr": "Il fait très chaud aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 246,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-student",
+      "en": "student",
+      "fr": "étudiant, élève",
+      "phonetic": "stou-deunt",
+      "example": {
+        "en": "The students are in class.",
+        "fr": "Les élèves sont en cours."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 248,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-hope",
+      "en": "hope",
+      "fr": "espérer",
+      "phonetic": "ho-oup",
+      "example": {
+        "en": "I hope you like it.",
+        "fr": "J'espère que ça te plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 250,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-idea",
+      "en": "idea",
+      "fr": "idée",
+      "phonetic": "aï-di-eu",
+      "example": {
+        "en": "I have a better idea.",
+        "fr": "J'ai une meilleure idée."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 251,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-cost",
+      "en": "cost",
+      "fr": "coûter",
+      "phonetic": "kâst",
+      "example": {
+        "en": "How much does it cost?",
+        "fr": "Combien ça coûte ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 252,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-less",
+      "en": "less",
+      "fr": "moins",
+      "phonetic": "lèss",
+      "example": {
+        "en": "I should eat less sugar.",
+        "fr": "Je devrais manger moins de sucre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 253,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-until",
+      "en": "until",
+      "fr": "jusqu'à",
+      "phonetic": "eunn-til",
+      "example": {
+        "en": "The store is open until nine.",
+        "fr": "Le magasin est ouvert jusqu'à neuf heures."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 255,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-reason",
+      "en": "reason",
+      "fr": "raison",
+      "phonetic": "rii-zeun",
+      "example": {
+        "en": "There is no reason to worry.",
+        "fr": "Il n'y a pas de raison de s'inquiéter."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 256,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-spend",
+      "en": "spend",
+      "fr": "dépenser, passer (du temps)",
+      "phonetic": "spènd",
+      "example": {
+        "en": "I spend too much on clothes.",
+        "fr": "Je dépense trop en vêtements."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 258,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-learn",
+      "en": "learn",
+      "fr": "apprendre",
+      "phonetic": "leurn",
+      "example": {
+        "en": "I'm learning English.",
+        "fr": "J'apprends l'anglais."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 261,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-enough",
+      "en": "enough",
+      "fr": "assez",
+      "phonetic": "i-neuf",
+      "example": {
+        "en": "We don't have enough time.",
+        "fr": "Nous n'avons pas assez de temps."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 267,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bad",
+      "en": "bad",
+      "fr": "mauvais",
+      "phonetic": "bad",
+      "example": {
+        "en": "The weather is bad today.",
+        "fr": "Il fait mauvais aujourd'hui."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 268,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-city",
+      "en": "city",
+      "fr": "ville",
+      "phonetic": "si-di",
+      "example": {
+        "en": "I love this city.",
+        "fr": "J'adore cette ville."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 269,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-able",
+      "en": "able",
+      "fr": "capable de",
+      "phonetic": "éï-beul",
+      "example": {
+        "en": "I wasn't able to sleep.",
+        "fr": "Je n'ai pas réussi à dormir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 271,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-whether",
+      "en": "whether",
+      "fr": "si (oui ou non)",
+      "phonetic": "wè-zeur",
+      "example": {
+        "en": "I don't know whether he's coming.",
+        "fr": "Je ne sais pas s'il vient."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 273,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-side",
+      "en": "side",
+      "fr": "côté",
+      "phonetic": "saïd",
+      "example": {
+        "en": "Which side of the bed is yours?",
+        "fr": "C'est lequel, ton côté du lit ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 276,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-quite",
+      "en": "quite",
+      "fr": "assez, plutôt",
+      "phonetic": "kwaït",
+      "example": {
+        "en": "The hotel is quite small.",
+        "fr": "L'hôtel est assez petit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 277,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-although",
+      "en": "although",
+      "fr": "bien que",
+      "phonetic": "âl-zo-ou",
+      "example": {
+        "en": "Although it rained, we had fun.",
+        "fr": "Même s'il a plu, on s'est bien amusés."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 278,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.75,
+        "pitfalls": [
+          "th",
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-sure",
+      "en": "sure",
+      "fr": "sûr, certain",
+      "phonetic": "chour",
+      "example": {
+        "en": "Are you sure about that?",
+        "fr": "Tu en es {sûr|sûre|sûr·e} ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 279,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-age",
+      "en": "age",
+      "fr": "âge",
+      "phonetic": "éïdj",
+      "example": {
+        "en": "We are the same age.",
+        "fr": "Nous avons le même âge."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 282,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-speak",
+      "en": "speak",
+      "fr": "parler (une langue)",
+      "phonetic": "spiik",
+      "example": {
+        "en": "Do you speak French?",
+        "fr": "Vous parlez français ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 284,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-often",
+      "en": "often",
+      "fr": "souvent",
+      "phonetic": "â-feun",
+      "example": {
+        "en": "How often do you exercise?",
+        "fr": "Tu fais du sport tous les combien ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 288,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-possible",
+      "en": "possible",
+      "fr": "possible",
+      "phonetic": "pâ-si-beul",
+      "example": {
+        "en": "Is it possible to change seats?",
+        "fr": "Est-ce qu'on peut changer de place ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 290,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-actually",
+      "en": "actually",
+      "fr": "en fait",
+      "phonetic": "ak-tchou-eu-li",
+      "example": {
+        "en": "Actually, I prefer tea.",
+        "fr": "En fait, je préfère le thé."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 291,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-rather",
+      "en": "rather",
+      "fr": "plutôt",
+      "phonetic": "ra-zeur",
+      "example": {
+        "en": "I'd rather stay home.",
+        "fr": "Je préfère rester à la maison."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 292,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-view",
+      "en": "view",
+      "fr": "vue",
+      "phonetic": "viou",
+      "example": {
+        "en": "The view from here is amazing.",
+        "fr": "La vue d'ici est incroyable."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 293,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-together",
+      "en": "together",
+      "fr": "ensemble",
+      "phonetic": "teu-guè-zeur",
+      "example": {
+        "en": "Let's have lunch together.",
+        "fr": "Déjeunons ensemble."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 294,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.7,
+        "pitfalls": [
+          "th",
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-consider",
+      "en": "consider",
+      "fr": "envisager, considérer",
+      "phonetic": "keun-si-deur",
+      "example": {
+        "en": "Consider all your options.",
+        "fr": "Envisage toutes les possibilités."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 295,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-parent",
+      "en": "parent",
+      "fr": "parent",
+      "phonetic": "pè-reunt",
+      "example": {
+        "en": "My parents live near the sea.",
+        "fr": "Mes parents habitent près de la mer."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 297,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-hard",
+      "en": "hard",
+      "fr": "dur, difficile",
+      "phonetic": "hârd",
+      "example": {
+        "en": "This bed is too hard.",
+        "fr": "Ce lit est trop dur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 298,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-control",
+      "en": "control",
+      "fr": "contrôler, maîtriser",
+      "phonetic": "keun-tro-oul",
+      "example": {
+        "en": "He can't control his dog.",
+        "fr": "Il n'arrive pas à maîtriser son chien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 301,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-already",
+      "en": "already",
+      "fr": "déjà",
+      "phonetic": "âl-rè-di",
+      "example": {
+        "en": "I've already seen this movie.",
+        "fr": "J'ai déjà vu ce film."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 302,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-story",
+      "en": "story",
+      "fr": "histoire",
+      "phonetic": "stô-ri",
+      "example": {
+        "en": "Tell me a story.",
+        "fr": "Raconte-moi une histoire."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 306,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-stand",
+      "en": "stand",
+      "fr": "être debout, se lever",
+      "phonetic": "stannd",
+      "example": {
+        "en": "I had to stand on the train.",
+        "fr": "J'ai dû rester debout dans le train."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 309,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-whole",
+      "en": "whole",
+      "fr": "entier",
+      "phonetic": "ho-oul",
+      "example": {
+        "en": "He ate the whole pizza.",
+        "fr": "Il a mangé toute la pizza."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 310,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.65,
+        "pitfalls": [
+          "silent-letters",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-yet",
+      "en": "yet",
+      "fr": "encore, déjà",
+      "phonetic": "yèt",
+      "example": {
+        "en": "I'm not ready yet.",
+        "fr": "Je ne suis pas encore {prêt|prête|prêt·e}."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 311,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-care",
+      "en": "care",
+      "fr": "se soucier, s'intéresser",
+      "phonetic": "kèr",
+      "example": {
+        "en": "He cares about his family.",
+        "fr": "Il tient à sa famille."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 313,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-expect",
+      "en": "expect",
+      "fr": "s'attendre à, attendre",
+      "phonetic": "ik-spèkt",
+      "example": {
+        "en": "I'm expecting a package.",
+        "fr": "J'attends un colis."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 314,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-ever",
+      "en": "ever",
+      "fr": "déjà, jamais",
+      "phonetic": "è-veur",
+      "example": {
+        "en": "Have you ever been to Japan?",
+        "fr": "Tu es déjà {allé|allée|allé·e} au Japon ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 317,
+      "rarity": 1,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
     }
   ]
 }
