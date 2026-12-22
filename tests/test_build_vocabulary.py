@@ -1,0 +1,236 @@
+"""Classement des mots du dictionnaire : rareté, pièges de prononciation, ajout de tranches."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_script() -> ModuleType:
+    path = ROOT / "scripts" / "build_vocabulary.py"
+    spec = importlib.util.spec_from_file_location("build_vocabulary", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+script = _load_script()
+
+# Quelques entrées du CMU Pronouncing Dictionary (voir content/vocabulary.json, sources)
+KNOWN = {
+    word: phonemes.split()
+    for word, phonemes in {
+        "table": "T EY1 B AH0 L",
+        "thorough": "TH ER1 OW0",
+        "doubt": "D AW1 T",
+        "sign": "S AY1 N",
+        "foreign": "F AO1 R AH0 N",
+        "strange": "S T R EY1 N JH",
+        "laugh": "L AE1 F",
+        "night": "N AY1 T",
+        "ghost": "G OW1 S T",
+        "business": "B IH1 Z N AH0 S",
+        "people": "P IY1 P AH0 L",
+        "hour": "AW1 ER0",
+        "house": "HH AW1 S",
+        "photo": "F OW1 T OW2",
+        "castle": "K AE1 S AH0 L",
+        "photograph": "F OW1 T AH0 G R AE2 F",
+        "understand": "AH2 N D ER0 S T AE1 N D",
+        "tire": "T AY1 ER0",
+        "tired": "T AY1 ER0 D",
+        "need": "N IY1 D",
+        "hundred": "HH AH1 N D R AH0 D",
+        "ship": "SH IH1 P",
+        "it": "IH1 T",
+        "give": "G IH1 V",
+        "up": "AH1 P",
+    }.items()
+}
+RANKS = {word: rank for rank, word in enumerate(KNOWN, start=1)}
+
+
+def entry(en: str, register: str = "standard") -> dict[str, Any]:
+    return {
+        "en": en,
+        "fr": "traduction",
+        "phonetic": "PRON",
+        "register": register,
+        "example": {"en": "An example.", "fr": "Un exemple."},
+    }
+
+
+def complete(word: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = script.classify(word, RANKS, KNOWN, {})
+    return result
+
+
+@pytest.mark.parametrize(
+    ("rank", "tier"),
+    [(1, 1), (561, 1), (562, 2), (1123, 2), (1124, 3), (2154, 4), (2248, 5), (2809, 5)],
+)
+def test_rarity_tiers_are_five_equal_slices(rank: int, tier: int) -> None:
+    assert script.rarity_tier(rank, 2809) == tier
+
+
+@pytest.mark.parametrize("rank", [0, 2810])
+def test_rarity_refuses_a_rank_outside_the_list(rank: int) -> None:
+    with pytest.raises(ValueError, match="hors de"):
+        script.rarity_tier(rank, 2809)
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("table", []),
+        ("strange", ["r"]),
+        ("laugh", []),
+        ("ghost", []),
+        ("people", ["vowel-length"]),
+        ("ship", ["vowel-length"]),
+        ("photo", []),
+        ("house", ["h"]),
+        ("hour", ["silent-letters"]),
+        ("doubt", ["silent-letters"]),
+        ("sign", ["silent-letters"]),
+        ("foreign", ["silent-letters", "r"]),
+        ("night", ["silent-letters"]),
+        ("castle", ["silent-letters"]),
+        ("business", ["silent-letters", "vowel-length"]),
+        ("thorough", ["th", "silent-letters", "r"]),
+        ("photograph", ["stress", "r"]),
+        ("understand", []),
+        ("tired", ["ed"]),
+        ("need", ["vowel-length"]),
+        ("hundred", ["h", "r"]),
+    ],
+)
+def test_pitfalls(word: str, expected: list[str]) -> None:
+    assert script.pronunciation(word, KNOWN, {})["pitfalls"] == expected
+
+
+def test_score_grows_with_each_pitfall_and_stays_below_one() -> None:
+    def score(word: str) -> float:
+        result: float = script.pronunciation(word, KNOWN, {})["score"]
+        return result
+
+    assert score("table") == 0
+    assert score("table") < score("house") < score("doubt") < score("thorough") < 1
+
+
+def test_an_expression_gathers_the_pitfalls_of_its_words() -> None:
+    result = script.pronunciation("Doubt house!", KNOWN, {})
+    assert result["pitfalls"] == ["silent-letters", "h"]
+
+
+def test_an_override_wins_over_the_dictionary() -> None:
+    result = script.pronunciation("table", KNOWN, {"table": ["HH", "AH1"]})
+    assert "h" in result["pitfalls"]
+
+
+def test_an_unknown_word_is_refused() -> None:
+    with pytest.raises(KeyError, match="phonèmes inconnus"):
+        script.pronunciation("chuffed", KNOWN, {})
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("thorough", "dico-thorough"),
+        ("give it up", "dico-give-it-up"),
+        ("Bob's your uncle", "dico-bobs-your-uncle"),
+        ("y’all", "dico-yall"),
+        ("24/7", "dico-24-7"),
+    ],
+)
+def test_word_id(text: str, expected: str) -> None:
+    assert script.word_id(text) == expected
+
+
+def test_classify_a_standard_word() -> None:
+    word = complete(entry("table"))
+    assert (word["id"], word["source"], word["rank"], word["rarity"]) == (
+        "dico-table",
+        "ngsl",
+        1,
+        1,
+    )
+
+
+def test_an_informal_word_has_no_rank() -> None:
+    word = complete(entry("give it up", "informal"))
+    assert (word["source"], word["rank"], word["rarity"]) == ("wiktionary", None, None)
+
+
+def test_classify_refuses_a_standard_word_outside_the_list() -> None:
+    with pytest.raises(KeyError, match="absent de la NGSL"):
+        complete(entry("give it up"))
+
+
+def test_classify_refuses_an_unknown_register() -> None:
+    with pytest.raises(ValueError, match="registre"):
+        complete(entry("table", "slang"))
+
+
+def test_classify_again_keeps_the_identifier_and_the_texts() -> None:
+    word = {**complete(entry("table")), "id": "dico-table-old", "rank": 999}
+    again = complete(word)
+    assert again == {**word, "rank": 1}
+
+
+def test_a_new_slice_leaves_existing_words_untouched() -> None:
+    # Le mot existant porte un classement périmé : l'ajout ne le recalcule pas
+    old = {**complete(entry("table")), "id": "dico-table-old", "rank": 999}
+    before = {**script.empty_vocabulary(), "words": [old]}
+    snapshot = json.dumps(before)
+    after = script.add_words(before, [entry("doubt"), entry("house")], complete)
+    assert after["words"][0] == old
+    assert [w["id"] for w in after["words"]] == ["dico-table-old", "dico-doubt", "dico-house"]
+    assert json.dumps(before) == snapshot
+
+
+@pytest.mark.parametrize("new", [["Table"], ["doubt", "doubt"]])
+def test_a_duplicate_is_refused(new: list[str]) -> None:
+    before = {**script.empty_vocabulary(), "words": [complete(entry("table"))]}
+    with pytest.raises(ValueError, match="déjà dans le dictionnaire"):
+        script.add_words(before, [entry(en) for en in new], complete)
+
+
+def test_load_sources(tmp_path: Path) -> None:
+    ngsl = tmp_path / "ngsl.csv"
+    ngsl.write_text("Lemma,SFI Rank,SFI\nthe,1,87\nTRUE,2,86\n", encoding="utf-8-sig")
+    assert script.load_ranks(ngsl) == {"the": 1, "true": 2}
+    cmu = tmp_path / "cmu.dict"
+    cmu.write_text("live L AY1 V # note\nlive(2) L IH1 V\n", encoding="utf-8")
+    assert script.load_phonemes(cmu) == {"live": ["L", "AY1", "V"]}
+
+
+def test_the_command_adds_then_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ngsl = "Lemma,SFI Rank\n" + "".join(f"{w},{r}\n" for w, r in RANKS.items())
+    (tmp_path / script.NGSL_FILE).write_text(ngsl, encoding="utf-8")
+    cmu = "".join(f"{w} {' '.join(p)}\n" for w, p in KNOWN.items())
+    (tmp_path / script.CMUDICT_FILE).write_text(cmu, encoding="utf-8")
+    slice_file = tmp_path / "slice.json"
+    slice_file.write_text(json.dumps([entry("table"), entry("doubt")]), encoding="utf-8")
+    target = tmp_path / "vocabulary.json"
+    options = ["--file", str(target), "--cache-dir", str(tmp_path)]
+
+    assert script.main(["add", str(slice_file), *options]) == 0
+    assert script.main(["check", *options]) == 0
+
+    data = json.loads(target.read_text(encoding="utf-8"))
+    data["words"][0]["rarity"] = 5
+    target.write_text(json.dumps(data), encoding="utf-8")
+    assert script.main(["check", *options]) == 1
+    assert script.main(["classify", *options]) == 0
+    assert script.main(["check", *options]) == 0

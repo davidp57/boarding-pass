@@ -1,0 +1,386 @@
+"""Classe les mots du dictionnaire hors thème (`content/vocabulary.json`).
+
+Usage, depuis la racine du dépôt :
+
+    .venv\\Scripts\\python scripts/build_vocabulary.py add tranche.json  # ajoute des mots
+    .venv\\Scripts\\python scripts/build_vocabulary.py check             # recalcule et compare
+    .venv\\Scripts\\python scripts/build_vocabulary.py classify          # recalcule et réécrit
+    .venv\\Scripts\\python scripts/build_vocabulary.py stats             # répartition des mots
+
+Une tranche est une liste JSON de mots rédigés à la main :
+
+    [{ "en": "thorough", "fr": "minutieux", "phonetic": "THEU-rô", "register": "standard",
+       "example": { "en": "She did a thorough check.", "fr": "Elle a tout vérifié." } }]
+
+`add` déduit l'identifiant, la source, la rareté et la prononciation, puis ajoute les mots à la
+fin du fichier. Il refuse un mot déjà présent, et ne touche jamais aux mots existants.
+`classify` ne réécrit que les champs calculés : ni les textes, ni les identifiants, que le
+journal d'événements référence.
+
+- Rareté : cinq paliers égaux d'après le rang de la NGSL (mots `standard` seulement).
+- Prononciation : pièges des francophones, cherchés dans les phonèmes du CMU Pronouncing
+  Dictionary et dans l'orthographe. `scripts/vocabulary_phonemes.json` donne les phonèmes des
+  mots absents de ce dictionnaire, ou dont la première prononciation n'est pas la bonne.
+
+Les données sources se téléchargent au premier lancement dans
+`~/.cache/boarding-pass/vocabulary`, jamais dans le dépôt.
+Voir docs/architecture.md, « Dictionnaire hors thème ».
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import sys
+import urllib.request
+from collections import Counter
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
+PHONEMES_FILE = ROOT / "scripts" / "vocabulary_phonemes.json"
+CACHE_DIR = Path.home() / ".cache" / "boarding-pass" / "vocabulary"
+
+NGSL_FILE = "NGSL_12_stats.csv"
+CMUDICT_FILE = "cmudict.dict"
+_CMUDICT_COMMIT = "74790861f652b15e4ac49015a90074ad62a27690"
+# Nom, adresse et empreinte SHA-256 : une source modifiée changerait le classement sans bruit
+SOURCE_FILES = {
+    NGSL_FILE: (
+        f"https://www.newgeneralservicelist.com/s/{NGSL_FILE}",
+        "2098bab8955a120a9766c6282a51d7d578c6cb0a7d946600d2ffb73ba25a0b44",
+    ),
+    CMUDICT_FILE: (
+        f"https://raw.githubusercontent.com/cmusphinx/cmudict/{_CMUDICT_COMMIT}/{CMUDICT_FILE}",
+        "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+    ),
+}
+
+SCHEMA_VERSION = 1
+SOURCES = [
+    {
+        "id": "ngsl",
+        "name": "New General Service List 1.2 (Browne, Culligan, Phillips)",
+        "license": "CC BY-SA 4.0",
+        "url": "https://www.newgeneralservicelist.com/new-general-service-list",
+    },
+    {
+        "id": "wiktionary",
+        "name": "Wiktionary",
+        "license": "CC BY-SA 4.0",
+        "url": "https://en.wiktionary.org/",
+    },
+    {
+        "id": "cmudict",
+        "name": "CMU Pronouncing Dictionary (Carnegie Mellon University)",
+        "license": "BSD-2-Clause",
+        "url": "https://github.com/cmusphinx/cmudict",
+    },
+]
+REGISTERS = ("standard", "informal", "uk", "us")
+RARITY_TIERS = 5
+
+# Poids de chaque piège : ce qu'il ajoute à la difficulté d'un mot. L'ordre est celui du fichier.
+PITFALL_WEIGHTS = {
+    "th": 0.5,
+    "silent-letters": 0.5,
+    "stress": 0.4,
+    "ed": 0.4,
+    "h": 0.3,
+    "vowel-length": 0.25,
+    "r": 0.25,
+}
+
+type Word = dict[str, Any]
+type Phonemes = Mapping[str, Sequence[str]]
+
+
+# ── Rareté ───────────────────────────────────────────────────────────────────
+
+
+def rarity_tier(rank: int, total: int) -> int:
+    """Palier de 1 (courant) à 5 (rare) : cinq tranches égales de la liste de fréquence."""
+    if not 1 <= rank <= total:
+        raise ValueError(f"rang {rank} hors de 1 à {total}")
+    return (rank * RARITY_TIERS + total - 1) // total
+
+
+# ── Prononciation ────────────────────────────────────────────────────────────
+
+_SHORT_LONG = frozenset({"IH", "IY", "UH", "UW"})
+# Une consonne écrite dont aucun de ces sons ne s'entend est muette (« doubt », « walk », « sign »)
+_LETTER_SOUNDS = {
+    "b": {"B"},
+    "d": {"D", "JH", "T"},
+    "k": {"K"},
+    "l": {"L"},
+    "p": {"P", "F"},
+    "s": {"S", "Z", "SH", "ZH"},
+    "t": {"T", "CH", "SH", "TH", "DH", "D", "ZH"},
+}
+# Graphie et son attendu : la lettre est muette si le son manque
+_SILENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"^kn"), "K"),
+    (re.compile(r"^(wr|who)|^answer|sword"), "W"),
+    (re.compile(r"^ps|pboard"), "P"),
+    (re.compile(r"mb$"), "B"),
+    (re.compile(r"st(le|en)|ften"), "T"),
+    (re.compile(r"mn$"), "N"),
+    (re.compile(r"scle"), "K"),
+    (re.compile(r"(?<![csptgw])h"), "HH"),
+    (re.compile(r"gu[eiy]|bui"), "W"),
+)
+
+
+def _bare(phonemes: Sequence[str]) -> list[str]:
+    return [p.rstrip("012") for p in phonemes]
+
+
+def _has_silent_letter(word: str, phonemes: Sequence[str]) -> bool:
+    sounds = set(_bare(phonemes))
+    if any(letter in word and not (wanted & sounds) for letter, wanted in _LETTER_SOUNDS.items()):
+        return True
+    if any(pattern.search(word) and sound not in sounds for pattern, sound in _SILENT_PATTERNS):
+        return True
+    # « gh » s'entend dans « ghost » (G) et « laugh » (F), pas dans « night » ; le g seul, dans
+    # « sign », est muet dès qu'aucun de ses sons ne s'entend
+    if "g" in word and not sounds & ({"G", "F"} if "gh" in word else {"G", "JH", "NG", "ZH"}):
+        return True
+    # Voyelle écrite qui ne s'entend pas (« business », « vegetable ») ; le e final ne compte pas
+    spelled = re.sub(r"(?<=[^aeiouy])e[sd]?$", "", word.replace("qu", "q"))
+    if re.search(r"[^aeiouy]l$", spelled) and word.endswith(("le", "les", "led")):
+        spelled += "e"
+    groups = re.findall(r"[aeiou]+|(?<=.)y(?![aeiou])", spelled)
+    return len(groups) > _syllables(phonemes)
+
+
+def _syllables(phonemes: Sequence[str]) -> int:
+    return sum(p[-1].isdigit() for p in phonemes)
+
+
+def _stress_is_early(phonemes: Sequence[str]) -> bool:
+    """Trois syllabes ou plus, sans l'accent sur la dernière, où le français le mettrait."""
+    vowels = [p for p in phonemes if p[-1].isdigit()]
+    return len(vowels) >= 3 and not vowels[-1].endswith("1")
+
+
+def _is_ed_form(word: str, known: Phonemes) -> bool:
+    """« tired », « bored » : un -ed ajouté à un mot connu, pas « need » ni « hundred »."""
+    if len(word) < 5 or not word.endswith("ed") or word.endswith("eed"):
+        return False
+    stems = [word[:-2], word[:-1]]
+    if word[-3] == word[-4]:
+        stems.append(word[:-3])
+    if word.endswith("ied"):
+        stems.append(word[:-3] + "y")
+    return any(stem in known for stem in stems)
+
+
+def pitfalls(word: str, phonemes: Sequence[str], known: Phonemes) -> set[str]:
+    """Pièges d'un mot seul, écrit en minuscules, pour un francophone."""
+    found: set[str] = set()
+    bare = _bare(phonemes)
+    if {"TH", "DH"} & set(bare):
+        found.add("th")
+    if "HH" in bare:
+        found.add("h")
+    if any(p.endswith("1") and p[:-1] in _SHORT_LONG for p in phonemes):
+        found.add("vowel-length")
+    if "R" in bare or "ER1" in phonemes:
+        found.add("r")
+    if _has_silent_letter(word, phonemes):
+        found.add("silent-letters")
+    if _stress_is_early(phonemes):
+        found.add("stress")
+    if _is_ed_form(word, known):
+        found.add("ed")
+    return found
+
+
+def tokens(text: str) -> list[str]:
+    """Mots d'une expression, comme le CMU Pronouncing Dictionary les écrit."""
+    return re.findall(r"[a-z]+(?:'[a-z]+)*", text.lower().replace("’", "'"))
+
+
+def pronunciation(text: str, known: Phonemes, overrides: Phonemes) -> Word:
+    """Score de 0 à 1 et liste des pièges d'un mot ou d'une expression."""
+    found: set[str] = set()
+    for token in tokens(text):
+        phonemes = overrides.get(token) or known.get(token)
+        if not phonemes:
+            raise KeyError(f"« {token} » : phonèmes inconnus, à ajouter à {PHONEMES_FILE.name}")
+        found |= pitfalls(token, phonemes, known)
+    ease = 1.0
+    for pitfall in found:
+        ease *= 1 - PITFALL_WEIGHTS[pitfall]
+    return {
+        "score": round(1 - ease, 2),
+        "pitfalls": [p for p in PITFALL_WEIGHTS if p in found],
+    }
+
+
+# ── Fichier de mots ──────────────────────────────────────────────────────────
+
+
+def word_id(text: str) -> str:
+    """Identifiant stable d'un mot : `dico-` et le mot en kebab-case."""
+    slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’]", "", text.lower())).strip("-")
+    if not slug:
+        raise ValueError(f"« {text} » : aucun identifiant possible")
+    return f"dico-{slug}"
+
+
+def classify(word: Word, ranks: Mapping[str, int], known: Phonemes, overrides: Phonemes) -> Word:
+    """Mot complété : champs calculés refaits, textes et identifiant inchangés."""
+    register = word["register"]
+    if register not in REGISTERS:
+        raise ValueError(f"« {word['en']} » : registre « {register} » inconnu")
+    standard = register == "standard"
+    rank = ranks.get(word["en"].lower()) if standard else None
+    if standard and rank is None:
+        raise KeyError(f"« {word['en']} » : absent de la NGSL")
+    return {
+        "id": word.get("id") or word_id(word["en"]),
+        "en": word["en"],
+        "fr": word["fr"],
+        "phonetic": word["phonetic"],
+        "example": {"en": word["example"]["en"], "fr": word["example"]["fr"]},
+        "source": "ngsl" if standard else "wiktionary",
+        "register": register,
+        "rank": rank,
+        "rarity": rarity_tier(rank, len(ranks)) if rank is not None else None,
+        "pronunciation": pronunciation(word["en"], known, overrides),
+    }
+
+
+def add_words(
+    vocabulary: Mapping[str, Any], new: Sequence[Word], complete: Callable[[Word], Word]
+) -> dict[str, Any]:
+    """Vocabulaire suivi des nouveaux mots ; les mots existants restent tels quels."""
+    words = list(vocabulary["words"])
+    ids = {word["id"] for word in words}
+    texts = {word["en"].lower() for word in words}
+    for entry in new:
+        word = complete({key: value for key, value in entry.items() if key != "id"})
+        if word["id"] in ids or word["en"].lower() in texts:
+            raise ValueError(f"« {word['en']} » : déjà dans le dictionnaire")
+        ids.add(word["id"])
+        texts.add(word["en"].lower())
+        words.append(word)
+    return {**vocabulary, "words": words}
+
+
+def empty_vocabulary() -> dict[str, Any]:
+    return {"schemaVersion": SCHEMA_VERSION, "sources": SOURCES, "words": []}
+
+
+def dump(vocabulary: Mapping[str, Any]) -> str:
+    return json.dumps(vocabulary, ensure_ascii=False, indent=2) + "\n"
+
+
+# ── Données sources ──────────────────────────────────────────────────────────
+
+
+def download_sources(cache_dir: Path) -> None:
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    for name, (url, sha256) in SOURCE_FILES.items():
+        target = cache_dir / name
+        if target.is_file():
+            continue
+        print(f"Téléchargement de {name}…")
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+            data = response.read()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != sha256:
+            raise RuntimeError(f"{name} : empreinte inattendue {digest}")
+        target.write_bytes(data)
+
+
+def load_ranks(path: Path) -> dict[str, int]:
+    """Rang de chaque mot de la NGSL, 1 pour le plus fréquent."""
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        return {row["Lemma"].lower(): int(row["SFI Rank"]) for row in csv.DictReader(file)}
+
+
+def load_phonemes(path: Path) -> dict[str, list[str]]:
+    """Première prononciation de chaque mot ; les variantes `mot(2)` sont ignorées."""
+    known: dict[str, list[str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        word, *phonemes = line.split("#")[0].split()
+        if not word.endswith(")"):
+            known[word] = phonemes
+    return known
+
+
+def load_overrides(path: Path) -> dict[str, list[str]]:
+    data: dict[str, str] = json.loads(path.read_text(encoding="utf-8"))
+    return {word: phonemes.split() for word, phonemes in data.items()}
+
+
+# ── Commandes ────────────────────────────────────────────────────────────────
+
+
+def print_stats(words: Sequence[Word]) -> None:
+    print(f"{len(words)} mots")
+    print("paliers :", dict(sorted(Counter(w["rarity"] for w in words if w["rarity"]).items())))
+    print("registres :", dict(Counter(w["register"] for w in words)))
+    print("pièges :", dict(Counter(p for w in words for p in w["pronunciation"]["pitfalls"])))
+    hard = sum(w["pronunciation"]["score"] >= 0.5 for w in words)
+    print(f"score de prononciation de 0,5 ou plus : {hard}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser.add_argument("command", choices=("add", "check", "classify", "stats"))
+    parser.add_argument("slice", type=Path, nargs="?", help="tranche à ajouter (commande add)")
+    parser.add_argument("--file", type=Path, default=VOCABULARY_FILE)
+    parser.add_argument("--cache-dir", type=Path, default=CACHE_DIR)
+    args = parser.parse_args(argv)
+    if (args.command == "add") != (args.slice is not None):
+        parser.error("un fichier de tranche va avec la commande add, et seulement avec elle")
+
+    vocabulary = (
+        json.loads(args.file.read_text(encoding="utf-8"))
+        if args.file.is_file()
+        else empty_vocabulary()
+    )
+    if args.command == "stats":
+        print_stats(vocabulary["words"])
+        return 0
+
+    download_sources(args.cache_dir)
+    ranks = load_ranks(args.cache_dir / NGSL_FILE)
+    known = load_phonemes(args.cache_dir / CMUDICT_FILE)
+    overrides = load_overrides(PHONEMES_FILE)
+
+    def complete(word: Word) -> Word:
+        return classify(word, ranks, known, overrides)
+
+    if args.command == "add":
+        new = json.loads(args.slice.read_text(encoding="utf-8"))
+        result = add_words(vocabulary, new, complete)
+    else:
+        result = {**vocabulary, "words": [complete(word) for word in vocabulary["words"]]}
+    if args.command == "check":
+        stale = [
+            old["id"]
+            for old, fresh in zip(vocabulary["words"], result["words"], strict=True)
+            if old != fresh
+        ]
+        for item in stale:
+            print(f"{item} : classement périmé")
+        print(f"{len(result['words'])} mots vérifiés, {len(stale)} à reclasser.")
+        return 1 if stale else 0
+    args.file.write_text(dump(result), encoding="utf-8", newline="\n")
+    print_stats(result["words"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
