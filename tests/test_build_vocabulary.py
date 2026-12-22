@@ -87,7 +87,7 @@ def entry(en: str, register: str = "standard") -> dict[str, Any]:
 
 
 def complete(word: dict[str, Any]) -> dict[str, Any]:
-    result: dict[str, Any] = script.classify(word, RANKS, KNOWN, {})
+    result: dict[str, Any] = script.classify(word, RANKS, KNOWN, {}, script.sound_index(KNOWN), {})
     return result
 
 
@@ -226,6 +226,44 @@ def test_classify_again_keeps_the_identifier_and_the_texts() -> None:
     word = {**complete(entry("table")), "id": "dico-table-old", "rank": 999}
     again = complete(word)
     assert again == {**word, "rank": 1}
+
+
+SOUNDS = {
+    "sea": ["S", "IY1"],
+    "see": ["S", "IY1"],
+    "c.": ["S", "IY1"],
+    "she": ["SH", "IY1"],
+    "desert": ["D", "EH1", "Z", "ER0", "T"],
+    "dessert": ["D", "IH0", "Z", "ER1", "T"],
+    "import": ["IH1", "M", "P", "AO0", "R", "T"],
+    "importe": ["IH0", "M", "P", "AO1", "R", "T"],
+}
+
+
+@pytest.mark.parametrize(
+    ("form", "expected"),
+    [
+        ("sea", ["see"]),
+        ("Sea", ["see"]),
+        ("she", []),
+        ("desert", []),
+        # L'accent tonique ne sépare pas deux mots : la reconnaissance ne l'écrit pas
+        ("import", ["importe"]),
+        ("inconnu", []),
+        ("the sea", []),
+    ],
+)
+def test_homophones(form: str, expected: list[str]) -> None:
+    assert script.homophones(form, SOUNDS, {}, script.sound_index(SOUNDS)) == expected
+
+
+def test_classify_follows_the_form_said_in_the_example() -> None:
+    word = {**entry("table"), "form": "seas"}
+    known = {**KNOWN, "seas": ["S", "IY1", "Z"], "seize": ["S", "IY1", "Z"]}
+    index = script.sound_index(known)
+    done = script.classify(word, RANKS, known, {}, index, {"seas": ["ceas"]})
+    assert (done["form"], done["homophones"]) == ("seas", ["seize", "ceas"])
+    assert not {"form", "homophones"} & complete(entry("table")).keys()
 
 
 def test_a_new_slice_leaves_existing_words_untouched() -> None:

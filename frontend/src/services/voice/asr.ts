@@ -3,7 +3,6 @@
 // attendue, par la reconnaissance du navigateur ou par le serveur (`strategy.ts`).
 
 import { matchUtterance, type MatchResult } from '@/core/match'
-import type { WordVerdict } from '@/core/word'
 
 import {
   cancelServerListening,
@@ -162,12 +161,6 @@ export interface ListenOptions {
    * bouton). La reconnaissance du navigateur ne donne pas son flux : rien n'est envoyé.
    */
   onLevel?: (level: number) => void
-  /**
-   * Mot isolé du dictionnaire à juger par le serveur ; la reconnaissance du navigateur l'ignore.
-   * `onWord` reçoit alors son jugement, avant que l'écoute rende ses alternatives.
-   */
-  word?: string
-  onWord?: (verdict: WordVerdict) => void
 }
 
 export type AsrEventName =

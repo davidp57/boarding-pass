@@ -17,8 +17,21 @@ import {
 /** Un mot de ce que l'app a entendu, tel que la reconnaissance l'a écrit. */
 export interface HeardWord {
   text: string
-  /** Mot proche d'un mot attendu sans lui être égal : écorché, à mettre en valeur. */
+  /**
+   * À mettre en valeur : mot proche d'un mot attendu sans lui être égal (écorché), ou entendu à
+   * la place du mot obligatoire.
+   */
   close: boolean
+}
+
+/** Mot ou expression à dire absolument dans la phrase, quel que soit le reste. */
+export interface RequiredWord {
+  /** Tel que la phrase l'écrit (« lips », « went pear-shaped »). */
+  form: string
+  /** Autre forme qui convient aussi, sans être parfaite : le mot tel qu'on l'apprend (« lip »). */
+  base?: string
+  /** Mots qui sonnent comme `form` : ils valent `form`. */
+  homophones?: readonly string[]
 }
 
 export interface MatchResult {
@@ -29,6 +42,11 @@ export interface MatchResult {
   missing: string[]
   /** La meilleure alternative, mot à mot ; absente quand un juge ne compare pas de phrase. */
   heard?: HeardWord[]
+  /**
+   * Le mot obligatoire n'a pas été dit : la phrase est refusée quel que soit son score. `heard`
+   * est ce qui a été entendu à sa place, `null` quand rien n'y répond.
+   */
+  lacking?: { form: string; heard: string | null }
 }
 
 /** Exigence de prononciation : à quel point un mot écorché passe encore. */
@@ -214,7 +232,7 @@ interface Alignment {
  * collés (« lock out » pour « workout »), et deux mots attendus à un seul (« workout » pour
  * « work out »). Maximise la somme des proximités, puis minimise les mots en trop.
  */
-function align(expected: string[], heard: string[]): Alignment {
+function align(expected: string[], heard: string[], required?: Required | null): Alignment {
   const n = expected.length
   const m = heard.length
   const cache = new Map<string, number>()
@@ -228,6 +246,9 @@ function align(expected: string[], heard: string[]): Alignment {
     }
     return value
   }
+  // Un homophone du mot obligatoire vaut ce mot, à sa place dans la phrase seulement
+  const simAt = (i: number, word: string): number =>
+    required?.at(i) && required.same.has(word) ? 1 : sim(expected[i]!, word)
   // Valeur d'un suffixe : somme des proximités, moins un millième par mot en trop
   const best = new Float64Array((n + 1) * (m + 1))
   const move: Move[] = Array.from({ length: (n + 1) * (m + 1) }, (): Move => 'skip-expected')
@@ -244,18 +265,18 @@ function align(expected: string[], heard: string[]): Alignment {
         }
       }
       if (i < n && j < m) {
-        const s = sim(expected[i]!, heard[j]!)
+        const s = simAt(i, heard[j]!)
         if (s > 0) consider(s + best[at(i + 1, j + 1)]!, 'pair')
         // Coller deux mots n'est permis que s'il fait mieux que chacun des deux seul
         if (j + 1 < m) {
-          const merged = sim(expected[i]!, heard[j]! + heard[j + 1]!)
-          if (merged > Math.max(s, sim(expected[i]!, heard[j + 1]!))) {
+          const merged = simAt(i, heard[j]! + heard[j + 1]!)
+          if (merged > Math.max(s, simAt(i, heard[j + 1]!))) {
             consider(merged + best[at(i + 1, j + 2)]!, 'merge')
           }
         }
         if (i + 1 < n) {
           const split = sim(expected[i]! + expected[i + 1]!, heard[j]!)
-          if (split > Math.max(s, sim(expected[i + 1]!, heard[j]!))) {
+          if (split > Math.max(s, simAt(i + 1, heard[j]!))) {
             consider(2 * split + best[at(i + 2, j + 1)]!, 'split')
           }
         }
@@ -275,7 +296,7 @@ function align(expected: string[], heard: string[]): Alignment {
   while (i < n || j < m) {
     switch (move[at(i, j)]) {
       case 'pair': {
-        const s = sim(expected[i]!, heard[j]!)
+        const s = simAt(i, heard[j]!)
         scores[i] = s
         partners[i] = [j]
         if (s < 1) close.add(j)
@@ -284,7 +305,7 @@ function align(expected: string[], heard: string[]): Alignment {
         break
       }
       case 'merge': {
-        const s = sim(expected[i]!, heard[j]! + heard[j + 1]!)
+        const s = simAt(i, heard[j]! + heard[j + 1]!)
         scores[i] = s
         partners[i] = [j, j + 1]
         if (s < 1) close.add(j).add(j + 1)
@@ -314,27 +335,127 @@ function align(expected: string[], heard: string[]): Alignment {
   return { scores, close, partners, extras }
 }
 
+/** Le mot obligatoire, repéré parmi les mots attendus. */
+interface Required {
+  form: string
+  /** Place de son premier mot dans la phrase, et nombre de mots. */
+  start: number
+  length: number
+  at(index: number): boolean
+  /** Homophones, normalisés et collés. */
+  same: ReadonlySet<string>
+  /** Tout ce qui vaut le mot, normalisé et collé : la forme, ses homophones, le mot appris. */
+  accepted: ReadonlySet<string>
+}
+
+/** Mots collés, pour comparer sans égard à la façon de les séparer (« round about »). */
+const glue = (text: string) => normalize(text).join('')
+
+function locate(expected: string[], word: RequiredWord): Required {
+  const words = normalize(word.form)
+  const start = expected.findIndex((_, i) => words.every((w, k) => expected[i + k] === w))
+  // Une phrase sans son mot est une faute de contenu : mieux vaut le dire que tout accepter
+  if (words.length === 0 || start < 0)
+    throw new Error(`« ${word.form} » n'est pas dans « ${expected.join(' ')} »`)
+  const same = new Set((word.homophones ?? []).map(glue))
+  return {
+    form: word.form,
+    start,
+    length: words.length,
+    at: (index) => index >= start && index < start + words.length,
+    same,
+    accepted: new Set([words.join(''), ...same, ...(word.base ? [glue(word.base)] : [])]),
+  }
+}
+
+/** Au plus ce nombre de mots en trop « à la place » du mot obligatoire ; au-delà, rien n'y répond. */
+const MAX_REPLACING_EXTRA = 1
+
+/**
+ * Mots entendus entre ce qui répond aux mots voisins du mot obligatoire : c'est là qu'il devait
+ * être. `found` dit s'il y est.
+ */
+function lookFor(
+  required: Required,
+  expected: string[],
+  tokens: Token[],
+  { partners }: Alignment,
+): { found: boolean; place: number[] } {
+  const { start, length } = required
+  const end = start + length
+  const own = [...new Set(partners.slice(start, end).flat())]
+  const said = own.map((index) => tokens[index]!.word).join('')
+  // Un mot entendu peut répondre aussi au mot attendu d'à côté (« a lot » écrit « alot »)
+  let whole = expected.slice(start, end).join('')
+  const shares = (a: number, b: number) =>
+    partners[a]?.length && partners[b]?.length && Math.max(...partners[a]!) === partners[b]![0]
+  let shared = false
+  if (shares(start - 1, start)) {
+    whole = expected[start - 1]! + whole
+    shared = true
+  }
+  if (shares(end - 1, end)) {
+    whole += expected[end]!
+    shared = true
+  }
+  const complete = partners.slice(start, end).every((p) => p.length > 0)
+  if (complete && said === whole) return { found: true, place: own }
+  if (!shared && required.accepted.has(said)) return { found: true, place: own }
+
+  const before = partners.slice(0, start).flat()
+  const after = partners.slice(end).flat()
+  const from = before.length > 0 ? Math.max(...before) + 1 : 0
+  const to = after.length > 0 ? Math.min(...after) : tokens.length
+  const place = Array.from({ length: Math.max(0, to - from) }, (_, k) => from + k)
+  // Rien autour ne correspond, ou trop de mots : c'est une autre phrase, pas un mot pour un autre
+  const elsewhere = expected.length > length && before.length + after.length === 0
+  const tooLong = place.length > length + MAX_REPLACING_EXTRA
+  return { found: false, place: elsewhere || tooLong ? own : place }
+}
+
 interface Scored {
   score: number
   scores: number[]
   heard: HeardWord[]
+  lacking?: MatchResult['lacking']
 }
 
-function scoreAlignment(raw: string[], tokens: Token[], alignment: Alignment): Scored {
+function scoreAlignment(
+  raw: string[],
+  tokens: Token[],
+  alignment: Alignment,
+  expected: string[],
+  required: Required | null,
+): Scored {
   const { scores, close, extras } = alignment
   const total = scores.reduce((sum, s) => sum + s, 0)
   const closeRaw = new Set([...close].map((index) => tokens[index]!.raw))
+  let lacking: MatchResult['lacking']
+  if (required) {
+    const { found, place } = lookFor(required, expected, tokens, alignment)
+    if (!found) {
+      const instead = [...new Set(place.map((index) => tokens[index]!.raw))]
+      for (const index of instead) closeRaw.add(index)
+      const text = instead.map((index) => trimPunctuation(raw[index]!)).join(' ')
+      lacking = { form: required.form, heard: text || null }
+    }
+  }
   return {
     score: total / (scores.length + EXTRA_WEIGHT * extras.length),
     scores,
     heard: raw.map((text, index) => ({ text, close: closeRaw.has(index) })),
+    lacking,
   }
 }
 
-function scoreOne(expected: string[], alternative: string): Scored {
+function trimPunctuation(text: string): string {
+  return text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+}
+
+function scoreOne(expected: string[], alternative: string, required: Required | null): Scored {
   const { raw, tokens } = tokenize(alternative)
   const words = tokens.map((t) => t.word)
-  return scoreAlignment(raw, tokens, align(expected, words))
+  return scoreAlignment(raw, tokens, align(expected, words, required), expected, required)
 }
 
 /**
@@ -360,7 +481,11 @@ function numbersAgree(expected: string[], heard: string[], alignment: Alignment)
  * la phrase attendue n'épelle aucun nombre et l'écriture n'a rien à corriger, ou bien les nombres
  * entendus ne sont pas ceux de l'attendu. Elle ne valide donc jamais un mauvais nombre.
  */
-function scoreRadio(expected: string[], alternative: string): Scored | null {
+function scoreRadio(
+  expected: string[],
+  alternative: string,
+  required: Required | null,
+): Scored | null {
   const plain = expected.map(plainWord)
   const spelled = spellsDigits(plain)
   if (!spelled && fixWriting(alternative) === alternative) return null
@@ -371,38 +496,54 @@ function scoreRadio(expected: string[], alternative: string): Scored | null {
     return spelled ? words.map(plainWord) : words
   })
   const words = tokens.map((t) => t.word)
-  const alignment = align(target, words)
-  return numbersAgree(target, words, alignment) ? scoreAlignment(raw, tokens, alignment) : null
+  const alignment = align(target, words, required)
+  return numbersAgree(target, words, alignment)
+    ? scoreAlignment(raw, tokens, alignment, target, required)
+    : null
 }
 
 /**
  * Compare la phrase attendue aux alternatives reconnues et garde la meilleure.
  * Chaque alternative a une seconde lecture quand les nombres s'y prêtent (voir `scoreRadio`).
- * Validée si son score atteint `threshold` (voir `THRESHOLDS`).
+ * Validée si son score atteint `threshold` (voir `THRESHOLDS`) et, avec `required`, si ce mot y
+ * est : lui, un homophone ou le mot appris. Un mot seulement ressemblant ne suffit pas, même en
+ * exigence souple. Entre deux alternatives, celle qui valide la phrase passe devant.
  */
 export function matchUtterance(
   expected: string,
   alternatives: string[],
   threshold: number = DEFAULT_THRESHOLD,
+  required?: RequiredWord,
 ): MatchResult {
   const target = normalize(expected)
   if (target.length === 0) return { score: 0, ok: false, missing: [] }
   // La première alternative sert de départ : même sans aucun mot retrouvé, l'apprenant voit ce
   // que l'app a entendu
   let best: Scored | null = null
-  for (const alternative of alternatives) {
-    const result = scoreOne(target, alternative)
-    if (!best || result.score > best.score) best = result
-    const radio = scoreRadio(target, alternative)
-    if (radio && radio.score > best.score) best = radio
-  }
-  best ??= { score: 0, scores: target.map(() => 0), heard: [] }
+  const place = required ? locate(target, required) : null
   // Un score à un cheveu de 1 est un score parfait (arrondis du calcul)
-  const score = Math.round(best.score * 1e6) / 1e6
+  const rounded = (value: number) => Math.round(value * 1e6) / 1e6
+  const passes = (s: Scored) => !s.lacking && rounded(s.score) >= threshold
+  const keep = (candidate: Scored | null) => {
+    if (!candidate) return
+    const gain = best ? Number(passes(candidate)) - Number(passes(best)) : 1
+    if (gain > 0 || (gain === 0 && candidate.score > best!.score)) best = candidate
+  }
+  for (const alternative of alternatives) {
+    keep(scoreOne(target, alternative, place))
+    keep(scoreRadio(target, alternative, place))
+  }
+  const kept: Scored = best ?? {
+    score: 0,
+    scores: target.map(() => 0),
+    heard: [],
+    lacking: required && { form: required.form, heard: null },
+  }
   return {
-    score,
-    ok: score >= threshold,
-    missing: target.filter((_, index) => best.scores[index] === 0),
-    heard: best.heard,
+    score: rounded(kept.score),
+    ok: passes(kept),
+    missing: target.filter((_, index) => kept.scores[index] === 0),
+    heard: kept.heard,
+    ...(kept.lacking ? { lacking: kept.lacking } : {}),
   }
 }

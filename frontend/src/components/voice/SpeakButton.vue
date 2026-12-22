@@ -3,7 +3,8 @@
 // depuis le fichier audio généré s'il existe, sinon par la synthèse du navigateur.
 // Sans `speed`, il suit le réglage « voix lente » du profil ; `speed="slow"` force la lecture
 // lente (bouton « Lentement »). Un second appui pendant la lecture l'arrête.
-// Formes : `tile` (case de 72 px des actions d'une carte), `pill` (« Réécouter » sous une bulle).
+// Formes : `tile` (case de 72 px des actions d'une carte), `pill` (« Réécouter » sous une bulle),
+// `icon` (rond de 44 px, le libellé n'est lu que par un lecteur d'écran).
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
@@ -19,8 +20,8 @@ const props = withDefaults(
     /** Texte anglais à lire. */
     text: string
     speed?: SpeechSpeed
-    variant?: 'tile' | 'pill'
-    /** Libellé visible ; par défaut « Écouter » ou « Lentement ». */
+    variant?: 'tile' | 'pill' | 'icon'
+    /** Libellé, visible sauf en `icon` ; par défaut « Écouter » ou « Lentement ». */
     label?: string
   }>(),
   { speed: undefined, variant: 'tile', label: undefined },
@@ -69,11 +70,17 @@ onBeforeUnmount(() => {
     class="speak"
     :class="[`speak--${variant}`, { 'speak--playing': playing }]"
     :disabled="!available"
-    :aria-label="available ? undefined : `${text} : lecture indisponible sur ce navigateur`"
+    :aria-label="
+      available
+        ? variant === 'icon'
+          ? text
+          : undefined
+        : `${text} : lecture indisponible sur ce navigateur`
+    "
     @click="onClick"
   >
     <BpIcon :name="icon" :size="variant === 'tile' ? 26 : 18" />
-    <span>{{ text }}</span>
+    <span v-if="variant !== 'icon'">{{ text }}</span>
   </button>
 </template>
 
@@ -108,6 +115,16 @@ onBeforeUnmount(() => {
   padding: 0 14px;
   font-size: 14px;
   gap: 6px;
+}
+
+.speak--icon {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+}
+
+.speak--icon svg {
+  color: var(--lagoon);
 }
 
 .speak--playing {

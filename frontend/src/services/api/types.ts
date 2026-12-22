@@ -72,6 +72,4 @@ export interface EventsPage {
 /** Réponse de `POST /asr` : alternatives reconnues, la plus probable d'abord. */
 export interface AsrResult {
   alternatives: string[]
-  /** Jugement du mot isolé annoncé dans la requête ; absent pour une phrase ou un mot inconnu. */
-  word?: { margin: number | null; heard: string } | null
 }

@@ -25,8 +25,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
-import { matchUtterance, type HeardWord, type MatchResult } from '@/core/match'
-import { matchWord, type WordVerdict } from '@/core/word'
+import { matchUtterance, type HeardWord, type MatchResult, type RequiredWord } from '@/core/match'
 import {
   ASR_MESSAGES,
   AsrError,
@@ -77,11 +76,8 @@ const props = withDefaults(
      * sert alors de clé pour compter les échecs du repli « Je l'ai dit ».
      */
     judge?: (alternatives: string[]) => MatchResult
-    /**
-     * `expected` est un mot isolé du dictionnaire : le serveur le compare à ses voisins par le
-     * son (`core/word.ts`). Avec la reconnaissance du navigateur, le comparateur juge seul.
-     */
-    isolated?: boolean
+    /** Mot de `expected` à dire absolument : sans lui, la phrase est refusée. */
+    required?: RequiredWord
     /** Montre le repli « Je l'ai dit » quand il est utile ; faux pour une mesure au micro seul. */
     allowSaid?: boolean
     /** Libellé du bouton suivant ; présent, il prend la place du micro. */
@@ -98,7 +94,7 @@ const props = withDefaults(
     idleHelp: 'Garde le doigt sur le micro et lis la phrase à voix haute, tranquillement.',
     successHelp: undefined,
     judge: undefined,
-    isolated: false,
+    required: undefined,
     allowSaid: true,
     next: undefined,
     model: undefined,
@@ -115,6 +111,8 @@ const { threshold } = usePronunciation()
 const status = ref<MicStatus>('idle')
 const interim = ref('')
 const missing = ref<string[]>([])
+/** Le mot obligatoire n'a pas été dit, et ce qui a été entendu à sa place. */
+const lacking = ref<MatchResult['lacking']>()
 const errorMessage = ref<string | null>(null)
 /** URL `blob:` de la dernière tentative, pour « Moi ». */
 const mine = ref<string | null>(null)
@@ -203,6 +201,12 @@ const help = computed(() => {
       }
       return hasClose.value ? 'Écoute le modèle pour les mots en couleur.' : 'Bien dit.'
     case 'retry':
+      if (lacking.value) {
+        const { form, heard: instead } = lacking.value
+        return instead
+          ? `J'ai entendu « ${instead} » à la place de « ${form} ». Réessaie.`
+          : `Je n'ai pas entendu « ${form} ». Réessaie.`
+      }
       return missing.value.length > 0
         ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
         : 'Réessaie, un peu plus lentement.'
@@ -410,6 +414,7 @@ async function startAttempt(): Promise<void> {
   stopSpeaking()
   interim.value = ''
   missing.value = []
+  lacking.value = undefined
   heard.value = []
   lastScore.value = 0
   errorMessage.value = null
@@ -431,7 +436,6 @@ async function startAttempt(): Promise<void> {
     }
     return
   }
-  let verdict: WordVerdict | null = null
   // La reconnaissance part d'abord, dans le geste (contrainte iOS) ; l'enregistrement suit
   const listening = listenAndScore(
     {
@@ -439,9 +443,7 @@ async function startAttempt(): Promise<void> {
       score: (alternatives) => {
         const result = props.judge
           ? props.judge(alternatives)
-          : verdict
-            ? matchWord(props.expected, verdict, threshold.value)
-            : matchUtterance(props.expected, alternatives, threshold.value)
+          : matchUtterance(props.expected, alternatives, threshold.value, props.required)
         // Ce que l'app a entendu, montré si la phrase est refusée ou imparfaite (retour sur
         // l'accent) ; un juge qui ne compare pas de phrase laisse la première alternative
         if (turn === attempt) {
@@ -464,10 +466,6 @@ async function startAttempt(): Promise<void> {
       onEvent: (event) => {
         if (event.name === 'audiostart' && turn === attempt) capturing.value = true
       },
-      word: props.isolated ? props.expected : undefined,
-      onWord: (value) => {
-        verdict = value
-      },
     },
   )
   // Par le serveur, l'écoute enregistre déjà : on ne rouvre pas le micro une seconde fois
@@ -480,6 +478,7 @@ async function startAttempt(): Promise<void> {
     await keepRecording(turn)
     if (turn !== attempt) return
     missing.value = result.missing
+    lacking.value = result.lacking
     status.value = result.ok ? 'ok' : 'retry'
     sounds.play(result.ok ? 'ok' : 'retry')
     emit('result', result)
@@ -575,6 +574,7 @@ function reset(forgetFailures = false): void {
   status.value = 'idle'
   interim.value = ''
   missing.value = []
+  lacking.value = undefined
   heard.value = []
   lastScore.value = 0
   errorMessage.value = null

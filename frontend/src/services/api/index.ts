@@ -73,14 +73,7 @@ export const eventsApi = {
 export const ASR_TIMEOUT_MS = 15_000
 
 export const asrApi = {
-  /**
-   * Transcrit un enregistrement (WebM, MP4…) ; `alternatives` est vide sans parole reconnue.
-   * `word`, un mot isolé du dictionnaire, demande en plus son jugement (`AsrResult.word`).
-   */
-  recognize: (recording: Blob, word?: string) =>
-    request<AsrResult>(word ? `/asr?word=${encodeURIComponent(word)}` : '/asr', {
-      method: 'POST',
-      body: recording,
-      timeoutMs: ASR_TIMEOUT_MS,
-    }),
+  /** Transcrit un enregistrement (WebM, MP4…) ; `alternatives` est vide sans parole reconnue. */
+  recognize: (recording: Blob) =>
+    request<AsrResult>('/asr', { method: 'POST', body: recording, timeoutMs: ASR_TIMEOUT_MS }),
 }

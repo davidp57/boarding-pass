@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from backend.content.validate import main, validate_file, validate_paths, validate_vocabulary
-from backend.content.vocabulary import DICTIONARY_ID, vocabulary_json_schema
+from backend.content.vocabulary import DICTIONARY_ID, occurrences, vocabulary_json_schema
 
 ROOT = Path(__file__).resolve().parent.parent
 VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
@@ -38,6 +38,7 @@ BRITISH: Data = {
     "id": "dico-quid",
     "en": "quid",
     "fr": "livre sterling",
+    "example": {"en": "It costs ten quid.", "fr": "Ça coûte dix livres."},
     "register": "uk",
     "rank": None,
     "rarity": None,
@@ -98,6 +99,15 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ("score au-dessus de 1", _score(1.2), "words[0].pronunciation.score", "less than or equal"),
     ("score négatif", _score(-0.1), "words[0].pronunciation.score", "greater than or equal"),
     ("clé inconnue", _word(0, pron="x"), "words[0].pron", "Extra inputs"),
+    ("mot absent de sa phrase", _word(0, en="lip"), "words[0].form", "apparaît 0 fois"),
+    ("forme absente de la phrase", _word(0, en="lip", form="lips"), "words[0].form", "pas une"),
+    ("forme inutile", _word(0, form="check"), "words[0].form", "inutile"),
+    (
+        "homophone mal écrit",
+        _word(0, homophones=["Tho rough"]),
+        "words[0].homophones[0]",
+        "pattern",
+    ),
     ("accord mal formé", _word(0, fr="{prêt|prête}"), "words[0].fr", "trois formes"),
     ("trou dans un mot", _word(0, en="[thorough]"), "words[0].en", "trous"),
     ("aucun mot", lambda d: d["words"].clear(), "words", "at least 1"),
@@ -111,6 +121,28 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
 
 def test_real_vocabulary_is_valid() -> None:
     assert validate_vocabulary(VOCABULARY_FILE) == []
+
+
+@pytest.mark.parametrize(
+    ("form", "text", "expected"),
+    [
+        ("lips", "My lips are dry.", 1),
+        ("fancy", "Fancy a cuppa?", 1),
+        ("lip", "My lips are dry.", 0),
+        ("all", "Are y'all hungry?", 0),
+        ("brainer", "That's a no-brainer!", 0),
+        ("the", "The cat is on the table.", 2),
+    ],
+)
+def test_occurrences_are_whole_words(form: str, text: str, expected: int) -> None:
+    assert occurrences(form, text) == expected
+
+
+def test_inflected_form_is_valid(tmp_path: Path) -> None:
+    data = _minimal()
+    example = {"en": "My lips are dry.", "fr": "J'ai les lèvres sèches."}
+    data["words"][0].update(en="lip", form="lips", example=example, homophones=["lipps"])
+    assert validate_vocabulary(_write(tmp_path, data)) == []
 
 
 def test_minimal_vocabulary_is_valid(tmp_path: Path) -> None:

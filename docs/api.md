@@ -93,18 +93,4 @@ Il renvoie les alternatives reconnues, en anglais, la plus probable d'abord ; la
 ```
 
 Le modèle n'en rend qu'une : la liste garde la forme de la reconnaissance du navigateur.
-
-`POST /asr?word=sheep` annonce un mot isolé du dictionnaire (voir [architecture.md](architecture.md#mot-isolé)).
-Le serveur le compare alors à ses voisins par le son :
-
-```json
-{ "alternatives": ["ship"], "word": { "margin": -5.2, "heard": "ship" } }
-```
-
-- `margin` : avance du mot attendu sur son meilleur rival ; négative quand le rival va mieux, `null` quand autre chose a été dit.
-- `heard` : le mot attendu, son rival, ou la transcription libre.
-- `word` vaut `null` sans le paramètre, pour un mot que le dictionnaire ne connaît pas, ou sans parole.
-
-Le mot fait 40 caractères au plus : des lettres sans accent, une apostrophe ou un tiret ; autrement, `422`.
-
 Réponses d'erreur : `401` sans session ; `413` au-delà de 1 Mo ou de 15 s ; `415` pour un autre type ; `422` pour un fichier vide ou illisible ; `429` au-delà de 20 requêtes par minute pour le compte (avec `Retry-After`) ; `503` quand le serveur est occupé (avec `Retry-After`) ou la reconnaissance désactivée.

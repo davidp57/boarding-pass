@@ -119,8 +119,7 @@ export function listenOnServer(options: ListenOptions = {}): Promise<string[]> {
     const sentAt = performance.now()
     let alternatives: string[]
     try {
-      const result = await Promise.race([asrApi.recognize(recording.blob, options.word), cancelled])
-      if (result.word) options.onWord?.(result.word)
+      const result = await Promise.race([asrApi.recognize(recording.blob), cancelled])
       alternatives = result.alternatives.map((text) => text.trim()).filter(Boolean)
     } catch (error) {
       const asrError = toAsrError(error)
