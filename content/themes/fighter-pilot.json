@@ -55,7 +55,8 @@
           "en": "roger",
           "fr": "reçu",
           "pron": "ro-djeur",
-          "example": { "en": "Roger, Ninja one one.", "fr": "Reçu, Ninja 1-1." }
+          "example": { "en": "Roger, Ninja one one.", "fr": "Reçu, Ninja 1-1." },
+          "homophones": ["rodger"]
         },
         {
           "id": "wilco",
@@ -111,7 +112,8 @@
           "en": "niner",
           "fr": "neuf, à la radio",
           "pron": "naï-neur",
-          "example": { "en": "Squawk two niner niner one.", "fr": "Affichez 2991." }
+          "example": { "en": "Squawk two niner niner one.", "fr": "Affichez 2991." },
+          "form": "niner niner"
         },
         {
           "id": "tree",
@@ -127,7 +129,8 @@
           "en": "fife",
           "fr": "cinq, prononcé à la radio",
           "pron": "faïfe",
-          "example": { "en": "QNH one zero one fife.", "fr": "QNH 1015." }
+          "example": { "en": "QNH one zero one fife.", "fr": "QNH 1015." },
+          "homophones": ["fyfe", "fyffe", "pfeiff"]
         },
         {
           "id": "decimal",
@@ -144,7 +147,7 @@
           "id": "qnh",
           "kind": "word",
           "en": "QNH",
-          "fr": "QNH (le calage de l'altimètre)",
+          "fr": "le calage de l'altimètre",
           "pron": "kiou-ènn-éïtch",
           "example": { "en": "QNH one zero one three.", "fr": "QNH 1013." }
         },
@@ -162,7 +165,8 @@
           "en": "tower",
           "fr": "tour (de contrôle)",
           "pron": "ta-oueur",
-          "example": { "en": "Batumi Tower, Ninja one one.", "fr": "Tour de Batumi, Ninja 1-1." }
+          "example": { "en": "Batumi Tower, Ninja one one.", "fr": "Tour de Batumi, Ninja 1-1." },
+          "homophones": ["tauer"]
         },
         {
           "id": "squawk",
@@ -178,7 +182,8 @@
           "en": "Alfa",
           "fr": "A, dans l'alphabet radio",
           "pron": "al-fa",
-          "example": { "en": "Taxi via Alfa.", "fr": "Roulez par Alfa." }
+          "example": { "en": "Taxi via Alfa.", "fr": "Roulez par Alfa." },
+          "homophones": ["alpha"]
         },
         {
           "id": "charlie",
@@ -186,7 +191,8 @@
           "en": "Charlie",
           "fr": "C, dans l'alphabet radio",
           "pron": "tchar-li",
-          "example": { "en": "Taxiway Charlie is closed.", "fr": "Le taxiway Charlie est fermé." }
+          "example": { "en": "Taxiway Charlie is closed.", "fr": "Le taxiway Charlie est fermé." },
+          "homophones": ["charley"]
         },
         {
           "id": "juliett",
@@ -460,7 +466,8 @@
           "example": {
             "en": "We will turn right heading zero six zero degrees.",
             "fr": "On va virer à droite au cap 060."
-          }
+          },
+          "homophones": ["hedding"]
         },
         {
           "id": "field-in-sight",
@@ -493,7 +500,8 @@
           "example": {
             "en": "The tower asked us to join righthand downwind for runway two three.",
             "fr": "La tour nous a demandé de rejoindre la vent arrière main droite pour la piste 23."
-          }
+          },
+          "form": "join righthand downwind"
         },
         {
           "id": "report-final",
@@ -570,7 +578,8 @@
           "example": {
             "en": "Our jets will stay in hangar four tonight.",
             "fr": "Nos avions resteront dans le hangar 4 cette nuit."
-          }
+          },
+          "homophones": ["hanger"]
         },
         {
           "id": "unable",
@@ -936,7 +945,7 @@
           "id": "picture",
           "kind": "word",
           "en": "picture",
-          "fr": "picture : la situation aérienne, demandée à l'AWACS",
+          "fr": "la situation aérienne, demandée à l'AWACS",
           "example": {
             "en": "Before we pushed, we asked Darkstar for the picture.",
             "fr": "Avant de partir vers l'objectif, on a demandé la picture à Darkstar."
@@ -946,7 +955,7 @@
           "id": "bullseye",
           "kind": "word",
           "en": "bullseye",
-          "fr": "bullseye : le point de référence de la mission (cap et distance depuis ce point)",
+          "fr": "le point de référence de la mission (cap et distance depuis ce point)",
           "example": {
             "en": "The SAM site turned out to be thirty miles east of bullseye.",
             "fr": "Le site SAM se trouvait en fait à trente nautiques à l'est du bullseye."
@@ -956,17 +965,18 @@
           "id": "group",
           "kind": "word",
           "en": "group",
-          "fr": "group : des avions proches les uns des autres, annoncés ensemble",
+          "fr": "des avions proches les uns des autres, annoncés ensemble",
           "example": {
             "en": "Darkstar called a single group heading straight for us.",
             "fr": "Darkstar a annoncé un seul group, droit sur nous."
-          }
+          },
+          "homophones": ["groupe", "grupe"]
         },
         {
           "id": "bogey",
           "kind": "word",
           "en": "bogey",
-          "fr": "bogey : un contact dont on ne connaît pas l'identité",
+          "fr": "un contact dont on ne connaît pas l'identité",
           "example": {
             "en": "It stayed a bogey until the AWACS could tell us who it was.",
             "fr": "C'est resté un bogey, jusqu'à ce que l'AWACS puisse nous dire qui c'était."
@@ -976,7 +986,7 @@
           "id": "declare",
           "kind": "word",
           "en": "declare",
-          "fr": "declare : demander l'identité d'un contact",
+          "fr": "demander l'identité d'un contact",
           "example": {
             "en": "If you're not sure, ask the AWACS to declare the group.",
             "fr": "Si tu as un doute, demande à l'AWACS l'identité du group."
@@ -986,17 +996,18 @@
           "id": "hostile",
           "kind": "word",
           "en": "hostile",
-          "fr": "hostile : ennemi, et le tir est autorisé",
+          "fr": "un contact ennemi, sur lequel le tir est autorisé",
           "example": {
             "en": "Once the group was declared hostile, the Eagles could engage.",
             "fr": "Dès que le group a été déclaré hostile, les Eagle ont pu l'engager."
-          }
+          },
+          "homophones": ["hostel"]
         },
         {
           "id": "magnum",
           "kind": "word",
           "en": "Magnum",
-          "fr": "Magnum : tir d'un missile antiradar ami, un HARM par exemple",
+          "fr": "tir d'un missile antiradar ami, un HARM par exemple",
           "example": {
             "en": "I called Magnum, and the HARM came off the rail.",
             "fr": "J'ai annoncé « Magnum », et le HARM est parti."
@@ -1006,27 +1017,29 @@
           "id": "mud",
           "kind": "word",
           "en": "mud",
-          "fr": "mud : une menace sol affichée par le détecteur radar (RWR)",
+          "fr": "une menace au sol, affichée par le détecteur radar (RWR)",
           "example": {
             "en": "Two called mud, SA-six, east, so we turned towards it.",
             "fr": "Le numéro 2 a annoncé « mud, SA-6, est », alors on a viré vers la menace."
-          }
+          },
+          "homophones": ["mudd"]
         },
         {
           "id": "spike",
           "kind": "word",
           "en": "spike",
-          "fr": "spike : le radar d'un chasseur vous accroche (alerte du RWR)",
+          "fr": "le radar d'un chasseur vous accroche (alerte du RWR)",
           "example": {
             "en": "We got spiked from the north and had to turn away.",
             "fr": "Un radar de chasseur nous a accrochés par le nord, et on a dû faire demi-tour."
-          }
+          },
+          "form": "spiked"
         },
         {
           "id": "singer",
           "kind": "word",
           "en": "singer",
-          "fr": "singer : le RWR détecte le tir d'un missile sol-air",
+          "fr": "le RWR détecte le tir d'un missile sol-air",
           "example": {
             "en": "When I heard singer, I dropped chaff and turned hard.",
             "fr": "Quand j'ai entendu « singer », j'ai largué des leurres et viré serré."
@@ -1036,7 +1049,7 @@
           "id": "defending",
           "kind": "word",
           "en": "defending",
-          "fr": "defending : en manœuvre défensive contre un missile sol-air",
+          "fr": "en manœuvre défensive contre un missile sol-air",
           "example": {
             "en": "Two was defending, so I had to take the shot on my own.",
             "fr": "Le numéro 2 était en défensive, alors j'ai dû tirer {seul|seule|sans aide}."
@@ -1046,7 +1059,7 @@
           "id": "splash",
           "kind": "word",
           "en": "splash",
-          "fr": "splash : cible détruite, ou impact de l'arme",
+          "fr": "cible détruite, ou impact de l'arme",
           "example": {
             "en": "A few seconds later, Two called splash on the radar.",
             "fr": "Quelques secondes plus tard, le numéro 2 a annoncé « splash » sur le radar."
@@ -1056,7 +1069,7 @@
           "id": "winchester",
           "kind": "word",
           "en": "winchester",
-          "fr": "Winchester : plus aucune munition",
+          "fr": "plus aucune munition",
           "example": {
             "en": "We were winchester, so there was nothing left to do but go home.",
             "fr": "On n'avait plus de munitions, il ne restait plus qu'à rentrer."
@@ -1066,7 +1079,7 @@
           "id": "joker",
           "kind": "word",
           "en": "joker",
-          "fr": "joker : carburant au-dessus du bingo, il est temps de penser au retour",
+          "fr": "carburant au-dessus du minimum : il est temps de penser au retour",
           "example": {
             "en": "At joker, we started heading back towards the tanker.",
             "fr": "Au joker, on a commencé à repartir vers le ravitailleur."
@@ -1076,7 +1089,7 @@
           "id": "bingo",
           "kind": "word",
           "en": "bingo",
-          "fr": "bingo : le carburant minimum pour rentrer à la base",
+          "fr": "le carburant minimum pour rentrer à la base",
           "example": {
             "en": "If you hit bingo, you go home, no matter what.",
             "fr": "Quand tu arrives au bingo, tu rentres, quoi qu'il arrive."
@@ -1086,7 +1099,7 @@
           "id": "fence-in",
           "kind": "phrase",
           "en": "fence in",
-          "fr": "fence in : préparer le cockpit avant d'entrer dans la zone de combat",
+          "fr": "préparer le cockpit avant d'entrer dans la zone de combat",
           "example": {
             "en": "Don't forget to fence in before you cross the border.",
             "fr": "N'oublie pas de préparer ton cockpit avant de passer la frontière."
@@ -1096,7 +1109,7 @@
           "id": "pushing",
           "kind": "word",
           "en": "pushing",
-          "fr": "pushing : on quitte le point de départ, en route vers l'objectif",
+          "fr": "on quitte le point de départ, en route vers l'objectif",
           "example": {
             "en": "Ninja flight ended up pushing two minutes late.",
             "fr": "La patrouille Ninja est finalement partie avec deux minutes de retard."
@@ -1106,7 +1119,7 @@
           "id": "as-fragged",
           "kind": "phrase",
           "en": "as fragged",
-          "fr": "as fragged : exactement comme prévu au briefing",
+          "fr": "exactement comme prévu au briefing",
           "example": {
             "en": "For once, the whole mission went exactly as fragged.",
             "fr": "Pour une fois, toute la mission s'est déroulée exactement comme prévu."

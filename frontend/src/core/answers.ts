@@ -3,6 +3,21 @@
 
 import { drawSeeded } from './bonus/shuffle'
 
+/** Mots de ce texte, en minuscules et sans accent. */
+function plainWords(text: string): string[] {
+  const plain = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  return plain.match(/[a-z0-9]+/g) ?? []
+}
+
+/**
+ * La traduction contient la réponse : « bus », « hôtel ». Le contenu n'a ce cas que pour de vrais
+ * mots français (le validateur refuse le reste) ; « Comment dit-on en anglais ? » les évite.
+ */
+export function givesAway(word: { en: string; fr: string }): boolean {
+  const answer = plainWords(word.en.replace(/^to /, '')).join(' ')
+  return ` ${plainWords(word.fr).join(' ')} `.includes(` ${answer} `)
+}
+
 /** Propositions d'une question du quiz d'écoute. */
 export const OPTION_COUNT = 4
 
@@ -30,6 +45,8 @@ export interface QuizDraw<W> {
   words?: readonly W[]
   count: number
   seed: string
+  /** Du français vers l'anglais : ne tire pas les mots que leur traduction donne, s'il en reste assez. */
+  reverse?: boolean
   /** Traduction accordée au genre du profil. */
   translate: (fr: string) => string
 }
@@ -38,11 +55,14 @@ export interface QuizDraw<W> {
  * Questions du quiz d'écoute : chacune propose quatre sens différents une fois accordés, le bon
  * et d'autres mots du thème. Une même graine donne toujours le même tirage.
  */
-export function quizQuestions<W extends { fr: string }>(draw: QuizDraw<W>): QuizQuestion<W>[] {
+export function quizQuestions<W extends { en: string; fr: string }>(
+  draw: QuizDraw<W>,
+): QuizQuestion<W>[] {
   const { pool, seed, translate } = draw
+  const asked = draw.reverse ? pool.filter((word) => !givesAway(word)) : pool
   const words = draw.words
     ? drawSeeded(draw.words, draw.words.length, seed)
-    : drawSeeded(pool, draw.count, seed)
+    : drawSeeded(asked.length >= draw.count ? asked : pool, draw.count, seed)
   return words.map((word, n) => {
     const answer = translate(word.fr)
     const options = [answer]

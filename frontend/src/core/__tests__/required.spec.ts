@@ -1,9 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { loadDictionary } from '@/content/dictionary'
+import { getAllLevels, themes } from '@/content/themes'
 
-import { requiredWord, splitExample, type DeckWord, type VocabularyWord } from '../dictionary'
+import type { VocabularyWord } from '../dictionary'
 import { matchUtterance, THRESHOLDS, type RequiredWord, type Strictness } from '../match'
+import { requiredWord, splitExample, utterance, type DeckWord } from '../sentence'
 
 const LEVELS = ['lenient', 'normal', 'strict'] as const
 
@@ -152,30 +154,54 @@ describe('mot obligatoire', () => {
   })
 })
 
-describe('les mots du dictionnaire dans leur phrase', () => {
-  let words: readonly VocabularyWord[] = []
+describe('chaque mot dans la phrase qu’il fait dire', () => {
+  let dictionary: readonly VocabularyWord[] = []
   beforeAll(async () => {
-    words = await loadDictionary()
+    dictionary = await loadDictionary()
   })
-  const deck = (w: VocabularyWord) => w as unknown as DeckWord
+  /** Mots du dictionnaire et de tous les niveaux de chaque thème. */
+  const everyWord = (): { deck: string; word: DeckWord }[] => [
+    ...dictionary.map((word) => ({ deck: 'dico', word: word as unknown as DeckWord })),
+    ...themes.flatMap((file) =>
+      getAllLevels(file.id)!.words.map((word) => ({ deck: file.id, word })),
+    ),
+  ]
+  const failing = (check: (word: DeckWord) => boolean) =>
+    everyWord()
+      .filter(({ word }) => !check(word))
+      .map(({ deck, word }) => `${deck}/${word.id}`)
 
-  it('chaque mot a sa forme repérée, et la phrase dite telle quelle est parfaite', () => {
-    const wrong = words.filter((w) => {
-      const parts = splitExample(deck(w))
-      if (parts?.join('') !== w.example.en) return true
-      if (parts[1].toLowerCase() !== (w.form ?? w.en).toLowerCase()) return true
-      const result = say(w.example.en, w.example.en, requiredWord(deck(w)), 'strict')
-      return !result.ok || result.score !== 1
-    })
-    expect(wrong.map((w) => w.id)).toEqual([])
+  it('le mot est repéré, tel que la phrase l’écrit', () => {
+    expect(everyWord().length).toBeGreaterThan(1600)
+    expect(
+      failing((word) => {
+        const parts = splitExample(word)
+        return (
+          parts?.join('') === word.example.en &&
+          parts[1].toLowerCase() === (word.form ?? word.en).toLowerCase()
+        )
+      }),
+    ).toEqual([])
   })
 
-  it('sans son mot, chaque phrase est refusée, même en souple', () => {
-    const passing = words.filter((w) => {
-      const [before, , after] = splitExample(deck(w))!
-      return say(w.example.en, `${before} ${after}`, requiredWord(deck(w)), 'lenient').ok
-    })
-    expect(passing.map((w) => w.id)).toEqual([])
+  it('la phrase dite telle quelle est parfaite', () => {
+    expect(
+      failing((word) => {
+        const { text, required } = utterance(word)
+        const result = matchUtterance(text, [text], THRESHOLDS.strict, required)
+        return result.ok && result.score === 1
+      }),
+    ).toEqual([])
+  })
+
+  it('sans son mot, la phrase est refusée, même en souple', () => {
+    expect(
+      failing((word) => {
+        const { text, required, parts } = utterance(word)
+        const without = parts ? `${parts[0]} ${parts[2]}` : ''
+        return !matchUtterance(text, [without], THRESHOLDS.lenient, required).ok
+      }),
+    ).toEqual([])
   })
 
   it('repère la forme fléchie, avec sa casse', () => {
@@ -188,5 +214,33 @@ describe('les mots du dictionnaire dans leur phrase', () => {
     ])
     expect(splitExample(word('fancy', 'Fancy a cuppa?'))).toEqual(['', 'Fancy', ' a cuppa?'])
     expect(splitExample(word('lip', 'My lips are dry.'))).toBeNull()
+  })
+})
+
+describe('ce que l’apprenant dit', () => {
+  const word = (en: string, example: string, form?: string) =>
+    ({ en, form, example: { en: example, fr: '' } }) as DeckWord
+
+  it.each([
+    // L'expression est déjà une phrase de l'exemple : elle se dit seule
+    ['I need a potion', 'Help! I need a potion!', 'I need a potion'],
+    ['is it far?', 'Is it far? Can I walk?', 'is it far?'],
+    // Moins de trois mots : trop court pour être bien reconnu
+    ['help!', 'Help! There are too many monsters!', 'Help! There are too many monsters!'],
+    // L'expression n'est qu'un morceau de sa phrase
+    ['you look great', 'Wow, you look great tonight!', 'Wow, you look great tonight!'],
+    ['loot', 'The loot is on the floor.', 'The loot is on the floor.'],
+  ])('« %s » dans « %s »', (en, example, text) => {
+    const said = utterance(word(en, example))
+    expect(said.text).toBe(text)
+    expect(said.required?.form).toBe(text === en ? undefined : en)
+    expect(said.parts?.join('')).toBe(text === en ? undefined : example)
+  })
+
+  it('l’infinitif sans « to » vaut la forme fléchie', () => {
+    const drop = word('to drop', 'The boss dropped two rings.', 'dropped')
+    expect(
+      say('The boss dropped two rings.', 'The boss drop two rings.', requiredWord(drop)).ok,
+    ).toBe(true)
   })
 })

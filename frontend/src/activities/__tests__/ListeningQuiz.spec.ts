@@ -73,10 +73,12 @@ describe("ListeningQuiz : quiz d'écoute", () => {
     }
     // Production orale finale : le mot raté
     const missed = (recorded(record)[1]![1] as { questionId: string }).questionId
-    expect(wrapper.text()).toContain('Dis ce mot à voix haute')
+    const word = THEME.words.find((w) => w.id === missed)!
+    expect(wrapper.get('.card-en').text()).toBe(word.en)
+    expect(wrapper.get('.sentence-en').text()).toBe(word.example.en)
     expect(record).toHaveBeenCalledTimes(2)
     await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final(THEME.words.find((w) => w.id === missed)!.en)
+    FakeRecognition.last.final(word.example.en)
     await flushPromises()
 
     const events = recorded(record)
@@ -166,5 +168,51 @@ describe('ListeningQuiz : variante inverse', () => {
       'quiz_answered',
       { themeId: 'test-theme', quizId: QUIZ_IDS.reverse, questionId: wordId, ok: false },
     ])
+  })
+
+  const DROP = {
+    ...THEME.words[0]!,
+    id: 'drop',
+    en: 'to drop',
+    fr: 'lâcher',
+    form: 'dropped',
+    example: { en: 'The boss dropped two rings.', fr: 'Le boss a lâché deux anneaux.' },
+  }
+  const reverse = (word: typeof DROP) =>
+    mountActivity(ListeningQuiz, { theme: THEME, words: [word], seed: 'r', reverse: true })
+
+  it('montre la phrase avec un trou, sans rien donner avant la réponse', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    expect(wrapper.get('.prompt-fr').text()).toBe('lâcher')
+    expect(wrapper.get('.prompt-sentence').text()).toBe('The boss  two rings.')
+    expect(wrapper.text()).not.toMatch(/dropp?|Le boss a lâché/)
+    // Rien à écouter non plus
+    expect(wrapper.find('.speak').exists()).toBe(false)
+
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final('The boss dropped two rings.')
+    await flushPromises()
+    expect(recorded(record)[0]![1]).toMatchObject({ questionId: 'drop', ok: true })
+    expect(wrapper.get('.prompt-sentence').text()).toBe('The boss dropped two rings.')
+    expect(wrapper.get('.prompt-sub').text()).toBe('Le boss a lâché deux anneaux.')
+  })
+
+  it('la phrase sans le bon mot est refusée', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final('The boss lost two rings.')
+    await flushPromises()
+    expect(record).not.toHaveBeenCalled()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+  })
+
+  it('une expression qui se dit seule n’a pas de phrase à trou', () => {
+    withRecognition()
+    const example = { en: 'Help! I need a potion!', fr: 'À l’aide !' }
+    const { wrapper } = reverse({ ...DROP, en: 'I need a potion', form: 'x', example })
+    expect(wrapper.find('.prompt-sentence').exists()).toBe(false)
+    expect(wrapper.text()).toContain('dis-le en anglais')
   })
 })

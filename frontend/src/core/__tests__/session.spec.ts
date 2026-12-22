@@ -19,7 +19,11 @@ const profile = { id: 'profil-test', activeThemes: ['travel'] }
 
 function level(id: string, words: number, gaps = true): SessionLevel {
   return {
-    words: Array.from({ length: words }, (_, i) => ({ id: `${id}-w${i}` })),
+    words: Array.from({ length: words }, (_, i) => ({
+      id: `${id}-w${i}`,
+      en: `${id} word ${i}`,
+      fr: `mot ${i}`,
+    })),
     dialogues: [
       { id: `${id}-quest`, kind: 'quest', lines: [{ en: 'Go [north]' }] },
       { id: `${id}-scene`, lines: [{ en: gaps ? 'A [room], please' : 'A room, please' }] },
@@ -51,6 +55,29 @@ const step = <K extends SessionPlan['steps'][number]['kind']>(plan: SessionPlan,
   plan.steps.find((s) => s.kind === kind) as Extract<SessionPlan['steps'][number], { kind: K }>
 
 describe('buildSession', () => {
+  it('la production finale évite les mots que leur traduction donne', () => {
+    const travel = theme('travel', 12)
+    const words = travel.levels.beginner!.words as { id: string; en: string; fr: string }[]
+    // Trois des cinq mots nouveaux sont dans ce cas ; un mot déjà vu complète
+    for (const n of [1, 2, 3]) words[n] = { ...words[n]!, en: 'bus', fr: 'bus' }
+    const seen = [progress('travel', 'travel-w0')]
+    for (const seed of ['a', 'b', 'c']) {
+      const plan = buildSession(state(seen), [travel], profile, TODAY, { seed })
+      expect([...step(plan, 'final').wordIds].sort()).toEqual([
+        'travel-w0',
+        'travel-w4',
+        'travel-w5',
+      ])
+    }
+    // Rien d'autre n'a été vu : mieux vaut un mot évident qu'un mot pas encore appris
+    const first = buildSession(state(), [travel], profile, TODAY)
+    expect(step(first, 'final').wordIds).toEqual(expect.arrayContaining(['travel-w0', 'travel-w4']))
+    expect(step(first, 'final').wordIds).toHaveLength(3)
+    for (const id of step(first, 'final').wordIds) {
+      expect(step(first, 'words').wordIds).toContain(id)
+    }
+  })
+
   it('enchaîne révisions, mots nouveaux, quiz, dialogue et production orale', () => {
     const seen = [progress('travel', 'travel-w0'), progress('travel', 'travel-w1')]
     const plan = buildSession(state(seen, seen), catalog, profile, TODAY)

@@ -2,7 +2,8 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
-import { DICTIONARY_ID, type DeckWord } from '@/core/dictionary'
+import { DICTIONARY_ID } from '@/core/dictionary'
+import type { DeckWord } from '@/core/sentence'
 import { openTrackCount } from '@/services/voice/recorder'
 
 import WordCards from '../WordCards.vue'
@@ -108,21 +109,21 @@ describe('WordCards sans reconnaissance vocale', () => {
 
   it('accorde la traduction au genre du profil', () => {
     const feminine = mountActivity(WordCards, { theme: THEME, words }, { genre: 'f' })
-    expect(feminine.wrapper.get('.fr').text()).toBe('prête')
+    expect(feminine.wrapper.get('.card-fr').text()).toBe('prête')
     const neutral = mountActivity(WordCards, { theme: THEME, words }, { genre: 'neutre' })
-    expect(neutral.wrapper.get('.fr').text()).toBe('prêt·e')
+    expect(neutral.wrapper.get('.card-fr').text()).toBe('prêt·e')
   })
 })
 
 describe('WordCards : micro direct, sans étape intermédiaire', () => {
   beforeEach(withRecognition)
 
-  it('le micro est là dès la carte, sous « Écouter » et « Lentement », sans bouton « À toi »', () => {
+  it('le micro est là dès la carte, sous « La phrase » et « Lentement », sans bouton « À toi »', () => {
     const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
     expect(buttons(wrapper, 'À toi')).toHaveLength(0)
     expect(wrapper.find('.mic').exists()).toBe(true)
     expect(wrapper.get('.mic-state').text()).toBe('Maintiens pour parler')
-    expect(wrapper.findAll('.replay .speak')).toHaveLength(2)
+    expect(wrapper.findAll('.mic-zone .speak')).toHaveLength(2)
   })
 
   it('au mot suivant, le micro est le même bouton, remis au départ', async () => {
@@ -159,7 +160,7 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
     const five = THEME.words.slice(0, 5)
     const { wrapper } = mountActivity(WordCards, { theme: THEME, words: five })
     for (const [n, word] of five.entries()) {
-      expect(wrapper.get('.en').text()).toBe(word.en)
+      expect(wrapper.get('.card-en').text()).toBe(word.en)
       await say(wrapper, word.en)
       expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
       await buttons(wrapper, n === five.length - 1 ? 'Terminer' : 'Mot suivant')[0]!.trigger(
@@ -176,7 +177,7 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
   })
 })
 
-describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () => {
+describe('WordCards : la phrase d’exemple au lieu du mot', () => {
   let server: ServerVoice
 
   beforeEach(() => {
@@ -197,7 +198,7 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
 
   function open(cards: DeckWord[], props: Record<string, unknown> = {}) {
     const theme = { ...THEME, id: DICTIONARY_ID }
-    return mountActivity(WordCards, { theme, words: cards, say: 'sentence', ...props })
+    return mountActivity(WordCards, { theme, words: cards, ...props })
   }
 
   async function answer(wrapper: ReturnType<typeof open>['wrapper'], text: string) {
@@ -211,7 +212,6 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
 
   it('montre d’un coup le mot, la phrase et leurs traductions, le mot mis en valeur', () => {
     const { wrapper } = open([LIP])
-    expect(wrapper.find('.flip').exists()).toBe(false)
     expect(wrapper.get('.card-en').text()).toBe('lip')
     expect(wrapper.get('.card').text()).toContain('pron-lip')
     expect(wrapper.get('.card-fr').text()).toBe('lip en français')
@@ -226,7 +226,6 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
       wrapper.findAll(selector).map((b) => b.attributes('aria-label') ?? b.text())
     expect(labels('.word-audio .speak')).toEqual(['Écouter le mot', 'Écouter le mot lentement'])
     expect(labels('.mic-zone .speak')).toEqual(['La phrase', 'Lentement'])
-    expect(wrapper.find('.replay').exists()).toBe(false)
   })
 
   it('la phrase dite enregistre le mot, avec l’événement d’avant', async () => {
@@ -268,6 +267,14 @@ describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () =
     )
     await answer(wrapper, 'There is a delay.')
     expect(wrapper.get('.mic-help').text()).toBe('Bien dit.')
+  })
+
+  it('une expression qui est déjà une phrase se dit seule, sans le reste de l’exemple', async () => {
+    const { wrapper, record } = open([card('I need a potion', 'Help! I need a potion!')])
+    expect(wrapper.find('.sentence').exists()).toBe(false)
+    expect(wrapper.find('.word-audio').exists()).toBe(false)
+    await answer(wrapper, 'I need a potion.')
+    expect(recorded(record).map(([type]) => type)).toEqual(['word_said'])
   })
 
   it('le mot seul ne suffit pas', async () => {

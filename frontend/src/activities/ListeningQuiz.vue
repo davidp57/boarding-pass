@@ -1,10 +1,11 @@
 <script setup lang="ts">
-// Quiz d'écoute (BIZ-003). L'app lit un mot du thème ; l'apprenant choisit son sens parmi
-// quatre propositions distinctes, toutes tirées du thème (`quizQuestions`, dans `core/answers`). Pour finir, il dit à voix haute un
-// mot du quiz (le premier raté, sinon le dernier).
-// Variante inverse (`reverse`) : il voit le français et dit l'anglais au micro ; la réponse est
-// juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable
-// (`spokenAnswerOk`).
+// Quiz d'écoute (BIZ-003, BIZ-043). L'app lit un mot du thème ; l'apprenant choisit son sens parmi
+// quatre propositions distinctes, toutes tirées du thème (`quizQuestions`, dans `core/answers`). Pour
+// finir, il dit un mot du quiz dans sa phrase (le premier raté, sinon le dernier).
+// Variante inverse (`reverse`) : il voit le sens français et la phrase anglaise avec un trou à la
+// place du mot, et dit la phrase entière. La phrase française ne vient qu'après la réponse : elle
+// contient parfois le mot anglais (« Magnum »). La réponse est juste si elle passe au micro sans
+// échec, ou par « Je l'ai dit » sans échec préalable (`spokenAnswerOk`).
 // Chaque réponse produit `quiz_answered`, la fin `quiz_completed` (`correct`, `total`).
 import { computed, onMounted, ref } from 'vue'
 
@@ -14,12 +15,15 @@ import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { quizQuestions, spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
+import { utterance } from '@/core/sentence'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 import type { Word } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { QUIZ_IDS } from './constants'
+import SentenceCard from './SentenceCard.vue'
+import SentenceMic from './SentenceMic.vue'
 import { pronLevel, useActivity, type ActivityResult } from './shared'
 import { freshSeed } from './text'
 
@@ -47,10 +51,13 @@ const questions = quizQuestions({
   count: props.count,
   seed: props.seed ?? freshSeed(),
   translate: fr,
+  reverse: props.reverse,
 })
 const quizId = props.reverse ? QUIZ_IDS.reverse : QUIZ_IDS.listening
 const index = ref(0)
 const question = computed(() => questions[index.value]!)
+/** Ce que la question inverse fait dire. */
+const saying = computed(() => utterance(question.value.word))
 const picked = ref<string | null>(null)
 const answered = ref(false)
 const correct = ref(0)
@@ -189,7 +196,15 @@ function optionState(option: string): string | undefined {
         aria-label="Mot à traduire"
       >
         <p class="prompt-tag">Comment dit-on en anglais :</p>
-        <p class="prompt-fr">{{ question.answer }}</p>
+        <p class="prompt-fr" :class="{ long: question.answer.length > 24 }">
+          {{ question.answer }}
+        </p>
+        <p v-if="saying.parts" class="prompt-sentence" lang="en">
+          {{ saying.parts[0] }}<mark v-if="answered">{{ saying.parts[1] }}</mark
+          ><span v-else class="gap" role="img" aria-label="mot à trouver" lang="fr"></span
+          >{{ saying.parts[2] }}
+        </p>
+        <p v-if="answered && saying.parts" class="prompt-sub">{{ fr(question.word.example.fr) }}</p>
         <p v-if="answered" class="reveal" lang="en">
           {{ question.word.en }}
           <small
@@ -216,13 +231,18 @@ function optionState(option: string): string | undefined {
       <div v-else class="say thumb-foot">
         <SpeakButton
           v-if="answered"
-          :text="question.word.en"
+          :text="saying.text"
           variant="pill"
           label="Écouter la réponse"
         />
         <MicButton
-          :expected="question.word.en"
-          idle-help="Garde le doigt sur le micro et dis-le en anglais."
+          :expected="saying.text"
+          :required="saying.required"
+          :idle-help="
+            saying.parts
+              ? 'Garde le doigt sur le micro et dis la phrase entière, avec le mot qui manque.'
+              : 'Garde le doigt sur le micro et dis-le en anglais.'
+          "
           :model="answered ? undefined : ''"
           :next="answered ? (last ? 'Terminer' : 'Suivant') : undefined"
           @result="onResult"
@@ -240,20 +260,10 @@ function optionState(option: string): string | undefined {
 
     <template v-else>
       <p class="kicker">Pour finir · à toi de le dire</p>
-      <section class="prompt" aria-label="Mot à dire">
-        <p class="prompt-tag">Dis ce mot à voix haute</p>
-        <p class="prompt-en" lang="en">{{ finalWord.en }}</p>
-        <p class="prompt-sub">
-          <PronText :text="finalWord.pron" :level="pronLevel(theme, finalWord.id)" sep />{{
-            fr(finalWord.fr)
-          }}
-        </p>
-        <SpeakButton :text="finalWord.en" variant="pill" />
-      </section>
+      <SentenceCard :word="finalWord" :level="pronLevel(theme, finalWord.id)" />
       <div class="say thumb-foot">
-        <MicButton
-          :expected="finalWord.en"
-          :idle-help="`Garde le doigt sur le micro et dis « ${finalWord.en} ».`"
+        <SentenceMic
+          :word="finalWord"
           @result="(result) => result.ok && complete()"
           @said="complete"
         />
@@ -313,12 +323,37 @@ function optionState(option: string): string | undefined {
   gap: 10px;
 }
 
-.prompt-fr,
-.prompt-en {
+.prompt-fr {
   font-family: var(--f-display);
   font-weight: 800;
   font-size: clamp(32px, 11vw, 48px);
   line-height: 1.05;
+}
+
+/* Une définition (« des avions proches les uns des autres… ») laisse sa place à la phrase */
+.prompt-fr.long {
+  font-size: clamp(22px, 7vw, 28px);
+  line-height: 1.15;
+}
+
+.prompt-sentence {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prompt-sentence mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+
+/* Même largeur pour tous les mots : le trou ne dit rien de leur longueur */
+.gap {
+  display: inline-block;
+  width: 4.5em;
+  border-bottom: 3px solid currentcolor;
 }
 
 .prompt-sub {

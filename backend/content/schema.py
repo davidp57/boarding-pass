@@ -8,8 +8,10 @@ références) sont vérifiées par `Theme` lui-même, après la validation des c
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections import deque
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
@@ -47,6 +49,20 @@ QUEST_CHOICES = 3
 COUCH_CARD_SIZE = 5
 # Délai maximal avant un message de chat, en millisecondes.
 MAX_CHAT_DELAY_MS = 10_000
+
+# Mots français (sans accent ici) qui s'écrivent comme en anglais, ou presque : une traduction peut
+# les employer. Tout autre mot anglais repris dans sa traduction donnerait la réponse de la question
+# « Comment dit-on en anglais ? ». N'y ajouter qu'un mot qu'emploie un francophone qui ne connaît
+# pas le thème : ni jargon de jeu ni terme radio, qui se définissent.
+FRENCH_WORDS = frozenset(
+    {"alibi", "barricade", "barricader", "bluff", "bluffer", "boss", "bus", "changer", "dessert"}
+    | {"detective", "episode", "hangar", "hotel", "menu", "minutes", "muscle", "passer", "poison"}
+    | {"position", "potion", "radio", "reservation", "score", "second", "secret", "souvenir"}
+    | {"station", "stock", "stop", "suspect", "syndrome", "table", "taxi", "teleporter"}
+    | {"ticket", "train", "zombie", "zone"}
+)
+# Petits mots anglais qui ne donnent rien, même quand le français a le même (« me », « on »)
+_SMALL_WORDS = frozenset({"a", "as", "at", "in", "me", "no", "on", "or", "to"})
 
 
 # ── Contrôles de syntaxe des textes ──────────────────────────────────────────
@@ -144,6 +160,23 @@ FrenchText = Annotated[str, Field(min_length=1), AfterValidator(_check_agreement
 EnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_english)]
 GappedEnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_gaps)]
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+# Forme d'un mot dans sa phrase d'exemple, et ce qui sonne comme elle : thèmes et dictionnaire.
+WordForm = Annotated[
+    str,
+    Field(
+        min_length=1,
+        description=(
+            "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`."
+        ),
+    ),
+]
+Homophones = Annotated[
+    list[Annotated[str, Field(pattern=r"^[a-z0-9']+( [a-z0-9']+)*$")]],
+    Field(
+        min_length=1,
+        description="Homophones et autres écritures de la forme employée dans l'exemple.",
+    ),
+]
 # Mot-clé d'une réponse libre, écrit sous sa forme normalisée : minuscules, sans ponctuation,
 # contractions dépliées (`let us go`), nombres en lettres.
 Keyword = Annotated[str, Field(pattern=r"^[a-z]+( [a-z]+)*$")]
@@ -194,6 +227,8 @@ class Word(_Model):
         ),
     )
     example: Example
+    form: WordForm | None = None
+    homophones: Homophones | None = None
 
 
 class Role(_Model):
@@ -461,6 +496,50 @@ def _duplicates(ids: list[str], path: str, issues: list[Issue]) -> None:
         seen.add(value)
 
 
+class _SpokenWord(Protocol):
+    """Mot d'un thème ou du dictionnaire, que l'apprenant dit dans sa phrase d'exemple."""
+
+    @property
+    def en(self) -> str: ...
+    @property
+    def form(self) -> str | None: ...
+    @property
+    def example(self) -> Example: ...
+
+
+def occurrences(form: str, text: str) -> int:
+    """Nombre de fois où `form` apparaît dans `text`, en mots entiers, sans égard à la casse."""
+    pattern = rf"(?<![\w'’-]){re.escape(form)}(?![\w'’-])"
+    return len(re.findall(pattern, text, re.IGNORECASE))
+
+
+def form_issues(word: _SpokenWord) -> list[Issue]:
+    """L'apprenant dit la phrase et doit y dire le mot : on doit savoir où il est."""
+    text = word.example.en
+    if word.form is None:
+        count = occurrences(word.en, text)
+        if count != 1:
+            return [("form", f"« {word.en} » apparaît {count} fois dans « {text} » : forme à dire")]
+    elif occurrences(word.en, text) == 1:
+        return [("form", f"inutile : « {word.en} » est déjà dans « {text} »")]
+    elif (count := occurrences(word.form, text)) != 1:
+        return [("form", f"« {word.form} » apparaît {count} fois dans « {text} », pas une seule")]
+    return []
+
+
+def _plain_words(text: str) -> list[str]:
+    """Mots d'un texte, en minuscules et sans accent ; pas les lettres seules (« l' », « s' »)."""
+    decomposed = unicodedata.normalize("NFD", text.lower())
+    return re.findall(r"[a-z]{2,}", "".join(c for c in decomposed if not unicodedata.combining(c)))
+
+
+def given_away(en: str, fr: str) -> list[str]:
+    """Mots de `fr` qui donnent `en` : le mot anglais, ou un verbe francisé (« nerfer »)."""
+    answer = set(_plain_words(en)) - _SMALL_WORDS
+    borrowed = answer | {word.removesuffix("e") + "er" for word in answer}
+    return sorted(set(_plain_words(fr)) & borrowed - FRENCH_WORDS)
+
+
 def _successors(dialogue: Dialogue, index: dict[str, int], i: int) -> list[int]:
     line = dialogue.lines[i]
     if line.choices:
@@ -593,6 +672,17 @@ def _level_issues(level: ThemeLevel, level_id: str, path: str) -> list[Issue]:
                 issues.append(
                     (f"{path}.words[{i}].pron", f"prononciation obligatoire au niveau {level_id}")
                 )
+    for i, word in enumerate(level.words):
+        word_path = f"{path}.words[{i}]"
+        issues.extend((f"{word_path}.{field}", message) for field, message in form_issues(word))
+        for given in given_away(word.en, word.fr):
+            issues.append(
+                (
+                    f"{word_path}.fr",
+                    f"« {given} » donne la réponse « {word.en} » : écrire une définition,"
+                    " ou l'ajouter à FRENCH_WORDS si c'est un mot français courant",
+                )
+            )
     for i, dialogue in enumerate(level.dialogues):
         issues.extend(_dialogue_issues(dialogue, f"{path}.dialogues[{i}]"))
 

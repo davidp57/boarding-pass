@@ -16,7 +16,7 @@
         { "id": "lets-go", "kind": "phrase", "en": "let's go", "fr": "on y va", "pron": "lèts go-ou",
           "example": { "en": "Let's go!", "fr": "On y va !" } },
         { "id": "help", "kind": "word", "en": "help!", "fr": "à l'aide !", "pron": "hèlp",
-          "example": { "en": "Help me!", "fr": "Aide-moi !" } }
+          "example": { "en": "Help me!", "fr": "Aide-moi !" }, "form": "help" }
       ],
       "dialogues": [
         {

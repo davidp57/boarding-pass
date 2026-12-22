@@ -361,3 +361,26 @@ def test_each_spelling_belongs_to_a_word_of_the_dictionary() -> None:
     }
     for form, spellings in script.load_spellings(script.SPELLINGS_FILE).items():
         assert set(spellings) <= set(words[form]["homophones"]), form
+
+
+def test_theme_homophones_keep_the_layout() -> None:
+    text = """{ "levels": { "beginner": { "words": [
+        { "id": "see", "kind": "word", "en": "see", "fr": "voir",
+          "example": { "en": "I see.", "fr": "Je vois." } },
+        {
+          "id": "dog",
+          "kind": "word",
+          "en": "dog",
+          "example": { "en": "Two dogs.", "fr": "Deux chiens." },
+          "form": "dogs",
+          "homophones": ["old"]
+        }
+] } } }
+"""
+    found = {"see": ["sea"], "dog": []}
+    done = script.with_homophones(text, lambda word: found[word["en"]])
+    assert done == text.replace(
+        '"Je vois." } }', '"Je vois." },\n          "homophones": ["sea"] }'
+    ).replace(',\n          "homophones": ["old"]', "")
+    # Relancer ne change plus rien
+    assert script.with_homophones(done, lambda word: found[word["en"]]) == done

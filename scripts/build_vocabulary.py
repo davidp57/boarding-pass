@@ -6,6 +6,7 @@ Usage, depuis la racine du dépôt :
     .venv\\Scripts\\python scripts/build_vocabulary.py check             # recalcule et compare
     .venv\\Scripts\\python scripts/build_vocabulary.py classify          # recalcule et réécrit
     .venv\\Scripts\\python scripts/build_vocabulary.py stats             # répartition des mots
+    .venv\\Scripts\\python scripts/build_vocabulary.py themes            # homophones des thèmes
 
 Une tranche est une liste JSON de mots rédigés à la main :
 
@@ -26,6 +27,9 @@ journal d'événements référence.
   mots absents de ce dictionnaire, ou dont la première prononciation n'est pas la bonne.
 - Homophones de la forme employée dans la phrase : mêmes phonèmes, accent tonique mis à part.
   `scripts/vocabulary_spellings.json` y ajoute ses autres écritures (« let me » pour « lemme »).
+
+`themes` écrit les homophones des mots de `content/themes/*.json`, calculés de la même façon ;
+le reste de ces fichiers ne change pas, mise en page comprise.
 
 Les données sources se téléchargent au premier lancement dans
 `~/.cache/boarding-pass/vocabulary`, jamais dans le dépôt.
@@ -48,6 +52,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
+THEMES_DIR = ROOT / "content" / "themes"
 PHONEMES_FILE = ROOT / "scripts" / "vocabulary_phonemes.json"
 SPELLINGS_FILE = ROOT / "scripts" / "vocabulary_spellings.json"
 CACHE_DIR = Path.home() / ".cache" / "boarding-pass" / "vocabulary"
@@ -274,6 +279,35 @@ def homophones(form: str, known: Phonemes, overrides: Phonemes, index: SoundInde
     return sorted(set(index.get(tuple(_bare(phonemes)), ())) - {word})
 
 
+def same_sounding(
+    word: Word,
+    known: Phonemes,
+    overrides: Phonemes,
+    index: SoundIndex,
+    spellings: Mapping[str, Sequence[str]],
+) -> list[str]:
+    """Champ `homophones` d'un mot : homophones et autres écritures de sa forme dans la phrase."""
+    form = word.get("form") or word["en"]
+    return [*homophones(form, known, overrides, index), *spellings.get(form.lower(), ())]
+
+
+def with_homophones(text: str, find: Callable[[Word], Sequence[str]]) -> str:
+    """Fichier d'un thème, avec les homophones de ses mots ; la mise en page est gardée."""
+    for level in json.loads(text)["levels"].values():
+        for word in level["words"]:
+            start = re.search(rf'\{{\s*"id": "{word["id"]}",\s*"kind"', text)
+            if not start:
+                raise ValueError(f"« {word['id']} » : mot à écrire avec `id` puis `kind` en tête")
+            _, end = json.JSONDecoder().raw_decode(text, start.start())
+            entry = re.sub(r',\s*"homophones": \[[^\]]*\]', "", text[start.start() : end])
+            if same := find(word):
+                body = entry[:-1].rstrip()
+                field = json.dumps(same, ensure_ascii=False)
+                entry = f'{body},\n          "homophones": {field}{entry[len(body) :]}'
+            text = text[: start.start()] + entry + text[end:]
+    return text
+
+
 # ── Fichier de mots ──────────────────────────────────────────────────────────
 
 
@@ -301,8 +335,7 @@ def classify(
     rank = ranks.get(word["en"].lower()) if standard else None
     if standard and rank is None:
         raise KeyError(f"« {word['en']} » : absent de la NGSL")
-    form = word.get("form") or word["en"]
-    same = [*homophones(form, known, overrides, index), *spellings.get(form.lower(), ())]
+    same = same_sounding(word, known, overrides, index, spellings)
     return {
         "id": word.get("id") or word_id(word["en"]),
         "en": word["en"],
@@ -405,7 +438,7 @@ def print_stats(words: Sequence[Word]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("command", choices=("add", "check", "classify", "stats"))
+    parser.add_argument("command", choices=("add", "check", "classify", "stats", "themes"))
     parser.add_argument("slice", type=Path, nargs="?", help="tranche à ajouter (commande add)")
     parser.add_argument("--file", type=Path, default=VOCABULARY_FILE)
     parser.add_argument("--cache-dir", type=Path, default=CACHE_DIR)
@@ -429,6 +462,16 @@ def main(argv: list[str] | None = None) -> int:
     overrides = load_overrides(PHONEMES_FILE)
     index = sound_index(known)
     spellings = load_spellings(SPELLINGS_FILE)
+
+    if args.command == "themes":
+        for file in sorted(THEMES_DIR.glob("*.json")):
+            text = file.read_text(encoding="utf-8")
+            updated = with_homophones(
+                text, lambda word: same_sounding(word, known, overrides, index, spellings)
+            )
+            file.write_text(updated, encoding="utf-8", newline="\n")
+            print(f"{file.name} : {updated.count('"homophones"')} mots avec homophones")
+        return 0
 
     def complete(word: Word) -> Word:
         return classify(word, ranks, known, overrides, index, spellings)

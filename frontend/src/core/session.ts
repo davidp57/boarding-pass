@@ -6,6 +6,7 @@
 
 import type { Dialogue, Line, Word } from '@/types/generated/theme'
 
+import { givesAway } from './answers'
 import { drawSeeded } from './bonus/shuffle'
 import { playLevel, type LevelId, type Leveled } from './levels'
 import type { GameEvent, PayloadByType } from './events'
@@ -25,7 +26,7 @@ export const FINAL_WORDS = 3
 /** Durée d'une séance, au plus, en secondes. */
 export const SESSION_SECONDS = 600
 
-/** Durées estimées, en secondes (écouter, retourner la carte, dire, passer au suivant). */
+/** Durées estimées, en secondes (écouter, dire, passer au suivant). */
 export const DURATION = {
   reviewWord: 20,
   newWord: 45,
@@ -38,7 +39,7 @@ export const DURATION = {
 
 /** Ce que la séance lit d'un niveau d'un thème. */
 export interface SessionLevel {
-  words: readonly Pick<Word, 'id'>[]
+  words: readonly Pick<Word, 'id' | 'en' | 'fr'>[]
   dialogues: readonly (Pick<Dialogue, 'id' | 'kind'> & { lines: readonly Pick<Line, 'en'>[] })[]
 }
 
@@ -123,6 +124,9 @@ export function buildSession(
       return la < lb ? -1 : la > lb ? 1 : 0
     })
 
+  // Un mot que sa traduction donne (« bus ») ne fait pas une question : il passe en dernier recours
+  const obvious = new Set(theme.words.filter(givesAway).map((w) => w.id))
+
   const dialogue = pickDialogue(theme, seed)
 
   const compose = (): SessionStep[] => {
@@ -172,11 +176,11 @@ export function buildSession(
         seconds: DURATION.dialogue,
       })
 
-    const finalWords = drawSeeded(
-      newWords.length > 0 ? newWords : quizWords,
-      FINAL_WORDS,
-      `${seed}/final`,
-    )
+    const lately = newWords.length > 0 ? newWords : quizWords
+    const asked = (ids: readonly string[]) => ids.filter((id) => !obvious.has(id))
+    const drawn = drawSeeded(asked(lately), FINAL_WORDS, `${seed}/final`)
+    // Trop peu : des mots déjà vus complètent, jamais des mots pas encore appris
+    const finalWords = [...new Set([...drawn, ...asked(practice), ...lately])].slice(0, FINAL_WORDS)
     if (finalWords.length > 0)
       steps.push({
         kind: 'final',

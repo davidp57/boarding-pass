@@ -1,4 +1,4 @@
-"""Banc de mesure de l'exercice « Dictionnaire » : la phrase d'exemple, avec son mot obligatoire.
+"""Banc de mesure des phrases à dire, avec leur mot obligatoire : dictionnaire et thèmes.
 
 Usage, depuis la racine du dépôt, avec l'extra `voice` :
 
@@ -6,8 +6,11 @@ Usage, depuis la racine du dépôt, avec l'extra `voice` :
     .venv\\Scripts\\python scripts/bench_sentences.py listen   # Whisper, en cache
     .venv\\Scripts\\python scripts/bench_sentences.py report   # les deux taux
 
-Deux taux : la phrase juste refusée, et la phrase acceptée alors que le mot appris a été remplacé
-par un mot voisin, ou oublié. Le jugement est celui de l'app : `matchUtterance`
+Avec `--deck themes`, les trois actions portent sur les mots des thèmes : phrases justes seulement,
+et la part refusée thème par thème, à l'exigence automatique de chaque niveau et en normale.
+
+Pour le dictionnaire, deux taux : la phrase juste refusée, et la phrase acceptée alors que le mot
+appris a été remplacé par un mot voisin, ou oublié. Le jugement est celui de l'app : `matchUtterance`
 (`frontend/src/core/match.ts`), lancé par Node.
 Les mots se partagent en deux parts, `tune` (réglages) et `test` (à ne pas regarder pour régler).
 Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai francophone au micro.
@@ -41,7 +44,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from build_vocabulary import CACHE_DIR, CMUDICT_FILE, VOCABULARY_FILE  # noqa: E402
+from build_vocabulary import CACHE_DIR, CMUDICT_FILE, THEMES_DIR, VOCABULARY_FILE  # noqa: E402
 from generate_audio import AUDIO_DIR, MODEL_DIR  # noqa: E402
 
 from backend.content.speech import VOICES, Voice, audio_file_name, speech_key  # noqa: E402
@@ -61,6 +64,8 @@ CONDITIONS = ("clean", "degraded", "accent")
 COUNTS = {"trap": 150, "near": 50, "missing": 30}
 WRONG = {"trap": "piège", "near": "voisin", "missing": "oublié"}
 STRICTNESS = ("souple", "normale", "stricte")  # ordre de `THRESHOLDS`, dans match.ts
+# Exigence automatique de chaque niveau (`BY_LEVEL`, dans match.ts), par son rang ci-dessus
+LEVEL_STRICTNESS = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 
 # ── Mots voisins par le son ──────────────────────────────────────────────────
@@ -189,6 +194,17 @@ def words() -> list[dict[str, Any]]:
     return found
 
 
+def theme_words() -> dict[str, dict[str, Any]]:
+    """Mots de tous les thèmes, par `thème/mot`, avec leur niveau."""
+    found: dict[str, dict[str, Any]] = {}
+    for file in sorted(THEMES_DIR.glob("*.json")):
+        theme = json.loads(file.read_text(encoding="utf-8"))
+        for level, content in theme["levels"].items():
+            for word in content["words"]:
+                found[f"{theme['id']}/{word['id']}"] = {**word, "level": level}
+    return found
+
+
 def form_of(word: Mapping[str, Any]) -> str:
     """Le mot tel que sa phrase l'emploie."""
     form: str = word.get("form") or word["en"]
@@ -266,6 +282,21 @@ def corpus(part: str) -> list[Item]:
         *items("near", lambda word: lexicon.near(word)[:8]),
         *items("missing", lambda _: [""]),
     ]
+
+
+_SAY = """
+import { readFileSync } from 'node:fs'
+import { utterance } from './sentence.mjs'
+const words = JSON.parse(readFileSync(0, 'utf8'))
+console.log(JSON.stringify(words.map((word) => utterance(word).text)))
+"""
+
+
+def theme_corpus() -> list[Item]:
+    """Ce que l'app fait dire pour chaque mot des thèmes : sa phrase, ou l'expression seule."""
+    mine = theme_words()
+    texts = run_app(_SAY, list(mine.values()))
+    return [Item("right", key, text, text) for key, text in zip(mine, texts, strict=True)]
 
 
 def voices(condition: str) -> Sequence[Voice]:
@@ -362,12 +393,12 @@ def result_file(part: str, condition: str) -> Path:
     return CACHE / "heard" / f"{part}-{condition}.json"
 
 
-def listen(part: str, condition: str, workers: int) -> None:
+def listen(part: str, items: Sequence[Item], condition: str, workers: int) -> None:
     """Transcrit chaque prise une fois, avec le code et le modèle du serveur."""
     sounds = json.loads(phonemes_file().read_text(encoding="utf-8"))
     jobs = [
         (item, voice)
-        for item in corpus(part)
+        for item in items
         for voice in voices(condition)
         if item.kind == "right"
         or sounds[f"{voice.lang}/{item.said}"] != sounds[f"{voice.lang}/{item.expected}"]
@@ -397,21 +428,21 @@ def listen(part: str, condition: str, workers: int) -> None:
 _JUDGE = """
 import { readFileSync } from 'node:fs'
 import { matchUtterance, THRESHOLDS } from './match.mjs'
-import { requiredWord } from './dictionary.mjs'
+import { requiredWord, utterance } from './sentence.mjs'
 const takes = JSON.parse(readFileSync(0, 'utf8'))
 const thresholds = Object.values(THRESHOLDS)
 console.log(JSON.stringify(takes.map(({ expected, heard, word }) =>
-  thresholds.map((t) => [undefined, requiredWord(word)].map(
+  thresholds.map((t) => [undefined, word.level ? utterance(word).required : requiredWord(word)].map(
     (required) => matchUtterance(expected, heard, t, required).ok)))))
 """
 
 
-def judge(takes: Sequence[dict[str, Any]]) -> list[list[list[bool]]]:
-    """Validé ou non par le code de l'app : par exigence, puis sans et avec le mot obligatoire."""
+def run_app(code: str, payload: object) -> Any:
+    """Lance un script Node sur le code de l'app : `payload` en entrée, sa réponse en JSON."""
     with tempfile.TemporaryDirectory() as folder:
         frontend = ROOT / "frontend"
         rolldown = frontend / "node_modules" / "rolldown" / "bin" / "cli.mjs"
-        for name in ("match", "dictionary"):
+        for name in ("match", "sentence"):
             bundle = Path(folder) / f"{name}.mjs"
             subprocess.run(
                 ["node", str(rolldown), f"src/core/{name}.ts", "-o", str(bundle)],
@@ -419,17 +450,50 @@ def judge(takes: Sequence[dict[str, Any]]) -> list[list[list[bool]]]:
                 check=True,
                 capture_output=True,
             )
-        script = Path(folder) / "judge.mjs"
-        script.write_text(_JUDGE, encoding="utf-8")
+        script = Path(folder) / "script.mjs"
+        script.write_text(code, encoding="utf-8")
         done = subprocess.run(
             ["node", str(script)],
-            input=json.dumps(takes),
+            input=json.dumps(payload),
             check=True,
             capture_output=True,
             encoding="utf-8",
         )
-    accepted: list[list[list[bool]]] = json.loads(done.stdout)
+    return json.loads(done.stdout)
+
+
+def judge(takes: Sequence[dict[str, Any]]) -> list[list[list[bool]]]:
+    """Validé ou non par le code de l'app : par exigence, puis sans et avec le mot obligatoire."""
+    accepted: list[list[list[bool]]] = run_app(_JUDGE, takes)
     return accepted
+
+
+def report_themes(condition: str, show: bool) -> None:
+    """Part de phrases justes refusées, par thème."""
+    rows = json.loads(result_file("themes", condition).read_text(encoding="utf-8"))
+    by_id = theme_words()
+    accepted = judge([{**row, "word": by_id[row["word_id"]]} for row in rows])
+    refused: dict[str, Counter[str]] = defaultdict(Counter)
+    for row, a in zip(rows, accepted, strict=True):
+        theme = row["word_id"].split("/")[0]
+        auto = LEVEL_STRICTNESS[by_id[row["word_id"]]["level"]]
+        for name in (theme, "tous les thèmes"):
+            refused[name].update(
+                {
+                    "n": 1,
+                    "auto": not a[auto][1],
+                    "auto, phrase seule": not a[auto][0],
+                    "normale": not a[1][1],
+                }
+            )
+        if show and not a[auto][1]:
+            print(f"{row['word_id']:45}{row['voice']:10}{row['said']}  →  {row['heard']}")
+    columns = ("auto", "auto, phrase seule", "normale")
+    print(f"Thèmes, {condition} : phrases justes refusées, en %")
+    print(f"{'':24}{'n':>6}" + "".join(f"{column:>20}" for column in columns))
+    for name, counts in refused.items():
+        rates = "".join(f"{100 * counts[column] / counts['n']:20.1f}" for column in columns)
+        print(f"{name:24}{counts['n']:6}{rates}")
 
 
 def report(part: str, condition: str, show: bool) -> None:
@@ -461,15 +525,21 @@ def report(part: str, condition: str, show: bool) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("action", choices=("voices", "listen", "report"))
+    parser.add_argument("--deck", choices=("dictionary", "themes"), default="dictionary")
     parser.add_argument("--part", choices=PARTS, default="tune")
     parser.add_argument("--condition", choices=CONDITIONS, default="clean")
     parser.add_argument("--workers", type=int, default=4, help="deux threads chacun")
     parser.add_argument("--show", action="store_true", help="montre chaque erreur (report)")
     args = parser.parse_args(argv)
+    themes = args.deck == "themes"
     if args.action == "voices":
-        synthesize(corpus(args.part))
+        synthesize(theme_corpus() if themes else corpus(args.part))
+    elif args.action == "listen" and themes:
+        listen("themes", theme_corpus(), args.condition, args.workers)
     elif args.action == "listen":
-        listen(args.part, args.condition, args.workers)
+        listen(args.part, corpus(args.part), args.condition, args.workers)
+    elif themes:
+        report_themes(args.condition, args.show)
     else:
         report(args.part, args.condition, args.show)
     return 0
