@@ -1,8 +1,11 @@
 # Lot COMMS — Prototype d'entraînement au collationnement radio
 
-Status: ⬜ ready
+Status: ⏸️ en attente
 Branch: une pour TEC-017, une pour le reste → develop
 Ordre : TEC-017 seul, puis décision de David, puis le reste
+
+**En attente** (décision de David, 2026-12-22) : on se concentre sur Boarding Pass, ce lot est seulement préparé.
+Reprendre par le résultat de TEC-017, puis par les enregistrements de vraies voix ; ne rien lancer sans son accord.
 
 ## Problem Statement
 
