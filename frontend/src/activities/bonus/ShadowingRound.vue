@@ -72,7 +72,7 @@ const PASS_LABELS: Record<ShadowingPass, string> = {
 const help = computed(() => {
   if (pass.value === 'slow') return 'Répète en même temps, doucement.'
   if (pass.value === 'normal') return 'Maintenant au vrai rythme.'
-  return 'À toi, tout seul : garde le doigt sur le micro.'
+  return 'À toi, tout seul.'
 })
 
 function wait(ms: number): Promise<void> {
@@ -150,7 +150,17 @@ onBeforeUnmount(() => {
     <p class="kicker">Shadowing · {{ index + 1 }} sur {{ total }} · {{ theme.title }}</p>
 
     <section :key="word.id" class="phrase" :data-word="word.id" aria-label="Phrase à répéter">
-      <p class="tag">{{ help }}</p>
+      <div class="top">
+        <p class="tag">{{ help }}</p>
+        <BpButton
+          v-if="pass === 'solo' && !said"
+          class="skip"
+          variant="link"
+          @click="finishWord(false, false)"
+        >
+          Passer cette phrase
+        </BpButton>
+      </div>
       <SentenceCard :word="word" :level="pronLevel(theme, word.id)" :listen="false" />
       <ol class="passes" aria-label="Passages">
         <li
@@ -173,9 +183,6 @@ onBeforeUnmount(() => {
     </section>
 
     <div v-if="pass === 'solo'" class="say thumb-foot">
-      <BpButton v-if="!said" variant="ghost" @click="finishWord(false, false)">
-        Passer cette phrase
-      </BpButton>
       <SentenceMic
         :word="word"
         idle-help="Dis la phrase tout seul, avec le même rythme."
@@ -198,6 +205,9 @@ onBeforeUnmount(() => {
   color: var(--muted);
   font-weight: 700;
   font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .phrase {
@@ -206,8 +216,24 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .tag {
   font-weight: 700;
+}
+
+/* En haut plutôt que dans le pied du micro : la phrase et sa traduction restent visibles.
+   Les marges négatives gardent une cible de 44 px sans agrandir la ligne. */
+.skip {
+  flex: none;
+  min-height: 44px;
+  margin-block: -12px;
+  font-size: 15px;
 }
 
 .passes {

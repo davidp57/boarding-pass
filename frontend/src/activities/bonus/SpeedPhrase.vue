@@ -228,7 +228,7 @@ onBeforeUnmount(stopTimer)
   padding: 20px;
   background: var(--lagoon);
   color: var(--on-lagoon);
-  --mark-ink: inherit;
+  --mark-ink: currentColor;
   --mark-line: var(--sun);
   box-shadow: var(--shadow-ticket);
   display: flex;

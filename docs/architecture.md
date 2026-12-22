@@ -79,7 +79,7 @@ Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serve
 | `challenge_completed` | `themeId` |
 | `session_completed` | aucun champ |
 | `reward_claimed` | `rewardId` |
-| `sprint_said` | `themeId`, `wordId`, `ms` (phrase la plus rapide, validée au micro) |
+| `sprint_said` | `themeId`, `wordId`, `ms`, `sentence?` (phrase la plus rapide, validée au micro ; `sentence` : la phrase d'exemple a été dite, pas l'expression seule) |
 | `sprint_completed` | `themeId` |
 | `shadowing_completed` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
 | `couch_completed` | `themeId`, `heard` (mots de la carte cochés par le partenaire) |
@@ -487,13 +487,14 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   L'`id` est `themeId/wordId` pour un mot, `themeId/quizId/questionId` pour une réponse, `themeId/quizId` pour un quiz, `themeId/dialogueId` pour un dialogue ou une scène, `themeId` pour un défi.
 - Activités bonus :
   - Un record de vitesse ne compte qu'un temps entre 300 ms et 60 s ; un premier temps établit le record sans rapporter d'XP.
+    Une expression dite seule et sa phrase d'exemple ont chacune leur record : une phrase est plus longue, les deux temps ne se comparent pas.
     L'activité est masquée sans reconnaissance vocale : `sprint_said` ne vient que d'une validation au micro.
   - La mission canapé ne compte que son premier `couch_completed` du jour pour un thème.
     Elle compte les mots différents du thème cochés, 5 au plus.
   - `selfAssessed` est noté sur une chaîne ou un chat finis avec « Je l'ai dit », sans changer l'XP.
   - Ces activités ne produisent ni `word_said` ni `scene_played` : elles ne font pas avancer les mots Leitner ni les missions de mots ou de scènes.
     Elles comptent pour la série et pour la mission « Gagne N XP ».
-  - `GameState.bonus` donne le record de chaque phrase (`sprintRecords`), les fins découvertes de chaque quête (`questEndings`) et les thèmes dont la mission canapé a déjà compté aujourd'hui (`couchDoneToday`).
+  - `GameState.bonus` donne le record de chaque texte (`sprintRecords`, clé `sprintKey` : `themeId/wordId`, suivi de `/sentence` pour la phrase d'exemple), les fins découvertes de chaque quête (`questEndings`) et les thèmes dont la mission canapé a déjà compté aujourd'hui (`couchDoneToday`).
 - Un mot dit juste, au micro ou par « Je l'ai dit », rapporte ses 3 XP par `word_said` comme par `word_reviewed` : une révision réussie est un mot dit, sous la même clé.
   Le bonus des 5 mots compte les mots différents dits juste dans la journée.
 - Le jour se calcule dans le fuseau du profil.
@@ -750,7 +751,14 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
 
 Un mot s'apprend dans sa phrase d'exemple, dans les thèmes comme dans le dictionnaire : l'apprenant dit la phrase, et le mot appris doit y être.
 Le mot seul s'écoute, mais n'est ni demandé ni noté.
-La règle est dans [`frontend/src/core/sentence.ts`](../frontend/src/core/sentence.ts) (`utterance`) ; la carte et le micro sont `SentenceCard` et `SentenceMic`, communs à toutes les activités.
+La règle est dans [`frontend/src/core/sentence.ts`](../frontend/src/core/sentence.ts) (`utterance`) ; la carte et le micro sont `SentenceCard` et `SentenceMic`, communs aux activités.
+`SentenceText` écrit la phrase avec le mot appris mis en valeur.
+
+| Exercice | Ce que l'apprenant dit au micro |
+|---|---|
+| Mots, Dictionnaire, quiz (les deux sens), shadowing, phrase la plus rapide, révision de la mission canapé | la phrase d'exemple, mot appris obligatoire |
+| Dialogue à trous, scène jouée, quête | la réplique entière du dialogue |
+| Chaîne question-réponse, chat de jeu | une réponse libre, jugée par mots-clés |
 
 **Quand le « mot » est déjà une phrase**, il se dit seul.
 La règle : `en` compte au moins trois mots écrits (« I'm sorry » n'en a que deux), et c'est, à la ponctuation près, une phrase entière de son exemple.
@@ -938,12 +946,14 @@ Chacune se termine par une production orale, et chaque texte français passe par
   `dialogue_completed` part quand tout est juste, puis l'apprenant relit ses répliques au micro.
 - **Joue la scène** : l'app lit l'autre rôle (sans synthèse vocale, elle laisse le temps de lire) et enchaîne seule ; seul le micro demande un geste, sauf sur un embranchement où l'apprenant touche la réplique choisie.
   `scene_played` part à la fin du parcours.
-- **Phrase la plus rapide** (`speed`) : série de 5 phrases ; « Go ! » affiche la phrase et lance le chrono, qui s'arrête quand le micro valide la phrase (un essai raté ne l'arrête pas).
+- **Phrase la plus rapide** (`speed`) : série de 5 phrases d'exemple, mot appris obligatoire ; « Go ! » affiche la phrase et lance le chrono, qui s'arrête quand le micro valide la phrase (un essai raté ne l'arrête pas).
   Le temps comprend donc le geste sur le micro et l'analyse du navigateur : il compare une phrase à elle-même.
+  Les records d'avant BIZ-044, faits sur l'expression seule, restent dans l'écran Progrès sous leur propre texte ; la phrase d'exemple repart sans record.
   `sprint_said` ne part que d'une validation au micro, sans « Je l'ai dit », et seulement pour un temps crédible ; `sprint_completed` part à la fin d'une série qui compte au moins une phrase validée.
   Sans reconnaissance vocale, `/play/:themeId/speed` refuse de se lancer et la page du thème n'en montre pas le lien.
-- **Shadowing** (`shadowing`) : 3 phrases (des expressions d'abord).
-  Pour chacune, l'app la lit lentement puis normalement, sans geste ; seul le passage final demande le micro (ou « Je l'ai dit », noté `selfAssessed`).
+- **Shadowing** (`shadowing`) : 3 mots (des expressions d'abord), chacun répété dans sa phrase d'exemple, avec la carte et le micro de l'activité Mots.
+  La carte n'a pas les boutons qui lisent le mot seul, et « Passer cette phrase » est au-dessus d'elle, pour laisser la phrase visible au-dessus du micro.
+  Pour chaque phrase, l'app la lit lentement puis normalement, sans geste ; seul le passage final demande le micro (ou « Je l'ai dit », noté `selfAssessed`).
   `shadowing_completed` part à chaque phrase ; « Passer cette phrase » l'enregistre avec `ok: false`.
   Sans synthèse vocale, les deux premiers passages sont sautés, la phrase reste à l'écran.
 - **Chaîne question-réponse** (`chain`, `?chain=<id>`, par défaut la première du thème) : l'app lit la question, l'apprenant répond librement ; les mots-clés décident (`core/bonus/chain.ts`).
@@ -952,7 +962,8 @@ Chacune se termine par une production orale, et chaque texte français passe par
 
 Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des contenus dans [Activités bonus](#activités-bonus)) :
 
-- **Mission canapé** (`CouchMission`) : la carte du jour (`drawCouchCard`) se tire au lancement, puis l'apprenant dit chaque phrase une fois (micro ou « Je l'ai dit »).
+- **Mission canapé** (`CouchMission`) : la carte du jour (`drawCouchCard`) se tire au lancement, puis l'apprenant dit chaque expression une fois, dans sa phrase d'exemple (micro ou « Je l'ai dit »).
+  La carte, elle, ne montre que les expressions : c'est à lui de les placer dans ses propres phrases.
   Pendant l'activité à deux, la carte reste à l'écran et l'API Wake Lock garde l'écran allumé quand le navigateur la fournit ; le verrou est redemandé au retour au premier plan.
   À la fin, le partenaire coche les phrases entendues : `couch_completed` avec les mots cochés, même si aucun.
   Une mission déjà comptée aujourd'hui se rejoue, avec un avertissement : elle ne rapporte plus d'XP.

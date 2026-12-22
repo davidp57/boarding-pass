@@ -24,6 +24,7 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
   Un geste de sa part, comme le choix d'une réplique, fait descendre même s'il était remonté (`follow({ force: true })`).
 - Un bloc qui contient du texte du thème n'a pas de hauteur fixe : il grandit avec son contenu, car les expressions des niveaux A2 et B1 sont longues.
   La carte d'un mot (`SentenceCard`) et la question du quiz inverse réduisent leur titre quand il est long, pour laisser la place à la phrase et garder le micro visible en 375 × 667.
+  `SentenceText` met le mot appris en valeur dans sa phrase ; sur un fond coloré, régler `--mark-ink` et `--mark-line`.
 - Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
