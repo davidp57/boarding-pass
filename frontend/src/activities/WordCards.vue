@@ -5,6 +5,7 @@
 // remis au départ, pas recréé) : en mode serveur, son flux gardé ne se rouvre pas à chaque mot.
 // Un mot réussi (micro ou « Je l'ai dit ») produit `word_said`. En révision (`review`), chaque
 // mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro.
+// Le dictionnaire mêle les deux : `reviewIds` désigne alors les mots en révision.
 import { computed, nextTick, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
@@ -13,20 +14,34 @@ import { MicButton, SpeakButton } from '@/components/voice'
 import { spokenAnswerOk } from '@/core/answers'
 import type { MatchResult } from '@/core/match'
 import type { Word } from '@/types/generated/theme'
-import type { Theme } from '@/core/levels'
+import type { WordDeck } from '@/core/dictionary'
 
 import { pronLevel, useActivity, type ActivityResult } from './shared'
 
 const props = withDefaults(
   defineProps<{
-    theme: Theme
+    /** Thème joué, ou tout paquet de mots qui en a l'allure (dictionnaire). */
+    theme: WordDeck
     /** Mots à jouer ; par défaut, les `count` premiers du thème. */
     words?: Word[]
     count?: number
     /** Révision : produit `word_reviewed` au lieu de `word_said`. */
     review?: boolean
+    /** Mots en révision, quand le paquet mêle révisions et mots nouveaux. */
+    reviewIds?: ReadonlySet<string>
+    /** Étiquettes affichées sur la carte, par identifiant de mot (« UK », « US »…). */
+    badges?: Readonly<Record<string, string>>
+    /** Ajoute la lecture de l'exemple, une fois la carte retournée. */
+    exampleAudio?: boolean
   }>(),
-  { words: undefined, count: 5, review: false },
+  {
+    words: undefined,
+    count: 5,
+    review: false,
+    reviewIds: undefined,
+    badges: undefined,
+    exampleAudio: false,
+  },
 )
 
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
@@ -38,6 +53,8 @@ const index = ref(0)
 const word = computed(() => list.value[index.value]!)
 const level = computed(() => pronLevel(props.theme, word.value.id))
 const pronShown = computed(() => level.value === 'beginner')
+const reviewing = computed(() => props.review || (props.reviewIds?.has(word.value.id) ?? false))
+const badge = computed(() => props.badges?.[word.value.id])
 const flipped = ref(false)
 const said = ref(false)
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
@@ -47,7 +64,7 @@ let saidCount = 0
 let ended = false
 
 const kicker = computed(() => {
-  const label = props.review ? 'Révision' : props.words ? 'Mot' : 'Mot nouveau'
+  const label = reviewing.value ? 'Révision' : props.words ? 'Mot' : 'Mot nouveau'
   return `${label} · ${index.value + 1} sur ${list.value.length} · ${props.theme.title}`
 })
 const last = computed(() => index.value === list.value.length - 1)
@@ -61,7 +78,7 @@ async function success(selfAssessed: boolean): Promise<void> {
   cheer()
   const payload = { themeId: props.theme.id, wordId: word.value.id }
   const extra = selfAssessed ? { selfAssessed: true } : {}
-  if (props.review)
+  if (reviewing.value)
     await record('word_reviewed', { ...payload, ok: spokenAnswerOk(failures), ...extra })
   else await record('word_said', { ...payload, ok: true, ...extra })
 }
@@ -106,12 +123,14 @@ async function next(): Promise<void> {
       <span class="flip-in">
         <span class="face front">
           <span class="tag">Touche pour voir la traduction</span>
+          <span v-if="badge" class="badge">{{ badge }}</span>
           <span class="en" lang="en">{{ word.en }}</span>
           <PronText v-if="pronShown" :text="word.pron" :level="level" />
           <span class="hint"><BpIcon name="retry" :size="18" />Retourner</span>
         </span>
         <span class="face back">
           <span class="tag">En français</span>
+          <span v-if="badge" class="badge">{{ badge }}</span>
           <span class="fr">{{ fr(word.fr) }}</span>
           <span class="ex">
             <b lang="en">{{ word.example.en }}</b>
@@ -129,6 +148,12 @@ async function next(): Promise<void> {
       <div class="replay">
         <SpeakButton :text="word.en" variant="pill" />
         <SpeakButton :text="word.en" speed="slow" variant="pill" />
+        <SpeakButton
+          v-if="exampleAudio && flipped"
+          :text="word.example.en"
+          label="L’exemple"
+          variant="pill"
+        />
       </div>
       <MicButton
         ref="mic"
@@ -216,6 +241,18 @@ async function next(): Promise<void> {
   opacity: 0.85;
 }
 
+/* Soleil sur les deux faces : la carte lagon comme la carte claire gardent le contraste */
+.badge {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+  color: var(--on-bright);
+  font-weight: 800;
+  font-size: 15px;
+}
+
 .en {
   font-family: var(--f-display);
   font-weight: 800;
@@ -285,6 +322,7 @@ async function next(): Promise<void> {
 
 .replay {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }

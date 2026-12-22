@@ -23,6 +23,7 @@ from backend.content.speech import (
     english_texts,
     speech_items,
     speech_key,
+    vocabulary_items,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,9 +64,17 @@ def fake_encode(samples: Any, rate: int) -> bytes:
     return b"ID3fake"
 
 
-def _run(themes: list[dict[str, Any]], out: Path) -> tuple[FakeSynth, tuple[int, int]]:
+def _vocabulary(*words: tuple[str, str]) -> dict[str, Any]:
+    """Dictionnaire réduit aux champs que lit le générateur : mot et exemple."""
+    return {"words": [{"en": en, "example": {"en": example}} for en, example in words]}
+
+
+def _run(
+    themes: list[dict[str, Any]], out: Path, vocabulary: dict[str, Any] | None = None
+) -> tuple[FakeSynth, tuple[int, int]]:
     synth = FakeSynth()
-    result = gen.generate(themes, out, out / "index.json", synth, fake_encode, log=lambda _: None)
+    indexes = gen.catalog(themes, vocabulary or _vocabulary(), out / "index.json")
+    result = gen.generate(indexes, out, synth, fake_encode, log=lambda _: None)
     return synth, result
 
 
@@ -176,11 +185,34 @@ def test_index_only_writes_index_without_audio(tmp_path: Path) -> None:
     assert json.loads(index.read_text(encoding="utf-8"))["voices"]["en-US"]["Hello!"]
 
 
-def test_committed_index_follows_the_themes() -> None:
-    """L'index commité suit les thèmes : sinon `generate_audio.py --index-only`, puis commit.
+def test_dictionary_has_its_own_index_and_leaves_theme_files_alone(tmp_path: Path) -> None:
+    _run([_theme()], tmp_path)
+    before = (tmp_path / "index.json").read_bytes()
+    # « Hello! » est déjà lu par le thème : le dictionnaire ne le refait pas
+    synth, (created, removed) = _run(
+        [_theme()], tmp_path, _vocabulary(("quid", "Ten quid."), ("Hello!", "Ten quid."))
+    )
+    assert sorted({text for text, _ in synth.calls}) == ["Ten quid.", "quid"]
+    assert (created, removed) == (4, 0)
+    assert (tmp_path / "index.json").read_bytes() == before
+    index = json.loads((tmp_path / "index-vocabulary.json").read_text(encoding="utf-8"))
+    assert sorted(index["voices"]["en-GB"]) == ["Ten quid.", "quid"]
+
+
+def test_dictionary_word_shared_with_a_theme_keeps_its_fix() -> None:
+    theme = _theme()
+    theme["speechFixes"] = [{"match": "hello", "say": "heh low"}]
+    items = speech_items([theme])
+    assert vocabulary_items(_vocabulary(("Hello!", "Hello!")), items) == []
+
+
+def test_committed_indexes_follow_the_content() -> None:
+    """Les index commités suivent le contenu : sinon `generate_audio.py --index-only`, puis commit.
 
     L'image Docker génère les fichiers de cet index, et le front l'embarque : un index en retard
     laisserait des textes sans fichier, lus par la synthèse du navigateur.
     """
-    items = speech_items(gen.load_themes(), VOICES)
-    assert gen.INDEX_FILE.read_text(encoding="utf-8") == gen.index_text(items)
+    for file, items in gen.catalog(
+        gen.load_themes(), gen.load_vocabulary(), gen.INDEX_FILE
+    ).items():
+        assert file.read_text(encoding="utf-8") == gen.index_text(items), file.name

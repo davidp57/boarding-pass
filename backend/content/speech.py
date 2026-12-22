@@ -122,6 +122,19 @@ def speech_items(
     ]
 
 
+def vocabulary_items(
+    vocabulary: Mapping[str, Any],
+    theme_items: Iterable[SpeechItem],
+    voices: Sequence[Voice] = VOICES,
+) -> list[SpeechItem]:
+    """Fichiers du dictionnaire, sans les textes déjà lus par un thème.
+
+    Un mot commun aux deux garde le fichier du thème, donc ses corrections de prononciation.
+    """
+    known = {item.key for item in theme_items}
+    return [item for item in speech_items([vocabulary], voices) if item.key not in known]
+
+
 def audio_index(items: Iterable[SpeechItem]) -> dict[str, Any]:
     """Index servi au front : pour chaque accent, texte affiché → fichier."""
     voices: dict[str, dict[str, str]] = {}

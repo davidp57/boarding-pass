@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Accueil : en-tête mandarine (salut, série), carte d'embarquement qui le chevauche (niveau,
 // titre, XP, joker), lancement de la séance, mes thèmes (accès direct à leurs exercices),
+// dictionnaire (mots hors thème, hors séance),
 // missions du jour, récompenses à portée. Un thème maîtrisé à son niveau propose d'en monter
 // (une proposition à la fois, BIZ-024).
 // Tout vient de `useGameStore().state` : l'écran n'a aucune règle de jeu.
@@ -8,7 +9,7 @@ import { computed, toRef } from 'vue'
 
 import MissionList from '@/components/progress/MissionList.vue'
 import RewardList from '@/components/progress/RewardList.vue'
-import { destinationCode } from '@/components/progress/labels'
+import { destinationCode, plural } from '@/components/progress/labels'
 import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { flightNumber, destination } from '@/components/themes/departures'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
@@ -23,6 +24,7 @@ import {
   type PassCity,
 } from '@/components/ui'
 import { getThemeFile } from '@/content/themes'
+import { DICTIONARY_TITLE, dueInJournal } from '@/core/dictionary'
 import { LEVEL_CODES, playLevel } from '@/core/levels'
 import { accorder, levelTitle } from '@/core/state'
 import { useAuthStore } from '@/stores/auth'
@@ -47,6 +49,11 @@ const ready = computed(() =>
 /** Thèmes à bord encore au catalogue, dans l'ordre du profil. */
 const myThemes = computed(() =>
   (profile.value?.activeThemes ?? []).map(getThemeFile).filter((theme) => theme !== undefined),
+)
+
+/** Mots du dictionnaire à revoir : la séance ne les propose pas, l'accueil les signale. */
+const dictionaryDue = computed(() =>
+  state.value ? dueInJournal(state.value.words, state.value.today) : 0,
 )
 
 const { activeOffers } = useLevelUps()
@@ -176,6 +183,20 @@ async function claim(id: string): Promise<void> {
       </p>
     </section>
 
+    <section aria-labelledby="h-dictionary">
+      <h2 id="h-dictionary" class="solo">Hors thème</h2>
+      <RouterLink :to="{ name: 'dictionary' }" class="mine-link">
+        <span class="emoji" aria-hidden="true">📖</span>
+        <span class="txt"
+          ><strong>{{ DICTIONARY_TITLE }}</strong
+          ><small>{{
+            dictionaryDue ? `${plural(dictionaryDue, 'mot')} à revoir` : 'Des mots tirés au hasard'
+          }}</small></span
+        >
+        <span class="go" aria-hidden="true">›</span>
+      </RouterLink>
+    </section>
+
     <section aria-labelledby="h-missions">
       <div class="head">
         <h2 id="h-missions">Missions du jour</h2>
@@ -291,6 +312,10 @@ async function claim(id: string): Promise<void> {
 
 h2 {
   font-size: 24px;
+}
+
+.solo {
+  margin-bottom: 8px;
 }
 
 .count {

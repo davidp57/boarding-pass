@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run gen:types && vite",
-    "gen:types": "json2ts -i ../content/theme.schema.json -o src/types/generated/theme.ts --unknownAny",
+    "gen:types": "json2ts -i ../content/theme.schema.json -o src/types/generated/theme.ts --unknownAny && json2ts -i ../content/vocabulary.schema.json -o src/types/generated/vocabulary.ts --unknownAny",
     "build": "run-s type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",

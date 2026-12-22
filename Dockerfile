@@ -19,7 +19,7 @@ ARG GIT_SHA=dev
 RUN GIT_SHA="$GIT_SHA" npm run build-only
 
 
-# ── Étape 2 : fichiers audio des thèmes, générés par Kokoro ──────────────────
+# ── Étape 2 : fichiers audio (thèmes, dictionnaire), générés par Kokoro ──────
 # Hors du dépôt git : ils sont générés ici, et cette étape ne laisse que les MP3 à l'image
 # finale (ni Kokoro ni son modèle). Voir docs/architecture.md, « Fichiers audio ».
 FROM python:3.13-slim AS audio
@@ -47,15 +47,16 @@ COPY backend/__init__.py ./backend/
 COPY backend/content/ ./backend/content/
 COPY scripts/generate_audio.py ./scripts/
 COPY content/themes/ ./content/themes/
-COPY content/audio-index.json ./content/
+COPY content/vocabulary.json content/audio-index.json content/audio-index-vocabulary.json ./content/
 
 # Le cache /cache/audio survit aux constructions (et, en CI, aux runners : voir les workflows) :
 # seuls les textes nouveaux ou modifiés se génèrent. Les MP3 en sortent par copie, un cache
-# ne faisant pas partie de l'image. L'index régénéré doit être celui que le front embarque.
+# ne faisant pas partie de l'image. Les index régénérés doivent être ceux que le front embarque.
 RUN --mount=type=cache,target=/cache/audio \
     python scripts/generate_audio.py --out /cache/audio --index /tmp/audio-index.json \
         --model-dir /models \
     && cmp /tmp/audio-index.json content/audio-index.json \
+    && cmp /tmp/audio-index-vocabulary.json content/audio-index-vocabulary.json \
     && mkdir -p /audio && cp /cache/audio/*.mp3 /audio/
 
 
@@ -86,7 +87,7 @@ RUN python /tmp/fetch_asr_model.py "$ASR_MODEL" /app/models/whisper \
 ENV ASR_MODEL=/app/models/whisper \
     HF_HUB_OFFLINE=1
 
-# Audio avant le code : ces 60 Mo ne changent qu'avec le texte des thèmes
+# Audio avant le code : ces 60 Mo ne changent qu'avec le texte des thèmes et du dictionnaire
 COPY --from=audio /audio ./frontend/dist/audio
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./

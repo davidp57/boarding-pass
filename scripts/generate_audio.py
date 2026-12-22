@@ -1,4 +1,4 @@
-"""Génère les fichiers audio des textes anglais des thèmes, avec Kokoro, en local.
+"""Génère les fichiers audio des textes anglais (thèmes, dictionnaire), avec Kokoro, en local.
 
 Usage, depuis la racine du dépôt :
 
@@ -11,7 +11,9 @@ Un fichier par texte et par accent, dans `frontend/public/audio/` (ignoré par g
 l'empreinte du texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou
 modifiés se génèrent, et les fichiers qui ne servent plus sont supprimés.
 `content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque, il est
-commité. L'image Docker génère les fichiers à sa construction (étape `audio` du Dockerfile).
+commité. Les textes propres au dictionnaire (`content/vocabulary.json`) ont leur index à côté,
+`content/audio-index-vocabulary.json` : le front ne le charge qu'avec le dictionnaire.
+L'image Docker génère les fichiers à sa construction (étape `audio` du Dockerfile).
 
 Le modèle (Kokoro-82M, licence Apache 2.0) se télécharge au premier lancement dans
 `~/.cache/boarding-pass/kokoro` (environ 340 Mo), jamais dans le dépôt.
@@ -26,6 +28,7 @@ import json
 import sys
 import urllib.request
 from collections.abc import Callable, Iterable
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -35,10 +38,12 @@ from backend.content.speech import (
     Voice,
     audio_index,
     speech_items,
+    vocabulary_items,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = ROOT / "content" / "themes"
+VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
 AUDIO_DIR = ROOT / "frontend" / "public" / "audio"
 # L'index entre dans le bundle du front (import dynamique) : précaché, donc lisible hors ligne
 INDEX_FILE = ROOT / "content" / "audio-index.json"
@@ -85,6 +90,27 @@ def load_themes(themes_dir: Path = THEMES_DIR) -> list[dict[str, Any]]:
     return themes
 
 
+def load_vocabulary(vocabulary_file: Path = VOCABULARY_FILE) -> dict[str, Any]:
+    vocabulary: dict[str, Any] = json.loads(vocabulary_file.read_text(encoding="utf-8"))
+    return vocabulary
+
+
+def vocabulary_index_file(index_file: Path) -> Path:
+    """Index du dictionnaire, à côté de celui des thèmes : `<index>-vocabulary.json`."""
+    return index_file.with_name(f"{index_file.stem}-vocabulary{index_file.suffix}")
+
+
+def catalog(
+    themes: list[dict[str, Any]], vocabulary: dict[str, Any], index_file: Path
+) -> dict[Path, list[SpeechItem]]:
+    """Fichiers à produire, rangés par index : ceux des thèmes, puis ceux du dictionnaire."""
+    items = speech_items(themes, VOICES)
+    return {
+        index_file: items,
+        vocabulary_index_file(index_file): vocabulary_items(vocabulary, items, VOICES),
+    }
+
+
 def plan(items: Iterable[SpeechItem], audio_dir: Path) -> tuple[list[SpeechItem], list[Path]]:
     """Fichiers à générer (absents) et fichiers à supprimer (plus aucun texte ne les emploie)."""
     items = list(items)
@@ -102,18 +128,16 @@ def plan(items: Iterable[SpeechItem], audio_dir: Path) -> tuple[list[SpeechItem]
 
 
 def generate(
-    themes: list[dict[str, Any]],
+    indexes: dict[Path, list[SpeechItem]],
     audio_dir: Path,
-    index_file: Path,
     synthesize: Synthesizer,
     encode: Encoder,
     *,
     log: Callable[[str], None] = print,
 ) -> tuple[int, int]:
-    """Génère ce qui manque, supprime les orphelins, réécrit l'index ; rend (créés, supprimés)."""
-    items = speech_items(themes, VOICES)
+    """Génère ce qui manque, supprime les orphelins, réécrit les index ; rend (créés, supprimés)."""
     audio_dir.mkdir(parents=True, exist_ok=True)
-    missing, orphans = plan(items, audio_dir)
+    missing, orphans = plan(chain.from_iterable(indexes.values()), audio_dir)
     for n, item in enumerate(missing, start=1):
         samples, rate = synthesize(item.spoken, item.voice)
         data = encode(samples, rate)
@@ -125,17 +149,18 @@ def generate(
     for orphan in orphans:
         orphan.unlink()
         log(f"supprimé : {orphan.name}")
-    write_index(items, index_file)
+    write_indexes(indexes)
     return len(missing), len(orphans)
 
 
 def index_text(items: Iterable[SpeechItem]) -> str:
-    """Contenu de `content/audio-index.json` pour ces textes."""
+    """Contenu d'un index (`content/audio-index.json` et son voisin) pour ces textes."""
     return json.dumps(audio_index(list(items)), ensure_ascii=False, indent=1) + "\n"
 
 
-def write_index(items: Iterable[SpeechItem], index_file: Path) -> None:
-    index_file.write_text(index_text(items), encoding="utf-8", newline="\n")
+def write_indexes(indexes: dict[Path, list[SpeechItem]]) -> None:
+    for index_file, items in indexes.items():
+        index_file.write_text(index_text(items), encoding="utf-8", newline="\n")
 
 
 # ── Modèle et encodage : chargés seulement pour une vraie génération ──────────
@@ -191,8 +216,14 @@ def mp3_encoder(samples: Samples, rate: int) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--themes", type=Path, default=THEMES_DIR)
+    parser.add_argument("--vocabulary", type=Path, default=VOCABULARY_FILE)
     parser.add_argument("--out", type=Path, default=AUDIO_DIR)
-    parser.add_argument("--index", type=Path, default=INDEX_FILE)
+    parser.add_argument(
+        "--index",
+        type=Path,
+        default=INDEX_FILE,
+        help="index des thèmes ; celui du dictionnaire s'écrit à côté, suffixé « -vocabulary »",
+    )
     parser.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     parser.add_argument(
         "--dry-run", action="store_true", help="dit ce qu'il ferait, sans rien écrire"
@@ -200,15 +231,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--index-only",
         action="store_true",
-        help="réécrit seulement l'index, sans modèle ni fichier audio",
+        help="réécrit seulement les index, sans modèle ni fichier audio",
     )
     args = parser.parse_args(argv)
 
-    themes = load_themes(args.themes)
-    items = speech_items(themes, VOICES)
+    indexes = catalog(load_themes(args.themes), load_vocabulary(args.vocabulary), args.index)
+    items = list(chain.from_iterable(indexes.values()))
     if args.index_only:
-        write_index(items, args.index)
-        print(f"Index réécrit : {len(items)} textes.")
+        write_indexes(indexes)
+        for index_file, listed in indexes.items():
+            print(f"{index_file.name} réécrit : {len(listed)} fichiers.")
         return 0
     missing, orphans = plan(items, args.out)
     print(f"{len(items)} fichiers attendus, {len(missing)} à générer, {len(orphans)} à supprimer.")
@@ -219,8 +251,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {orphan.name}")
         return 0
     synthesize = kokoro_synthesizer(args.model_dir) if missing else _no_synthesis
-    created, removed = generate(themes, args.out, args.index, synthesize, mp3_encoder)
-    print(f"Fait : {created} créés, {removed} supprimés, index réécrit.")
+    created, removed = generate(indexes, args.out, synthesize, mp3_encoder)
+    print(f"Fait : {created} créés, {removed} supprimés, index réécrits.")
     return 0
 
 

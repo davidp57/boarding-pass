@@ -49,6 +49,12 @@ const router = createRouter({
           meta: { title: 'Séance', fullscreen: true },
         },
         {
+          path: 'dictionnaire',
+          name: 'dictionary',
+          component: () => import('@/views/DictionaryView.vue'),
+          meta: { title: 'Dictionnaire', fullscreen: true },
+        },
+        {
           path: 'defi',
           name: 'duo',
           component: () => import('@/views/DuoView.vue'),
