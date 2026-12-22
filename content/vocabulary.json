@@ -14695,6 +14695,977 @@
           "r"
         ]
       }
+    },
+    {
+      "id": "dico-hint",
+      "en": "hint",
+      "fr": "indice",
+      "phonetic": "hinnt",
+      "example": {
+        "en": "Give me a hint!",
+        "fr": "Donne-moi un indice !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2689,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.48,
+        "pitfalls": [
+          "h",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-bell",
+      "en": "bell",
+      "fr": "cloche, sonnette",
+      "phonetic": "bèl",
+      "example": {
+        "en": "I didn't hear the bell.",
+        "fr": "Je n'ai pas entendu la sonnette."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2691,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-panic",
+      "en": "panic",
+      "fr": "paniquer",
+      "phonetic": "pa-nik",
+      "example": {
+        "en": "Don't panic!",
+        "fr": "Pas de panique !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2693,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-uncle",
+      "en": "uncle",
+      "fr": "oncle",
+      "phonetic": "eunng-keul",
+      "example": {
+        "en": "My uncle taught me to fish.",
+        "fr": "Mon oncle m'a appris à pêcher."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2694,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-rice",
+      "en": "rice",
+      "fr": "riz",
+      "phonetic": "raïss",
+      "example": {
+        "en": "I'd like the chicken with rice.",
+        "fr": "Je voudrais le poulet avec du riz."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2695,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-happiness",
+      "en": "happiness",
+      "fr": "bonheur",
+      "phonetic": "ha-pi-neuss",
+      "example": {
+        "en": "Money can't buy happiness.",
+        "fr": "L'argent ne fait pas le bonheur."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2697,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.58,
+        "pitfalls": [
+          "stress",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-silly",
+      "en": "silly",
+      "fr": "bête, idiot",
+      "phonetic": "si-li",
+      "example": {
+        "en": "That was a silly question.",
+        "fr": "C'était une question bête."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2702,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-horrible",
+      "en": "horrible",
+      "fr": "horrible",
+      "phonetic": "hô-reu-beul",
+      "example": {
+        "en": "The food was horrible.",
+        "fr": "La nourriture était horrible."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2709,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.69,
+        "pitfalls": [
+          "stress",
+          "h",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-sheep",
+      "en": "sheep",
+      "fr": "mouton",
+      "phonetic": "chiip",
+      "example": {
+        "en": "There are more sheep than people here.",
+        "fr": "Il y a plus de moutons que d'habitants ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2710,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-rat",
+      "en": "rat",
+      "fr": "rat",
+      "phonetic": "rat",
+      "example": {
+        "en": "I saw a rat in the subway.",
+        "fr": "J'ai vu un rat dans le métro."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2712,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-portrait",
+      "en": "portrait",
+      "fr": "portrait",
+      "phonetic": "pôr-treut",
+      "example": {
+        "en": "She painted a portrait of her mother.",
+        "fr": "Elle a peint un portrait de sa mère."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2713,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-stranger",
+      "en": "stranger",
+      "fr": "inconnu",
+      "phonetic": "stréïn-djeur",
+      "example": {
+        "en": "Never talk to strangers.",
+        "fr": "Ne parle jamais aux inconnus."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2725,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-leather",
+      "en": "leather",
+      "fr": "cuir",
+      "phonetic": "lè-zeur",
+      "example": {
+        "en": "I love the smell of leather.",
+        "fr": "J'adore l'odeur du cuir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2733,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-tent",
+      "en": "tent",
+      "fr": "tente",
+      "phonetic": "tènt",
+      "example": {
+        "en": "We slept in a tent.",
+        "fr": "On a dormi sous la tente."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2722,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-gentle",
+      "en": "gentle",
+      "fr": "doux",
+      "phonetic": "djèn-teul",
+      "example": {
+        "en": "She is very gentle with animals.",
+        "fr": "Elle est très douce avec les animaux."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2750,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tongue",
+      "en": "tongue",
+      "fr": "langue",
+      "phonetic": "teung",
+      "example": {
+        "en": "I burned my tongue.",
+        "fr": "Je me suis brûlé la langue."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2761,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-fool",
+      "en": "fool",
+      "fr": "idiot",
+      "phonetic": "foul",
+      "example": {
+        "en": "I felt like a fool.",
+        "fr": "Je me suis {senti|sentie|senti·e} bête."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2765,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wipe",
+      "en": "wipe",
+      "fr": "essuyer",
+      "phonetic": "waïp",
+      "example": {
+        "en": "Wipe your feet, please.",
+        "fr": "Essuie-toi les pieds, s'il te plaît."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2770,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-weird",
+      "en": "weird",
+      "fr": "bizarre",
+      "phonetic": "wird",
+      "example": {
+        "en": "I had a weird dream.",
+        "fr": "J'ai fait un rêve bizarre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2771,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cough",
+      "en": "cough",
+      "fr": "tousser",
+      "phonetic": "kâf",
+      "example": {
+        "en": "He coughed all night.",
+        "fr": "Il a toussé toute la nuit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2774,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-curtain",
+      "en": "curtain",
+      "fr": "rideau",
+      "phonetic": "keur-teun",
+      "example": {
+        "en": "Can you open the curtains?",
+        "fr": "Tu peux ouvrir les rideaux ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2778,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-mayor",
+      "en": "mayor",
+      "fr": "maire",
+      "phonetic": "méï-eur",
+      "example": {
+        "en": "The mayor opened the new school.",
+        "fr": "Le maire a inauguré la nouvelle école."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2779,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-darkness",
+      "en": "darkness",
+      "fr": "obscurité",
+      "phonetic": "dârk-neuss",
+      "example": {
+        "en": "The room was in complete darkness.",
+        "fr": "La pièce était dans le noir complet."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2780,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-aunt",
+      "en": "aunt",
+      "fr": "tante",
+      "phonetic": "annt",
+      "example": {
+        "en": "My aunt lives in Canada.",
+        "fr": "Ma tante habite au Canada."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2781,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cheek",
+      "en": "cheek",
+      "fr": "joue",
+      "phonetic": "tchiik",
+      "example": {
+        "en": "The baby has red cheeks.",
+        "fr": "Le bébé a les joues rouges."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2793,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-rose",
+      "en": "rose",
+      "fr": "rose (fleur)",
+      "phonetic": "ro-ouz",
+      "example": {
+        "en": "He bought me a red rose.",
+        "fr": "Il m'a offert une rose rouge."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2798,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-lazy",
+      "en": "lazy",
+      "fr": "paresseux",
+      "phonetic": "léï-zi",
+      "example": {
+        "en": "My cat is so lazy.",
+        "fr": "Mon chat est tellement paresseux."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2802,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-hunger",
+      "en": "hunger",
+      "fr": "faim",
+      "phonetic": "heunng-gueur",
+      "example": {
+        "en": "Hunger woke me up.",
+        "fr": "La faim m'a {réveillé|réveillée|réveillé·e}."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2804,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.3,
+        "pitfalls": [
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "dico-ashamed",
+      "en": "ashamed",
+      "fr": "qui a honte",
+      "phonetic": "eu-chéïmd",
+      "example": {
+        "en": "I'm ashamed of what I said.",
+        "fr": "J'ai honte de ce que j'ai dit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2806,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "ed"
+        ]
+      }
+    },
+    {
+      "id": "dico-thirst",
+      "en": "thirst",
+      "fr": "soif",
+      "phonetic": "theurst",
+      "example": {
+        "en": "He was dying of thirst.",
+        "fr": "Il mourait de soif."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2809,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-autumn",
+      "en": "autumn",
+      "fr": "automne",
+      "phonetic": "â-deum",
+      "example": {
+        "en": "The leaves turn red in autumn.",
+        "fr": "Les feuilles rougissent en automne."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2792,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-ugly",
+      "en": "ugly",
+      "fr": "laid, moche",
+      "phonetic": "eug-li",
+      "example": {
+        "en": "He's wearing an ugly sweater.",
+        "fr": "Il porte un pull moche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2789,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-slice",
+      "en": "slice",
+      "fr": "tranche",
+      "phonetic": "slaïss",
+      "example": {
+        "en": "Just one slice of bread for me.",
+        "fr": "Juste une tranche de pain pour moi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2746,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-swear",
+      "en": "swear",
+      "fr": "jurer",
+      "phonetic": "swèr",
+      "example": {
+        "en": "I swear it's true!",
+        "fr": "Je te jure que c'est vrai !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2735,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pale",
+      "en": "pale",
+      "fr": "pâle",
+      "phonetic": "péïl",
+      "example": {
+        "en": "You look pale, sit down.",
+        "fr": "Tu as l'air pâle, assieds-toi."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2757,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-shore",
+      "en": "shore",
+      "fr": "rivage, bord",
+      "phonetic": "chôr",
+      "example": {
+        "en": "We walked along the shore.",
+        "fr": "On a marché au bord de l'eau."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2737,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-jail",
+      "en": "jail",
+      "fr": "prison",
+      "phonetic": "djéïl",
+      "example": {
+        "en": "He spent a night in jail.",
+        "fr": "Il a passé une nuit en prison."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2580,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-shade",
+      "en": "shade",
+      "fr": "ombre (à l'abri du soleil)",
+      "phonetic": "chéïd",
+      "example": {
+        "en": "Let's sit in the shade.",
+        "fr": "Asseyons-nous à l'ombre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2726,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-athlete",
+      "en": "athlete",
+      "fr": "athlète, sportif",
+      "phonetic": "ath-liit",
+      "example": {
+        "en": "She's a professional athlete.",
+        "fr": "C'est une athlète professionnelle."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2759,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-bowl",
+      "en": "bowl",
+      "fr": "bol, saladier",
+      "phonetic": "bo-oul",
+      "example": {
+        "en": "I eat a bowl of cereal every morning.",
+        "fr": "Je mange un bol de céréales tous les matins."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2291,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-lip",
+      "en": "lip",
+      "fr": "lèvre",
+      "phonetic": "lip",
+      "example": {
+        "en": "My lips are dry.",
+        "fr": "J'ai les lèvres sèches."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2299,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-adapt",
+      "en": "adapt",
+      "fr": "s'adapter",
+      "phonetic": "eu-dapt",
+      "example": {
+        "en": "Children adapt quickly.",
+        "fr": "Les enfants s'adaptent vite."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2372,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-weekly",
+      "en": "weekly",
+      "fr": "hebdomadaire, par semaine",
+      "phonetic": "wiik-li",
+      "example": {
+        "en": "We have a weekly meeting.",
+        "fr": "Nous avons une réunion par semaine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2661,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-envelope",
+      "en": "envelope",
+      "fr": "enveloppe",
+      "phonetic": "ènn-veu-lo-oup",
+      "example": {
+        "en": "I need a stamp and an envelope.",
+        "fr": "Il me faut un timbre et une enveloppe."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2656,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-fiction",
+      "en": "fiction",
+      "fr": "fiction",
+      "phonetic": "fik-cheun",
+      "example": {
+        "en": "I read a lot of fiction.",
+        "fr": "Je lis beaucoup de romans."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2679,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-tournament",
+      "en": "tournament",
+      "fr": "tournoi",
+      "phonetic": "teur-neu-meunt",
+      "example": {
+        "en": "He won the tennis tournament.",
+        "fr": "Il a gagné le tournoi de tennis."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2782,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.66,
+        "pitfalls": [
+          "stress",
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-celebration",
+      "en": "celebration",
+      "fr": "fête, célébration",
+      "phonetic": "sè-leu-bréï-cheun",
+      "example": {
+        "en": "There was a big celebration in town.",
+        "fr": "Il y a eu une grande fête en ville."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2477,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-wander",
+      "en": "wander",
+      "fr": "se promener sans but",
+      "phonetic": "wânn-deur",
+      "example": {
+        "en": "We wandered around the old town.",
+        "fr": "On s'est promené au hasard dans la vieille ville."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2747,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-chase",
+      "en": "chase",
+      "fr": "poursuivre, courir après",
+      "phonetic": "tchéïss",
+      "example": {
+        "en": "The dog loves chasing cats.",
+        "fr": "Le chien adore courir après les chats."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2706,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-comedy",
+      "en": "comedy",
+      "fr": "comédie",
+      "phonetic": "kâ-meu-di",
+      "example": {
+        "en": "Let's watch a comedy tonight.",
+        "fr": "Regardons une comédie ce soir."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2705,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
     }
   ]
 }
