@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getTheme } from '@/content/themes'
+import { utterance } from '@/core/sentence'
 import {
   FakeRecognition,
   FakeSynthesis,
@@ -69,7 +70,7 @@ describe('Shadowing', () => {
     await endReading()
     await endReading()
     const wordId = wrapper.get('[data-word]').attributes('data-word')!
-    const en = theme.words.find((w) => w.id === wordId)!.en
+    const en = utterance(theme.words.find((w) => w.id === wordId)!).text
     await wrapper.get('.mic').trigger('click')
     FakeRecognition.last.final(en)
     await flushPromises()
@@ -78,6 +79,36 @@ describe('Shadowing', () => {
       ['shadowing_completed', { themeId: theme.id, wordId, ok: true }],
     ])
     expect(wrapper.emitted('done')).toHaveLength(1)
+  })
+
+  /** Le thème réduit à un mot : le tirage n'a pas le choix. */
+  const only = (id: string) => ({ ...theme, words: theme.words.filter((w) => w.id === id) })
+
+  it('lit et fait dire la phrase d’exemple, mot appris obligatoire', async () => {
+    withRecognition()
+    const { wrapper, record } = mountActivity(ShadowingRound, { theme: only('where-is') })
+    await endReading()
+    await endReading()
+    const word = theme.words.find((w) => w.id === 'where-is')!
+    expect(synth.spoken.map((u) => u.text)).toEqual([word.example.en, word.example.en])
+    expect(wrapper.get('.sentence-en').text()).toBe(word.example.en)
+    expect(wrapper.get('.sentence-en mark').text().toLowerCase()).toBe('where is')
+    expect(wrapper.text()).toContain(word.example.fr)
+
+    // Le mot appris manque : refusé, même si le reste de la phrase est là
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final(word.example.en.replace(/where is/i, 'whereas'))
+    await flushPromises()
+    expect(record).not.toHaveBeenCalled()
+    expect(wrapper.get('.mic-help').text()).toContain('where is')
+  })
+
+  it('une expression qui est déjà une phrase se dit seule', async () => {
+    withRecognition()
+    const { wrapper } = mountActivity(ShadowingRound, { theme: only('how-much-is-it') })
+    await endReading()
+    expect(synth.spoken[0]!.text).toBe(theme.words.find((w) => w.id === 'how-much-is-it')!.en)
+    expect(wrapper.find('.sentence-en').exists()).toBe(false)
   })
 
   it("sans reconnaissance, « Je l'ai dit » note l'auto-évaluation ; sans synthèse, la phrase reste à l'écran", async () => {

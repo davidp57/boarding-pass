@@ -142,11 +142,13 @@ async function claim(id: string): Promise<void> {
 const sprints = computed(() =>
   Object.entries(state.value?.bonus.sprintRecords ?? {})
     .map(([key, record]) => {
-      const [themeId = '', wordId = ''] = key.split('/')
+      const [themeId = '', wordId = '', sentence] = key.split('/')
       const theme = getAllLevels(themeId)
+      const word = theme?.words.find((w) => w.id === wordId)
       return {
         key,
-        en: theme?.words.find((w) => w.id === wordId)?.en ?? wordId,
+        // Le texte chronométré : la phrase d'exemple, ou l'expression seule (voir `sprintKey`)
+        en: (sentence ? word?.example.en : word?.en) ?? wordId,
         theme: theme?.title ?? themeId,
         seconds: (record.ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }),
         on: record.on,

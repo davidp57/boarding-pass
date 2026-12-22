@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getTheme } from '@/content/themes'
 import { drawSprint } from '@/core/bonus'
+import { utterance } from '@/core/sentence'
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
 import { event, setupGame, TODAY, TRAVEL } from '@/views/__tests__/gameFixture'
 
@@ -18,6 +19,8 @@ vi.mock('@/components/ui/sounds', () => ({
 const theme = getTheme(TRAVEL)!
 const SEED = 'seed'
 const series = drawSprint(theme, SEED).map((id) => theme.words.find((w) => w.id === id)!)
+/** Ce qui se dit pour chaque mot de la série : sa phrase d'exemple, ou l'expression seule. */
+const texts = series.map((word) => utterance(word).text)
 
 beforeEach(() => withRecognition())
 afterEach(() => {
@@ -27,11 +30,18 @@ afterEach(() => {
 })
 
 /** Monte la série ; `records` donne les temps déjà au journal (en ms) pour la première phrase. */
-function mountSprint(firstRecord?: number) {
+function mountSprint(firstRecord?: number, sentence = true) {
   const events =
     firstRecord === undefined
       ? []
-      : [event(TODAY, 'sprint_said', { themeId: TRAVEL, wordId: series[0]!.id, ms: firstRecord })]
+      : [
+          event(TODAY, 'sprint_said', {
+            themeId: TRAVEL,
+            wordId: series[0]!.id,
+            ms: firstRecord,
+            ...(sentence ? { sentence: true } : {}),
+          }),
+        ]
   const { pinia, game } = setupGame({}, events)
   // Le chrono lit l'horloge, les pauses des activités les minuteries : tout est simulé
   vi.useFakeTimers()
@@ -61,9 +71,9 @@ const go = (wrapper: Wrapper) => buttons(wrapper, 'Go !')[0]!.trigger('click')
 describe('SpeedPhrase : phrase la plus rapide', () => {
   it("cache la phrase jusqu'au « Go » et lance le chrono", async () => {
     const { wrapper } = mountSprint()
-    expect(wrapper.text()).not.toContain(series[0]!.en)
+    expect(wrapper.text()).not.toContain(texts[0]!)
     await go(wrapper)
-    expect(wrapper.get('.big').text()).toBe(series[0]!.en)
+    expect(wrapper.get('.big').text()).toBe(texts[0]!)
     await vi.advanceTimersByTimeAsync(1500)
     expect(wrapper.get('.chrono').text()).toBe('1,5 s')
   })
@@ -71,11 +81,12 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
   it('enregistre le temps validé par le micro et annonce un premier temps', async () => {
     const { wrapper, record } = mountSprint()
     await go(wrapper)
-    await say(wrapper, series[0]!.en, 2000)
+    await say(wrapper, texts[0]!, 2000)
     expect(record).toHaveBeenCalledWith('sprint_said', {
       themeId: TRAVEL,
       wordId: series[0]!.id,
       ms: 2000,
+      sentence: true,
     })
     expect(wrapper.get('.verdict').attributes('data-kind')).toBe('first')
     expect(wrapper.get('.chrono').text()).toBe('2,0 s')
@@ -85,15 +96,23 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
     const better = mountSprint(5000)
     expect(better.wrapper.text()).toContain('5,0 s')
     await go(better.wrapper)
-    await say(better.wrapper, series[0]!.en, 2000)
+    await say(better.wrapper, texts[0]!, 2000)
     expect(better.wrapper.get('.verdict').attributes('data-kind')).toBe('record')
     expect(better.wrapper.text()).toContain('Nouveau record')
     better.wrapper.unmount()
 
     const slower = mountSprint(1000)
     await go(slower.wrapper)
-    await say(slower.wrapper, series[0]!.en, 2000)
+    await say(slower.wrapper, texts[0]!, 2000)
     expect(slower.wrapper.get('.verdict').attributes('data-kind')).toBe('slower')
+  })
+
+  it("un record fait sur l'expression seule ne sert pas de record à la phrase", async () => {
+    const { wrapper } = mountSprint(1000, false)
+    expect(wrapper.text()).toContain('Pas encore de record')
+    await go(wrapper)
+    await say(wrapper, texts[0]!, 2000)
+    expect(wrapper.get('.verdict').attributes('data-kind')).toBe('first')
   })
 
   it("un essai raté ne coupe pas le chrono et n'offre pas « Je l'ai dit »", async () => {
@@ -105,7 +124,7 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
     expect(record).not.toHaveBeenCalled()
     expect(buttons(wrapper, "Je l'ai dit")).toHaveLength(0)
     await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final(series[0]!.en)
+    FakeRecognition.last.final(texts[0]!)
     await flushPromises()
     expect(record).toHaveBeenCalledWith('sprint_said', expect.objectContaining({ ms: 3000 }))
   })
@@ -113,16 +132,16 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
   it('ne compte pas un temps trop long : ni record, ni événement', async () => {
     const { wrapper, record } = mountSprint()
     await go(wrapper)
-    await say(wrapper, series[0]!.en, 61_000)
+    await say(wrapper, texts[0]!, 61_000)
     expect(record).not.toHaveBeenCalled()
     expect(wrapper.get('.verdict').attributes('data-kind')).toBe('invalid')
   })
 
   it('finit la série de 5 phrases par sprint_completed, une seule fois', async () => {
     const { wrapper, record } = mountSprint()
-    for (const [n, word] of series.entries()) {
+    for (const [n, text] of texts.entries()) {
       await go(wrapper)
-      await say(wrapper, word.en, 1500)
+      await say(wrapper, text, 1500)
       await buttons(wrapper, n === 4 ? 'Terminer' : 'Phrase suivante')[0]!.trigger('click')
       await flushPromises()
     }
@@ -149,11 +168,11 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
     const { wrapper, record } = mountSprint()
     for (let n = 0; n < 4; n++) {
       await go(wrapper)
-      await say(wrapper, series[n]!.en, 1500)
+      await say(wrapper, texts[n]!, 1500)
       await buttons(wrapper, 'Phrase suivante')[0]!.trigger('click')
     }
     await go(wrapper)
-    await say(wrapper, series[4]!.en, 1500)
+    await say(wrapper, texts[4]!, 1500)
     const end = buttons(wrapper, 'Terminer')[0]!
     await end.trigger('click')
     await end.trigger('click')

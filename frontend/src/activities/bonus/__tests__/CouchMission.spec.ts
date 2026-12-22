@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getTheme } from '@/content/themes'
+import { utterance } from '@/core/sentence'
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
 
 import {
@@ -88,7 +89,8 @@ describe('CouchMission au micro', () => {
     const { wrapper } = await start()
     const first = wrapper.get('.phrases .now .en').text()
     await wrapper.get('.mic').trigger('click')
-    FakeRecognition.last.final(first)
+    const { text } = utterance(THEME.words.find((w) => w.en === first)!)
+    FakeRecognition.last.final(text)
     await flushPromises()
     expect(wrapper.get('.phrases .now .en').text()).not.toBe(first)
     expect(wrapper.findAll('.phrases .done')).toHaveLength(1)

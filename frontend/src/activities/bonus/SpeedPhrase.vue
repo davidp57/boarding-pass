@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Phrase la plus rapide (BIZ-011). Une série de 5 phrases du thème : l'apprenant touche « Go »,
-// la phrase s'affiche et le chrono part ; il la dit au micro, et le temps s'arrête quand le
-// micro la valide (un essai raté ne coupe pas le chrono). Le record de chaque phrase vient du
+// Phrase la plus rapide (BIZ-011, BIZ-044). Une série de 5 phrases d'exemple du thème, où le mot
+// appris est obligatoire : l'apprenant touche « Go », la phrase s'affiche et le chrono part ; il la
+// dit au micro, et le temps s'arrête quand le micro la valide (un essai raté ne coupe pas le
+// chrono). Un temps fait sur l'expression seule est un autre record. Le record de la phrase vient du
 // journal ; un record battu déclenche une petite fête. Le temps inclut le geste sur le micro et
 // l'analyse du navigateur : il compare une phrase à elle-même, pas à une règle absolue.
 // Sans reconnaissance vocale, l'activité n'a pas de sens (pas d'auto-évaluation) : l'hôte la masque.
@@ -11,11 +12,13 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import PronText from '@/components/themes/PronText.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
-import { beatsRecord, drawSprint, sprintTime } from '@/core/bonus'
+import { beatsRecord, drawSprint, sprintKey, sprintTime } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
+import { utterance } from '@/core/sentence'
 import { useGameStore } from '@/stores/game'
 import type { Theme } from '@/core/levels'
 
+import SentenceText from '../SentenceText.vue'
 import { pronLevel, useActivity, type ActivityResult } from '../shared'
 import { freshSeed } from '../text'
 import { CHRONO_TICK_MS, formatSeconds } from './constants'
@@ -42,6 +45,9 @@ const index = ref(0)
 const phase = ref<Phase>('ready')
 const elapsed = ref(0)
 const word = computed(() => words[index.value]!)
+const saying = computed(() => utterance(word.value))
+/** L'écran dit la phrase d'exemple, pas l'expression seule : le record n'est pas le même. */
+const sentence = computed(() => saying.value.parts !== undefined)
 /** Résultat de la phrase qui vient d'être dite. */
 const outcome = ref<{ ms: number | null; kind: 'record' | 'first' | 'slower' | 'invalid' } | null>(
   null,
@@ -49,14 +55,16 @@ const outcome = ref<{ ms: number | null; kind: 'record' | 'first' | 'slower' | '
 const validated = ref(0)
 const records = ref(0)
 
-const recordKey = (wordId: string) => `${props.theme.id}/${wordId}`
 /** Record de la phrase en cours, relevé avant son départ : le nouveau temps ne le masque pas. */
 let before: number | undefined
 let startedAt = 0
 let timer: ReturnType<typeof setInterval> | undefined
 let finished = false
 
-const personalBest = computed(() => game.state?.bonus.sprintRecords[recordKey(word.value.id)]?.ms)
+const personalBest = computed(
+  () =>
+    game.state?.bonus.sprintRecords[sprintKey(props.theme.id, word.value.id, sentence.value)]?.ms,
+)
 const last = computed(() => index.value === total - 1)
 
 function stopTimer(): void {
@@ -93,7 +101,12 @@ async function onResult(result: MatchResult): Promise<void> {
     cheer()
     sounds.play('xp')
   }
-  await record('sprint_said', { themeId: props.theme.id, wordId: word.value.id, ms })
+  await record('sprint_said', {
+    themeId: props.theme.id,
+    wordId: word.value.id,
+    ms,
+    ...(sentence.value ? { sentence: true as const } : {}),
+  })
 }
 
 async function next(): Promise<void> {
@@ -147,8 +160,16 @@ onBeforeUnmount(stopTimer)
       </template>
       <template v-else>
         <p class="tag">Dis-la le plus vite possible</p>
-        <p class="big" lang="en" :data-word="word.id">{{ word.en }}</p>
-        <p class="pron"><PronText :text="word.pron" :level="pronLevel(theme, word.id)" /></p>
+        <SentenceText
+          class="big"
+          :class="{ long: saying.text.length > 24, longest: saying.text.length > 45 }"
+          :word="word"
+          :data-word="word.id"
+        />
+        <p class="pron-line">
+          <b v-if="sentence" lang="en">{{ word.en }}</b>
+          <PronText :text="word.pron" :level="pronLevel(theme, word.id)" />
+        </p>
         <p class="chrono" role="timer" :aria-label="`Chrono : ${formatSeconds(elapsed)}`">
           {{ formatSeconds(elapsed) }}
         </p>
@@ -169,7 +190,8 @@ onBeforeUnmount(stopTimer)
     <div v-if="phase === 'running'" class="say thumb-foot">
       <BpButton variant="ghost" @click="skip">Passer cette phrase</BpButton>
       <MicButton
-        :expected="word.en"
+        :expected="saying.text"
+        :required="saying.required"
         :allow-said="false"
         idle-help="Garde le doigt sur le micro et dis la phrase, tout de suite."
         @result="onResult"
@@ -206,6 +228,8 @@ onBeforeUnmount(stopTimer)
   padding: 20px;
   background: var(--lagoon);
   color: var(--on-lagoon);
+  --mark-ink: currentColor;
+  --mark-line: var(--sun);
   box-shadow: var(--shadow-ticket);
   display: flex;
   flex-direction: column;
@@ -237,12 +261,28 @@ onBeforeUnmount(stopTimer)
   line-height: 1.05;
 }
 
+/* Une phrase d'exemple entière : le chrono et le micro restent à l'écran */
+.big.long {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.big.longest {
+  font-size: 26px;
+}
+
 .mask {
   letter-spacing: 0.2em;
   opacity: 0.6;
 }
 
-.pron,
+.pron-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.pron-line,
 .best {
   font-weight: 600;
   opacity: 0.9;

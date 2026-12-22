@@ -7,11 +7,16 @@ import { MicButton, SpeakButton } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
 import { utterance, type DeckWord } from '@/core/sentence'
 
-const props = defineProps<{
-  word: DeckWord
-  /** Libellé du bouton suivant ; présent, il prend la place du micro. */
-  next?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    word: DeckWord
+    /** Aide affichée avant l'écoute. */
+    idleHelp?: string
+    /** Libellé du bouton suivant ; présent, il prend la place du micro. */
+    next?: string
+  }>(),
+  { idleHelp: 'Garde le doigt sur le micro et dis la phrase.', next: undefined },
+)
 
 const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>()
 
@@ -26,7 +31,7 @@ defineExpose({ reset: (forgetFailures?: boolean) => mic.value?.reset(forgetFailu
     ref="mic"
     :expected="saying.text"
     :required="saying.required"
-    idle-help="Garde le doigt sur le micro et dis la phrase."
+    :idle-help="idleHelp"
     :next="next"
     @result="(result) => emit('result', result)"
     @said="emit('said')"
