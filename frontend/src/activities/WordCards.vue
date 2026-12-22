@@ -122,13 +122,17 @@ async function next(): Promise<void> {
 .words {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
 }
 
+/* Une ligne au plus : un titre de thème long ne prend pas la place de la phrase */
 .kicker {
   color: var(--muted);
   font-weight: 700;
   font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

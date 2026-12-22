@@ -26,7 +26,12 @@ const parts = computed(() => utterance(props.word).parts)
 <template>
   <section class="card" tabindex="-1" aria-labelledby="card-word">
     <div class="head">
-      <h2 id="card-word" class="card-en" :class="{ long: word.en.length > 16 }" lang="en">
+      <h2
+        id="card-word"
+        class="card-en"
+        :class="{ long: word.en.length > 11, longest: word.en.length > 24 }"
+        lang="en"
+      >
         {{ word.en }}
       </h2>
       <!-- Une expression qui se dit seule s'écoute déjà au-dessus du micro -->
@@ -40,7 +45,7 @@ const parts = computed(() => utterance(props.word).parts)
       <span v-if="badge" class="badge">{{ badge }}</span>
     </div>
     <p class="card-fr">{{ fr(word.fr) }}</p>
-    <div v-if="parts" class="sentence">
+    <div v-if="parts" class="sentence" :class="{ long: word.example.en.length > 45 }">
       <p class="sentence-en" lang="en">
         {{ parts[0] }}<mark>{{ parts[1] }}</mark
         >{{ parts[2] }}
@@ -53,7 +58,7 @@ const parts = computed(() => utterance(props.word).parts)
 <style scoped>
 /* La phrase à dire : tout se lit d'un coup, sans retourner la carte */
 .card {
-  padding: 16px 18px;
+  padding: 12px 16px;
   border: 2px solid var(--line);
   border-radius: var(--r-l);
   background: var(--surface);
@@ -99,6 +104,19 @@ const parts = computed(() => utterance(props.word).parts)
   font-size: clamp(24px, 7.5vw, 30px);
 }
 
+.card-en.longest {
+  font-size: 23px;
+}
+
+.sentence.long .sentence-en {
+  font-size: 20px;
+}
+
+.sentence.long .sentence-fr {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
 .word-audio {
   display: flex;
   flex: none;
@@ -117,8 +135,8 @@ const parts = computed(() => utterance(props.word).parts)
 }
 
 .sentence {
-  margin-top: 12px;
-  padding: 12px 14px;
+  margin-top: 10px;
+  padding: 10px 14px;
   border-radius: var(--r-m);
   background: var(--sunk);
 }

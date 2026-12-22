@@ -195,9 +195,15 @@ function optionState(option: string): string | undefined {
         class="prompt"
         aria-label="Mot à traduire"
       >
-        <p class="prompt-tag">Comment dit-on en anglais :</p>
+        <p v-if="!answered" class="prompt-tag">Comment dit-on en anglais :</p>
         <p class="prompt-fr" :class="{ long: question.answer.length > 24 }">
           {{ question.answer }}
+        </p>
+        <p v-if="answered" class="reveal" lang="en">
+          {{ question.word.en }}
+          <small
+            ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"
+          /></small>
         </p>
         <p v-if="saying.parts" class="prompt-sentence" lang="en">
           {{ saying.parts[0] }}<mark v-if="answered">{{ saying.parts[1] }}</mark
@@ -205,12 +211,6 @@ function optionState(option: string): string | undefined {
           >{{ saying.parts[2] }}
         </p>
         <p v-if="answered && saying.parts" class="prompt-sub">{{ fr(question.word.example.fr) }}</p>
-        <p v-if="answered" class="reveal" lang="en">
-          {{ question.word.en }}
-          <small
-            ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"
-          /></small>
-        </p>
       </section>
 
       <ul v-if="!reverse" class="options" aria-label="Propositions">
@@ -276,27 +276,31 @@ function optionState(option: string): string | undefined {
 .quiz {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   flex: 1;
 }
 
+/* Une ligne au plus : un titre de thème long ne prend pas la place de la phrase */
 .kicker {
   color: var(--muted);
   font-weight: 700;
   font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .prompt {
   position: relative;
   overflow: hidden;
   border-radius: var(--r-l);
-  padding: 20px;
+  padding: 16px 18px;
   background: var(--lagoon);
   color: var(--on-lagoon);
   box-shadow: var(--shadow-ticket);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .prompt::after {
@@ -337,7 +341,7 @@ function optionState(option: string): string | undefined {
 }
 
 .prompt-sentence {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.3;
 }
