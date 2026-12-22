@@ -354,11 +354,11 @@ def test_only_add_may_create_the_file(command: str, tmp_path: Path) -> None:
     assert not (tmp_path / "absent.json").exists()
 
 
-def test_each_spelling_belongs_to_a_word_of_the_dictionary() -> None:
-    words = {
-        (w.get("form") or w["en"]).lower(): w
-        for w in json.loads(script.VOCABULARY_FILE.read_text(encoding="utf-8"))["words"]
-    }
+def test_each_spelling_belongs_to_a_word_of_the_content() -> None:
+    dictionary = json.loads(script.VOCABULARY_FILE.read_text(encoding="utf-8"))["words"]
+    themes = [json.loads(p.read_text(encoding="utf-8")) for p in script.THEMES_DIR.glob("*.json")]
+    in_themes = [w for t in themes for level in t["levels"].values() for w in level["words"]]
+    words = {(w.get("form") or w["en"]).lower(): w for w in [*in_themes, *dictionary]}
     for form, spellings in script.load_spellings(script.SPELLINGS_FILE).items():
         assert set(spellings) <= set(words[form]["homophones"]), form
 

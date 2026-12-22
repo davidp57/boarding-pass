@@ -10,7 +10,7 @@ Avec `--deck themes`, les trois actions portent sur les mots des thèmes : phras
 et la part refusée thème par thème, à l'exigence automatique de chaque niveau et en normale.
 
 Pour le dictionnaire, deux taux : la phrase juste refusée, et la phrase acceptée alors que le mot
-appris a été remplacé par un mot voisin, ou oublié. Le jugement est celui de l'app : `matchUtterance`
+appris a été remplacé par un mot voisin, ou oublié. Le jugement est celui de l'app, `matchUtterance`
 (`frontend/src/core/match.ts`), lancé par Node.
 Les mots se partagent en deux parts, `tune` (réglages) et `test` (à ne pas regarder pour régler).
 Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai francophone au micro.

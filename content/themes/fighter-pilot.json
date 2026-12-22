@@ -200,7 +200,8 @@
           "en": "Juliett",
           "fr": "J, dans l'alphabet radio",
           "pron": "djou-li-ètt",
-          "example": { "en": "I spell: Juliett, Echo, Tango.", "fr": "J'épelle : J, E, T." }
+          "example": { "en": "I spell: Juliett, Echo, Tango.", "fr": "J'épelle : J, E, T." },
+          "homophones": ["juliet"]
         },
         {
           "id": "quebec",
