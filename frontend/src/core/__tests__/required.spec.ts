@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import { loadDictionary } from '@/content/dictionary'
 
@@ -135,8 +135,11 @@ describe('mot obligatoire', () => {
   })
 })
 
-describe('les mots du dictionnaire dans leur phrase', async () => {
-  const words = await loadDictionary()
+describe('les mots du dictionnaire dans leur phrase', () => {
+  let words: readonly VocabularyWord[] = []
+  beforeAll(async () => {
+    words = await loadDictionary()
+  })
   const deck = (w: VocabularyWord) => w as unknown as DeckWord
 
   it('chaque mot a sa forme repérée, et la phrase dite telle quelle est parfaite', () => {
