@@ -4,7 +4,11 @@
   "title": "Pilote de chasse",
   "emoji": "🛩️",
   "tags": ["aviation", "jeu vidéo"],
-  "speechFixes": [{ "match": "SA-six", "say": "S A six" }],
+  "speechFixes": [
+    { "match": "SA-six", "say": "ess A-six" },
+    { "match": "SAM", "say": "Sam" },
+    { "match": "AWACS", "say": "A-wax" }
+  ],
   "levels": {
     "beginner": {
       "words": [
