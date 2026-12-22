@@ -27,7 +27,7 @@ UNITS = {
 }
 TENS = {"vingt": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60}
 DIGITS = {**{w: n for w, n in UNITS.items() if n < 10}, "unite": 1, "une": 1}
-DECIMAL = {"decimale", "decimal", "virgule", "point"}
+DECIMAL = {"decimale", "decimales", "decimal", "virgule", "point"}
 
 
 @dataclass

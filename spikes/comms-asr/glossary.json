@@ -34,7 +34,6 @@
   "niveau de vol": [],
   "radiale": [],
   "patrouille": [],
-  "break": [],
   "dégagée": [
    "dégagé",
    "dégager"
@@ -93,15 +92,15 @@
   "abort": [],
   "naked": [],
   "friendly": [],
-  "joker": [],
-  "no joy": [],
+  "copy": [],
+  "monitor": [],
   "snap": [],
   "threat": [],
   "crank": [],
   "notch": [],
-  "music": [],
+  "sunrise": [],
   "furball": [],
-  "bugout": [],
+  "heads up": [],
   "continue dry": [],
   "continue hot": [],
   "on stack": []

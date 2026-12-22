@@ -7,6 +7,7 @@
 `pip install "transformers<5" torch`.
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -37,6 +38,8 @@ def fetch(name: str) -> None:
         TransformersConverter(
             str(source), copy_files=["preprocessor_config.json"], low_cpu_mem_usage=True
         ).convert(str(root / "ct2"), quantization="int8", force=True)
+        # Même vocabulaire que Whisper small ; sans ce fichier, faster-whisper irait le chercher en ligne
+        shutil.copy(model_path("whisper-small") / "tokenizer.json", root / "ct2")
     print(name, spec["license"], "->", root, flush=True)
 
 
