@@ -691,7 +691,9 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
-  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 248 fichiers, compter environ 2 h 30.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub).
+  Une phrase longue coûte plus cher : les 1 926 fichiers avec indicatif (40,8 Mo) ont pris 58 min 34 s en CI, soit 1,82 s par fichier et 86 s par Mo.
+  À froid, pour les 12 248 fichiers (environ 155 Mo), compter donc près de 3 h 45 : c'est une estimation au volume, pas une mesure.
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.

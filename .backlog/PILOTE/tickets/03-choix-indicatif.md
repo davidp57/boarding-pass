@@ -20,7 +20,7 @@ Cela règle aussi une ambiguïté : Whisper écrit souvent « Ninja 11 » pour �
 - **Dans le thème**, un marqueur `{callsign}` remplace « Ninja » ; l'apprenant est le numéro un de sa patrouille (« Archer one »), son ailier le numéro deux (« Archer two »).
   Quand il parle pour toute la patrouille, il dit « Archer flight ».
 - **L'audio** : un fichier par texte, par patrouille et par voix.
-  107 textes portent l'indicatif, soit 214 fichiers, 4,5 Mo et environ 3 minutes de construction par patrouille ; pour les neuf, 1 926 fichiers et 40,8 Mo.
+  107 textes portent l'indicatif, soit 214 fichiers, 4,5 Mo et environ 6 min 30 s de construction par patrouille ; pour les neuf, 1 926 fichiers, 40,8 Mo et 58 min 34 s mesurées en CI.
 - **La reconnaissance** n'accepte que l'indicatif choisi : dire celui d'une autre patrouille est une erreur.
 
 ## Acceptance criteria
