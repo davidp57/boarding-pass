@@ -36,6 +36,9 @@ def _unique_ids(rewards: list["Reward"]) -> list["Reward"]:
 
 
 ThemeId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
+# Patrouille de `content/flights.json`. Pas comparée à la liste : une patrouille retirée ne doit pas
+# faire refuser tout le profil, et l'app joue alors l'indicatif par défaut.
+FlightId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")]
 Level = Literal["beginner", "intermediate", "advanced"]
 # Proposition de monter refusée : `<thème>:<niveau maîtrisé>`
 DismissedLevelUp = Annotated[
@@ -71,6 +74,8 @@ class ProfileData(ApiModel):
     sounds_enabled: bool = True
     # Exigence de prononciation ; `auto` suit le niveau (voir docs/architecture.md)
     pronunciation: Literal["auto", "lenient", "normal", "strict"] = "auto"
+    # Indicatif radio ; `null` tant que l'apprenant n'a pas choisi
+    callsign: FlightId | None = None
     rewards: Annotated[list[Reward], Field(max_length=50), AfterValidator(_unique_ids)] = []
 
 

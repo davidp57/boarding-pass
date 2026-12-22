@@ -34,6 +34,8 @@ class Profile(Base):
     theme_levels: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
     # Propositions de monter de niveau refusées : "kdramas:beginner" (<thème>:<niveau maîtrisé>)
     dismissed_level_ups: Mapped[list[str]] = mapped_column(JSON, default=list)
+    # Patrouille de `content/flights.json` dont l'apprenant porte l'indicatif ; nul : pas choisie
+    callsign: Mapped[str | None] = mapped_column(String(64), default=None)
     # Récompenses réelles : [{"id": "...", "label": "...", "xp": 1000}]
     rewards: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=NEVER_UPDATED)
