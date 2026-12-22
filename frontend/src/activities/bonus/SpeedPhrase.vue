@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Phrase la plus rapide (BIZ-011, BIZ-044). Une série de 5 phrases d'exemple du thème, où le mot
-// appris est obligatoire : l'apprenant touche « Go »,
-// la phrase s'affiche et le chrono part ; il la dit au micro, et le temps s'arrête quand le
-// micro la valide (un essai raté ne coupe pas le chrono). Le record de chaque phrase vient du
+// appris est obligatoire : l'apprenant touche « Go », la phrase s'affiche et le chrono part ; il la
+// dit au micro, et le temps s'arrête quand le micro la valide (un essai raté ne coupe pas le
+// chrono). Un temps fait sur l'expression seule est un autre record. Le record de la phrase vient du
 // journal ; un record battu déclenche une petite fête. Le temps inclut le geste sur le micro et
 // l'analyse du navigateur : il compare une phrase à elle-même, pas à une règle absolue.
 // Sans reconnaissance vocale, l'activité n'a pas de sens (pas d'auto-évaluation) : l'hôte la masque.
