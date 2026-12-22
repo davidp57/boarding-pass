@@ -7,6 +7,7 @@ import type { VocabularyWord } from '@/types/generated/vocabulary'
 
 import { drawSeeded } from './bonus/shuffle'
 import type { Theme } from './levels'
+import type { RequiredWord } from './match'
 import type { WordProgress } from './state'
 
 export type { VocabularyWord }
@@ -121,33 +122,53 @@ export function drawDictionary<T extends Pick<VocabularyWord, 'id'>>(
   }
 }
 
+/** Mot d'un paquet de cartes ; ceux du dictionnaire disent où ils sont dans leur phrase. */
+export type DeckWord = Word & Pick<VocabularyWord, 'form' | 'homophones'>
+
+/** Le mot appris, à dire absolument quand l'exercice fait dire sa phrase d'exemple. */
+export function requiredWord(word: DeckWord): RequiredWord {
+  return {
+    form: word.form ?? word.en,
+    base: word.en,
+    homophones: word.homophones ?? [],
+  }
+}
+
 /**
- * Mot seul du dictionnaire, que le serveur sait comparer à ses voisins par le son. Une expression
- * (« no worries ») se juge comme une phrase.
+ * La phrase d'exemple en trois morceaux : avant le mot, le mot tel qu'elle l'écrit, après.
+ * `null` si le mot n'y est pas (le validateur du contenu et un test l'excluent).
  */
-export function isIsolatedWord(themeId: string, en: string): boolean {
-  return themeId === DICTIONARY_ID && /^[a-z]+$/i.test(en)
+export function splitExample(word: DeckWord): [string, string, string] | null {
+  const form = (word.form ?? word.en).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // Pas de lookbehind : Safari ne le connaît que depuis la 16.4, et l'app entière ne se chargerait pas
+  const found = new RegExp(`(^|[^\\w'’-])(${form})(?![\\w'’-])`, 'i').exec(word.example.en)
+  if (!found) return null
+  const start = found.index + found[1]!.length
+  const end = start + found[2]!.length
+  return [word.example.en.slice(0, start), found[2]!, word.example.en.slice(end)]
 }
 
 /** Ce que l'activité Mots lit de son thème. */
-export type WordDeck = Pick<Theme, 'id' | 'title' | 'level'> & { words: readonly Word[] }
+export type WordDeck = Pick<Theme, 'id' | 'title' | 'level'> & { words: readonly DeckWord[] }
 
 /**
  * Le tirage vu comme un paquet de cartes pour l'activité Mots. Le niveau `beginner` ne sert qu'à
  * afficher la prononciation figurée : un mot rare en a au moins autant besoin qu'un mot de base.
  */
-export function dictionaryDeck(words: readonly VocabularyWord[]): WordDeck & { words: Word[] } {
+export function dictionaryDeck(words: readonly VocabularyWord[]): WordDeck & { words: DeckWord[] } {
   return {
     id: DICTIONARY_ID,
     title: DICTIONARY_TITLE,
     level: 'beginner',
-    words: words.map(({ id, en, fr, phonetic, example }) => ({
+    words: words.map(({ id, en, fr, phonetic, example, form, homophones }) => ({
       id,
       kind: en.includes(' ') ? 'phrase' : 'word',
       en,
       fr,
       pron: phonetic,
       example,
+      form,
+      homophones,
     })),
   }
 }

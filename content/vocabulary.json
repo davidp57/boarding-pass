@@ -92,6 +92,13 @@
         "en": "I don't know the answer.",
         "fr": "Je ne connais pas la réponse."
       },
+      "homophones": [
+        "nau",
+        "neault",
+        "no",
+        "noe",
+        "noh"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 41,
@@ -150,6 +157,9 @@
         "en": "I can't find my phone.",
         "fr": "Je ne trouve pas mon téléphone."
       },
+      "homophones": [
+        "fined"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 81,
@@ -204,6 +214,7 @@
         "en": "She works on Saturdays.",
         "fr": "Elle travaille le samedi."
       },
+      "form": "works",
       "source": "ngsl",
       "register": "standard",
       "rank": 67,
@@ -280,6 +291,11 @@
         "en": "I feel better today.",
         "fr": "Je me sens mieux aujourd'hui."
       },
+      "homophones": [
+        "feil",
+        "fiel",
+        "foell"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 117,
@@ -320,6 +336,9 @@
         "en": "We have to leave now.",
         "fr": "Nous devons partir maintenant."
       },
+      "homophones": [
+        "leve"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 126,
@@ -358,6 +377,7 @@
         "en": "The movie starts at eight.",
         "fr": "Le film commence à huit heures."
       },
+      "form": "starts",
       "source": "ngsl",
       "register": "standard",
       "rank": 136,
@@ -459,6 +479,12 @@
         "en": "That wall is too high.",
         "fr": "Ce mur est trop haut."
       },
+      "homophones": [
+        "heye",
+        "hi",
+        "hy",
+        "hye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 148,
@@ -502,6 +528,12 @@
         "en": "See you next week!",
         "fr": "À la semaine prochaine !"
       },
+      "homophones": [
+        "weak",
+        "weick",
+        "weik",
+        "wieck"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 157,
@@ -576,6 +608,11 @@
         "en": "Their house has a big garden.",
         "fr": "Leur maison a un grand jardin."
       },
+      "homophones": [
+        "haus",
+        "hause",
+        "hauss"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 165,
@@ -616,6 +653,10 @@
         "en": "You seem happy today.",
         "fr": "Tu as l'air de bonne humeur aujourd'hui."
       },
+      "homophones": [
+        "seam",
+        "siem"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 173,
@@ -656,6 +697,9 @@
         "en": "Can you hear that noise?",
         "fr": "Tu entends ce bruit ?"
       },
+      "homophones": [
+        "here"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 178,
@@ -717,6 +761,7 @@
         "en": "She is studying Spanish.",
         "fr": "Elle étudie l'espagnol."
       },
+      "form": "studying",
       "source": "ngsl",
       "register": "standard",
       "rank": 187,
@@ -735,6 +780,10 @@
         "en": "The show begins in ten minutes.",
         "fr": "Le spectacle commence dans dix minutes."
       },
+      "form": "begins",
+      "homophones": [
+        "biggins"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 189,
@@ -776,6 +825,9 @@
         "en": "Few people know this place.",
         "fr": "Peu de gens connaissent cet endroit."
       },
+      "homophones": [
+        "phew"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 195,
@@ -817,6 +869,11 @@
         "en": "I get up early on Mondays.",
         "fr": "Je me lève tôt le lundi."
       },
+      "homophones": [
+        "earley",
+        "earlie",
+        "erly"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 197,
@@ -914,6 +971,7 @@
         "en": "The baby is six months old.",
         "fr": "Le bébé a six mois."
       },
+      "form": "months",
       "source": "ngsl",
       "register": "standard",
       "rank": 209,
@@ -995,6 +1053,10 @@
         "en": "Can I pay by card?",
         "fr": "Je peux payer par carte ?"
       },
+      "homophones": [
+        "paye",
+        "pei"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 220,
@@ -1013,6 +1075,7 @@
         "en": "They are building a new bridge.",
         "fr": "Ils construisent un nouveau pont."
       },
+      "form": "building",
       "source": "ngsl",
       "register": "standard",
       "rank": 221,
@@ -1075,6 +1138,7 @@
         "en": "Do you have any plans tonight?",
         "fr": "Tu as quelque chose de prévu ce soir ?"
       },
+      "form": "plans",
       "source": "ngsl",
       "register": "standard",
       "rank": 232,
@@ -1151,6 +1215,7 @@
         "en": "He offered me a drink.",
         "fr": "Il m'a proposé un verre."
       },
+      "form": "offered",
       "source": "ngsl",
       "register": "standard",
       "rank": 237,
@@ -1169,6 +1234,9 @@
         "en": "She looks very young.",
         "fr": "Elle fait très jeune."
       },
+      "homophones": [
+        "yung"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 238,
@@ -1187,6 +1255,12 @@
         "en": "I need to buy some milk.",
         "fr": "Il faut que j'achète du lait."
       },
+      "homophones": [
+        "bae",
+        "bi",
+        "by",
+        "bye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 242,
@@ -1241,6 +1315,7 @@
         "en": "The students are in class.",
         "fr": "Les élèves sont en cours."
       },
+      "form": "students",
       "source": "ngsl",
       "register": "standard",
       "rank": 248,
@@ -1302,6 +1377,9 @@
         "en": "How much does it cost?",
         "fr": "Combien ça coûte ?"
       },
+      "homophones": [
+        "kost"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 252,
@@ -1320,6 +1398,9 @@
         "en": "I should eat less sugar.",
         "fr": "Je devrais manger moins de sucre."
       },
+      "homophones": [
+        "les"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 253,
@@ -1397,6 +1478,7 @@
         "en": "I'm learning English.",
         "fr": "J'apprends l'anglais."
       },
+      "form": "learning",
       "source": "ngsl",
       "register": "standard",
       "rank": 261,
@@ -1453,6 +1535,9 @@
         "en": "I love this city.",
         "fr": "J'adore cette ville."
       },
+      "homophones": [
+        "citi"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 269,
@@ -1473,6 +1558,10 @@
         "en": "She is able to walk again.",
         "fr": "Elle peut de nouveau marcher."
       },
+      "homophones": [
+        "abel",
+        "abell"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 271,
@@ -1491,6 +1580,9 @@
         "en": "I don't know whether he's coming.",
         "fr": "Je ne sais pas s'il vient."
       },
+      "homophones": [
+        "weather"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 273,
@@ -1511,6 +1603,12 @@
         "en": "Which side of the bed is yours?",
         "fr": "C'est lequel, ton côté du lit ?"
       },
+      "homophones": [
+        "seid",
+        "seide",
+        "sighed",
+        "syed"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 276,
@@ -1568,6 +1666,10 @@
         "en": "Are you sure about that?",
         "fr": "Tu en es {sûr|sûre|sûr·e} ?"
       },
+      "homophones": [
+        "schuur",
+        "shure"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 279,
@@ -1607,6 +1709,9 @@
         "en": "Do you speak French?",
         "fr": "Vous parlez français ?"
       },
+      "homophones": [
+        "speake"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 284,
@@ -1627,6 +1732,9 @@
         "en": "How often do you exercise?",
         "fr": "Tu fais du sport tous les combien ?"
       },
+      "homophones": [
+        "offen"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 288,
@@ -1687,6 +1795,9 @@
         "en": "It's rather cold today.",
         "fr": "Il fait plutôt froid aujourd'hui."
       },
+      "homophones": [
+        "wrather"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 292,
@@ -1708,6 +1819,9 @@
         "en": "The view from here is amazing.",
         "fr": "La vue d'ici est incroyable."
       },
+      "homophones": [
+        "vue"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 293,
@@ -1770,6 +1884,7 @@
         "en": "My parents live near the sea.",
         "fr": "Mes parents habitent près de la mer."
       },
+      "form": "parents",
       "source": "ngsl",
       "register": "standard",
       "rank": 297,
@@ -1852,6 +1967,10 @@
         "en": "Tell me a story.",
         "fr": "Raconte-moi une histoire."
       },
+      "homophones": [
+        "storey",
+        "storie"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 306,
@@ -1890,6 +2009,13 @@
         "en": "He ate the whole pizza.",
         "fr": "Il a mangé toute la pizza."
       },
+      "homophones": [
+        "hoel",
+        "hoell",
+        "hoelle",
+        "hohl",
+        "hole"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 310,
@@ -1911,6 +2037,9 @@
         "en": "I'm not ready yet.",
         "fr": "Je ne suis pas encore {prêt|prête|prêt·e}."
       },
+      "homophones": [
+        "yett"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 311,
@@ -1929,6 +2058,10 @@
         "en": "He cares about his family.",
         "fr": "Il tient à sa famille."
       },
+      "form": "cares",
+      "homophones": [
+        "kehres"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 313,
@@ -1949,6 +2082,7 @@
         "en": "I'm expecting a package.",
         "fr": "J'attends un colis."
       },
+      "form": "expecting",
       "source": "ngsl",
       "register": "standard",
       "rank": 314,
@@ -2006,6 +2140,10 @@
         "en": "Be careful, don't fall!",
         "fr": "Attention, ne tombe pas !"
       },
+      "homophones": [
+        "faul",
+        "faull"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 320,
@@ -2042,6 +2180,10 @@
         "en": "Dogs are not allowed here.",
         "fr": "Les chiens sont interdits ici."
       },
+      "form": "allowed",
+      "homophones": [
+        "aloud"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 324,
@@ -2060,6 +2202,9 @@
         "en": "See you soon!",
         "fr": "À bientôt !"
       },
+      "homophones": [
+        "suen"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 325,
@@ -2119,6 +2264,9 @@
         "en": "Forget about the past.",
         "fr": "Oublie le passé."
       },
+      "homophones": [
+        "passed"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 330,
@@ -2157,6 +2305,7 @@
         "en": "We visited three museums.",
         "fr": "Nous avons visité trois musées."
       },
+      "form": "visited",
       "source": "ngsl",
       "register": "standard",
       "rank": 333,
@@ -2177,6 +2326,11 @@
         "en": "Tomatoes grow fast in summer.",
         "fr": "Les tomates poussent vite en été."
       },
+      "homophones": [
+        "gro",
+        "groh",
+        "growe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 335,
@@ -2255,6 +2409,9 @@
         "en": "I changed my mind.",
         "fr": "J'ai changé d'avis."
       },
+      "homophones": [
+        "mined"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 341,
@@ -2333,6 +2490,12 @@
         "en": "Let's share a dessert.",
         "fr": "Partageons un dessert."
       },
+      "homophones": [
+        "cher",
+        "schehr",
+        "scherr",
+        "sherr"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 353,
@@ -2429,6 +2592,9 @@
         "en": "She grew up in a small town.",
         "fr": "Elle a grandi dans une petite ville."
       },
+      "homophones": [
+        "towne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 364,
@@ -2447,6 +2613,9 @@
         "en": "I'll be there in half an hour.",
         "fr": "J'arrive dans une demi-heure."
       },
+      "homophones": [
+        "haff"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 365,
@@ -2468,6 +2637,9 @@
         "en": "Don't break the glass.",
         "fr": "Ne casse pas le verre."
       },
+      "homophones": [
+        "brake"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 368,
@@ -2488,6 +2660,10 @@
         "en": "The rules are not very clear.",
         "fr": "Les règles ne sont pas très claires."
       },
+      "homophones": [
+        "cleere",
+        "kleer"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 369,
@@ -2529,6 +2705,10 @@
         "en": "What's your favorite color?",
         "fr": "C'est quoi, ta couleur préférée ?"
       },
+      "homophones": [
+        "colour",
+        "culler"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 378,
@@ -2547,6 +2727,9 @@
         "en": "I can't reach the top shelf.",
         "fr": "Je n'arrive pas à atteindre l'étagère du haut."
       },
+      "homophones": [
+        "reeche"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 380,
@@ -2586,6 +2769,13 @@
         "en": "She has green eyes.",
         "fr": "Elle a les yeux verts."
       },
+      "form": "eyes",
+      "homophones": [
+        "ais",
+        "ayes",
+        "eis",
+        "ise"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 391,
@@ -2604,6 +2794,11 @@
         "en": "These shoes are on sale.",
         "fr": "Ces chaussures sont en solde."
       },
+      "homophones": [
+        "sail",
+        "salle",
+        "sayle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 398,
@@ -2680,6 +2875,12 @@
         "en": "They sell fresh fruit.",
         "fr": "Ils vendent des fruits frais."
       },
+      "homophones": [
+        "cel",
+        "cell",
+        "sel",
+        "selle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 418,
@@ -2698,6 +2899,9 @@
         "en": "She has short hair.",
         "fr": "Elle a les cheveux courts."
       },
+      "homophones": [
+        "shortt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 419,
@@ -2736,6 +2940,9 @@
         "en": "I run every morning.",
         "fr": "Je cours tous les matins."
       },
+      "homophones": [
+        "mourning"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 434,
@@ -2756,6 +2963,12 @@
         "en": "His grandfather lived through the war.",
         "fr": "Son grand-père a connu la guerre."
       },
+      "homophones": [
+        "warr",
+        "woehr",
+        "wor",
+        "wore"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 435,
@@ -2776,6 +2989,10 @@
         "en": "Maybe we should call him.",
         "fr": "On devrait peut-être l'appeler."
       },
+      "homophones": [
+        "mabey",
+        "maybee"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 464,
@@ -2929,6 +3146,14 @@
         "en": "This road is dangerous.",
         "fr": "Cette route est dangereuse."
       },
+      "homophones": [
+        "rhoad",
+        "rhode",
+        "rode",
+        "roed",
+        "rohde",
+        "rowed"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 521,
@@ -3026,6 +3251,11 @@
         "en": "Choose the one you like.",
         "fr": "Choisis celui qui te plaît."
       },
+      "homophones": [
+        "chews",
+        "tewes",
+        "tews"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 447,
@@ -3046,6 +3276,14 @@
         "en": "I need some fresh air.",
         "fr": "J'ai besoin de prendre l'air."
       },
+      "homophones": [
+        "aer",
+        "ayre",
+        "ere",
+        "err",
+        "eyre",
+        "heir"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 542,
@@ -3066,6 +3304,9 @@
         "en": "I didn't realize it was so late.",
         "fr": "Je n'avais pas vu qu'il était si tard."
       },
+      "homophones": [
+        "realise"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 554,
@@ -3108,6 +3349,9 @@
         "en": "Close your eyes and make a wish.",
         "fr": "Ferme les yeux et fais un vœu."
       },
+      "homophones": [
+        "wisch"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 524,
@@ -3128,6 +3372,11 @@
         "en": "He never wears a tie.",
         "fr": "Il ne porte jamais de cravate."
       },
+      "form": "wears",
+      "homophones": [
+        "wares",
+        "warez"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 526,
@@ -3148,6 +3397,9 @@
         "en": "You made the right choice.",
         "fr": "Tu as fait le bon choix."
       },
+      "homophones": [
+        "choyce"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 565,
@@ -3166,6 +3418,7 @@
         "en": "I'm saving money for a trip.",
         "fr": "Je mets de l'argent de côté pour un voyage."
       },
+      "form": "saving",
       "source": "ngsl",
       "register": "standard",
       "rank": 566,
@@ -3243,6 +3496,9 @@
         "en": "You have the wrong number.",
         "fr": "Vous avez fait un mauvais numéro."
       },
+      "homophones": [
+        "rong"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 575,
@@ -3264,6 +3520,9 @@
         "en": "My left foot hurts.",
         "fr": "J'ai mal au pied gauche."
       },
+      "homophones": [
+        "foote"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 576,
@@ -3284,6 +3543,10 @@
         "en": "Thanks for your efforts.",
         "fr": "Merci pour tes efforts."
       },
+      "form": "efforts",
+      "homophones": [
+        "effertz"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 577,
@@ -3322,6 +3585,11 @@
         "en": "Don't lie to me.",
         "fr": "Ne me mens pas."
       },
+      "homophones": [
+        "lai",
+        "ly",
+        "lye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 582,
@@ -3340,6 +3608,10 @@
         "en": "Pick a number from one to ten.",
         "fr": "Choisis un nombre entre un et dix."
       },
+      "homophones": [
+        "pic",
+        "pik"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 583,
@@ -3436,6 +3708,9 @@
         "en": "We have similar jobs.",
         "fr": "Nous avons des métiers semblables."
       },
+      "homophones": [
+        "simler"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 594,
@@ -3457,6 +3732,10 @@
         "en": "My brothers fight all the time.",
         "fr": "Mes frères se disputent tout le temps."
       },
+      "homophones": [
+        "feit",
+        "fite"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 595,
@@ -3477,6 +3756,10 @@
         "en": "She is a natural leader.",
         "fr": "C'est une meneuse née."
       },
+      "homophones": [
+        "leeder",
+        "lieder"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 596,
@@ -3537,6 +3820,9 @@
         "en": "Let's discuss it tomorrow.",
         "fr": "Parlons-en demain."
       },
+      "homophones": [
+        "discus"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 605,
@@ -3573,6 +3859,9 @@
         "en": "Would you like a piece of cake?",
         "fr": "Tu veux une part de gâteau ?"
       },
+      "homophones": [
+        "peace"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 608,
@@ -3593,6 +3882,9 @@
         "en": "What time do you finish work?",
         "fr": "Tu finis le travail à quelle heure ?"
       },
+      "homophones": [
+        "finnish"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 609,
@@ -3613,6 +3905,9 @@
         "en": "He always makes me laugh.",
         "fr": "Il me fait toujours rire."
       },
+      "homophones": [
+        "laff"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 620,
@@ -3651,6 +3946,12 @@
         "en": "My heart is beating fast.",
         "fr": "Mon cœur bat vite."
       },
+      "homophones": [
+        "hardt",
+        "hart",
+        "harte",
+        "hartt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 622,
@@ -3730,6 +4031,9 @@
         "en": "They were very poor.",
         "fr": "Ils étaient très pauvres."
       },
+      "homophones": [
+        "poore"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 618,
@@ -3791,6 +4095,11 @@
         "en": "The bank is closed on Sundays.",
         "fr": "La banque est fermée le dimanche."
       },
+      "homophones": [
+        "banc",
+        "banke",
+        "banque"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 627,
@@ -3827,6 +4136,9 @@
         "en": "She speaks two foreign languages.",
         "fr": "Elle parle deux langues étrangères."
       },
+      "homophones": [
+        "foran"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 633,
@@ -3971,6 +4283,9 @@
         "en": "Turn the page.",
         "fr": "Tourne la page."
       },
+      "homophones": [
+        "paige"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 652,
@@ -4009,6 +4324,11 @@
         "en": "We go camping every summer.",
         "fr": "On fait du camping chaque été."
       },
+      "homophones": [
+        "somer",
+        "sommer",
+        "summar"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 654,
@@ -4027,6 +4347,10 @@
         "en": "The kids are playing in the park.",
         "fr": "Les enfants jouent au parc."
       },
+      "homophones": [
+        "parc",
+        "parke"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 657,
@@ -4047,6 +4371,9 @@
         "en": "I wonder where he is.",
         "fr": "Je me demande où il est."
       },
+      "homophones": [
+        "wunder"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 665,
@@ -4103,6 +4430,10 @@
         "en": "It's an international airport.",
         "fr": "C'est un aéroport international."
       },
+      "homophones": [
+        "internacional",
+        "internatonal"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 662,
@@ -4182,6 +4513,10 @@
         "en": "Catch the ball!",
         "fr": "Attrape la balle !"
       },
+      "homophones": [
+        "kach",
+        "tkach"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 683,
@@ -4220,6 +4555,10 @@
         "en": "He's a really nice guy.",
         "fr": "C'est un type vraiment sympa."
       },
+      "homophones": [
+        "gae",
+        "ngai"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 701,
@@ -4299,6 +4638,9 @@
         "en": "The car hit a tree.",
         "fr": "La voiture a heurté un arbre."
       },
+      "homophones": [
+        "hitt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 695,
@@ -4320,6 +4662,9 @@
         "en": "These jeans don't fit me.",
         "fr": "Ce jean ne me va pas."
       },
+      "homophones": [
+        "fitt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 700,
@@ -4358,6 +4703,9 @@
         "en": "His behavior was very strange.",
         "fr": "Son comportement était très bizarre."
       },
+      "homophones": [
+        "behaviour"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 706,
@@ -4379,6 +4727,7 @@
         "en": "She failed her driving test.",
         "fr": "Elle a raté son permis."
       },
+      "form": "failed",
       "source": "ngsl",
       "register": "standard",
       "rank": 711,
@@ -4454,6 +4803,11 @@
         "en": "There's a map on the wall.",
         "fr": "Il y a une carte au mur."
       },
+      "homophones": [
+        "wahle",
+        "wal",
+        "walle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 722,
@@ -4511,6 +4865,10 @@
         "en": "He is tired from lack of sleep.",
         "fr": "Il est fatigué par le manque de sommeil."
       },
+      "homophones": [
+        "lac",
+        "lak"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 729,
@@ -4550,6 +4908,9 @@
         "en": "Monday is a holiday.",
         "fr": "Lundi est férié."
       },
+      "homophones": [
+        "holladay"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 742,
@@ -4652,6 +5013,11 @@
         "en": "Will you marry me?",
         "fr": "Tu veux m'épouser ?"
       },
+      "homophones": [
+        "mary",
+        "merrie",
+        "merry"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 775,
@@ -4793,6 +5159,9 @@
         "en": "She has no fear.",
         "fr": "Elle n'a peur de rien."
       },
+      "homophones": [
+        "fier"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 793,
@@ -4856,6 +5225,11 @@
         "en": "He drives a red car.",
         "fr": "Il a une voiture rouge."
       },
+      "homophones": [
+        "read",
+        "reade",
+        "redd"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 800,
@@ -4973,6 +5347,11 @@
         "en": "This museum is worth a visit.",
         "fr": "Ce musée vaut le détour."
       },
+      "homophones": [
+        "werth",
+        "wirth",
+        "wurth"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 816,
@@ -5014,6 +5393,10 @@
         "en": "Have a nice trip!",
         "fr": "Bon voyage !"
       },
+      "homophones": [
+        "tripp",
+        "trippe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 825,
@@ -5055,6 +5438,10 @@
         "en": "I don't eat fish.",
         "fr": "Je ne mange pas de poisson."
       },
+      "homophones": [
+        "fisch",
+        "phish"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 828,
@@ -5115,6 +5502,9 @@
         "en": "Please don't touch the paintings.",
         "fr": "Merci de ne pas toucher les tableaux."
       },
+      "homophones": [
+        "tuch"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 834,
@@ -5153,6 +5543,7 @@
         "en": "She suffers from back pain.",
         "fr": "Elle souffre du dos."
       },
+      "form": "suffers",
       "source": "ngsl",
       "register": "standard",
       "rank": 838,
@@ -5171,6 +5562,9 @@
         "en": "How deep is the pool?",
         "fr": "La piscine est profonde de combien ?"
       },
+      "homophones": [
+        "diep"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 840,
@@ -5191,6 +5585,9 @@
         "en": "The kitchen is clean now.",
         "fr": "La cuisine est propre maintenant."
       },
+      "homophones": [
+        "kleen"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 842,
@@ -5211,6 +5608,10 @@
         "en": "Please fill the bottle.",
         "fr": "Remplis la bouteille, s'il te plaît."
       },
+      "homophones": [
+        "fil",
+        "phil"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 845,
@@ -5231,6 +5632,10 @@
         "en": "You can see the stars tonight.",
         "fr": "On voit les étoiles ce soir."
       },
+      "form": "stars",
+      "homophones": [
+        "starrs"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 846,
@@ -5310,6 +5715,9 @@
         "en": "My goal is to run ten miles.",
         "fr": "Mon but est de courir seize kilomètres."
       },
+      "homophones": [
+        "gohl"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 856,
@@ -5328,6 +5736,10 @@
         "en": "The sky is so blue today.",
         "fr": "Le ciel est très bleu aujourd'hui."
       },
+      "homophones": [
+        "bleu",
+        "blew"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 858,
@@ -5387,6 +5799,7 @@
         "en": "She sings in the shower.",
         "fr": "Elle chante sous la douche."
       },
+      "form": "sings",
       "source": "ngsl",
       "register": "standard",
       "rank": 873,
@@ -5407,6 +5820,9 @@
         "en": "There is no doubt about it.",
         "fr": "Ça ne fait aucun doute."
       },
+      "homophones": [
+        "doutt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 874,
@@ -5427,6 +5843,7 @@
         "en": "Two adults and one child, please.",
         "fr": "Deux adultes et un enfant, s'il vous plaît."
       },
+      "form": "adults",
       "source": "ngsl",
       "register": "standard",
       "rank": 880,
@@ -5445,6 +5862,9 @@
         "en": "We fly to London on Friday.",
         "fr": "On prend l'avion pour Londres vendredi."
       },
+      "homophones": [
+        "flye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 881,
@@ -5463,6 +5883,10 @@
         "en": "I forgot to pay the electricity bill.",
         "fr": "J'ai oublié de payer la facture d'électricité."
       },
+      "homophones": [
+        "bihl",
+        "bil"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 888,
@@ -5579,6 +6003,7 @@
         "en": "This cream protects your skin.",
         "fr": "Cette crème protège la peau."
       },
+      "form": "protects",
       "source": "ngsl",
       "register": "standard",
       "rank": 903,
@@ -5617,6 +6042,14 @@
         "en": "I need to wash my hair.",
         "fr": "Il faut que je me lave les cheveux."
       },
+      "homophones": [
+        "haire",
+        "hairr",
+        "hare",
+        "hehr",
+        "herr",
+        "herre"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 913,
@@ -5699,6 +6132,7 @@
         "en": "She earns a good salary.",
         "fr": "Elle gagne bien sa vie."
       },
+      "form": "earns",
       "source": "ngsl",
       "register": "standard",
       "rank": 926,
@@ -5760,6 +6194,11 @@
         "en": "The clock on the wall is slow.",
         "fr": "L'horloge au mur retarde."
       },
+      "homophones": [
+        "kloc",
+        "klock",
+        "klocke"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 932,
@@ -5820,6 +6259,9 @@
         "en": "The light is green, go!",
         "fr": "Le feu est vert, vas-y !"
       },
+      "homophones": [
+        "greene"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 940,
@@ -5859,6 +6301,7 @@
         "en": "We discovered a great little café.",
         "fr": "On a découvert un super petit café."
       },
+      "form": "discovered",
       "source": "ngsl",
       "register": "standard",
       "rank": 946,
@@ -5939,6 +6382,9 @@
         "en": "Can you fix my bike?",
         "fr": "Tu peux réparer mon vélo ?"
       },
+      "homophones": [
+        "fickes"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 973,
@@ -5959,6 +6405,12 @@
         "en": "Look before you cross the street.",
         "fr": "Regarde avant de traverser la rue."
       },
+      "homophones": [
+        "cros",
+        "krause",
+        "krausse",
+        "kross"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 975,
@@ -5979,6 +6431,13 @@
         "en": "He wants to lose weight.",
         "fr": "Il veut perdre du poids."
       },
+      "homophones": [
+        "wait",
+        "waite",
+        "waitt",
+        "wayt",
+        "whate"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 978,
@@ -5999,6 +6458,9 @@
         "en": "Welcome to our home!",
         "fr": "Bienvenue chez nous !"
       },
+      "homophones": [
+        "wellcome"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 989,
@@ -6053,6 +6515,9 @@
         "en": "What's the weather like today?",
         "fr": "Quel temps fait-il aujourd'hui ?"
       },
+      "homophones": [
+        "whether"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1068,
@@ -6093,6 +6558,7 @@
         "en": "My legs hurt after the hike.",
         "fr": "J'ai mal aux jambes après la randonnée."
       },
+      "form": "legs",
       "source": "ngsl",
       "register": "standard",
       "rank": 1097,
@@ -6131,6 +6597,9 @@
         "en": "The internet is slow today.",
         "fr": "Internet est lent aujourd'hui."
       },
+      "homophones": [
+        "sloe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1118,
@@ -6209,6 +6678,7 @@
         "en": "She rides her bike to work.",
         "fr": "Elle va au travail à vélo."
       },
+      "form": "rides",
       "source": "ngsl",
       "register": "standard",
       "rank": 1050,
@@ -6229,6 +6699,14 @@
         "en": "The sea is calm this morning.",
         "fr": "La mer est calme ce matin."
       },
+      "homophones": [
+        "cie",
+        "sci",
+        "see",
+        "si",
+        "sie",
+        "sieh"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 987,
@@ -6249,6 +6727,10 @@
         "en": "He wants to be rich and famous.",
         "fr": "Il veut être riche et célèbre."
       },
+      "homophones": [
+        "riche",
+        "ritch"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1012,
@@ -6308,6 +6790,7 @@
         "en": "The doctor warned him about smoking.",
         "fr": "Le médecin l'a mis en garde contre le tabac."
       },
+      "form": "warned",
       "source": "ngsl",
       "register": "standard",
       "rank": 1132,
@@ -6328,6 +6811,9 @@
         "en": "My clothes are still not dry.",
         "fr": "Mes vêtements ne sont toujours pas secs."
       },
+      "homophones": [
+        "drye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1135,
@@ -6368,6 +6854,9 @@
         "en": "She rides her horse every weekend.",
         "fr": "Elle monte à cheval tous les week-ends."
       },
+      "homophones": [
+        "hoarse"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1139,
@@ -6450,6 +6939,12 @@
         "en": "I have a pain in my shoulder.",
         "fr": "J'ai une douleur à l'épaule."
       },
+      "homophones": [
+        "paign",
+        "paine",
+        "pane",
+        "payne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1150,
@@ -6468,6 +6963,7 @@
         "en": "Everybody makes mistakes.",
         "fr": "Tout le monde fait des erreurs."
       },
+      "form": "mistakes",
       "source": "ngsl",
       "register": "standard",
       "rank": 1152,
@@ -6486,6 +6982,10 @@
         "en": "It's cool in the evening.",
         "fr": "Il fait frais le soir."
       },
+      "homophones": [
+        "coole",
+        "kool"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1156,
@@ -6506,6 +7006,10 @@
         "en": "The waves are huge today.",
         "fr": "Les vagues sont énormes aujourd'hui."
       },
+      "form": "waves",
+      "homophones": [
+        "waives"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1158,
@@ -6583,6 +7087,10 @@
         "en": "The kids are at summer camp.",
         "fr": "Les enfants sont en colonie de vacances."
       },
+      "homophones": [
+        "kamp",
+        "kampe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1165,
@@ -6742,6 +7250,9 @@
         "en": "We need to stop for gas.",
         "fr": "Il faut s'arrêter prendre de l'essence."
       },
+      "homophones": [
+        "gass"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1189,
@@ -6780,6 +7291,9 @@
         "en": "The dog wants his ball.",
         "fr": "Le chien veut sa balle."
       },
+      "homophones": [
+        "bawl"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1201,
@@ -6798,6 +7312,7 @@
         "en": "The baby is crying again.",
         "fr": "Le bébé pleure encore."
       },
+      "form": "crying",
       "source": "ngsl",
       "register": "standard",
       "rank": 1202,
@@ -6818,6 +7333,9 @@
         "en": "They spent a week on a Greek island.",
         "fr": "Ils ont passé une semaine sur une île grecque."
       },
+      "homophones": [
+        "eiland"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1214,
@@ -6876,6 +7394,10 @@
         "en": "Our neighbor has three cats.",
         "fr": "Notre voisin a trois chats."
       },
+      "homophones": [
+        "naber",
+        "neighbour"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1222,
@@ -6896,6 +7418,9 @@
         "en": "I love this photo of you.",
         "fr": "J'adore cette photo de toi."
       },
+      "homophones": [
+        "fauteux"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1208,
@@ -6914,6 +7439,9 @@
         "en": "He doesn't smoke anymore.",
         "fr": "Il ne fume plus."
       },
+      "homophones": [
+        "smoak"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1230,
@@ -6970,6 +7498,7 @@
         "en": "We could see the mountains from our room.",
         "fr": "On voyait les montagnes depuis notre chambre."
       },
+      "form": "mountains",
       "source": "ngsl",
       "register": "standard",
       "rank": 1245,
@@ -6988,6 +7517,9 @@
         "en": "Don't waste water.",
         "fr": "Ne gaspille pas l'eau."
       },
+      "homophones": [
+        "waist"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1246,
@@ -7026,6 +7558,11 @@
         "en": "Dinner is my favorite meal.",
         "fr": "Le dîner est mon repas préféré."
       },
+      "homophones": [
+        "meehl",
+        "mele",
+        "miele"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1250,
@@ -7128,6 +7665,9 @@
         "en": "Our plane leaves at noon.",
         "fr": "Notre avion part à midi."
       },
+      "homophones": [
+        "plain"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1259,
@@ -7203,6 +7743,10 @@
         "en": "A bird is singing outside.",
         "fr": "Un oiseau chante dehors."
       },
+      "homophones": [
+        "burd",
+        "byrd"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1271,
@@ -7244,6 +7788,7 @@
         "en": "I burned the toast again.",
         "fr": "J'ai encore brûlé les tartines."
       },
+      "form": "burned",
       "source": "ngsl",
       "register": "standard",
       "rank": 1280,
@@ -7321,6 +7866,9 @@
         "en": "This path goes to the lake.",
         "fr": "Ce sentier mène au lac."
       },
+      "homophones": [
+        "pathe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1295,
@@ -7361,6 +7909,10 @@
         "en": "He gave her flowers.",
         "fr": "Il lui a offert des fleurs."
       },
+      "form": "flowers",
+      "homophones": [
+        "flours"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1301,
@@ -7397,6 +7949,10 @@
         "en": "I'm a big fan of this band.",
         "fr": "J'adore ce groupe."
       },
+      "homophones": [
+        "fann",
+        "phan"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1306,
@@ -7615,6 +8171,7 @@
         "en": "The cat jumped on the table.",
         "fr": "Le chat a sauté sur la table."
       },
+      "form": "jumped",
       "source": "ngsl",
       "register": "standard",
       "rank": 1324,
@@ -7633,6 +8190,7 @@
         "en": "Winters are cold here.",
         "fr": "Les hivers sont froids ici."
       },
+      "form": "Winters",
       "source": "ngsl",
       "register": "standard",
       "rank": 1328,
@@ -7692,6 +8250,10 @@
         "en": "The hotel has a pool.",
         "fr": "L'hôtel a une piscine."
       },
+      "homophones": [
+        "poole",
+        "poul"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1336,
@@ -7811,6 +8373,9 @@
         "en": "The sun is out today.",
         "fr": "Il y a du soleil aujourd'hui."
       },
+      "homophones": [
+        "son"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1361,
@@ -7850,6 +8415,10 @@
         "en": "Blow out the candles!",
         "fr": "Souffle les bougies !"
       },
+      "homophones": [
+        "bleau",
+        "blowe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1363,
@@ -7886,6 +8455,9 @@
         "en": "He's my favorite actor.",
         "fr": "C'est mon acteur préféré."
       },
+      "homophones": [
+        "akhtar"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1369,
@@ -7904,6 +8476,9 @@
         "en": "I'm so glad you came.",
         "fr": "Ça me fait très plaisir que tu sois là."
       },
+      "homophones": [
+        "gladd"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1370,
@@ -7978,6 +8553,10 @@
         "en": "I hate getting up early.",
         "fr": "Je déteste me lever tôt."
       },
+      "homophones": [
+        "haight",
+        "hait"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1380,
@@ -7998,6 +8577,7 @@
         "en": "I'd like two fried eggs.",
         "fr": "Je voudrais deux œufs au plat."
       },
+      "form": "eggs",
       "source": "ngsl",
       "register": "standard",
       "rank": 1381,
@@ -8034,6 +8614,12 @@
         "en": "The news was a shock.",
         "fr": "La nouvelle a été un choc."
       },
+      "homophones": [
+        "schaack",
+        "schoch",
+        "schock",
+        "shaak"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1383,
@@ -8116,6 +8702,10 @@
         "en": "I haven't packed yet.",
         "fr": "Je n'ai pas encore fait ma valise."
       },
+      "form": "packed",
+      "homophones": [
+        "pact"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1387,
@@ -8134,6 +8724,10 @@
         "en": "A glass of red wine, please.",
         "fr": "Un verre de vin rouge, s'il vous plaît."
       },
+      "homophones": [
+        "whine",
+        "wyne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1389,
@@ -8152,6 +8746,9 @@
         "en": "My camera takes great pictures.",
         "fr": "Mon appareil prend de très belles photos."
       },
+      "homophones": [
+        "kamra"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1390,
@@ -8193,6 +8790,9 @@
         "en": "The theater was full last night.",
         "fr": "Le théâtre était plein hier soir."
       },
+      "homophones": [
+        "theatre"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1393,
@@ -8257,6 +8857,9 @@
         "en": "A branch fell on the car.",
         "fr": "Une branche est tombée sur la voiture."
       },
+      "homophones": [
+        "branche"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1407,
@@ -8299,6 +8902,7 @@
         "en": "This soup tastes great.",
         "fr": "Cette soupe est délicieuse."
       },
+      "form": "tastes",
       "source": "ngsl",
       "register": "standard",
       "rank": 1413,
@@ -8317,6 +8921,9 @@
         "en": "Are you free tonight?",
         "fr": "Tu es libre ce soir ?"
       },
+      "homophones": [
+        "tonite"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1414,
@@ -8373,6 +8980,9 @@
         "en": "He joined the army at eighteen.",
         "fr": "Il est entré dans l'armée à dix-huit ans."
       },
+      "homophones": [
+        "armey"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1418,
@@ -8453,6 +9063,7 @@
         "en": "The apartment has two bedrooms.",
         "fr": "L'appartement a deux chambres."
       },
+      "form": "bedrooms",
       "source": "ngsl",
       "register": "standard",
       "rank": 1432,
@@ -8473,6 +9084,7 @@
         "en": "The kids love climbing trees.",
         "fr": "Les enfants adorent grimper aux arbres."
       },
+      "form": "climbing",
       "source": "ngsl",
       "register": "standard",
       "rank": 1434,
@@ -8513,6 +9125,9 @@
         "en": "What's that noise?",
         "fr": "C'est quoi, ce bruit ?"
       },
+      "homophones": [
+        "noyes"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1440,
@@ -8592,6 +9207,7 @@
         "en": "The storm destroyed the roof.",
         "fr": "La tempête a détruit le toit."
       },
+      "form": "destroyed",
       "source": "ngsl",
       "register": "standard",
       "rank": 1447,
@@ -8634,6 +9250,9 @@
         "en": "She wears a gold ring.",
         "fr": "Elle porte une bague en or."
       },
+      "homophones": [
+        "golde"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1453,
@@ -8733,6 +9352,9 @@
         "en": "This table is made of wood.",
         "fr": "Cette table est en bois."
       },
+      "homophones": [
+        "would"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1467,
@@ -8753,6 +9375,11 @@
         "en": "Shake the bottle first.",
         "fr": "Secoue d'abord la bouteille."
       },
+      "homophones": [
+        "schake",
+        "shaik",
+        "shaikh"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1474,
@@ -8771,6 +9398,7 @@
         "en": "Take off your shoes, please.",
         "fr": "Enlevez vos chaussures, s'il vous plaît."
       },
+      "form": "shoes",
       "source": "ngsl",
       "register": "standard",
       "rank": 1476,
@@ -8791,6 +9419,7 @@
         "en": "The cat escaped through the window.",
         "fr": "Le chat s'est échappé par la fenêtre."
       },
+      "form": "escaped",
       "source": "ngsl",
       "register": "standard",
       "rank": 1482,
@@ -8829,6 +9458,7 @@
         "en": "The town is full of tourists.",
         "fr": "La ville est pleine de touristes."
       },
+      "form": "tourists",
       "source": "ngsl",
       "register": "standard",
       "rank": 1486,
@@ -8868,6 +9498,9 @@
         "en": "Would you like a cup of tea?",
         "fr": "Tu veux une tasse de thé ?"
       },
+      "homophones": [
+        "cupp"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1491,
@@ -8906,6 +9539,7 @@
         "en": "He complains about everything.",
         "fr": "Il se plaint de tout."
       },
+      "form": "complains",
       "source": "ngsl",
       "register": "standard",
       "rank": 1495,
@@ -8962,6 +9596,9 @@
         "en": "This room is very bright.",
         "fr": "Cette pièce est très lumineuse."
       },
+      "homophones": [
+        "brite"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1510,
@@ -9001,6 +9638,13 @@
         "en": "I have a hole in my sock.",
         "fr": "J'ai un trou à ma chaussette."
       },
+      "homophones": [
+        "hoel",
+        "hoell",
+        "hoelle",
+        "hohl",
+        "whole"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1515,
@@ -9021,6 +9665,9 @@
         "en": "What is your date of birth?",
         "fr": "Quelle est votre date de naissance ?"
       },
+      "homophones": [
+        "berth"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1526,
@@ -9042,6 +9689,9 @@
         "en": "We went for a walk in the forest.",
         "fr": "On s'est promené dans la forêt."
       },
+      "homophones": [
+        "forrest"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1527,
@@ -9179,6 +9829,11 @@
         "en": "We saw wild horses.",
         "fr": "On a vu des chevaux sauvages."
       },
+      "homophones": [
+        "weild",
+        "wilde",
+        "wylde"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1591,
@@ -9253,6 +9908,13 @@
         "en": "Did you lock the door?",
         "fr": "Tu as fermé la porte à clé ?"
       },
+      "homophones": [
+        "laack",
+        "laake",
+        "loch",
+        "locke",
+        "lok"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1604,
@@ -9271,6 +9933,9 @@
         "en": "Can we have a bottle of water?",
         "fr": "On peut avoir une bouteille d'eau ?"
       },
+      "homophones": [
+        "bottel"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1614,
@@ -9328,6 +9993,7 @@
         "en": "My ears are cold.",
         "fr": "J'ai froid aux oreilles."
       },
+      "form": "ears",
       "source": "ngsl",
       "register": "standard",
       "rank": 1664,
@@ -9367,6 +10033,10 @@
         "en": "He kissed her on the cheek.",
         "fr": "Il l'a embrassée sur la joue."
       },
+      "form": "kissed",
+      "homophones": [
+        "kist"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1680,
@@ -9387,6 +10057,12 @@
         "en": "My phone signal is weak here.",
         "fr": "Le réseau est faible ici."
       },
+      "homophones": [
+        "week",
+        "weick",
+        "weik",
+        "wieck"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1685,
@@ -9467,6 +10143,10 @@
         "en": "Don't rush, we have time.",
         "fr": "Ne te presse pas, on a le temps."
       },
+      "homophones": [
+        "rusch",
+        "rusche"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1699,
@@ -9509,6 +10189,9 @@
         "en": "Can you pass me a plate?",
         "fr": "Tu peux me passer une assiette ?"
       },
+      "homophones": [
+        "plait"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1705,
@@ -9527,6 +10210,12 @@
         "en": "Someone tried to steal my bag.",
         "fr": "Quelqu'un a essayé de voler mon sac."
       },
+      "homophones": [
+        "steel",
+        "steele",
+        "steil",
+        "stiehl"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1707,
@@ -9587,6 +10276,7 @@
         "en": "He tells terrible jokes.",
         "fr": "Il raconte des blagues nulles."
       },
+      "form": "jokes",
       "source": "ngsl",
       "register": "standard",
       "rank": 1719,
@@ -9605,6 +10295,9 @@
         "en": "There isn't a cloud in the sky.",
         "fr": "Il n'y a pas un nuage dans le ciel."
       },
+      "homophones": [
+        "skye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1720,
@@ -9623,6 +10316,10 @@
         "en": "We drove along the coast.",
         "fr": "On a longé la côte en voiture."
       },
+      "homophones": [
+        "coste",
+        "khost"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1728,
@@ -9641,6 +10338,9 @@
         "en": "My grandmother is very ill.",
         "fr": "Ma grand-mère est très malade."
       },
+      "homophones": [
+        "il"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1729,
@@ -9661,6 +10361,7 @@
         "en": "He kicked the ball into the net.",
         "fr": "Il a envoyé le ballon dans le filet."
       },
+      "form": "kicked",
       "source": "ngsl",
       "register": "standard",
       "rank": 1730,
@@ -9719,6 +10420,9 @@
         "en": "She always wears a hat.",
         "fr": "Elle porte toujours un chapeau."
       },
+      "homophones": [
+        "hatt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1750,
@@ -9757,6 +10461,9 @@
         "en": "This is a very rare bird.",
         "fr": "C'est un oiseau très rare."
       },
+      "homophones": [
+        "reher"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1763,
@@ -9816,6 +10523,11 @@
         "en": "This tea is too sweet for me.",
         "fr": "Ce thé est trop sucré pour moi."
       },
+      "homophones": [
+        "suite",
+        "sweatt",
+        "swete"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1781,
@@ -9836,6 +10548,10 @@
         "en": "My brother is very tall.",
         "fr": "Mon frère est très grand."
       },
+      "homophones": [
+        "taul",
+        "tol"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1785,
@@ -9854,6 +10570,7 @@
         "en": "He has a lot of enemies.",
         "fr": "Il a beaucoup d'ennemis."
       },
+      "form": "enemies",
       "source": "ngsl",
       "register": "standard",
       "rank": 1787,
@@ -9874,6 +10591,7 @@
         "en": "It smells good in here!",
         "fr": "Ça sent bon ici !"
       },
+      "form": "smells",
       "source": "ngsl",
       "register": "standard",
       "rank": 1791,
@@ -9892,6 +10610,9 @@
         "en": "The pilot made a perfect landing.",
         "fr": "Le pilote a fait un atterrissage parfait."
       },
+      "homophones": [
+        "pilate"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1796,
@@ -10007,6 +10728,15 @@
         "en": "The dog buried his bone.",
         "fr": "Le chien a enterré son os."
       },
+      "homophones": [
+        "boan",
+        "boehne",
+        "boen",
+        "bohn",
+        "bohne",
+        "bown",
+        "bowne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1836,
@@ -10045,6 +10775,10 @@
         "en": "Careful, this knife is sharp.",
         "fr": "Attention, ce couteau coupe bien."
       },
+      "homophones": [
+        "scharp",
+        "sharpe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1846,
@@ -10083,6 +10817,10 @@
         "en": "The sky is gray this morning.",
         "fr": "Le ciel est gris ce matin."
       },
+      "homophones": [
+        "graye",
+        "grey"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1849,
@@ -10139,6 +10877,10 @@
         "en": "The lake freezes in winter.",
         "fr": "Le lac gèle en hiver."
       },
+      "form": "freezes",
+      "homophones": [
+        "friezes"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1856,
@@ -10160,6 +10902,10 @@
         "en": "Take your coat, it's cold.",
         "fr": "Prends ton manteau, il fait froid."
       },
+      "homophones": [
+        "cote",
+        "kote"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1863,
@@ -10196,6 +10942,10 @@
         "en": "She doesn't eat meat.",
         "fr": "Elle ne mange pas de viande."
       },
+      "homophones": [
+        "meet",
+        "mete"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1869,
@@ -10257,6 +11007,7 @@
         "en": "He always defends his sister.",
         "fr": "Il défend toujours sa sœur."
       },
+      "form": "defends",
       "source": "ngsl",
       "register": "standard",
       "rank": 1874,
@@ -10275,6 +11026,9 @@
         "en": "The king lives in this palace.",
         "fr": "Le roi vit dans ce palais."
       },
+      "homophones": [
+        "qing"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1876,
@@ -10315,6 +11069,10 @@
         "en": "Can I borrow your pen?",
         "fr": "Je peux t'emprunter ton stylo ?"
       },
+      "homophones": [
+        "baro",
+        "barro"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1880,
@@ -10335,6 +11093,9 @@
         "en": "This is a traditional dish.",
         "fr": "C'est un plat traditionnel."
       },
+      "homophones": [
+        "disch"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1882,
@@ -10375,6 +11136,12 @@
         "en": "This old house has a soul.",
         "fr": "Cette vieille maison a une âme."
       },
+      "homophones": [
+        "seoul",
+        "sohl",
+        "sole",
+        "sowle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1884,
@@ -10534,6 +11301,9 @@
         "en": "She has big brown eyes.",
         "fr": "Elle a de grands yeux marron."
       },
+      "homophones": [
+        "browne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1913,
@@ -10614,6 +11384,10 @@
         "en": "Good luck with your exam!",
         "fr": "Bonne chance pour ton examen !"
       },
+      "homophones": [
+        "lucke",
+        "luk"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1934,
@@ -10632,6 +11406,7 @@
         "en": "The kids are on the swings.",
         "fr": "Les enfants sont sur les balançoires."
       },
+      "form": "swings",
       "source": "ngsl",
       "register": "standard",
       "rank": 1937,
@@ -10729,6 +11504,9 @@
         "en": "The kids are playing in the snow.",
         "fr": "Les enfants jouent dans la neige."
       },
+      "homophones": [
+        "snowe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1950,
@@ -10747,6 +11525,9 @@
         "en": "My neck is stiff this morning.",
         "fr": "J'ai le cou raide ce matin."
       },
+      "homophones": [
+        "nec"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1952,
@@ -10765,6 +11546,11 @@
         "en": "Stay calm, please.",
         "fr": "Restez calme, s'il vous plaît."
       },
+      "homophones": [
+        "com",
+        "comm",
+        "qom"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1964,
@@ -10823,6 +11609,7 @@
         "en": "Put your toys away.",
         "fr": "Range tes jouets."
       },
+      "form": "toys",
       "source": "ngsl",
       "register": "standard",
       "rank": 1994,
@@ -10882,6 +11669,9 @@
         "en": "She won first prize.",
         "fr": "Elle a gagné le premier prix."
       },
+      "homophones": [
+        "pries"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2005,
@@ -10923,6 +11713,9 @@
         "en": "Your daughter is very smart.",
         "fr": "Ta fille est très intelligente."
       },
+      "homophones": [
+        "smartt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2023,
@@ -11063,6 +11856,15 @@
         "en": "How much do I owe you?",
         "fr": "Je vous dois combien ?"
       },
+      "homophones": [
+        "au",
+        "aux",
+        "eau",
+        "eaux",
+        "oh",
+        "ohh",
+        "ow"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2053,
@@ -11101,6 +11903,7 @@
         "en": "Two beers, please.",
         "fr": "Deux bières, s'il vous plaît."
       },
+      "form": "beers",
       "source": "ngsl",
       "register": "standard",
       "rank": 2062,
@@ -11142,6 +11945,9 @@
         "en": "My shoes are all wet.",
         "fr": "Mes chaussures sont toutes mouillées."
       },
+      "homophones": [
+        "whet"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2084,
@@ -11199,6 +12005,9 @@
         "en": "The crew welcomed us on board.",
         "fr": "L'équipage nous a souhaité la bienvenue à bord."
       },
+      "homophones": [
+        "crewe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2095,
@@ -11240,6 +12049,9 @@
         "en": "He is a national hero.",
         "fr": "C'est un héros national."
       },
+      "homophones": [
+        "hiro"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2108,
@@ -11282,6 +12094,10 @@
         "en": "My nose is running.",
         "fr": "J'ai le nez qui coule."
       },
+      "homophones": [
+        "knows",
+        "noes"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2114,
@@ -11300,6 +12116,11 @@
         "en": "Can you pour the wine?",
         "fr": "Tu peux servir le vin ?"
       },
+      "homophones": [
+        "por",
+        "pore",
+        "porr"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2135,
@@ -11394,6 +12215,10 @@
         "en": "Dancing works every muscle.",
         "fr": "La danse fait travailler tous les muscles."
       },
+      "homophones": [
+        "mussel",
+        "mussell"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2155,
@@ -11414,6 +12239,7 @@
         "en": "You scared me!",
         "fr": "Tu m'as fait peur !"
       },
+      "form": "scared",
       "source": "ngsl",
       "register": "standard",
       "rank": 2156,
@@ -11514,6 +12340,10 @@
         "en": "It's a trap!",
         "fr": "C'est un piège !"
       },
+      "homophones": [
+        "trapp",
+        "trappe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2184,
@@ -11534,6 +12364,9 @@
         "en": "These pants are too loose.",
         "fr": "Ce pantalon est trop large."
       },
+      "homophones": [
+        "luce"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2185,
@@ -11554,6 +12387,10 @@
         "en": "We had a picnic on the grass.",
         "fr": "On a pique-niqué dans l'herbe."
       },
+      "homophones": [
+        "gras",
+        "grasse"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2193,
@@ -11695,6 +12532,7 @@
         "en": "Eat your vegetables!",
         "fr": "Mange tes légumes !"
       },
+      "form": "vegetables",
       "source": "ngsl",
       "register": "standard",
       "rank": 2216,
@@ -11716,6 +12554,12 @@
         "en": "I hurt my knee.",
         "fr": "Je me suis fait mal au genou."
       },
+      "homophones": [
+        "ne",
+        "nee",
+        "ni",
+        "nie"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2221,
@@ -11909,6 +12753,11 @@
         "en": "The dishes are in the sink.",
         "fr": "La vaisselle est dans l'évier."
       },
+      "homophones": [
+        "cinq",
+        "cinque",
+        "sync"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2105,
@@ -11929,6 +12778,11 @@
         "en": "It's rude to stare at people.",
         "fr": "C'est impoli de fixer les gens."
       },
+      "homophones": [
+        "stair",
+        "stehr",
+        "sterr"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2106,
@@ -11949,6 +12803,10 @@
         "en": "My mom calls me every day.",
         "fr": "Ma mère m'appelle tous les jours."
       },
+      "homophones": [
+        "malm",
+        "mam"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2131,
@@ -11987,6 +12845,10 @@
         "en": "Cats hunt at night.",
         "fr": "Les chats chassent la nuit."
       },
+      "homophones": [
+        "hundt",
+        "hunte"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1998,
@@ -12045,6 +12907,9 @@
         "en": "He sings very badly.",
         "fr": "Il chante très mal."
       },
+      "homophones": [
+        "badley"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2157,
@@ -12063,6 +12928,11 @@
         "en": "Shut the window, it's cold.",
         "fr": "Ferme la fenêtre, il fait froid."
       },
+      "homophones": [
+        "schut",
+        "schutt",
+        "shutt"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 1775,
@@ -12200,6 +13070,7 @@
         "en": "I don't trust politicians.",
         "fr": "Je ne fais pas confiance aux politiciens."
       },
+      "form": "politicians",
       "source": "ngsl",
       "register": "standard",
       "rank": 1812,
@@ -12342,6 +13213,9 @@
         "en": "We rented a van to move.",
         "fr": "On a loué une camionnette pour déménager."
       },
+      "homophones": [
+        "vann"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2217,
@@ -12381,6 +13255,9 @@
         "en": "The ship is back in port.",
         "fr": "Le navire est rentré au port."
       },
+      "homophones": [
+        "porte"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2056,
@@ -12441,6 +13318,12 @@
         "en": "We are the same height.",
         "fr": "On fait la même taille."
       },
+      "homophones": [
+        "heit",
+        "hiett",
+        "hight",
+        "hite"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2150,
@@ -12480,6 +13363,7 @@
         "en": "Space fascinates my son.",
         "fr": "L'espace fascine mon fils."
       },
+      "form": "fascinates",
       "source": "ngsl",
       "register": "standard",
       "rank": 2124,
@@ -12538,6 +13422,7 @@
         "en": "The kids behaved very well.",
         "fr": "Les enfants ont été très sages."
       },
+      "form": "behaved",
       "source": "ngsl",
       "register": "standard",
       "rank": 2248,
@@ -12576,6 +13461,9 @@
         "en": "Take a jacket, it's windy.",
         "fr": "Prends une veste, il y a du vent."
       },
+      "homophones": [
+        "jacot"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2253,
@@ -12691,6 +13579,10 @@
         "en": "I need new winter boots.",
         "fr": "Il me faut de nouvelles bottes d'hiver."
       },
+      "form": "boots",
+      "homophones": [
+        "bootz"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2282,
@@ -12769,6 +13661,9 @@
         "en": "I apologize for being late.",
         "fr": "Je m'excuse d'être en retard."
       },
+      "homophones": [
+        "apologise"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2301,
@@ -12789,6 +13684,7 @@
         "en": "She grabbed my arm.",
         "fr": "Elle m'a saisi le bras."
       },
+      "form": "grabbed",
       "source": "ngsl",
       "register": "standard",
       "rank": 2303,
@@ -12850,6 +13746,9 @@
         "en": "His company sent him overseas.",
         "fr": "Son entreprise l'a envoyé à l'étranger."
       },
+      "homophones": [
+        "oversees"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2315,
@@ -12870,6 +13769,10 @@
         "en": "My hands are rough from the cold.",
         "fr": "J'ai les mains rugueuses à cause du froid."
       },
+      "homophones": [
+        "ruf",
+        "ruff"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2319,
@@ -12890,6 +13793,10 @@
         "en": "This pen doesn't work.",
         "fr": "Ce stylo ne marche pas."
       },
+      "homophones": [
+        "penh",
+        "penn"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2320,
@@ -12908,6 +13815,9 @@
         "en": "You can see the tower from here.",
         "fr": "On voit la tour d'ici."
       },
+      "homophones": [
+        "tauer"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2324,
@@ -12926,6 +13836,7 @@
         "en": "The dog is digging in the garden.",
         "fr": "Le chien creuse dans le jardin."
       },
+      "form": "digging",
       "source": "ngsl",
       "register": "standard",
       "rank": 2331,
@@ -12946,6 +13857,11 @@
         "en": "I still have to wrap the gifts.",
         "fr": "Je dois encore emballer les cadeaux."
       },
+      "homophones": [
+        "rap",
+        "rapp",
+        "rappe"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2334,
@@ -12987,6 +13903,7 @@
         "en": "Teenagers sleep a lot.",
         "fr": "Les adolescents dorment beaucoup."
       },
+      "form": "Teenagers",
       "source": "ngsl",
       "register": "standard",
       "rank": 2346,
@@ -13028,6 +13945,9 @@
         "en": "I'm in the shower!",
         "fr": "Je suis sous la douche !"
       },
+      "homophones": [
+        "schauer"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2352,
@@ -13123,6 +14043,9 @@
         "en": "There's sand in my shoes.",
         "fr": "J'ai du sable dans les chaussures."
       },
+      "homophones": [
+        "sande"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2373,
@@ -13141,6 +14064,10 @@
         "en": "He's wearing a baseball cap.",
         "fr": "Il porte une casquette de baseball."
       },
+      "homophones": [
+        "capp",
+        "kapp"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2374,
@@ -13159,6 +14086,7 @@
         "en": "They rescued a cat from the roof.",
         "fr": "Ils ont sauvé un chat sur le toit."
       },
+      "form": "rescued",
       "source": "ngsl",
       "register": "standard",
       "rank": 2381,
@@ -13197,6 +14125,9 @@
         "en": "Do you want cream in your coffee?",
         "fr": "Tu veux de la crème dans ton café ?"
       },
+      "homophones": [
+        "creme"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2388,
@@ -13218,6 +14149,10 @@
         "en": "They canceled our flight.",
         "fr": "Ils ont annulé notre vol."
       },
+      "form": "canceled",
+      "homophones": [
+        "cancelled"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2390,
@@ -13256,6 +14191,7 @@
         "en": "The rain ruined our picnic.",
         "fr": "La pluie a gâché notre pique-nique."
       },
+      "form": "ruined",
       "source": "ngsl",
       "register": "standard",
       "rank": 2405,
@@ -13277,6 +14213,7 @@
         "en": "The dog buried my shoe.",
         "fr": "Le chien a enterré ma chaussure."
       },
+      "form": "buried",
       "source": "ngsl",
       "register": "standard",
       "rank": 2406,
@@ -13297,6 +14234,10 @@
         "en": "The village is down in the valley.",
         "fr": "Le village est en bas, dans la vallée."
       },
+      "homophones": [
+        "vallee",
+        "valli"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2415,
@@ -13315,6 +14256,7 @@
         "en": "Wood floats on water.",
         "fr": "Le bois flotte sur l'eau."
       },
+      "form": "floats",
       "source": "ngsl",
       "register": "standard",
       "rank": 2416,
@@ -13333,6 +14275,9 @@
         "en": "Are you mad at me?",
         "fr": "Tu es en colère contre moi ?"
       },
+      "homophones": [
+        "madd"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2417,
@@ -13429,6 +14374,7 @@
         "en": "The soldiers marched through the town.",
         "fr": "Les soldats ont défilé dans la ville."
       },
+      "form": "marched",
       "source": "ngsl",
       "register": "standard",
       "rank": 2453,
@@ -13469,6 +14415,9 @@
         "en": "Can you pass the salt?",
         "fr": "Tu peux me passer le sel ?"
       },
+      "homophones": [
+        "sault"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2459,
@@ -13487,6 +14436,7 @@
         "en": "Stop, you're embarrassing me!",
         "fr": "Arrête, tu me mets mal à l'aise !"
       },
+      "form": "embarrassing",
       "source": "ngsl",
       "register": "standard",
       "rank": 2464,
@@ -13544,6 +14494,9 @@
         "en": "We had a fantastic time.",
         "fr": "On a passé un moment formidable."
       },
+      "homophones": [
+        "fantastik"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2492,
@@ -13625,6 +14578,9 @@
         "en": "She cried with joy.",
         "fr": "Elle a pleuré de joie."
       },
+      "homophones": [
+        "joye"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2510,
@@ -13663,6 +14619,9 @@
         "en": "Click on the link.",
         "fr": "Clique sur le lien."
       },
+      "homophones": [
+        "klick"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2514,
@@ -13683,6 +14642,9 @@
         "en": "There's a pile of clothes on the chair.",
         "fr": "Il y a un tas de vêtements sur la chaise."
       },
+      "homophones": [
+        "pyle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2518,
@@ -13701,6 +14663,7 @@
         "en": "The farmer has ten pigs.",
         "fr": "Le fermier a dix cochons."
       },
+      "form": "pigs",
       "source": "ngsl",
       "register": "standard",
       "rank": 2519,
@@ -13721,6 +14684,7 @@
         "en": "The sea is full of strange creatures.",
         "fr": "La mer est pleine de créatures étranges."
       },
+      "form": "creatures",
       "source": "ngsl",
       "register": "standard",
       "rank": 2526,
@@ -13801,6 +14765,9 @@
         "en": "The dog is wagging its tail.",
         "fr": "Le chien remue la queue."
       },
+      "homophones": [
+        "tale"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2540,
@@ -13861,6 +14828,9 @@
         "en": "Put the pasta in the pot.",
         "fr": "Mets les pâtes dans la casserole."
       },
+      "homophones": [
+        "pott"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2550,
@@ -13879,6 +14849,7 @@
         "en": "The cows are in the field.",
         "fr": "Les vaches sont dans le pré."
       },
+      "form": "cows",
       "source": "ngsl",
       "register": "standard",
       "rank": 2551,
@@ -13915,6 +14886,7 @@
         "en": "He's pretending to sleep.",
         "fr": "Il fait semblant de dormir."
       },
+      "form": "pretending",
       "source": "ngsl",
       "register": "standard",
       "rank": 2560,
@@ -13976,6 +14948,9 @@
         "en": "The French flag is blue, white and red.",
         "fr": "Le drapeau français est bleu, blanc, rouge."
       },
+      "homophones": [
+        "flagg"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2590,
@@ -14014,6 +14989,9 @@
         "en": "Do you believe in magic?",
         "fr": "Tu crois à la magie ?"
       },
+      "homophones": [
+        "majik"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2592,
@@ -14073,6 +15051,7 @@
         "en": "Why are you whispering?",
         "fr": "Pourquoi tu chuchotes ?"
       },
+      "form": "whispering",
       "source": "ngsl",
       "register": "standard",
       "rank": 2595,
@@ -14093,6 +15072,9 @@
         "en": "The moon is full tonight.",
         "fr": "C'est la pleine lune ce soir."
       },
+      "homophones": [
+        "moone"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2599,
@@ -14155,6 +15137,9 @@
         "en": "I found an old coin.",
         "fr": "J'ai trouvé une pièce ancienne."
       },
+      "homophones": [
+        "coyne"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2609,
@@ -14173,6 +15158,9 @@
         "en": "He bought a bunch of flowers.",
         "fr": "Il a acheté un bouquet de fleurs."
       },
+      "homophones": [
+        "bunche"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2612,
@@ -14250,6 +15238,7 @@
         "en": "I'm peeling the potatoes.",
         "fr": "J'épluche les pommes de terre."
       },
+      "form": "potatoes",
       "source": "ngsl",
       "register": "standard",
       "rank": 2623,
@@ -14270,6 +15259,7 @@
         "en": "Who invented the telephone?",
         "fr": "Qui a inventé le téléphone ?"
       },
+      "form": "invented",
       "source": "ngsl",
       "register": "standard",
       "rank": 2627,
@@ -14330,6 +15320,7 @@
         "en": "The sun is shining.",
         "fr": "Le soleil brille."
       },
+      "form": "shining",
       "source": "ngsl",
       "register": "standard",
       "rank": 2632,
@@ -14407,6 +15398,11 @@
         "en": "She prays every night.",
         "fr": "Elle prie tous les soirs."
       },
+      "form": "prays",
+      "homophones": [
+        "praise",
+        "preys"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2639,
@@ -14485,6 +15481,10 @@
         "en": "Don't worry, my dog doesn't bite.",
         "fr": "Ne t'inquiète pas, mon chien ne mord pas."
       },
+      "homophones": [
+        "bight",
+        "byte"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2663,
@@ -14600,6 +15600,13 @@
         "en": "We visited an old castle in Scotland.",
         "fr": "On a visité un vieux château en Écosse."
       },
+      "homophones": [
+        "cassel",
+        "kasel",
+        "kasell",
+        "kassel",
+        "kastle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2673,
@@ -14658,6 +15665,9 @@
         "en": "English grammar is not so hard.",
         "fr": "La grammaire anglaise n'est pas si difficile."
       },
+      "homophones": [
+        "grammer"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2687,
@@ -14699,6 +15709,11 @@
         "en": "I didn't hear the bell.",
         "fr": "Je n'ai pas entendu la sonnette."
       },
+      "homophones": [
+        "behl",
+        "bel",
+        "belle"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2691,
@@ -14717,6 +15732,10 @@
         "en": "Don't panic!",
         "fr": "Pas de panique !"
       },
+      "homophones": [
+        "panek",
+        "panik"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2693,
@@ -14753,6 +15772,10 @@
         "en": "I'd like the chicken with rice.",
         "fr": "Je voudrais le poulet avec du riz."
       },
+      "homophones": [
+        "reiss",
+        "wrice"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2695,
@@ -14794,6 +15817,9 @@
         "en": "That was a silly question.",
         "fr": "C'était une question bête."
       },
+      "homophones": [
+        "cilley"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2702,
@@ -14856,6 +15882,9 @@
         "en": "I saw a rat in the subway.",
         "fr": "J'ai vu un rat dans le métro."
       },
+      "homophones": [
+        "ratte"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2712,
@@ -14896,6 +15925,7 @@
         "en": "Never talk to strangers.",
         "fr": "Ne parle jamais aux inconnus."
       },
+      "form": "strangers",
       "source": "ngsl",
       "register": "standard",
       "rank": 2725,
@@ -14972,6 +16002,9 @@
         "en": "I burned my tongue.",
         "fr": "Je me suis brûlé la langue."
       },
+      "homophones": [
+        "tung"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2761,
@@ -15051,6 +16084,7 @@
         "en": "He coughed all night.",
         "fr": "Il a toussé toute la nuit."
       },
+      "form": "coughed",
       "source": "ngsl",
       "register": "standard",
       "rank": 2774,
@@ -15069,6 +16103,7 @@
         "en": "Can you open the curtains?",
         "fr": "Tu peux ouvrir les rideaux ?"
       },
+      "form": "curtains",
       "source": "ngsl",
       "register": "standard",
       "rank": 2778,
@@ -15089,6 +16124,11 @@
         "en": "The mayor opened the new school.",
         "fr": "Le maire a inauguré la nouvelle école."
       },
+      "homophones": [
+        "maier",
+        "mayer",
+        "mayher"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2779,
@@ -15127,6 +16167,9 @@
         "en": "My aunt lives in Canada.",
         "fr": "Ma tante habite au Canada."
       },
+      "homophones": [
+        "ant"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2781,
@@ -15145,6 +16188,7 @@
         "en": "The baby has red cheeks.",
         "fr": "Le bébé a les joues rouges."
       },
+      "form": "cheeks",
       "source": "ngsl",
       "register": "standard",
       "rank": 2793,
@@ -15165,6 +16209,12 @@
         "en": "He bought me a red rose.",
         "fr": "Il m'a offert une rose rouge."
       },
+      "homophones": [
+        "roes",
+        "rohs",
+        "rowes",
+        "rows"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2798,
@@ -15340,6 +16390,10 @@
         "en": "You look pale, sit down.",
         "fr": "Tu as l'air pâle, assieds-toi."
       },
+      "homophones": [
+        "pail",
+        "paille"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2757,
@@ -15358,6 +16412,12 @@
         "en": "We walked along the shore.",
         "fr": "On a marché au bord de l'eau."
       },
+      "homophones": [
+        "schor",
+        "schorr",
+        "shor",
+        "shorr"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2737,
@@ -15396,6 +16456,9 @@
         "en": "Let's sit in the shade.",
         "fr": "Asseyons-nous à l'ombre."
       },
+      "homophones": [
+        "schade"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2726,
@@ -15434,6 +16497,14 @@
         "en": "I eat a bowl of cereal every morning.",
         "fr": "Je mange un bol de céréales tous les matins."
       },
+      "homophones": [
+        "boal",
+        "boehl",
+        "bohl",
+        "bole",
+        "boll",
+        "buol"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2291,
@@ -15452,6 +16523,10 @@
         "en": "My lips are dry.",
         "fr": "J'ai les lèvres sèches."
       },
+      "form": "lips",
+      "homophones": [
+        "lipps"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2299,
@@ -15490,6 +16565,11 @@
         "en": "We have a weekly meeting.",
         "fr": "Nous avons une réunion par semaine."
       },
+      "homophones": [
+        "weakley",
+        "weakly",
+        "weekley"
+      ],
       "source": "ngsl",
       "register": "standard",
       "rank": 2661,
@@ -15592,6 +16672,7 @@
         "en": "We wandered around the old town.",
         "fr": "On s'est promené au hasard dans la vieille ville."
       },
+      "form": "wandered",
       "source": "ngsl",
       "register": "standard",
       "rank": 2747,
@@ -15610,6 +16691,7 @@
         "en": "The dog loves chasing cats.",
         "fr": "Le chien adore courir après les chats."
       },
+      "form": "chasing",
       "source": "ngsl",
       "register": "standard",
       "rank": 2706,
@@ -15705,6 +16787,9 @@
         "en": "He's a good lad.",
         "fr": "C'est un bon gars."
       },
+      "homophones": [
+        "ladd"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15761,6 +16846,10 @@
         "en": "I found a tenner in my coat.",
         "fr": "J'ai trouvé un billet de dix livres dans mon manteau."
       },
+      "homophones": [
+        "tener",
+        "tenor"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15900,6 +16989,16 @@
         "en": "Where's the loo, please?",
         "fr": "Où sont les toilettes, s'il vous plaît ?"
       },
+      "homophones": [
+        "leu",
+        "lew",
+        "lieu",
+        "lou",
+        "louw",
+        "loux",
+        "lu",
+        "lue"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15920,6 +17019,9 @@
         "en": "What's on telly tonight?",
         "fr": "Il y a quoi à la télé ce soir ?"
       },
+      "homophones": [
+        "tele"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15938,6 +17040,10 @@
         "en": "Take your brolly, it's going to rain.",
         "fr": "Prends ton parapluie, il va pleuvoir."
       },
+      "homophones": [
+        "braly",
+        "brawley"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15976,6 +17082,10 @@
         "en": "I had eggs for brekkie.",
         "fr": "J'ai mangé des œufs au petit-déj."
       },
+      "homophones": [
+        "brekky",
+        "brecky"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -15996,6 +17106,10 @@
         "en": "Do you want a biccy with your tea?",
         "fr": "Tu veux un petit gâteau avec ton thé ?"
       },
+      "homophones": [
+        "bicky",
+        "bicki"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16072,6 +17186,9 @@
         "en": "They went to a posh restaurant.",
         "fr": "Ils sont allés dans un restaurant chic."
       },
+      "homophones": [
+        "paasch"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16128,6 +17245,9 @@
         "en": "Changing the tickets was a real faff.",
         "fr": "Changer les billets, c'était toute une histoire."
       },
+      "homophones": [
+        "pfaff"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16146,6 +17266,7 @@
         "en": "He skived off school yesterday.",
         "fr": "Il a séché les cours hier."
       },
+      "form": "skived",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16164,6 +17285,7 @@
         "en": "Someone nicked my bike!",
         "fr": "On m'a piqué mon vélo !"
       },
+      "form": "nicked",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16184,6 +17306,9 @@
         "en": "I need a quick kip.",
         "fr": "J'ai besoin d'un petit somme."
       },
+      "homophones": [
+        "kipp"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16204,6 +17329,7 @@
         "en": "They were snogging on the bus.",
         "fr": "Ils s'embrassaient à pleine bouche dans le bus."
       },
+      "form": "snogging",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16258,6 +17384,9 @@
         "en": "It's hot today, innit?",
         "fr": "Il fait chaud aujourd'hui, hein ?"
       },
+      "homophones": [
+        "isn't it"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16335,6 +17464,7 @@
         "en": "They nattered for hours.",
         "fr": "Elles ont papoté pendant des heures."
       },
+      "form": "nattered",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16373,6 +17503,9 @@
         "en": "Our neighbour is a real nosy parker.",
         "fr": "Notre voisin est un vrai fouineur."
       },
+      "homophones": [
+        "nosey parker"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16429,6 +17562,9 @@
         "en": "They play footie in the park.",
         "fr": "Ils jouent au foot dans le parc."
       },
+      "homophones": [
+        "footy"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16449,6 +17585,9 @@
         "en": "Hiya, how's it going?",
         "fr": "Coucou, ça va ?"
       },
+      "homophones": [
+        "higher"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16648,6 +17787,7 @@
         "en": "My boss threw a wobbly this morning.",
         "fr": "Mon chef a piqué une crise ce matin."
       },
+      "form": "threw a wobbly",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16669,6 +17809,7 @@
         "en": "Are you taking the mickey?",
         "fr": "Tu te moques de moi ?"
       },
+      "form": "taking the mickey",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16710,6 +17851,9 @@
         "en": "Stay away, I've got the lurgy.",
         "fr": "Ne t'approche pas, j'ai la crève."
       },
+      "homophones": [
+        "lergy"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16769,6 +17913,7 @@
         "en": "We're having spuds for dinner.",
         "fr": "On mange des patates ce soir."
       },
+      "form": "spuds",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16787,6 +17932,10 @@
         "en": "I made a cheese sarnie.",
         "fr": "Je me suis fait un sandwich au fromage."
       },
+      "homophones": [
+        "sarney",
+        "sarni"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16847,6 +17996,7 @@
         "en": "He bodged the repair with tape.",
         "fr": "Il a bricolé la réparation avec du scotch."
       },
+      "form": "bodged",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16906,6 +18056,7 @@
         "en": "Our plans went pear-shaped.",
         "fr": "Notre projet a mal tourné."
       },
+      "form": "went pear-shaped",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -16927,6 +18078,9 @@
         "en": "We stop for elevenses every day.",
         "fr": "On fait une pause tous les jours à onze heures."
       },
+      "homophones": [
+        "11ces"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17006,6 +18160,7 @@
         "en": "He waffled for an hour.",
         "fr": "Il a parlé une heure pour ne rien dire."
       },
+      "form": "waffled",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17024,6 +18179,11 @@
         "en": "Stop whingeing and help me!",
         "fr": "Arrête de râler et aide-moi !"
       },
+      "form": "whingeing",
+      "homophones": [
+        "whinging",
+        "winching"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17064,6 +18224,10 @@
         "en": "These crisps are so moreish!",
         "fr": "Ces chips ont un goût de reviens-y !"
       },
+      "homophones": [
+        "morrish",
+        "moorish"
+      ],
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17104,6 +18268,7 @@
         "en": "We legged it to the station.",
         "fr": "On a couru à toute vitesse jusqu'à la gare."
       },
+      "form": "legged it",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17161,6 +18326,7 @@
         "en": "We bunked off school once.",
         "fr": "Une fois, on a séché les cours."
       },
+      "form": "bunked off",
       "source": "wiktionary",
       "register": "uk",
       "rank": null,
@@ -17220,6 +18386,9 @@
         "en": "He's an old buddy of mine.",
         "fr": "C'est un vieux copain à moi."
       },
+      "homophones": [
+        "buddie"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17238,6 +18407,9 @@
         "en": "Are y'all hungry?",
         "fr": "Vous avez faim, vous autres ?"
       },
+      "homophones": [
+        "you all"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17276,6 +18448,11 @@
         "en": "This T-shirt cost me five bucks.",
         "fr": "Ce T-shirt m'a coûté cinq dollars."
       },
+      "form": "bucks",
+      "homophones": [
+        "buchs",
+        "bucs"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17411,6 +18588,10 @@
         "en": "She aced her math test.",
         "fr": "Elle a cartonné à son contrôle de maths."
       },
+      "form": "aced",
+      "homophones": [
+        "aist"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17429,6 +18610,7 @@
         "en": "He flunked his history exam.",
         "fr": "Il a raté son examen d'histoire."
       },
+      "form": "flunked",
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17467,6 +18649,11 @@
         "en": "I'm such a klutz!",
         "fr": "Qu'est-ce que je suis {maladroit|maladroite|maladroit·e} !"
       },
+      "homophones": [
+        "clutts",
+        "klutts",
+        "kluttz"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17527,6 +18714,7 @@
         "en": "They were shooting the breeze outside.",
         "fr": "Ils bavardaient dehors."
       },
+      "form": "shooting the breeze",
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17549,6 +18737,12 @@
         "en": "There's a hair in my soup. Gross!",
         "fr": "Il y a un cheveu dans ma soupe. Beurk !"
       },
+      "homophones": [
+        "groce",
+        "grohs",
+        "gros",
+        "grosz"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17627,6 +18821,10 @@
         "en": "Everyone jaywalks in New York.",
         "fr": "Tout le monde traverse n'importe où à New York."
       },
+      "form": "jaywalks",
+      "homophones": [
+        "j walks"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17705,6 +18903,7 @@
         "en": "The dog barfed on the rug.",
         "fr": "Le chien a vomi sur le tapis."
       },
+      "form": "barfed",
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17783,6 +18982,7 @@
         "en": "Stop goofing off and get to work!",
         "fr": "Arrête de glander et mets-toi au travail !"
       },
+      "form": "goofing off",
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17823,6 +19023,9 @@
         "en": "My brother is such a know-it-all.",
         "fr": "Mon frère est un vrai je-sais-tout."
       },
+      "homophones": [
+        "no it all"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17881,6 +19084,9 @@
         "en": "My roomie never does the dishes.",
         "fr": "Mon coloc ne fait jamais la vaisselle."
       },
+      "homophones": [
+        "roomy"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17902,6 +19108,9 @@
         "en": "Could we get a doggy bag?",
         "fr": "On pourrait emporter les restes ?"
       },
+      "homophones": [
+        "doggie bag"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -17959,6 +19168,9 @@
         "en": "I spend my Sundays in sweats.",
         "fr": "Je passe mes dimanches en jogging."
       },
+      "homophones": [
+        "swetz"
+      ],
       "source": "wiktionary",
       "register": "us",
       "rank": null,
@@ -18230,6 +19442,9 @@
         "en": "\"Any news?\" \"Nope, nothing.\"",
         "fr": "« Du nouveau ? » « Nan, rien. »"
       },
+      "homophones": [
+        "knope"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18248,6 +19463,9 @@
         "en": "It's gonna be fun.",
         "fr": "Ça va être sympa."
       },
+      "homophones": [
+        "going to"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18266,6 +19484,10 @@
         "en": "Do you wanna dance?",
         "fr": "Tu veux danser ?"
       },
+      "homophones": [
+        "juana",
+        "want to"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18284,6 +19506,9 @@
         "en": "I gotta go now.",
         "fr": "Il faut que j'y aille."
       },
+      "homophones": [
+        "got to"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18302,6 +19527,9 @@
         "en": "It's kinda cold in here.",
         "fr": "Il fait un peu froid ici."
       },
+      "homophones": [
+        "kind of"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18320,6 +19548,9 @@
         "en": "\"Where is he?\" \"Dunno.\"",
         "fr": "« Il est où ? » « Je sais pas. »"
       },
+      "homophones": [
+        "don't know"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18338,6 +19569,10 @@
         "en": "Lemme see your photos!",
         "fr": "Fais voir tes photos !"
       },
+      "homophones": [
+        "lemmie",
+        "let me"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18356,6 +19591,9 @@
         "en": "Gimme five minutes.",
         "fr": "Donne-moi cinq minutes."
       },
+      "homophones": [
+        "give me"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18433,6 +19671,7 @@
         "en": "We binge-watched the whole season.",
         "fr": "On a regardé toute la saison d'une traite."
       },
+      "form": "binge-watched",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18453,6 +19692,7 @@
         "en": "He ghosted her after two dates.",
         "fr": "Il ne lui a plus donné signe de vie après deux rendez-vous."
       },
+      "form": "ghosted",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18510,6 +19750,7 @@
         "en": "Who spilled the beans?",
         "fr": "Qui a vendu la mèche ?"
       },
+      "form": "spilled the beans",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18571,6 +19812,9 @@
         "en": "See ya tomorrow!",
         "fr": "À demain !"
       },
+      "homophones": [
+        "see you"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18773,6 +20017,7 @@
         "en": "I messed up my interview.",
         "fr": "J'ai raté mon entretien."
       },
+      "form": "messed up",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18791,6 +20036,7 @@
         "en": "He chickened out at the last minute.",
         "fr": "Il s'est dégonflé à la dernière minute."
       },
+      "form": "chickened out",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18829,6 +20075,9 @@
         "en": "Yuck, this coffee is cold!",
         "fr": "Beurk, ce café est froid !"
       },
+      "homophones": [
+        "yuk"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18903,6 +20152,9 @@
         "en": "Phew, we made it!",
         "fr": "Ouf, on a réussi !"
       },
+      "homophones": [
+        "few"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18923,6 +20175,9 @@
         "en": "My tummy is full.",
         "fr": "J'ai le ventre plein."
       },
+      "homophones": [
+        "tumey"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -18959,6 +20214,7 @@
         "en": "I splurged on a new bag.",
         "fr": "J'ai fait une folie, je me suis offert un nouveau sac."
       },
+      "form": "splurged",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19138,6 +20394,9 @@
         "en": "Don't be so nosy!",
         "fr": "Ne sois pas si {indiscret|indiscrète|indiscret·ète} !"
       },
+      "homophones": [
+        "nosey"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19176,6 +20435,9 @@
         "en": "My son is a picky eater.",
         "fr": "Mon fils est difficile à table."
       },
+      "homophones": [
+        "picchi"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19214,6 +20476,9 @@
         "en": "My big sister is so bossy.",
         "fr": "Ma grande sœur veut toujours tout commander."
       },
+      "homophones": [
+        "bossie"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19252,6 +20517,7 @@
         "en": "This market is perfect for foodies.",
         "fr": "Ce marché est parfait pour les gourmets."
       },
+      "form": "foodies",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19371,6 +20637,9 @@
         "en": "This hotel is a bit pricey.",
         "fr": "Cet hôtel n'est pas donné."
       },
+      "homophones": [
+        "pricy"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19391,6 +20660,9 @@
         "en": "I have tons of work.",
         "fr": "J'ai des tonnes de travail."
       },
+      "homophones": [
+        "tonnes"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19409,6 +20681,7 @@
         "en": "They're giving out freebies.",
         "fr": "Ils distribuent des petits cadeaux."
       },
+      "form": "freebies",
       "source": "wiktionary",
       "register": "informal",
       "rank": null,
@@ -19511,6 +20784,9 @@
         "en": "\"Meet me at six.\" \"Gotcha.\"",
         "fr": "« Retrouve-moi à six heures. » « Compris. »"
       },
+      "homophones": [
+        "got you"
+      ],
       "source": "wiktionary",
       "register": "informal",
       "rank": null,

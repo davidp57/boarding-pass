@@ -13,7 +13,7 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 - Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »), cachée par défaut en intermédiaire et absente en avancé.
 - Vérification au micro, avec un repli « Je l'ai dit » quand le micro manque.
 - Répétition espacée (Leitner) pour le vocabulaire.
-- Un dictionnaire hors thème : des mots tirés au hasard, par rareté ou en langage familier UK et US.
+- Un dictionnaire hors thème : des mots tirés au hasard, par rareté ou en langage familier UK et US, chacun à dire dans une phrase.
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.
 - Plusieurs comptes, chacun avec ses thèmes, son niveau et ses réglages.
 - Fonctionne hors ligne ; la progression se synchronise au retour du réseau.

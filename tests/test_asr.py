@@ -8,7 +8,7 @@ free? »), avec 0,3 s de silence avant et 1 s après, encodée comme Chrome (Web
 import builtins
 import logging
 import tempfile
-from collections.abc import Generator, Sequence
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,6 @@ from httpx import AsyncClient
 
 from backend.config import get_settings
 from backend.services.asr import SAMPLE_RATE, Audio, WhisperTranscriber, asr_service
-from backend.services.word_asr import WordScores
 from tests.conftest import ROOT, MakeClient, add_user, login
 
 FIXTURES = Path(__file__).parent / "fixtures" / "asr"
@@ -35,9 +34,6 @@ class FakeTranscriber:
     def transcribe(self, audio: Audio) -> list[str]:
         self.calls.append(audio)
         return self.answer
-
-    def score_word(self, audio: Audio, words: Sequence[str]) -> WordScores | None:
-        raise AssertionError("aucun mot annoncé")
 
 
 @pytest.fixture
@@ -77,7 +73,7 @@ async def test_transcribes_browser_recordings(
 ) -> None:
     response = await post_audio(learner, data, content_type)
     assert response.status_code == 200, response.text
-    assert response.json() == {"alternatives": [SAID], "word": None}
+    assert response.json() == {"alternatives": [SAID]}
     # Le modèle reçoit du mono 16 kHz : 3,3 s d'enregistrement
     [audio] = fake.calls
     assert audio.dtype == np.float32
@@ -89,7 +85,7 @@ async def test_no_speech_gives_no_alternative(learner: AsyncClient, fake: FakeTr
     fake.answer = []
     response = await post_audio(learner, WEBM)
     assert response.status_code == 200
-    assert response.json() == {"alternatives": [], "word": None}
+    assert response.json() == {"alternatives": []}
 
 
 async def test_refuses_unknown_type(learner: AsyncClient, fake: FakeTranscriber) -> None:
@@ -284,7 +280,7 @@ async def test_queue_slot_kept_until_the_work_really_ends(
     import asyncio
     import threading
 
-    from backend.services.asr import AsrBusyError, AsrService, Recognition
+    from backend.services.asr import AsrBusyError, AsrService
 
     started, release = threading.Event(), threading.Event()
 
@@ -294,23 +290,20 @@ async def test_queue_slot_kept_until_the_work_really_ends(
             release.wait(5)
             return ["done"]
 
-        def score_word(self, audio: Audio, words: Sequence[str]) -> WordScores | None:
-            raise AssertionError("aucun mot annoncé")
-
     service = AsrService(Slow)
     monkeypatch.setattr(get_settings(), "asr_max_queue", 1)
-    task = asyncio.create_task(service.recognize(WEBM, "matroska"))
+    task = asyncio.create_task(service.transcribe(WEBM, "matroska"))
     await asyncio.to_thread(started.wait, 5)
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
     # Le travail tourne encore : la place n'est pas rendue
     with pytest.raises(AsrBusyError):
-        await service.recognize(WEBM, "matroska")
+        await service.transcribe(WEBM, "matroska")
     release.set()
     for _ in range(50):
         if service._queued == 0:
             break
         await asyncio.sleep(0.02)
     assert service._queued == 0
-    assert await service.recognize(WEBM, "matroska") == Recognition(["done"])
+    assert await service.transcribe(WEBM, "matroska") == ["done"]

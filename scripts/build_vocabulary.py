@@ -12,8 +12,11 @@ Une tranche est une liste JSON de mots rédigés à la main :
     [{ "en": "thorough", "fr": "minutieux", "phonetic": "theu-rô", "register": "standard",
        "example": { "en": "She did a thorough check.", "fr": "Elle a tout vérifié." } }]
 
-`add` déduit l'identifiant, la source, la rareté et la prononciation, puis ajoute les mots à la
-fin du fichier. Il refuse un mot déjà présent, et ne touche jamais aux mots existants.
+Quand la phrase emploie le mot sous une autre forme (« lip » dans « My lips are dry. »), le mot
+porte en plus cette forme : `"form": "lips"`.
+
+`add` déduit l'identifiant, la source, la rareté, la prononciation et les homophones, puis ajoute
+les mots à la fin du fichier. Il refuse un mot déjà présent, et ne touche jamais aux mots existants.
 `classify` ne réécrit que les champs calculés : ni les textes, ni les identifiants, que le
 journal d'événements référence.
 
@@ -21,6 +24,8 @@ journal d'événements référence.
 - Prononciation : pièges des francophones, cherchés dans les phonèmes du CMU Pronouncing
   Dictionary et dans l'orthographe. `scripts/vocabulary_phonemes.json` donne les phonèmes des
   mots absents de ce dictionnaire, ou dont la première prononciation n'est pas la bonne.
+- Homophones de la forme employée dans la phrase : mêmes phonèmes, accent tonique mis à part.
+  `scripts/vocabulary_spellings.json` y ajoute ses autres écritures (« let me » pour « lemme »).
 
 Les données sources se téléchargent au premier lancement dans
 `~/.cache/boarding-pass/vocabulary`, jamais dans le dépôt.
@@ -36,7 +41,7 @@ import json
 import re
 import sys
 import urllib.request
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -44,6 +49,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
 PHONEMES_FILE = ROOT / "scripts" / "vocabulary_phonemes.json"
+SPELLINGS_FILE = ROOT / "scripts" / "vocabulary_spellings.json"
 CACHE_DIR = Path.home() / ".cache" / "boarding-pass" / "vocabulary"
 
 NGSL_FILE = "NGSL_12_stats.csv"
@@ -245,6 +251,29 @@ def pronunciation(text: str, known: Phonemes, overrides: Phonemes) -> Word:
     }
 
 
+# ── Homophones ───────────────────────────────────────────────────────────────
+
+type SoundIndex = Mapping[tuple[str, ...], Sequence[str]]
+
+
+def sound_index(known: Phonemes) -> dict[tuple[str, ...], list[str]]:
+    """Mots du dictionnaire du CMU par suite de sons ; ni sigles ni formes à apostrophe."""
+    index: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for word, phonemes in known.items():
+        if re.fullmatch(r"[a-z]{2,}", word):
+            index[tuple(_bare(phonemes))].append(word)
+    return dict(index)
+
+
+def homophones(form: str, known: Phonemes, overrides: Phonemes, index: SoundIndex) -> list[str]:
+    """Mots qui sonnent comme `form` : « see » pour « sea ». Une expression n'en a pas."""
+    word = form.lower()
+    phonemes = overrides.get(word) or known.get(word)
+    if not phonemes:
+        return []
+    return sorted(set(index.get(tuple(_bare(phonemes)), ())) - {word})
+
+
 # ── Fichier de mots ──────────────────────────────────────────────────────────
 
 
@@ -256,7 +285,14 @@ def word_id(text: str) -> str:
     return f"dico-{slug}"
 
 
-def classify(word: Word, ranks: Mapping[str, int], known: Phonemes, overrides: Phonemes) -> Word:
+def classify(
+    word: Word,
+    ranks: Mapping[str, int],
+    known: Phonemes,
+    overrides: Phonemes,
+    index: SoundIndex,
+    spellings: Mapping[str, Sequence[str]],
+) -> Word:
     """Mot complété : champs calculés refaits, textes et identifiant inchangés."""
     register = word["register"]
     if register not in REGISTERS:
@@ -265,12 +301,17 @@ def classify(word: Word, ranks: Mapping[str, int], known: Phonemes, overrides: P
     rank = ranks.get(word["en"].lower()) if standard else None
     if standard and rank is None:
         raise KeyError(f"« {word['en']} » : absent de la NGSL")
+    form = word.get("form") or word["en"]
+    same = [*homophones(form, known, overrides, index), *spellings.get(form.lower(), ())]
     return {
         "id": word.get("id") or word_id(word["en"]),
         "en": word["en"],
         "fr": word["fr"],
         "phonetic": word["phonetic"],
         "example": {"en": word["example"]["en"], "fr": word["example"]["fr"]},
+        # Absents quand il n'y a rien à dire : la plupart des mots s'emploient tels quels
+        **({"form": word["form"]} if word.get("form") else {}),
+        **({"homophones": same} if same else {}),
         "source": "ngsl" if standard else "wiktionary",
         "register": register,
         "rank": rank,
@@ -344,6 +385,12 @@ def load_overrides(path: Path) -> dict[str, list[str]]:
     return {word: phonemes.split() for word, phonemes in data.items()}
 
 
+def load_spellings(path: Path) -> dict[str, list[str]]:
+    """Autres graphies d'une forme, à accepter comme elle."""
+    data: dict[str, list[str]] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
 # ── Commandes ────────────────────────────────────────────────────────────────
 
 
@@ -380,9 +427,11 @@ def main(argv: list[str] | None = None) -> int:
     ranks = load_ranks(args.cache_dir / NGSL_FILE)
     known = load_phonemes(args.cache_dir / CMUDICT_FILE)
     overrides = load_overrides(PHONEMES_FILE)
+    index = sound_index(known)
+    spellings = load_spellings(SPELLINGS_FILE)
 
     def complete(word: Word) -> Word:
-        return classify(word, ranks, known, overrides)
+        return classify(word, ranks, known, overrides, index, spellings)
 
     if args.command == "add":
         new = json.loads(args.slice.read_text(encoding="utf-8"))

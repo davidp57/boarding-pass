@@ -11,6 +11,7 @@ import {
   drawDictionary,
   dueInJournal,
   HARD_PRONUNCIATION,
+  requiredWord,
   selectWords,
   type VocabularyWord,
 } from '../dictionary'
@@ -174,6 +175,11 @@ describe('dictionaryDeck', () => {
       ['phrase', 'Hèng aout'],
       ['word', 'quid'],
     ])
+  })
+
+  it('garde ce qui dit où est le mot dans sa phrase', () => {
+    const [card] = dictionaryDeck([word('lip', { form: 'lips', homophones: ['lipps'] })]).words
+    expect(requiredWord(card!)).toEqual({ form: 'lips', base: 'lip', homophones: ['lipps'] })
   })
 })
 

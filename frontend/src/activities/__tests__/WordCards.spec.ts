@@ -2,7 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
-import { DICTIONARY_ID } from '@/core/dictionary'
+import { DICTIONARY_ID, type DeckWord } from '@/core/dictionary'
 import { openTrackCount } from '@/services/voice/recorder'
 
 import WordCards from '../WordCards.vue'
@@ -146,42 +146,14 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
     server = withServerRecognition()
   })
 
-  const say = (wrapper: ReturnType<typeof mountActivity>['wrapper'], text: string) =>
-    answer(wrapper, [text])
-
-  async function answer(
-    wrapper: ReturnType<typeof mountActivity>['wrapper'],
-    ...args: Parameters<ServerVoice['respond']>
-  ) {
+  async function say(wrapper: ReturnType<typeof mountActivity>['wrapper'], text: string) {
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
-    server.respond(...args)
+    server.respond([text])
     await flushPromises()
   }
-
-  it('un mot du dictionnaire est annoncé au serveur, et jugé contre ses voisins', async () => {
-    const theme = { ...THEME, id: DICTIONARY_ID }
-    const { wrapper, record } = mountActivity(WordCards, { theme, words })
-    // Le texte seul passerait : c'est la marge qui refuse
-    await answer(wrapper, ['ready'], { margin: -6, heard: 'reddy' })
-    expect(server.requested).toEqual(['/api/asr?word=ready'])
-    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
-    expect(wrapper.get('.mic-heard').text()).toContain('reddy')
-    expect(record).not.toHaveBeenCalled()
-
-    await answer(wrapper, ['Ready it.'], { margin: 4, heard: 'ready' })
-    expect(wrapper.get('.mic-state').text()).toBe('Parfait !')
-    expect(record).toHaveBeenCalledOnce()
-  })
-
-  it('un mot de thème reste jugé par le comparateur, sans être annoncé', async () => {
-    const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
-    await say(wrapper, 'ready')
-    expect(server.requested).toEqual(['/api/asr'])
-    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
-  })
 
   it('cinq mots de suite n’ouvrent le micro qu’une fois ; quitter l’activité le coupe', async () => {
     const five = THEME.words.slice(0, 5)
@@ -201,5 +173,107 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
     wrapper.unmount()
     await flushPromises()
     expect(openTrackCount()).toBe(0)
+  })
+})
+
+describe('WordCards : la phrase d’exemple au lieu du mot (dictionnaire)', () => {
+  let server: ServerVoice
+
+  beforeEach(() => {
+    server = withServerRecognition()
+  })
+
+  const card = (en: string, example: string, changes: Partial<DeckWord> = {}): DeckWord => ({
+    id: `dico-${en}`,
+    kind: 'word',
+    en,
+    fr: `${en} en français`,
+    pron: `pron-${en}`,
+    example: { en: example, fr: `Traduction de ${en}` },
+    ...changes,
+  })
+  const LIP = card('lip', 'My lips are dry.', { form: 'lips', homophones: ['lipps'] })
+  const DELAY = card('delay', 'There is a delay.')
+
+  function open(cards: DeckWord[], props: Record<string, unknown> = {}) {
+    const theme = { ...THEME, id: DICTIONARY_ID }
+    return mountActivity(WordCards, { theme, words: cards, say: 'sentence', ...props })
+  }
+
+  async function answer(wrapper: ReturnType<typeof open>['wrapper'], text: string) {
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    server.respond([text])
+    await flushPromises()
+  }
+
+  it('montre d’un coup le mot, la phrase et leurs traductions, le mot mis en valeur', () => {
+    const { wrapper } = open([LIP])
+    expect(wrapper.find('.flip').exists()).toBe(false)
+    expect(wrapper.get('.card-en').text()).toBe('lip')
+    expect(wrapper.get('.card').text()).toContain('pron-lip')
+    expect(wrapper.get('.card-fr').text()).toBe('lip en français')
+    expect(wrapper.get('.sentence-en').text()).toBe('My lips are dry.')
+    expect(wrapper.get('.sentence-en mark').text()).toBe('lips')
+    expect(wrapper.get('.sentence-fr').text()).toBe('Traduction de lip')
+  })
+
+  it('fait écouter le mot et la phrase, à vitesse normale et lente', () => {
+    const { wrapper } = open([LIP])
+    const labels = (selector: string) =>
+      wrapper.findAll(selector).map((b) => b.attributes('aria-label') ?? b.text())
+    expect(labels('.word-audio .speak')).toEqual(['Écouter le mot', 'Écouter le mot lentement'])
+    expect(labels('.mic-zone .speak')).toEqual(['La phrase', 'Lentement'])
+    expect(wrapper.find('.replay').exists()).toBe(false)
+  })
+
+  it('la phrase dite enregistre le mot, avec l’événement d’avant', async () => {
+    const { wrapper, record } = open([LIP])
+    await answer(wrapper, 'My lips are dry.')
+    expect(wrapper.get('.mic-state').text()).toBe('Parfait !')
+    expect(recorded(record)).toEqual([
+      ['word_said', { themeId: DICTIONARY_ID, wordId: 'dico-lip', ok: true }],
+    ])
+  })
+
+  it('un autre mot à la place : phrase refusée, et le message dit lequel', async () => {
+    const { wrapper, record } = open([DELAY], { reviewIds: new Set(['dico-delay']) })
+    await answer(wrapper, 'There is a dealing.')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "J'ai entendu «\u00a0dealing\u00a0» à la place de «\u00a0delay\u00a0». Réessaie.",
+    )
+    expect(wrapper.get('.mic-heard mark').text()).toBe('dealing.')
+    // « Moi » rejoint les boutons d'écoute de la phrase, qui remplacent « Modèle »
+    expect(wrapper.findAll('.compare button').map((b) => b.text())).toEqual([
+      'La phrase',
+      'Lentement',
+      'Moi',
+    ])
+    expect(record).not.toHaveBeenCalled()
+
+    await answer(wrapper, 'There is a delay.')
+    expect(recorded(record)).toEqual([
+      ['word_reviewed', { themeId: DICTIONARY_ID, wordId: 'dico-delay', ok: false }],
+    ])
+  })
+
+  it('le mot oublié : le message le nomme, et ne reste pas à la tentative suivante', async () => {
+    const { wrapper } = open([DELAY])
+    await answer(wrapper, 'There is a.')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "Je n'ai pas entendu «\u00a0delay\u00a0». Réessaie.",
+    )
+    await answer(wrapper, 'There is a delay.')
+    expect(wrapper.get('.mic-help').text()).toBe('Bien dit.')
+  })
+
+  it('le mot seul ne suffit pas', async () => {
+    const { wrapper } = open([DELAY])
+    await answer(wrapper, 'Delay.')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(wrapper.get('.mic-help').text()).toContain('Il manquait')
   })
 })

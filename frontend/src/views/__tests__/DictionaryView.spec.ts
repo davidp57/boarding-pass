@@ -106,7 +106,7 @@ describe('DictionaryView', () => {
     const { wrapper, record } = await open([said(TODAY, 'dico-house', DICTIONARY_ID)])
     await button(wrapper, 'Tirer').trigger('click')
     for (const last of [false, true]) {
-      const en = wrapper.get('.en').text()
+      const en = wrapper.get('.card-en').text()
       expect(wrapper.get('.kicker').text()).toContain(en === 'house' ? 'Révision' : 'Mot')
       expect(wrapper.text()).toContain(`pron-${en}`)
       await wrapper.get('.said').trigger('click')
@@ -123,15 +123,13 @@ describe('DictionaryView', () => {
     expect(wrapper.findAll('.choices li')).toHaveLength(6)
   })
 
-  it('étiquette un mot familier, et propose l’exemple une fois la carte retournée', async () => {
+  it('étiquette un mot familier, et fait dire sa phrase', async () => {
     const { wrapper } = await open()
     await button(wrapper, 'Familier').trigger('click')
     await button(wrapper, 'Tirer').trigger('click')
-    expect(wrapper.findAll('.badge').map((b) => b.text())).toEqual(['UK', 'UK'])
-    expect(wrapper.findAll('.replay .speak')).toHaveLength(2)
-    await wrapper.get('.flip').trigger('click')
-    expect(wrapper.get('.fr').text()).toBe('quid en français')
-    expect(wrapper.findAll('.replay .speak')).toHaveLength(3)
+    expect(wrapper.findAll('.badge').map((b) => b.text())).toEqual(['UK'])
+    expect(wrapper.get('.card-fr').text()).toBe('quid en français')
+    expect(wrapper.get('.sentence-en').text()).toBe('I say quid.')
   })
 
   it('un chargement raté se réessaie', async () => {

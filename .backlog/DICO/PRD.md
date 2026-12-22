@@ -35,7 +35,7 @@ Le format et le script acceptent d'autres tranches sans rien refaire : un lot DI
 **L'exercice « Dictionnaire ».** Une entrée à part sur l'accueil, hors séance de 10 minutes.
 L'apprenante choisit un palier de rareté ou la catégorie « Familier », et peut filtrer sur « prononciation difficile ».
 L'exercice tire 10 mots au hasard dans ce choix, en mélangeant mots nouveaux et mots à revoir.
-Pour chaque mot : écouter, répéter en push-to-talk, voir la traduction et l'exemple.
+Pour chaque mot : voir la traduction et l'exemple, écouter le mot et la phrase, puis dire la phrase en push-to-talk, où le mot appris est obligatoire (BIZ-042 ; la première version faisait dire le mot seul).
 Les mots entrent dans les révisions espacées comme ceux des thèmes.
 
 ## Format du fichier

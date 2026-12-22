@@ -198,7 +198,7 @@ function chooseAgain(): void {
           :words="deck.words"
           :review-ids="deck.reviewIds"
           :badges="deck.badges"
-          example-audio
+          say="sentence"
           @progress="(current, total) => (step = { current, total })"
           @done="onDone"
         />
