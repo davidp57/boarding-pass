@@ -161,14 +161,12 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
     await flushPromises()
   }
 
-  const requested = () => vi.mocked(fetch).mock.calls.map(([url]) => url)
-
   it('un mot du dictionnaire est annoncé au serveur, et jugé contre ses voisins', async () => {
     const theme = { ...THEME, id: DICTIONARY_ID }
     const { wrapper, record } = mountActivity(WordCards, { theme, words })
     // Le texte seul passerait : c'est la marge qui refuse
     await answer(wrapper, ['ready'], { margin: -6, heard: 'reddy' })
-    expect(requested()).toEqual(['/api/asr?word=ready'])
+    expect(server.requested).toEqual(['/api/asr?word=ready'])
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
     expect(wrapper.get('.mic-heard').text()).toContain('reddy')
     expect(record).not.toHaveBeenCalled()
@@ -181,7 +179,7 @@ describe('WordCards : reconnaissance par le serveur (iPhone)', () => {
   it('un mot de thème reste jugé par le comparateur, sans être annoncé', async () => {
     const { wrapper } = mountActivity(WordCards, { theme: THEME, words })
     await say(wrapper, 'ready')
-    expect(requested()).toEqual(['/api/asr'])
+    expect(server.requested).toEqual(['/api/asr'])
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('ok')
   })
 

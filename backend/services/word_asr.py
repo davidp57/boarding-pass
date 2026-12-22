@@ -9,7 +9,7 @@ veto : si elle a entendu un autre mot bien plus vraisemblable, la réponse est �
 
 import json
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -81,7 +81,9 @@ def judge_word(word: str, neighbors: Neighbors, result: WordScores) -> WordVerdi
     mine = {target, *neighbors.same}
     score, _ = _best(scores, mine)
     rival, rival_word = _best(scores, neighbors.others)
-    free: Sequence[str] = [h for h in (plain(text) for text in result.heard) if h and h not in mine]
+    # Un voisin entendu librement compte déjà dans la marge, qui le nomme
+    known = mine.union(neighbors.others)
+    free = [h for h in map(plain, result.heard) if h and h not in known]
     free_word, _ = _best(scores, (h for h in free if " " not in h))
     free_phrase, _ = _best(scores, (h for h in free if " " in h))
     if score < max(free_word - FREE_WORD_LEAD, free_phrase - FREE_PHRASE_LEAD):

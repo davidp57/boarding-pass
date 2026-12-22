@@ -69,6 +69,8 @@ export interface ServerVoice {
   getUserMedia: Mock
   /** Répond à la dernière requête de reconnaissance envoyée au serveur. */
   respond: (alternatives: string[], word?: WordVerdict) => void
+  /** Adresses demandées au serveur, dans l'ordre. */
+  requested: string[]
 }
 
 /**
@@ -93,15 +95,20 @@ export function withServerRecognition(): ServerVoice {
     mediaDevices: { getUserMedia },
   })
   let pending: ((response: Response) => void) | null = null
+  const requested: string[] = []
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => new Promise<Response>((resolve) => (pending = resolve))),
+    vi.fn((url: string) => {
+      requested.push(url)
+      return new Promise<Response>((resolve) => (pending = resolve))
+    }),
   )
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
   detectVoiceSupport()
   return {
     getUserMedia,
+    requested,
     respond: (alternatives, word) => {
       pending?.(new Response(JSON.stringify({ alternatives, word }), { status: 200 }))
       pending = null
