@@ -1,29 +1,47 @@
 # Lot COMMS — Prototype d'entraînement au collationnement radio
 
 Status: ⬜ ready
-Branch: une branche → develop
-Dépend de : BIZ-037 (chiffres radio dans le comparateur)
+Branch: une pour TEC-017, une pour le reste → develop
+Ordre : TEC-017 seul, puis décision de David, puis le reste
 
 ## Problem Statement
 
-Les pilotes DCS de la VEAF veulent s'entraîner aux communications radio.
-Le thème « Pilote de chasse » enseigne les phrases, mais elles sont fixes : à la troisième fois, on récite la réponse sans écouter.
-De plus, l'app juge la ressemblance globale de la phrase : un collationnement avec une piste fausse ressemble presque au bon, et peut passer.
+Les pilotes DCS de la VEAF veulent s'entraîner aux communications radio, en français.
+Sur leurs fréquences, on parle français avec le vocabulaire aéronautique et militaire, dont une partie est anglaise : on dit « vent arrière » et pas « downwind », mais « Splash 3 » quand on a détruit un avion ennemi.
+Aucun outil ne les fait travailler comme ça.
+
+Le moteur de Boarding Pass ne le fait pas non plus.
+Ses phrases sont fixes : à la troisième fois, on récite la réponse sans écouter.
+Il juge la ressemblance globale : un collationnement avec une piste fausse ressemble presque au bon, et peut passer.
+Enfin, sa reconnaissance vocale ne connaît que l'anglais.
 
 ## Solution
 
-Demande de David (2026-12-22) : savoir si le moteur de Boarding Pass peut porter une app dédiée à l'entraînement radio, pour les pilotes DCS de la VEAF d'abord.
-Avant de créer cette app, un prototype en anglais, dans Boarding Pass, vérifie les deux paris techniques : des messages variables et une correction par éléments.
+Demande de David (2026-12-22) : savoir si le moteur de Boarding Pass peut porter une app dédiée à l'entraînement radio des pilotes de la VEAF.
+**La langue de travail est le français radio de la VEAF, termes anglais compris.**
+L'anglais vient après, avec le même moteur.
 
-**L'exercice « Collationnement ».** Le contrôleur donne une instruction tirée au hasard, l'élève la collationne au micro, l'app vérifie chaque élément et dit lequel manque ou est faux.
+Avant de créer l'app, un prototype vérifie trois paris techniques, dans cet ordre :
+
+1. la reconnaissance vocale comprend un pilote qui parle français avec des termes anglais (TEC-017) ;
+2. des messages variables, dits par une voix compréhensible (TEC-015, TEC-016) ;
+3. une correction par éléments (BIZ-038).
+
+Le premier est le plus risqué : s'il échoue, le reste n'a pas de sens.
+**TEC-017 se fait donc seul, avant les autres tickets**, et David décide de la suite sur ses mesures.
+
+**Où vit le prototype.** Dans l'instance de Boarding Pass, sur une page à part (`/radio`), sans lien depuis l'accueil : elle réutilise les comptes, le push-to-talk et le serveur.
+Elle n'a rien à faire dans le parcours de quelqu'un qui apprend l'anglais.
+
+**L'exercice « Collationnement ».** Le contrôleur donne une instruction tirée au hasard, le pilote la collationne au micro, l'app vérifie chaque élément et dit lequel manque ou est faux.
 Une série compte 8 instructions.
-Le texte de l'instruction est caché par défaut, un bouton l'affiche ; « Say again » la fait répéter, comme à la radio.
+Le texte de l'instruction est caché par défaut, un bouton l'affiche ; « Répétez » la fait redire, comme à la radio.
 
 **Des messages variables.** Une instruction est un modèle avec des éléments variables :
 
 ```text
-Modèle      {callsign}, descend to altitude {altitude} feet, QNH {qnh}
-Tirage      Ninja one one, descend to altitude three thousand feet, QNH one zero one three
+Modèle      {indicatif}, descendez {altitude} pieds, QNH {qnh}
+Tirage      Ninja unité unité, descendez trois mille pieds, QNH mille treize
 Attendu     altitude 3000 · QNH 1013 · indicatif Ninja 1-1
 ```
 
@@ -33,37 +51,42 @@ Les tirages sont cohérents : une piste existe sur le terrain choisi, une fréqu
 Un nombre faux est toujours refusé, quel que soit le réglage de tolérance.
 La tolérance ne joue que sur les mots.
 L'ordre des éléments et les mots de liaison ne comptent pas.
-Quand Whisper rend un résultat ambigu, l'app dit « Je n'ai pas compris » et fait répéter : elle n'annonce pas une faute dont elle n'est pas sûre.
+Toutes les façons admises de dire un nombre sont acceptées : « piste treize » et « piste unité trois », « mille treize » et « unité zéro unité trois ».
+Un terme a ses équivalents admis, déclarés dans le contenu : l'app ne pénalise pas un terme anglais correct là où la VEAF en dit un français, elle signale l'usage.
+Quand la transcription est ambiguë, l'app dit « Je n'ai pas compris » et fait répéter : elle n'annonce pas une faute dont elle n'est pas sûre.
 
-**L'audio par assemblage.** Les messages variables ne peuvent pas être tous enregistrés d'avance.
-À la radio, les nombres se disent chiffre par chiffre : le message s'assemble à partir de morceaux générés avec Kokoro à la construction de l'image (débuts de phrase, chiffres, indicatifs, noms de terrain).
-Un filtre radio (bande passante étroite, léger souffle, déclic d'émission), en Web Audio, masque les raccords.
-Il se coupe dans l'exercice.
-Il s'inspire de l'effet radio de SRS, celui que les pilotes entendent en vol : la chaîne de traitement est décrite dans `src/srs_gateway/radio_effect.py` de [VEAF-SRS-Gateway](https://github.com/VEAF/VEAF-SRS-Gateway).
-Ce dépôt est sous GPL-3.0 et celui-ci sous MIT : on n'en copie ni le code ni les fichiers son, le filtre et le déclic sont écrits et produits ici.
+**L'audio par assemblage.** En français radio, une altitude, un QNH et une piste se disent en mots, un cap et une fréquence chiffre par chiffre.
+Les valeurs possibles sont en nombre limité : chaque valeur d'élément est un morceau généré d'avance (« trois mille pieds », « mille treize », « cap zéro six zéro »), et le message enchaîne ses morceaux.
+Les voix françaises sont celles de Piper, déjà employées par [VEAF-SRS-Gateway](https://github.com/VEAF/VEAF-SRS-Gateway), dont David a réglé la prononciation à l'oreille : sigles, nombres, alphabet OTAN, coordonnées.
+Un filtre radio, inspiré de l'effet de SRS que les pilotes entendent en vol, masque les raccords et se coupe dans l'exercice.
 
-**Contenu : quatorze modèles, VEAF et DCS**, un échantillon des modes décrits dans [MODES.md](MODES.md).
+**Licence.** La passerelle est sous GPL-3.0, ce dépôt sous MIT.
+David est le seul auteur des commits de la passerelle : il peut autoriser la reprise de ses règles de prononciation sous MIT, accord à lui demander avant TEC-016.
+Le filtre radio, lui, reproduit le traitement du client SRS, sous GPL-3.0 d'un autre auteur : on écrit le nôtre, sans copier ni son code ni ses sons.
+
+**Contenu : quatorze modèles**, un échantillon des modes décrits dans [MODES.md](MODES.md).
 - Huit pour l'ATC : descente avec QNH, cap, transpondeur, changement de fréquence, entrée en tour de piste, autorisation d'atterrir, remise de gaz, roulage.
 - Quatre pour l'AWACS et le ravitailleur : cap d'interception, altitude, passage sur la fréquence du ravitailleur, rejointe.
 - Deux pour le JTAC : collationnement d'un 9-line, attaque avec restrictions.
   Le 9-line est le cas le plus dur pour la correction par éléments : beaucoup de nombres, et une partie seulement à collationner.
 
-Indicatifs, terrains et sources sont ceux du lot PILOTE (Ninja, Darkstar, Texaco ; Batumi, Incirlik, Ramat David).
-Les éléments à collationner suivent SERA.8015 pour l'ATC et le CAP 413.
-Chaque terme tactique est vérifié dans ATP 1-02.1 ; un terme absent du recueil est écarté.
+Terrains : Batumi, Incirlik, Ramat David ; indicatifs des patrouilles VEAF.
+Les sources et leur ordre de priorité sont dans [MODES.md](MODES.md).
 
 ## Ce qui décidera de la suite
 
 | Mesure | Seuil |
 |---|---|
 | Nombre faux accepté, sur un jeu de collationnements volontairement erronés | 0 |
+| Élément mal transcrit, voix réelles, phrases mixtes français et anglais (TEC-017) | 10 % au plus |
+| Attente après la fin de la phrase | 3 s au plus |
 | Collationnement juste refusé, voix de synthèse | 10 % au plus |
 | Collationnement juste refusé, David et deux ou trois pilotes de la VEAF en vrai | 20 % au plus |
 | Voix assemblée jugée compréhensible à l'oreille | David et les pilotes |
 
 Les seuils sont ceux de la session de contrôle, à ajuster après les premiers essais.
 Si le prototype convient, un autre lot préparera l'app dédiée : moteur commun, seconde app dans le même dépôt, son contenu et son adresse.
-Sinon, l'exercice reste un complément du thème « Pilote de chasse ».
+Sinon, on s'arrête là, sans avoir construit l'app.
 
 ## Intégration à l'écosystème VEAF
 
@@ -118,7 +141,7 @@ Ordre proposé : le prototype, l'app dédiée, puis le contrôleur SRS sur un se
 **À régler avant l'app dédiée**, pas dans ce lot :
 
 - l'accord des mainteneurs du site et de l'hébergement ;
-- la charge de Whisper sur la machine de la VEAF, avec plusieurs pilotes en même temps ;
+- la charge de la reconnaissance vocale sur la machine de la VEAF, avec plusieurs pilotes en même temps ;
 - la licence de l'app dédiée : GPL-3.0 si elle reprend du code de la passerelle SRS ;
 - les résultats des pilotes : gardés dans l'app, ou montrés aussi sur le site.
 
@@ -126,7 +149,6 @@ Ordre proposé : le prototype, l'app dédiée, puis le contrôleur SRS sur un se
 
 - L'app dédiée elle-même, son nom, son adresse et la connexion par le site de la VEAF.
 - Le contrôleur simulé sur SRS.
-- Le français : il demande un modèle Whisper multilingue et une autre comparaison phonétique.
-  Les voix et les règles de prononciation existent déjà dans VEAF-SRS-Gateway.
+- L'anglais : le moteur et le format le permettent, aucun contenu n'est écrit dans ce lot.
 - La conversation libre avec un contrôleur.
 - Toute préparation à une qualification réelle : l'exercice affiche qu'il s'agit d'un entraînement pour la simulation.

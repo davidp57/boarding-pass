@@ -26,15 +26,24 @@ Le prototype n'en prend qu'un échantillon ; son moteur ne doit en exclure aucun
 3. **Des éléments de types variés.** Nombres, caps et fréquences, mais aussi coordonnées, code laser, type de cible, marquage, position par rapport à un point.
 4. **Une procédure à suivre.** Les modes sont des suites d'étapes, avec des écarts possibles : remise de gaz, attente, tir refusé.
 
+## Langue
+
+Français, avec les termes aéronautiques et militaires tels que les pilotes les disent, souvent anglais.
+Exemples donnés par David : « vent arrière », pas « downwind » ; « Splash 3 » pour un avion ennemi détruit.
+Le glossaire des termes, avec leur langue, vient des documents VEAF ; un terme absent du glossaire est soumis à David, pas deviné.
+
 ## Sources
 
-Deux familles, avec une règle : la vraie vie fait référence, et la pratique VEAF prime quand elle s'en écarte volontairement.
-Le contenu signale chaque écart, pour que l'élève sache ce qui est propre à la VEAF.
+Par ordre de priorité :
 
-- **Documents réels.** ATC : SERA et CAP 413, déjà utilisés par le lot PILOTE, qui n'a pas vérifié ce que le CAP 413 dit du vol militaire et du break.
-  Tactique : ATP 1-02.1 pour les termes de brevity.
-  JTAC : JP 3-09.3 (*Close Air Support*), à trouver dans une édition publique et à vérifier.
-  Seuls des documents diffusés publiquement sont utilisés.
-- **Documents VEAF.** Fournis par David, dans `data/docs-radio/` à la racine du dépôt principal, dossier ignoré par git.
-  Ils servent de référence et ne sont ni copiés ni commités sans l'accord de leur auteur.
-  La fiche 9-line du JTAC de CTLD est déjà publique, dans la doc pilote du dépôt CTLD.
+1. **Documents VEAF**, fournis par David dans `data/docs-radio/`, dossier ignoré par git, avec leur `INVENTAIRE.md`.
+   David, membre de la VEAF et auteur de nombre d'entre eux, autorise leur usage pour ce projet (2026-12-22), manuel GCI compris.
+   Le contenu écrit pour l'app s'en sert librement ; les fichiers eux-mêmes ne sont pas publiés dans ce dépôt.
+2. **ATC en français** : manuel de phraséologie de la DGAC, et SERA dans sa version française.
+3. **Tactique** : ATP 1-02.1 pour les termes de brevity, JP 3-09.3 (*Close Air Support*) pour le JTAC, dans des éditions publiques, à trouver et à vérifier.
+
+La pratique VEAF prime quand elle s'écarte volontairement de la vraie vie.
+Le contenu signale chaque écart, pour que le pilote sache ce qui est propre à la VEAF.
+
+D'après l'inventaire du 2026-12-22, les documents VEAF couvrent bien l'interception, en partie le break, le check-in AWACS et la passe air-sol, et presque pas l'approche, l'IFR, le VFR ni le 9-line.
+Pour ces derniers, les documents publics prennent le relais.

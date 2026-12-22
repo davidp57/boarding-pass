@@ -8,7 +8,7 @@ Files: `content/`, `backend/content/`, `frontend/src/core/`
 
 Un format de modèle radio (texte, éléments variables, éléments à collationner), validé par le backend, et le tirage d'un message cohérent côté front.
 Le tirage est une logique pure de `src/core/`, avec un hasard injectable.
-Le format ne suppose pas l'anglais, pour laisser la porte ouverte au français.
+Le contenu est en français ; le format prévoit une langue par modèle, et des équivalents admis par terme (français ou anglais).
 Il prévoit aussi les échanges ouverts par le pilote et les messages en plusieurs parties (voir [MODES.md](../MODES.md)), même si le prototype n'exerce que le collationnement.
 
 ## Acceptance criteria
