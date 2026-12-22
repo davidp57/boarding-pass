@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { OPTION_COUNT, quizQuestions, spokenAnswerOk } from '../answers'
+import { givesAway, OPTION_COUNT, quizQuestions, spokenAnswerOk } from '../answers'
 
-const word = (id: string, fr: string) => ({ id, fr })
+const word = (id: string, fr: string) => ({ id, en: id, fr })
 const pool = [
   word('hello', 'bonjour'),
   word('hi', 'bonjour'),
@@ -21,7 +21,37 @@ describe('spokenAnswerOk', () => {
   })
 })
 
+describe('givesAway', () => {
+  it.each([
+    ['bus', 'bus', true],
+    ['hotel', 'hôtel', true],
+    ['station', 'gare, station', true],
+    ['stop!', 'stop, arrête !', true],
+    ['to wipe', 'wipe (toute l’équipe meurt)', true],
+    ['bluff', 'bluffer', true],
+    ['to teleport', 'se téléporter', true],
+    ['bus stop', 'arrêt de bus', false],
+    ['group', 'des avions proches les uns des autres', false],
+    ['ass', 'passer', false],
+  ])('« %s » dans « %s » : %s', (en, fr, expected) => {
+    expect(givesAway({ en, fr })).toBe(expected)
+  })
+})
+
 describe('quizQuestions', () => {
+  it('du français vers l’anglais, évite les mots que la traduction donne, s’il en reste assez', () => {
+    const mixed = [word('bus', 'bus'), word('hotel', 'hôtel'), ...pool]
+    const asked = (count: number, reverse: boolean) =>
+      ['a', 'b', 'c', 'd'].flatMap((seed) =>
+        quizQuestions({ pool: mixed, count, seed, translate, reverse }).map((q) => q.word.id),
+      )
+    expect(asked(6, true)).not.toContain('bus')
+    expect(asked(6, true)).not.toContain('hotel')
+    expect(asked(6, false)).toContain('bus')
+    // Pas assez d'autres mots : la question se pose quand même
+    expect(asked(8, true)).toContain('bus')
+  })
+
   it('propose quatre sens distincts une fois accordés, dont le bon, tous du thème', () => {
     const meanings = new Set(pool.map((w) => translate(w.fr)))
     for (const seed of ['a', 'b', 'c', 'd', 'e']) {

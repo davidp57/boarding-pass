@@ -1,0 +1,166 @@
+<script setup lang="ts">
+// Carte d'un mot à dire dans sa phrase d'exemple : le mot, la phrase et leurs traductions se lisent
+// d'un coup, le mot mis en valeur dans la phrase. Une expression qui se dit seule (`utterance`,
+// `core/sentence.ts`) n'a pas de phrase en dessous : c'est elle, la phrase.
+import { computed } from 'vue'
+
+import PronText from '@/components/themes/PronText.vue'
+import { SpeakButton } from '@/components/voice'
+import type { LevelId } from '@/core/levels'
+import { utterance, type DeckWord } from '@/core/sentence'
+
+import { useActivity } from './shared'
+
+const props = defineProps<{
+  word: DeckWord
+  /** Règle l'affichage de la prononciation figurée. */
+  level: LevelId
+  /** Étiquette du mot (« UK », « US »…). */
+  badge?: string
+}>()
+
+const { fr } = useActivity()
+const parts = computed(() => utterance(props.word).parts)
+</script>
+
+<template>
+  <section class="card" tabindex="-1" aria-labelledby="card-word">
+    <div class="head">
+      <h2
+        id="card-word"
+        class="card-en"
+        :class="{ long: word.en.length > 11, longest: word.en.length > 24 }"
+        lang="en"
+      >
+        {{ word.en }}
+      </h2>
+      <!-- Une expression qui se dit seule s'écoute déjà au-dessus du micro -->
+      <div v-if="parts" class="word-audio" role="group" aria-label="Écouter le mot">
+        <SpeakButton :text="word.en" variant="icon" label="Écouter le mot" />
+        <SpeakButton :text="word.en" speed="slow" variant="icon" label="Écouter le mot lentement" />
+      </div>
+    </div>
+    <div class="notes">
+      <PronText :text="word.pron" :level="level" />
+      <span v-if="badge" class="badge">{{ badge }}</span>
+    </div>
+    <p class="card-fr">{{ fr(word.fr) }}</p>
+    <div v-if="parts" class="sentence" :class="{ long: word.example.en.length > 45 }">
+      <p class="sentence-en" lang="en">
+        {{ parts[0] }}<mark>{{ parts[1] }}</mark
+        >{{ parts[2] }}
+      </p>
+      <p class="sentence-fr">{{ fr(word.example.fr) }}</p>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+/* La phrase à dire : tout se lit d'un coup, sans retourner la carte */
+.card {
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-ticket);
+  outline: none;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+
+.badge {
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+  color: var(--on-bright);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-en {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(30px, 10vw, 40px);
+  line-height: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Une expression longue (« what do you do for a living? ») laisse sa place à la phrase */
+.card-en.long {
+  font-size: clamp(24px, 7.5vw, 30px);
+}
+
+.card-en.longest {
+  font-size: 23px;
+}
+
+.sentence.long .sentence-en {
+  font-size: 20px;
+}
+
+.sentence.long .sentence-fr {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.word-audio {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.card :deep(.pron) {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.card-fr {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.sentence {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-m);
+  background: var(--sunk);
+}
+
+.sentence p {
+  margin: 0;
+}
+
+.sentence-en {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Le mot appris, dans sa phrase : couleur et trait, la couleur seule ne suffit pas */
+.sentence-en mark {
+  background: none;
+  color: var(--tangerine-ink);
+  text-decoration: underline 3px var(--tangerine);
+  text-underline-offset: 4px;
+}
+
+.sentence .sentence-fr {
+  margin-top: 4px;
+  color: var(--muted);
+}
+</style>

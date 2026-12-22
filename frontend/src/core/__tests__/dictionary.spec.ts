@@ -11,10 +11,10 @@ import {
   drawDictionary,
   dueInJournal,
   HARD_PRONUNCIATION,
-  requiredWord,
   selectWords,
   type VocabularyWord,
 } from '../dictionary'
+import { requiredWord } from '../sentence'
 import type { ThemeFile } from '../levels'
 import { dialoguesDone, levelMastery } from '../mastery'
 import { buildSession } from '../session'
@@ -185,7 +185,7 @@ describe('dictionaryDeck', () => {
 
 describe('le dictionnaire dans l’état du jeu', () => {
   const level = {
-    words: [{ id: 'one' }, { id: 'two' }, { id: 'three' }, { id: 'four' }],
+    words: ['one', 'two', 'three', 'four'].map((id) => ({ id, en: id, fr: `${id} en français` })),
     dialogues: [],
     missions: [{ id: 'm', label: 'Dis 3 mots', type: 'words_said', target: 3 }],
   }

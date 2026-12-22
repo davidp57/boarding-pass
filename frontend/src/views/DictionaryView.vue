@@ -198,7 +198,6 @@ function chooseAgain(): void {
           :words="deck.words"
           :review-ids="deck.reviewIds"
           :badges="deck.badges"
-          say="sentence"
           @progress="(current, total) => (step = { current, total })"
           @done="onDone"
         />

@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from backend.content.schema import theme_json_schema
+from backend.content.schema import given_away, theme_json_schema
 from backend.content.validate import main, validate_file, validate_paths
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,6 +67,19 @@ def _set(path: list[str | int], value: Any) -> Callable[[Data], None]:
     return mutate
 
 
+def _word(en: str, fr: str, **changes: Any) -> Data:
+    example = {"en": "Hello!", "fr": "Bonjour !"}
+    return {
+        "id": "w",
+        "kind": "word",
+        "en": en,
+        "fr": fr,
+        "pron": "x",
+        "example": example,
+        **changes,
+    }
+
+
 def _append_word_copy(d: Data) -> None:
     _level(d)["words"].append(copy.deepcopy(_level(d)["words"][0]))
 
@@ -121,6 +134,24 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
         _set(["levels", "beginner", "words", 0, "id"], "Hello World"),
         "levels.beginner.words[0].id",
         "pattern",
+    ),
+    (
+        "mot absent de sa phrase",
+        _set(["levels", "beginner", "words", 0, "en"], "hi"),
+        "levels.beginner.words[0].form",
+        "apparaît 0 fois",
+    ),
+    (
+        "forme absente de la phrase",
+        _set(["levels", "beginner", "words", 0], _word("greet", "saluer", form="greeted")),
+        "levels.beginner.words[0].form",
+        "pas une seule",
+    ),
+    (
+        "traduction qui donne la réponse",
+        _set(["levels", "beginner", "words", 0, "fr"], "hello, bonjour"),
+        "levels.beginner.words[0].fr",
+        "« hello » donne la réponse",
     ),
     ("id de mot en double", _append_word_copy, "levels.beginner.words[2].id", "en double"),
     (
@@ -462,6 +493,34 @@ def test_invalid_theme_names_file_and_field(
     matching = [p for p in problems if p.startswith(prefix)]
     assert matching, f"aucun problème sur {path} : {problems}"
     assert any(excerpt in p for p in matching), matching
+
+
+@pytest.mark.parametrize(
+    ("en", "fr", "expected"),
+    [
+        ("group", "group : des avions proches", ["group"]),
+        ("nice loot!", "joli loot !", ["loot"]),
+        # Un verbe francisé donne la réponse autant que le mot
+        ("to nerf", "nerfer, affaiblir", ["nerfer"]),
+        ("to kite", "kiter un monstre", ["kiter"]),
+        # Mots français, accent ou non, et petits mots
+        ("bus", "bus", []),
+        ("hotel", "hôtel", []),
+        ("could you tell me…?", "pourriez-vous me dire… ?", []),
+        ("let's warm up", "on s'échauffe", []),
+        ("group", "des avions proches les uns des autres", []),
+    ],
+)
+def test_translation_does_not_give_the_answer(en: str, fr: str, expected: list[str]) -> None:
+    assert given_away(en, fr) == expected
+
+
+def test_a_repeated_word_can_take_a_longer_form(tmp_path: Path) -> None:
+    data = _load("minimal")
+    example = {"en": "Two niner niner one.", "fr": "2991."}
+    word = _word("niner", "neuf, à la radio", example=example, form="niner niner")
+    _level(data)["words"][0] = word
+    assert validate_file(_write(tmp_path, data)) == []
 
 
 def test_id_must_match_file_name(tmp_path: Path) -> None:

@@ -100,6 +100,7 @@
         "form": {
           "anyOf": [
             {
+              "description": "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`.",
               "minLength": 1,
               "type": "string"
             },
@@ -107,12 +108,12 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`."
+          "default": null
         },
         "homophones": {
           "anyOf": [
             {
+              "description": "Homophones et autres écritures de la forme employée dans l'exemple.",
               "items": {
                 "pattern": "^[a-z0-9']+( [a-z0-9']+)*$",
                 "type": "string"
@@ -124,8 +125,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Homophones et autres écritures de la forme employée dans l'exemple."
+          "default": null
         },
         "source": {
           "description": "Identifiant d'une source de `sources`.",

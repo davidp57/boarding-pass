@@ -78,6 +78,8 @@ Deux sessions en parallèle, sur des fichiers séparés, accordées sur le forma
 1. TEC-014 et BIZ-035 : la liste (sources, classement, contenu, audio) ;
 2. BIZ-036 : l'exercice (validation du format côté backend, écran, tirage, révisions), sur un fichier d'exemple de 20 mots tant que la liste n'est pas mergée.
 
+Ajouts après l'usage : BIZ-041 (réglages du micro), BIZ-042 (dire la phrase) et BIZ-043 (la même chose dans les thèmes).
+
 ## Hors champ
 
 - Pas de deuxième tranche de mots (lot DICO-2, plus tard).

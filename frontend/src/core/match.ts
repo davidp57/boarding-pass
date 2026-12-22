@@ -171,6 +171,8 @@ export function normalize(text: string): string[] {
     .replace(/[\u2018\u2019\u02bc`\u00b4]/g, "'")
     // Les tirets séparent les mots (« twenty-one », « check-in »).
     .replace(/[-\u2010-\u2015]/g, ' ')
+    // La reconnaissance écrit « $10 » ce qui se dit « ten dollars » (montants ronds seulement).
+    .replace(/\$(\d+)(?![.,]?\d)/g, (_, d: string) => `${d} dollar${Number(d) === 1 ? '' : 's'}`)
     // Ordinaux en chiffres : « 10th » → « tenth ».
     .replace(/\b(\d+)(st|nd|rd|th)\b/g, (_, d: string) => ` ${ordinalToWords(Number(d))} `)
     .replace(/\d+/g, (d) => ` ${numberToWords(Number(d))} `)

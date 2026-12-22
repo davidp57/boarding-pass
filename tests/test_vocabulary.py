@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 
+from backend.content.schema import occurrences
 from backend.content.validate import main, validate_file, validate_paths, validate_vocabulary
-from backend.content.vocabulary import DICTIONARY_ID, occurrences, vocabulary_json_schema
+from backend.content.vocabulary import DICTIONARY_ID, vocabulary_json_schema
 
 ROOT = Path(__file__).resolve().parent.parent
 VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
