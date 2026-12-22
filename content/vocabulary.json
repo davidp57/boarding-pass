@@ -613,7 +613,7 @@
       "phonetic": "siim",
       "example": {
         "en": "You seem happy today.",
-        "fr": "Tu sembles de bonne humeur aujourd'hui."
+        "fr": "Tu as l'air de bonne humeur aujourd'hui."
       },
       "source": "ngsl",
       "register": "standard",
@@ -789,11 +789,11 @@
     {
       "id": "dico-bring",
       "en": "bring",
-      "fr": "apporter",
+      "fr": "apporter, amener",
       "phonetic": "bring",
       "example": {
         "en": "Can I bring a friend?",
-        "fr": "Je peux amener quelqu'un ?"
+        "fr": "Je peux amener un ami ?"
       },
       "source": "ngsl",
       "register": "standard",
@@ -1469,8 +1469,8 @@
       "fr": "capable de",
       "phonetic": "éï-beul",
       "example": {
-        "en": "I wasn't able to sleep.",
-        "fr": "Je n'ai pas réussi à dormir."
+        "en": "She is able to walk again.",
+        "fr": "Elle peut de nouveau marcher."
       },
       "source": "ngsl",
       "register": "standard",
@@ -1544,7 +1544,7 @@
       "phonetic": "âl-zo-ou",
       "example": {
         "en": "Although it rained, we had fun.",
-        "fr": "Même s'il a plu, on s'est bien amusés."
+        "fr": "Même s'il a plu, on a passé un bon moment."
       },
       "source": "ngsl",
       "register": "standard",
@@ -1922,7 +1922,7 @@
     {
       "id": "dico-care",
       "en": "care",
-      "fr": "se soucier, s'intéresser",
+      "fr": "se soucier de, tenir à",
       "phonetic": "kèr",
       "example": {
         "en": "He cares about his family.",
@@ -2248,7 +2248,7 @@
     {
       "id": "dico-mind",
       "en": "mind",
-      "fr": "esprit",
+      "fr": "esprit, avis",
       "phonetic": "maïnd",
       "example": {
         "en": "I changed my mind.",
@@ -2526,7 +2526,7 @@
       "phonetic": "keu-leur",
       "example": {
         "en": "What's your favorite color?",
-        "fr": "C'est quoi ta couleur préférée ?"
+        "fr": "C'est quoi, ta couleur préférée ?"
       },
       "source": "ngsl",
       "register": "standard",
@@ -2908,7 +2908,7 @@
       "phonetic": "keu-peul",
       "example": {
         "en": "I need a couple of minutes.",
-        "fr": "J'ai besoin de deux minutes."
+        "fr": "J'ai besoin de deux ou trois minutes."
       },
       "source": "ngsl",
       "register": "standard",
@@ -3564,7 +3564,7 @@
     {
       "id": "dico-piece",
       "en": "piece",
-      "fr": "morceau",
+      "fr": "morceau, part",
       "phonetic": "piiss",
       "example": {
         "en": "Would you like a piece of cake?",
@@ -5304,7 +5304,7 @@
       "phonetic": "go-oul",
       "example": {
         "en": "My goal is to run ten miles.",
-        "fr": "Mon but est de courir quinze kilomètres."
+        "fr": "Mon but est de courir seize kilomètres."
       },
       "source": "ngsl",
       "register": "standard",
@@ -6946,7 +6946,7 @@
       "phonetic": "skè-djoul",
       "example": {
         "en": "My schedule is full this week.",
-        "fr": "Mon emploi du temps est plein cette semaine."
+        "fr": "Mon emploi du temps est chargé cette semaine."
       },
       "source": "ngsl",
       "register": "standard",
@@ -8422,7 +8422,7 @@
       "id": "dico-anybody",
       "en": "anybody",
       "fr": "quelqu'un, n'importe qui",
-      "phonetic": "è-ni-beu-di",
+      "phonetic": "è-ni-bâ-di",
       "example": {
         "en": "Is anybody home?",
         "fr": "Il y a quelqu'un ?"
@@ -9113,7 +9113,7 @@
       "phonetic": "rènt",
       "example": {
         "en": "The rent is too high.",
-        "fr": "Le loyer est trop cher."
+        "fr": "Le loyer est trop élevé."
       },
       "source": "ngsl",
       "register": "standard",
@@ -10620,7 +10620,7 @@
     {
       "id": "dico-swing",
       "en": "swing",
-      "fr": "se balancer, balançoire",
+      "fr": "balançoire",
       "phonetic": "swing",
       "example": {
         "en": "The kids are on the swings.",
@@ -11191,7 +11191,7 @@
       "phonetic": "krou",
       "example": {
         "en": "The crew welcomed us on board.",
-        "fr": "L'équipage nous a accueillis à bord."
+        "fr": "L'équipage nous a souhaité la bienvenue à bord."
       },
       "source": "ngsl",
       "register": "standard",
@@ -11446,8 +11446,8 @@
       "fr": "appartement",
       "phonetic": "eu-pârt-meunt",
       "example": {
-        "en": "Their apartment is on the third floor.",
-        "fr": "Leur appartement est au deuxième étage."
+        "en": "Their apartment is really small.",
+        "fr": "Leur appartement est vraiment petit."
       },
       "source": "ngsl",
       "register": "standard",
@@ -12702,7 +12702,7 @@
       "phonetic": "a-kieu-reut",
       "example": {
         "en": "The weather forecast wasn't accurate.",
-        "fr": "La météo s'est trompée."
+        "fr": "Les prévisions météo n'étaient pas exactes."
       },
       "source": "ngsl",
       "register": "standard",
@@ -13052,7 +13052,7 @@
       "id": "dico-charity",
       "en": "charity",
       "fr": "association caritative",
-      "phonetic": "tchè-reu-di",
+      "phonetic": "tcha-reu-di",
       "example": {
         "en": "We give clothes to charity.",
         "fr": "On donne des vêtements à une association."
@@ -13475,7 +13475,7 @@
       "id": "dico-embarrass",
       "en": "embarrass",
       "fr": "gêner, mettre mal à l'aise",
-      "phonetic": "imm-bè-reuss",
+      "phonetic": "imm-ba-reuss",
       "example": {
         "en": "Stop, you're embarrassing me!",
         "fr": "Arrête, tu me mets mal à l'aise !"
@@ -18111,11 +18111,11 @@
     {
       "id": "dico-dibs",
       "en": "dibs",
-      "fr": "priorité (« prem's ! »)",
+      "fr": "priorité (« preum's ! »)",
       "phonetic": "dibz",
       "example": {
         "en": "Dibs on the last cookie!",
-        "fr": "Prem's pour le dernier cookie !"
+        "fr": "Preum's pour le dernier cookie !"
       },
       "source": "wiktionary",
       "register": "us",
@@ -19455,7 +19455,7 @@
       "phonetic": "kaoutch peu-téï-do-ou",
       "example": {
         "en": "He's turning into a couch potato.",
-        "fr": "Il passe sa vie sur le canapé."
+        "fr": "Il devient accro au canapé."
       },
       "source": "wiktionary",
       "register": "informal",
@@ -19516,7 +19516,7 @@
       "phonetic": "gâ-tcheu",
       "example": {
         "en": "\"Meet me at six.\" \"Gotcha.\"",
-        "fr": "« On se retrouve à six heures. » « Compris. »"
+        "fr": "« Retrouve-moi à six heures. » « Compris. »"
       },
       "source": "wiktionary",
       "register": "informal",
