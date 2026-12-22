@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "default": "ninja",
+  "flights": [
+    { "id": "archer", "name": "Archer" },
+    { "id": "arctic", "name": "Arctic" },
+    { "id": "astro", "name": "Astro" },
+    { "id": "nickel", "name": "Nickel" },
+    { "id": "nitro", "name": "Nitro" },
+    { "id": "ninja", "name": "Ninja" },
+    { "id": "pinder", "name": "Pinder" },
+    { "id": "bengal", "name": "Bengal" },
+    { "id": "blade", "name": "Blade" },
+    { "id": "gordon", "name": "Gordon" }
+  ]
+}

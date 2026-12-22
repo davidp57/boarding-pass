@@ -47,7 +47,8 @@ COPY backend/__init__.py ./backend/
 COPY backend/content/ ./backend/content/
 COPY scripts/generate_audio.py ./scripts/
 COPY content/themes/ ./content/themes/
-COPY content/vocabulary.json content/audio-index.json content/audio-index-vocabulary.json ./content/
+COPY content/vocabulary.json content/flights.json content/audio-index.json \
+    content/audio-index-vocabulary.json ./content/
 
 # Le cache /cache/audio survit aux constructions (et, en CI, aux runners : voir les workflows) :
 # seuls les textes nouveaux ou modifiés se génèrent. Les MP3 en sortent par copie, un cache

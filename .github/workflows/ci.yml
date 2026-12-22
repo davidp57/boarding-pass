@@ -34,8 +34,8 @@ jobs:
       - name: pytest
         run: pytest -q
 
-      - name: Valider les thèmes et le dictionnaire
-        run: python -m backend.content.validate content/themes/ content/vocabulary.json
+      - name: Valider les thèmes, le dictionnaire et les patrouilles
+        run: python -m backend.content.validate content/themes/ content/vocabulary.json content/flights.json
 
   frontend:
     name: Frontend — lint, types, tests

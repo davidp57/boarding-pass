@@ -7,7 +7,8 @@ Usage, depuis la racine du dépôt :
     .venv\\Scripts\\python scripts/generate_audio.py --dry-run  # dit ce qu'il ferait
     .venv\\Scripts\\python scripts/generate_audio.py --index-only  # réécrit l'index, sans modèle
 
-Un fichier par texte et par accent, dans `frontend/public/audio/` (ignoré par git), nommé par
+Un fichier par texte et par accent (et par patrouille de `content/flights.json`, quand le texte
+porte `{callsign}`), dans `frontend/public/audio/` (ignoré par git), nommé par
 l'empreinte du texte prononcé, de la voix et du générateur : seuls les textes nouveaux ou
 modifiés se génèrent, et les fichiers qui ne servent plus sont supprimés.
 `content/audio-index.json` relie chaque texte affiché à son fichier : le front l'embarque, il est
@@ -37,6 +38,7 @@ from backend.content.speech import (
     SpeechItem,
     Voice,
     audio_index,
+    callsigns,
     speech_items,
     vocabulary_items,
 )
@@ -44,6 +46,7 @@ from backend.content.speech import (
 ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = ROOT / "content" / "themes"
 VOCABULARY_FILE = ROOT / "content" / "vocabulary.json"
+FLIGHTS_FILE = ROOT / "content" / "flights.json"
 AUDIO_DIR = ROOT / "frontend" / "public" / "audio"
 # L'index entre dans le bundle du front (import dynamique) : précaché, donc lisible hors ligne
 INDEX_FILE = ROOT / "content" / "audio-index.json"
@@ -95,16 +98,24 @@ def load_vocabulary(vocabulary_file: Path = VOCABULARY_FILE) -> dict[str, Any]:
     return vocabulary
 
 
+def load_flights(flights_file: Path = FLIGHTS_FILE) -> dict[str, Any]:
+    flights: dict[str, Any] = json.loads(flights_file.read_text(encoding="utf-8"))
+    return flights
+
+
 def vocabulary_index_file(index_file: Path) -> Path:
     """Index du dictionnaire, à côté de celui des thèmes : `<index>-vocabulary.json`."""
     return index_file.with_name(f"{index_file.stem}-vocabulary{index_file.suffix}")
 
 
 def catalog(
-    themes: list[dict[str, Any]], vocabulary: dict[str, Any], index_file: Path
+    themes: list[dict[str, Any]],
+    vocabulary: dict[str, Any],
+    flights: dict[str, Any],
+    index_file: Path,
 ) -> dict[Path, list[SpeechItem]]:
     """Fichiers à produire, rangés par index : ceux des thèmes, puis ceux du dictionnaire."""
-    items = speech_items(themes, VOICES)
+    items = speech_items(themes, VOICES, callsigns(flights))
     return {
         index_file: items,
         vocabulary_index_file(index_file): vocabulary_items(vocabulary, items, VOICES),
@@ -217,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--themes", type=Path, default=THEMES_DIR)
     parser.add_argument("--vocabulary", type=Path, default=VOCABULARY_FILE)
+    parser.add_argument("--flights", type=Path, default=FLIGHTS_FILE)
     parser.add_argument("--out", type=Path, default=AUDIO_DIR)
     parser.add_argument(
         "--index",
@@ -235,7 +247,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    indexes = catalog(load_themes(args.themes), load_vocabulary(args.vocabulary), args.index)
+    indexes = catalog(
+        load_themes(args.themes),
+        load_vocabulary(args.vocabulary),
+        load_flights(args.flights),
+        args.index,
+    )
     items = list(chain.from_iterable(indexes.values()))
     if args.index_only:
         write_indexes(indexes)

@@ -18,7 +18,7 @@
           "en": "call sign",
           "fr": "indicatif",
           "pron": "kol-saïnn",
-          "example": { "en": "My call sign is Ninja one one.", "fr": "Mon indicatif est Ninja 1-1." }
+          "example": { "en": "My call sign is {callsign} one.", "fr": "Mon indicatif est {callsign} 1." }
         },
         {
           "id": "radio-check",
@@ -27,8 +27,8 @@
           "fr": "essai radio",
           "pron": "réï-dio tchèk",
           "example": {
-            "en": "Batumi Tower, Ninja one one, radio check.",
-            "fr": "Tour de Batumi, Ninja 1-1, essai radio."
+            "en": "Batumi Tower, {callsign} one, radio check.",
+            "fr": "Tour de Batumi, {callsign} 1, essai radio."
           }
         },
         {
@@ -38,8 +38,8 @@
           "fr": "comment me recevez-vous",
           "pron": "hao dou you rid",
           "example": {
-            "en": "Batumi Tower, Ninja one one, how do you read?",
-            "fr": "Tour de Batumi, Ninja 1-1, comment me recevez-vous ?"
+            "en": "Batumi Tower, {callsign} one, how do you read?",
+            "fr": "Tour de Batumi, {callsign} 1, comment me recevez-vous ?"
           }
         },
         {
@@ -49,8 +49,8 @@
           "fr": "lisibilité cinq (je vous reçois parfaitement)",
           "pron": "ri-da-bi-li-ti faïfe",
           "example": {
-            "en": "Ninja one one, Batumi Tower, readability five.",
-            "fr": "Ninja 1-1, tour de Batumi, je vous reçois cinq sur cinq."
+            "en": "{callsign} one, Batumi Tower, readability five.",
+            "fr": "{callsign} 1, tour de Batumi, je vous reçois cinq sur cinq."
           }
         },
         {
@@ -59,7 +59,7 @@
           "en": "roger",
           "fr": "reçu",
           "pron": "ro-djeur",
-          "example": { "en": "Roger, Ninja one one.", "fr": "Reçu, Ninja 1-1." },
+          "example": { "en": "Roger, {callsign} one.", "fr": "Reçu, {callsign} 1." },
           "homophones": ["rodger"]
         },
         {
@@ -68,7 +68,7 @@
           "en": "wilco",
           "fr": "j'exécute (reçu, et je m'y conforme)",
           "pron": "ouil-ko",
-          "example": { "en": "Wilco, Ninja one one.", "fr": "J'exécute, Ninja 1-1." }
+          "example": { "en": "Wilco, {callsign} one.", "fr": "J'exécute, {callsign} 1." }
         },
         {
           "id": "affirm",
@@ -100,7 +100,7 @@
           "en": "standby",
           "fr": "attendez, je vous rappelle",
           "pron": "stannd-baï",
-          "example": { "en": "Ninja one one, standby.", "fr": "Ninja 1-1, attendez." }
+          "example": { "en": "{callsign} one, standby.", "fr": "{callsign} 1, attendez." }
         },
         {
           "id": "read-back",
@@ -108,7 +108,7 @@
           "en": "read back",
           "fr": "collationnez (répétez la consigne)",
           "pron": "rid bak",
-          "example": { "en": "Ninja one one, read back the QNH.", "fr": "Ninja 1-1, collationnez le QNH." }
+          "example": { "en": "{callsign} one, read back the QNH.", "fr": "{callsign} 1, collationnez le QNH." }
         },
         {
           "id": "niner",
@@ -169,7 +169,7 @@
           "en": "tower",
           "fr": "tour (de contrôle)",
           "pron": "ta-oueur",
-          "example": { "en": "Batumi Tower, Ninja one one.", "fr": "Tour de Batumi, Ninja 1-1." },
+          "example": { "en": "Batumi Tower, {callsign} one.", "fr": "Tour de Batumi, {callsign} 1." },
           "homophones": ["tauer"]
         },
         {
@@ -237,8 +237,8 @@
             {
               "id": "l1",
               "role": "you",
-              "en": "Batumi Tower, Ninja one one, [radio check], two six zero [decimal] zero.",
-              "fr": "Tour de Batumi, Ninja 1-1, essai radio sur 260,0."
+              "en": "Batumi Tower, {callsign} one, [radio check], two six zero [decimal] zero.",
+              "fr": "Tour de Batumi, {callsign} 1, essai radio sur 260,0."
             },
             {
               "id": "l2",
@@ -249,32 +249,32 @@
             {
               "id": "l3",
               "role": "you",
-              "en": "Batumi Tower, Ninja one one, [how do you read]?",
-              "fr": "Tour de Batumi, Ninja 1-1, comment me recevez-vous ?"
+              "en": "Batumi Tower, {callsign} one, [how do you read]?",
+              "fr": "Tour de Batumi, {callsign} 1, comment me recevez-vous ?"
             },
             {
               "id": "l4",
               "role": "tower",
-              "en": "Ninja one one, Batumi Tower, [readability five].",
-              "fr": "Ninja 1-1, tour de Batumi, je vous reçois cinq sur cinq."
+              "en": "{callsign} one, Batumi Tower, [readability five].",
+              "fr": "{callsign} 1, tour de Batumi, je vous reçois cinq sur cinq."
             },
             {
               "id": "l5",
               "role": "you",
-              "en": "[Roger], Ninja one one.",
-              "fr": "Reçu, Ninja 1-1."
+              "en": "[Roger], {callsign} one.",
+              "fr": "Reçu, {callsign} 1."
             },
             {
               "id": "l6",
               "role": "tower",
-              "en": "Ninja one one, [runway] one three, [QNH] one zero one three.",
-              "fr": "Ninja 1-1, piste 13, QNH 1013."
+              "en": "{callsign} one, [runway] one three, [QNH] one zero one three.",
+              "fr": "{callsign} 1, piste 13, QNH 1013."
             },
             {
               "id": "l7",
               "role": "you",
-              "en": "Runway one three, QNH one zero one three, Ninja one one.",
-              "fr": "Piste 13, QNH 1013, Ninja 1-1."
+              "en": "Runway one three, QNH one zero one three, {callsign} one.",
+              "fr": "Piste 13, QNH 1013, {callsign} 1."
             }
           ]
         },
@@ -290,38 +290,38 @@
             {
               "id": "l1",
               "role": "you",
-              "en": "Batumi Tower, Ninja one one, ready for departure.",
-              "fr": "Tour de Batumi, Ninja 1-1, patrouille prête au départ."
+              "en": "Batumi Tower, {callsign} flight, ready for departure.",
+              "fr": "Tour de Batumi, patrouille {callsign}, prête au départ."
             },
             {
               "id": "l2",
               "role": "tower",
-              "en": "Ninja one one, [squawk] three five one niner.",
-              "fr": "Ninja 1-1, affichez 3519."
+              "en": "{callsign} one, [squawk] three five one niner.",
+              "fr": "{callsign} 1, affichez 3519."
             },
             {
               "id": "l3",
               "role": "you",
-              "en": "[Squawk] three five one [niner], Ninja one one.",
-              "fr": "J'affiche 3519, Ninja 1-1."
+              "en": "[Squawk] three five one [niner], {callsign} one.",
+              "fr": "J'affiche 3519, {callsign} 1."
             },
             {
               "id": "l4",
               "role": "tower",
-              "en": "Ninja one one, [negative]. I say again, squawk three five one five.",
-              "fr": "Ninja 1-1, négatif. Je répète : affichez 3515."
+              "en": "{callsign} one, [negative]. I say again, squawk three five one five.",
+              "fr": "{callsign} 1, négatif. Je répète : affichez 3515."
             },
             {
               "id": "l5",
               "role": "you",
-              "en": "Squawk three five one [five], Ninja one one.",
-              "fr": "J'affiche 3515, Ninja 1-1."
+              "en": "Squawk three five one [five], {callsign} one.",
+              "fr": "J'affiche 3515, {callsign} 1."
             },
             {
               "id": "l6",
               "role": "tower",
-              "en": "Ninja one one, confirm two aircraft.",
-              "fr": "Ninja 1-1, confirmez : deux avions ?"
+              "en": "{callsign} one, confirm two aircraft.",
+              "fr": "{callsign} 1, confirmez : deux avions ?"
             },
             {
               "id": "l7",
@@ -332,38 +332,38 @@
             {
               "id": "l8",
               "role": "tower",
-              "en": "Ninja one one, runway one three, line up and wait.",
-              "fr": "Ninja 1-1, piste 13, alignez-vous et attendez."
+              "en": "{callsign} one, runway one three, line up and wait.",
+              "fr": "{callsign} 1, piste 13, alignez-vous et attendez."
             },
             {
               "id": "l9",
               "role": "you",
-              "en": "[Runway] one three, line up and wait, Ninja one one.",
-              "fr": "Piste 13, je m'aligne et j'attends, Ninja 1-1."
+              "en": "[Runway] one three, line up and wait, {callsign} one.",
+              "fr": "Piste 13, je m'aligne et j'attends, {callsign} 1."
             },
             {
               "id": "l10",
               "role": "tower",
-              "en": "Ninja one one, runway one three, cleared for take-off.",
-              "fr": "Ninja 1-1, piste 13, autorisé au décollage."
+              "en": "{callsign} one, runway one three, cleared for take-off.",
+              "fr": "{callsign} 1, piste 13, autorisé au décollage."
             },
             {
               "id": "l11",
               "role": "you",
-              "en": "Cleared for take-off, runway one three, Ninja one one.",
-              "fr": "Autorisé au décollage, piste 13, Ninja 1-1."
+              "en": "Cleared for take-off, runway one three, {callsign} one.",
+              "fr": "Autorisé au décollage, piste 13, {callsign} 1."
             },
             {
               "id": "l12",
               "role": "tower",
-              "en": "Ninja one one, report passing altitude three thousand feet.",
-              "fr": "Ninja 1-1, rappelez en passant 3 000 pieds."
+              "en": "{callsign} one, report passing altitude three thousand feet.",
+              "fr": "{callsign} 1, rappelez en passant 3 000 pieds."
             },
             {
               "id": "l13",
               "role": "you",
-              "en": "[Wilco], Ninja one one.",
-              "fr": "J'exécute, Ninja 1-1."
+              "en": "[Wilco], {callsign} one.",
+              "fr": "J'exécute, {callsign} 1."
             }
           ]
         }
@@ -382,7 +382,7 @@
         {
           "en": "Spell your call sign with the radio alphabet.",
           "fr": "Épelle ton indicatif avec l'alphabet radio.",
-          "hints": ["I spell: November, India…"]
+          "hints": ["I spell: Alfa, Bravo, Charlie…"]
         },
         {
           "en": "Count from one to ten, the radio way.",
@@ -611,62 +611,62 @@
             {
               "id": "l1",
               "role": "you",
-              "en": "Incirlik Approach, Ninja one one, two F-16s, forty miles west, flight level one five zero, [request join].",
-              "fr": "Approche d'Incirlik, Ninja 1-1, deux F-16, quarante nautiques à l'ouest, niveau 150, demande d'intégration."
+              "en": "Incirlik Approach, {callsign} flight, two F-16s, forty miles west, flight level one five zero, [request join].",
+              "fr": "Approche d'Incirlik, patrouille {callsign}, deux F-16, quarante nautiques à l'ouest, niveau 150, demande d'intégration."
             },
             {
               "id": "l2",
               "role": "approach",
-              "en": "Ninja one one, Incirlik Approach, squawk four two one five.",
-              "fr": "Ninja 1-1, approche d'Incirlik, affichez 4215."
+              "en": "{callsign} one, Incirlik Approach, squawk four two one five.",
+              "fr": "{callsign} 1, approche d'Incirlik, affichez 4215."
             },
             {
               "id": "l3",
               "role": "you",
-              "en": "Squawk four two one five, Ninja one one.",
-              "fr": "J'affiche 4215, Ninja 1-1."
+              "en": "Squawk four two one five, {callsign} one.",
+              "fr": "J'affiche 4215, {callsign} 1."
             },
             {
               "id": "l4",
               "role": "approach",
-              "en": "Ninja one one, [identified] forty miles west of Incirlik. [Descend to] altitude four thousand feet, QNH one zero one two.",
-              "fr": "Ninja 1-1, identifié à quarante nautiques à l'ouest d'Incirlik. Descendez à 4 000 pieds, QNH 1012."
+              "en": "{callsign} one, [identified] forty miles west of Incirlik. [Descend to] altitude four thousand feet, QNH one zero one two.",
+              "fr": "{callsign} 1, identifié à quarante nautiques à l'ouest d'Incirlik. Descendez à 4 000 pieds, QNH 1012."
             },
             {
               "id": "l5",
               "role": "you",
-              "en": "Descend to altitude four thousand feet, QNH one zero one two, Ninja one one.",
-              "fr": "Je descends à 4 000 pieds, QNH 1012, Ninja 1-1."
+              "en": "Descend to altitude four thousand feet, QNH one zero one two, {callsign} one.",
+              "fr": "Je descends à 4 000 pieds, QNH 1012, {callsign} 1."
             },
             {
               "id": "l6",
               "role": "approach",
-              "en": "Ninja one one, turn right [heading] zero six zero degrees, report aerodrome in sight.",
-              "fr": "Ninja 1-1, virez à droite au cap 060, rappelez terrain en vue."
+              "en": "{callsign} one, turn right [heading] zero six zero degrees, report aerodrome in sight.",
+              "fr": "{callsign} 1, virez à droite au cap 060, rappelez terrain en vue."
             },
             {
               "id": "l7",
               "role": "you",
-              "en": "Right heading zero six zero degrees, wilco, Ninja one one.",
-              "fr": "À droite au cap 060, j'exécute, Ninja 1-1."
+              "en": "Right heading zero six zero degrees, wilco, {callsign} one.",
+              "fr": "À droite au cap 060, j'exécute, {callsign} 1."
             },
             {
               "id": "l8",
               "role": "you",
-              "en": "Ninja one one, [field in sight].",
-              "fr": "Ninja 1-1, terrain en vue."
+              "en": "{callsign} one, [field in sight].",
+              "fr": "{callsign} 1, terrain en vue."
             },
             {
               "id": "l9",
               "role": "approach",
-              "en": "Ninja one one, number one, [contact tower] three six zero decimal one.",
-              "fr": "Ninja 1-1, numéro un, contactez la tour sur 360,1."
+              "en": "{callsign} one, number one, [contact tower] three six zero decimal one.",
+              "fr": "{callsign} 1, numéro un, contactez la tour sur 360,1."
             },
             {
               "id": "l10",
               "role": "you",
-              "en": "Tower three six zero decimal one, Ninja one one.",
-              "fr": "La tour sur 360,1, Ninja 1-1."
+              "en": "Tower three six zero decimal one, {callsign} one.",
+              "fr": "La tour sur 360,1, {callsign} 1."
             }
           ]
         },
@@ -682,86 +682,86 @@
             {
               "id": "l1",
               "role": "you",
-              "en": "Incirlik Tower, Ninja one one, two F-16s, ten miles west, four thousand feet, field in sight.",
-              "fr": "Tour d'Incirlik, Ninja 1-1, deux F-16, dix nautiques à l'ouest, 4 000 pieds, terrain en vue."
+              "en": "Incirlik Tower, {callsign} flight, two F-16s, ten miles west, four thousand feet, field in sight.",
+              "fr": "Tour d'Incirlik, patrouille {callsign}, deux F-16, dix nautiques à l'ouest, 4 000 pieds, terrain en vue."
             },
             {
               "id": "l2",
               "role": "tower",
-              "en": "Ninja one one, Incirlik Tower, [join] righthand [downwind] runway two three, QNH one zero one two.",
-              "fr": "Ninja 1-1, tour d'Incirlik, rejoignez la vent arrière main droite piste 23, QNH 1012."
+              "en": "{callsign} one, Incirlik Tower, [join] righthand [downwind] runway two three, QNH one zero one two.",
+              "fr": "{callsign} 1, tour d'Incirlik, rejoignez la vent arrière main droite piste 23, QNH 1012."
             },
             {
               "id": "l3",
               "role": "you",
-              "en": "Join righthand downwind runway two three, QNH one zero one two, Ninja one one.",
-              "fr": "Je rejoins la vent arrière main droite piste 23, QNH 1012, Ninja 1-1."
+              "en": "Join righthand downwind runway two three, QNH one zero one two, {callsign} one.",
+              "fr": "Je rejoins la vent arrière main droite piste 23, QNH 1012, {callsign} 1."
             },
             {
               "id": "l4",
               "role": "tower",
-              "en": "Ninja one one, [number one], [report final].",
-              "fr": "Ninja 1-1, numéro un, rappelez en finale."
+              "en": "{callsign} one, [number one], [report final].",
+              "fr": "{callsign} 1, numéro un, rappelez en finale."
             },
             {
               "id": "l5",
               "role": "you",
-              "en": "Wilco, Ninja one one.",
-              "fr": "J'exécute, Ninja 1-1."
+              "en": "Wilco, {callsign} one.",
+              "fr": "J'exécute, {callsign} 1."
             },
             {
               "id": "l6",
               "role": "you",
-              "en": "Ninja one one, final.",
-              "fr": "Ninja 1-1, en finale."
+              "en": "{callsign} one, final.",
+              "fr": "{callsign} 1, en finale."
             },
             {
               "id": "l7",
               "role": "tower",
-              "en": "Ninja one one, runway two three, [cleared to land], wind two four zero degrees, eight knots.",
-              "fr": "Ninja 1-1, piste 23, autorisé à l'atterrissage, vent 240 degrés, 8 nœuds."
+              "en": "{callsign} one, runway two three, [cleared to land], wind two four zero degrees, eight knots.",
+              "fr": "{callsign} 1, piste 23, autorisé à l'atterrissage, vent 240 degrés, 8 nœuds."
             },
             {
               "id": "l8",
               "role": "you",
-              "en": "Runway two three, cleared to land, Ninja one one.",
-              "fr": "Piste 23, autorisé à l'atterrissage, Ninja 1-1."
+              "en": "Runway two three, cleared to land, {callsign} one.",
+              "fr": "Piste 23, autorisé à l'atterrissage, {callsign} 1."
             },
             {
               "id": "l9",
               "role": "tower",
-              "en": "Ninja one one, [vacate] left, [taxi to] [hangar] four via Alfa.",
-              "fr": "Ninja 1-1, dégagez à gauche, roulez jusqu'au hangar 4 par Alfa."
+              "en": "{callsign} one, [vacate] left, [taxi to] [hangar] four via Alfa.",
+              "fr": "{callsign} 1, dégagez à gauche, roulez jusqu'au hangar 4 par Alfa."
             },
             {
               "id": "l10",
               "role": "you",
-              "en": "Vacate left, taxi to hangar four via Alfa, Ninja one one.",
-              "fr": "Je dégage à gauche, je roule jusqu'au hangar 4 par Alfa, Ninja 1-1."
+              "en": "Vacate left, taxi to hangar four via Alfa, {callsign} one.",
+              "fr": "Je dégage à gauche, je roule jusqu'au hangar 4 par Alfa, {callsign} 1."
             },
             {
               "id": "l11",
               "role": "tower",
-              "en": "Ninja one one, [hold position], fuel truck crossing from left to right.",
-              "fr": "Ninja 1-1, arrêtez-vous, un camion-citerne traverse de gauche à droite."
+              "en": "{callsign} one, [hold position], fuel truck crossing from left to right.",
+              "fr": "{callsign} 1, arrêtez-vous, un camion-citerne traverse de gauche à droite."
             },
             {
               "id": "l12",
               "role": "you",
-              "en": "Holding, Ninja one one.",
-              "fr": "Je m'arrête, Ninja 1-1."
+              "en": "Holding, {callsign} one.",
+              "fr": "Je m'arrête, {callsign} 1."
             },
             {
               "id": "l13",
               "role": "tower",
-              "en": "Ninja one one, taxi to hangar four.",
-              "fr": "Ninja 1-1, roulez jusqu'au hangar 4."
+              "en": "{callsign} one, taxi to hangar four.",
+              "fr": "{callsign} 1, roulez jusqu'au hangar 4."
             },
             {
               "id": "l14",
               "role": "you",
-              "en": "Taxi to hangar four, Ninja one one.",
-              "fr": "Je roule jusqu'au hangar 4, Ninja 1-1."
+              "en": "Taxi to hangar four, {callsign} one.",
+              "fr": "Je roule jusqu'au hangar 4, {callsign} 1."
             }
           ]
         },
@@ -777,23 +777,23 @@
             {
               "id": "final",
               "role": "you",
-              "en": "Ramat David Tower, Ninja one one, final runway three three.",
-              "fr": "Tour de Ramat David, Ninja 1-1, en finale piste 33."
+              "en": "Ramat David Tower, {callsign} one, final runway three three.",
+              "fr": "Tour de Ramat David, {callsign} 1, en finale piste 33."
             },
             {
               "id": "go-around",
               "role": "tower",
-              "en": "Ninja one one, Ramat David Tower, go around, traffic on the runway.",
-              "fr": "Ninja 1-1, tour de Ramat David, remettez les gaz, trafic sur la piste.",
+              "en": "{callsign} one, Ramat David Tower, go around, traffic on the runway.",
+              "fr": "{callsign} 1, tour de Ramat David, remettez les gaz, trafic sur la piste.",
               "choices": [
                 {
-                  "en": "Going around, Ninja one one.",
-                  "fr": "Je remets les gaz, Ninja 1-1.",
+                  "en": "Going around, {callsign} one.",
+                  "fr": "Je remets les gaz, {callsign} 1.",
                   "next": "join"
                 },
                 {
-                  "en": "Say again, Ninja one one.",
-                  "fr": "Répétez, Ninja 1-1.",
+                  "en": "Say again, {callsign} one.",
+                  "fr": "Répétez, {callsign} 1.",
                   "next": "go-around-again"
                 }
               ]
@@ -801,17 +801,17 @@
             {
               "id": "go-around-again",
               "role": "tower",
-              "en": "Ninja one one, I say again, go around, traffic on the runway.",
-              "fr": "Ninja 1-1, je répète : remettez les gaz, trafic sur la piste.",
+              "en": "{callsign} one, I say again, go around, traffic on the runway.",
+              "fr": "{callsign} 1, je répète : remettez les gaz, trafic sur la piste.",
               "choices": [
                 {
-                  "en": "Going around, Ninja one one.",
-                  "fr": "Je remets les gaz, Ninja 1-1.",
+                  "en": "Going around, {callsign} one.",
+                  "fr": "Je remets les gaz, {callsign} 1.",
                   "next": "join"
                 },
                 {
-                  "en": "Unable, we are very low on fuel. Request landing, Ninja one one.",
-                  "fr": "Impossible, il nous reste très peu de carburant. Je demande à atterrir, Ninja 1-1.",
+                  "en": "Unable, we are very low on fuel. Request landing, {callsign} one.",
+                  "fr": "Impossible, il nous reste très peu de carburant. Je demande à atterrir, {callsign} 1.",
                   "next": "fuel"
                 }
               ]
@@ -819,17 +819,17 @@
             {
               "id": "join",
               "role": "tower",
-              "en": "Ninja one one, join lefthand downwind runway three three, report downwind.",
-              "fr": "Ninja 1-1, rejoignez la vent arrière main gauche piste 33, rappelez en vent arrière.",
+              "en": "{callsign} one, join lefthand downwind runway three three, report downwind.",
+              "fr": "{callsign} 1, rejoignez la vent arrière main gauche piste 33, rappelez en vent arrière.",
               "choices": [
                 {
-                  "en": "Join lefthand downwind runway three three, wilco, Ninja one one.",
-                  "fr": "Je rejoins la vent arrière main gauche piste 33, j'exécute, Ninja 1-1.",
+                  "en": "Join lefthand downwind runway three three, wilco, {callsign} one.",
+                  "fr": "Je rejoins la vent arrière main gauche piste 33, j'exécute, {callsign} 1.",
                   "next": "downwind"
                 },
                 {
-                  "en": "Unable, we are very low on fuel. Request landing, Ninja one one.",
-                  "fr": "Impossible, il nous reste très peu de carburant. Je demande à atterrir, Ninja 1-1.",
+                  "en": "Unable, we are very low on fuel. Request landing, {callsign} one.",
+                  "fr": "Impossible, il nous reste très peu de carburant. Je demande à atterrir, {callsign} 1.",
                   "next": "fuel"
                 }
               ]
@@ -837,37 +837,37 @@
             {
               "id": "fuel",
               "role": "tower",
-              "en": "Ninja one one, roger, the runway is clear now. Runway three three, cleared to land.",
-              "fr": "Ninja 1-1, reçu, la piste est dégagée. Piste 33, autorisé à l'atterrissage.",
+              "en": "{callsign} one, roger, the runway is clear now. Runway three three, cleared to land.",
+              "fr": "{callsign} 1, reçu, la piste est dégagée. Piste 33, autorisé à l'atterrissage.",
               "next": "landing-readback"
             },
             {
               "id": "downwind",
               "role": "you",
-              "en": "Ninja one one, downwind.",
-              "fr": "Ninja 1-1, en vent arrière."
+              "en": "{callsign} one, downwind.",
+              "fr": "{callsign} 1, en vent arrière."
             },
             {
               "id": "clearance",
               "role": "tower",
-              "en": "Ninja one one, number one, runway three three, cleared to land, wind three one zero degrees, ten knots.",
-              "fr": "Ninja 1-1, numéro un, piste 33, autorisé à l'atterrissage, vent 310 degrés, 10 nœuds."
+              "en": "{callsign} one, number one, runway three three, cleared to land, wind three one zero degrees, ten knots.",
+              "fr": "{callsign} 1, numéro un, piste 33, autorisé à l'atterrissage, vent 310 degrés, 10 nœuds."
             },
             {
               "id": "landing-readback",
               "role": "you",
-              "en": "Runway three three, cleared to land, Ninja one one.",
-              "fr": "Piste 33, autorisé à l'atterrissage, Ninja 1-1."
+              "en": "Runway three three, cleared to land, {callsign} one.",
+              "fr": "Piste 33, autorisé à l'atterrissage, {callsign} 1."
             },
             {
               "id": "taxi",
               "role": "tower",
-              "en": "Ninja one one, vacate right, taxi to hangar two.",
-              "fr": "Ninja 1-1, dégagez à droite, roulez jusqu'au hangar 2.",
+              "en": "{callsign} one, vacate right, taxi to hangar two.",
+              "fr": "{callsign} 1, dégagez à droite, roulez jusqu'au hangar 2.",
               "choices": [
                 {
-                  "en": "Vacate right, taxi to hangar two, Ninja one one.",
-                  "fr": "Je dégage à droite, je roule jusqu'au hangar 2, Ninja 1-1.",
+                  "en": "Vacate right, taxi to hangar two, {callsign} one.",
+                  "fr": "Je dégage à droite, je roule jusqu'au hangar 2, {callsign} 1.",
                   "next": "welcome"
                 },
                 {
@@ -880,21 +880,21 @@
             {
               "id": "hangar-three",
               "role": "tower",
-              "en": "Ninja one one, approved, taxi to hangar three.",
-              "fr": "Ninja 1-1, approuvé, roulez jusqu'au hangar 3."
+              "en": "{callsign} one, approved, taxi to hangar three.",
+              "fr": "{callsign} 1, approuvé, roulez jusqu'au hangar 3."
             },
             {
               "id": "hangar-three-readback",
               "role": "you",
-              "en": "Taxi to hangar three, Ninja one one.",
-              "fr": "Je roule jusqu'au hangar 3, Ninja 1-1.",
+              "en": "Taxi to hangar three, {callsign} one.",
+              "fr": "Je roule jusqu'au hangar 3, {callsign} 1.",
               "end": true
             },
             {
               "id": "welcome",
               "role": "tower",
-              "en": "Ninja one one, welcome to Ramat David.",
-              "fr": "Ninja 1-1, bienvenue à Ramat David.",
+              "en": "{callsign} one, welcome to Ramat David.",
+              "fr": "{callsign} 1, bienvenue à Ramat David.",
               "end": true
             }
           ]
@@ -1116,8 +1116,8 @@
           "en": "pushing",
           "fr": "on quitte le point de départ, en route vers l'objectif",
           "example": {
-            "en": "Ninja flight ended up pushing two minutes late.",
-            "fr": "La patrouille Ninja est finalement partie avec deux minutes de retard."
+            "en": "{callsign} flight ended up pushing two minutes late.",
+            "fr": "La patrouille {callsign} est finalement partie avec deux minutes de retard."
           }
         },
         {
@@ -1138,39 +1138,39 @@
           "setting": "Au-dessus de la mer, en route vers une batterie SA-6. Entraînement inspiré de DCS, pas une procédure réelle",
           "roles": [
             { "id": "darkstar", "name": "Darkstar" },
-            { "id": "wingman", "name": "Ninja one two" },
+            { "id": "wingman", "name": "{callsign} two" },
             { "id": "you", "learner": true }
           ],
           "lines": [
             {
               "id": "l1",
               "role": "you",
-              "en": "Darkstar, Ninja one one, two Vipers, SEAD, [as fragged]. [Picture].",
-              "fr": "Darkstar, Ninja 1-1, deux Viper, mission SEAD, comme prévu. Demande la picture."
+              "en": "Darkstar, {callsign} flight, two Vipers, SEAD, [as fragged]. [Picture].",
+              "fr": "Darkstar, patrouille {callsign}, deux Viper, mission SEAD, comme prévu. Demande la picture."
             },
             {
               "id": "l2",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, single [group], [bullseye] zero four five, forty, twenty thousand, track west, [bogey].",
-              "fr": "Ninja 1-1, Darkstar, un seul group, bullseye 045 pour 40, 20 000 pieds, cap à l'ouest, identité inconnue."
+              "en": "{callsign} one, Darkstar, single [group], [bullseye] zero four five, forty, twenty thousand, track west, [bogey].",
+              "fr": "{callsign} 1, Darkstar, un seul group, bullseye 045 pour 40, 20 000 pieds, cap à l'ouest, identité inconnue."
             },
             {
               "id": "l3",
               "role": "you",
-              "en": "Darkstar, Ninja one one, [declare] group, bullseye zero four five, forty.",
-              "fr": "Darkstar, Ninja 1-1, identité du group au bullseye 045 pour 40 ?"
+              "en": "Darkstar, {callsign} one, [declare] group, bullseye zero four five, forty.",
+              "fr": "Darkstar, {callsign} 1, identité du group au bullseye 045 pour 40 ?"
             },
             {
               "id": "l4",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, [hostile].",
-              "fr": "Ninja 1-1, Darkstar, hostile."
+              "en": "{callsign} one, Darkstar, [hostile].",
+              "fr": "{callsign} 1, Darkstar, hostile."
             },
             {
               "id": "l5",
               "role": "you",
-              "en": "Ninja one one, [fenced in], [pushing].",
-              "fr": "Ninja 1-1, cockpit prêt au combat, en route vers l'objectif."
+              "en": "{callsign} flight, [fenced in], [pushing].",
+              "fr": "Patrouille {callsign}, cockpits prêts au combat, en route vers l'objectif."
             },
             {
               "id": "l6",
@@ -1181,8 +1181,8 @@
             {
               "id": "l7",
               "role": "you",
-              "en": "Ninja one one, [Magnum], SA-six.",
-              "fr": "Ninja 1-1, Magnum sur le SA-6."
+              "en": "{callsign} one, [Magnum], SA-six.",
+              "fr": "{callsign} 1, Magnum sur le SA-6."
             },
             {
               "id": "l8",
@@ -1193,8 +1193,8 @@
             {
               "id": "l9",
               "role": "you",
-              "en": "Ninja one one, [splash], SA-six.",
-              "fr": "Ninja 1-1, SA-6 détruit."
+              "en": "{callsign} one, [splash], SA-six.",
+              "fr": "{callsign} 1, SA-6 détruit."
             },
             {
               "id": "l10",
@@ -1205,14 +1205,14 @@
             {
               "id": "l11",
               "role": "you",
-              "en": "Darkstar, Ninja one one, [winchester].",
-              "fr": "Darkstar, Ninja 1-1, plus de munitions."
+              "en": "Darkstar, {callsign} one, [winchester].",
+              "fr": "Darkstar, {callsign} 1, plus de munitions."
             },
             {
               "id": "l12",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, Texaco is bullseye two seven zero, twenty, flight level two two zero.",
-              "fr": "Ninja 1-1, Darkstar, Texaco est au bullseye 270 pour 20, niveau 220."
+              "en": "{callsign} one, Darkstar, Texaco is bullseye two seven zero, twenty, flight level two two zero.",
+              "fr": "{callsign} 1, Darkstar, Texaco est au bullseye 270 pour 20, niveau 220."
             }
           ]
         },
@@ -1223,7 +1223,7 @@
           "setting": "Deux F-16 armés de HARM, cap sur une batterie SA-6 ; l'AWACS Darkstar guide la patrouille. Entraînement inspiré de DCS, pas une procédure réelle",
           "roles": [
             { "id": "darkstar", "name": "Darkstar" },
-            { "id": "wingman", "name": "Ninja one two" },
+            { "id": "wingman", "name": "{callsign} two" },
             { "id": "texaco", "name": "Texaco" },
             { "id": "tower", "name": "Incirlik Tower" },
             { "id": "you", "learner": true }
@@ -1232,22 +1232,22 @@
             {
               "id": "start",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, single group, bullseye zero niner zero, fifty, twenty-five thousand, track west, bogey. SA-six active near your target.",
-              "fr": "Ninja 1-1, Darkstar, un seul group, bullseye 090 pour 50, 25 000 pieds, cap à l'ouest, identité inconnue. Un SA-6 émet près de votre objectif.",
+              "en": "{callsign} one, Darkstar, single group, bullseye zero niner zero, fifty, twenty-five thousand, track west, bogey. SA-six active near your target.",
+              "fr": "{callsign} 1, Darkstar, un seul group, bullseye 090 pour 50, 25 000 pieds, cap à l'ouest, identité inconnue. Un SA-6 émet près de votre objectif.",
               "choices": [
                 {
-                  "en": "Ninja one one, fenced in, pushing.",
-                  "fr": "Ninja 1-1, cockpit prêt au combat, en route.",
+                  "en": "{callsign} flight, fenced in, pushing.",
+                  "fr": "Patrouille {callsign}, cockpits prêts au combat, en route.",
                   "next": "push"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, declare the group.",
-                  "fr": "Darkstar, Ninja 1-1, quelle est l'identité du group ?",
+                  "en": "Darkstar, {callsign} one, declare the group.",
+                  "fr": "Darkstar, {callsign} 1, quelle est l'identité du group ?",
                   "next": "declare"
                 },
                 {
-                  "en": "Ninja one one, we'll hold here until the Eagles clear the way.",
-                  "fr": "Ninja 1-1, on attend ici que les Eagle nous ouvrent la voie.",
+                  "en": "{callsign} one, we'll hold here until the Eagles clear the way.",
+                  "fr": "{callsign} 1, on attend ici que les Eagle nous ouvrent la voie.",
                   "next": "hold"
                 }
               ]
@@ -1255,22 +1255,22 @@
             {
               "id": "declare",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, hostile, two MiG-twenty-nines. The Eagles are committing.",
-              "fr": "Ninja 1-1, Darkstar, hostile : deux MiG-29. Les Eagle partent à l'interception.",
+              "en": "{callsign} one, Darkstar, hostile, two MiG-twenty-nines. The Eagles are committing.",
+              "fr": "{callsign} 1, Darkstar, hostile : deux MiG-29. Les Eagle partent à l'interception.",
               "choices": [
                 {
-                  "en": "Ninja one one, fenced in, pushing to the SAM.",
-                  "fr": "Ninja 1-1, cockpit prêt au combat, en route vers le SAM.",
+                  "en": "{callsign} flight, fenced in, pushing to the SAM.",
+                  "fr": "Patrouille {callsign}, cockpits prêts au combat, en route vers le SAM.",
                   "next": "push"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, we'll take the MiGs ourselves.",
-                  "fr": "Darkstar, Ninja 1-1, on s'occupe nous-mêmes des MiG.",
+                  "en": "Darkstar, {callsign} one, we'll take the MiGs ourselves.",
+                  "fr": "Darkstar, {callsign} 1, on s'occupe nous-mêmes des MiG.",
                   "next": "mig-end"
                 },
                 {
-                  "en": "Ninja one one, holding here until the Eagles are done.",
-                  "fr": "Ninja 1-1, on attend ici que les Eagle aient fini.",
+                  "en": "{callsign} one, holding here until the Eagles are done.",
+                  "fr": "{callsign} 1, on attend ici que les Eagle aient fini.",
                   "next": "hold"
                 }
               ]
@@ -1278,22 +1278,22 @@
             {
               "id": "hold",
               "role": "darkstar",
-              "en": "Ninja one one, negative. The strike package is pushing now, and they need that SAM down.",
-              "fr": "Ninja 1-1, négatif. Les bombardiers partent maintenant, et ce SAM doit être détruit avant leur arrivée.",
+              "en": "{callsign} one, negative. The strike package is pushing now, and they need that SAM down.",
+              "fr": "{callsign} 1, négatif. Les bombardiers partent maintenant, et ce SAM doit être détruit avant leur arrivée.",
               "choices": [
                 {
-                  "en": "Ninja one one, understood, pushing.",
-                  "fr": "Ninja 1-1, compris, on y va.",
+                  "en": "{callsign} one, understood, pushing.",
+                  "fr": "{callsign} 1, compris, on y va.",
                   "next": "push"
                 },
                 {
-                  "en": "Ninja one one, we're joker. We'll hold two more minutes.",
-                  "fr": "Ninja 1-1, on est au joker. On attend encore deux minutes.",
+                  "en": "{callsign} one, we're joker. We'll hold two more minutes.",
+                  "fr": "{callsign} 1, on est au joker. On attend encore deux minutes.",
                   "next": "bingo-end"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, say again.",
-                  "fr": "Darkstar, Ninja 1-1, répétez.",
+                  "en": "Darkstar, {callsign} one, say again.",
+                  "fr": "Darkstar, {callsign} 1, répétez.",
                   "next": "hold"
                 }
               ]
@@ -1305,18 +1305,18 @@
               "fr": "Le 2, menace sol, SA-6, à l'est, à 20 nautiques. Il y a un autre radar à l'ouest, à 10 nautiques.",
               "choices": [
                 {
-                  "en": "Ninja one one, Magnum, SA-six, east.",
-                  "fr": "Ninja 1-1, Magnum sur le SA-6, à l'est.",
+                  "en": "{callsign} one, Magnum, SA-six, east.",
+                  "fr": "{callsign} 1, Magnum sur le SA-6, à l'est.",
                   "next": "magnum"
                 },
                 {
-                  "en": "Ninja one one, I'm going for the radar in the west.",
-                  "fr": "Ninja 1-1, je vise le radar à l'ouest.",
+                  "en": "{callsign} one, I'm going for the radar in the west.",
+                  "fr": "{callsign} 1, je vise le radar à l'ouest.",
                   "next": "bittersweet-end"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, declare the radar west.",
-                  "fr": "Darkstar, Ninja 1-1, quelle est l'identité du radar à l'ouest ?",
+                  "en": "Darkstar, {callsign} one, declare the radar west.",
+                  "fr": "Darkstar, {callsign} 1, quelle est l'identité du radar à l'ouest ?",
                   "next": "west"
                 }
               ]
@@ -1324,22 +1324,22 @@
             {
               "id": "west",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, the radar west is friendly. Your target is the SA-six, east.",
-              "fr": "Ninja 1-1, Darkstar, le radar à l'ouest est ami. Votre objectif, c'est le SA-6, à l'est.",
+              "en": "{callsign} one, Darkstar, the radar west is friendly. Your target is the SA-six, east.",
+              "fr": "{callsign} 1, Darkstar, le radar à l'ouest est ami. Votre objectif, c'est le SA-6, à l'est.",
               "choices": [
                 {
-                  "en": "Ninja one one, Magnum, SA-six, east.",
-                  "fr": "Ninja 1-1, Magnum sur le SA-6, à l'est.",
+                  "en": "{callsign} one, Magnum, SA-six, east.",
+                  "fr": "{callsign} 1, Magnum sur le SA-6, à l'est.",
                   "next": "magnum"
                 },
                 {
-                  "en": "Ninja one one, I still think it's a threat. Going for it.",
-                  "fr": "Ninja 1-1, je pense toujours que c'est une menace. Je le vise.",
+                  "en": "{callsign} one, I still think it's a threat. Going for it.",
+                  "fr": "{callsign} 1, je pense toujours que c'est une menace. Je le vise.",
                   "next": "bittersweet-end"
                 },
                 {
-                  "en": "Ninja one one, we're joker. Heading home now.",
-                  "fr": "Ninja 1-1, on est au joker. On rentre maintenant.",
+                  "en": "{callsign} one, we're joker. Heading home now.",
+                  "fr": "{callsign} 1, on est au joker. On rentre maintenant.",
                   "next": "bingo-end"
                 }
               ]
@@ -1351,13 +1351,13 @@
               "fr": "Le 2, tir de missile sol-air à l'est ! Je défends vers le sud !",
               "choices": [
                 {
-                  "en": "Ninja one one, defending south too.",
-                  "fr": "Ninja 1-1, je défends aussi vers le sud.",
+                  "en": "{callsign} one, defending south too.",
+                  "fr": "{callsign} 1, je défends aussi vers le sud.",
                   "next": "splash"
                 },
                 {
-                  "en": "Ninja one one, I'm pressing. I'll stay on the target.",
-                  "fr": "Ninja 1-1, je continue. Je reste sur l'objectif.",
+                  "en": "{callsign} one, I'm pressing. I'll stay on the target.",
+                  "fr": "{callsign} 1, je continue. Je reste sur l'objectif.",
                   "next": "hit-end"
                 },
                 {
@@ -1374,18 +1374,18 @@
               "fr": "Le 2, SA-6 détruit ! Le radar n'émet plus.",
               "choices": [
                 {
-                  "en": "Darkstar, Ninja one one, winchester. Request the tanker.",
-                  "fr": "Darkstar, Ninja 1-1, plus de munitions. On demande le ravitailleur.",
+                  "en": "Darkstar, {callsign} one, winchester. Request the tanker.",
+                  "fr": "Darkstar, {callsign} 1, plus de munitions. On demande le ravitailleur.",
                   "next": "tanker"
                 },
                 {
-                  "en": "Ninja one one, we still have two HARMs. Let's hunt more radars.",
-                  "fr": "Ninja 1-1, il nous reste deux HARM. Allons chasser d'autres radars.",
+                  "en": "{callsign} one, we still have two HARMs. Let's hunt more radars.",
+                  "fr": "{callsign} 1, il nous reste deux HARM. Allons chasser d'autres radars.",
                   "next": "bingo-end"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, mission complete. Heading straight home.",
-                  "fr": "Darkstar, Ninja 1-1, mission remplie. On rentre directement.",
+                  "en": "Darkstar, {callsign} one, mission complete. Heading straight home.",
+                  "fr": "Darkstar, {callsign} 1, mission remplie. On rentre directement.",
                   "next": "dry-end"
                 }
               ]
@@ -1393,22 +1393,22 @@
             {
               "id": "tanker",
               "role": "darkstar",
-              "en": "Ninja one one, Darkstar, Texaco is bullseye two seven zero, twenty, flight level two two zero.",
-              "fr": "Ninja 1-1, Darkstar, Texaco est au bullseye 270 pour 20, niveau 220.",
+              "en": "{callsign} one, Darkstar, Texaco is bullseye two seven zero, twenty, flight level two two zero.",
+              "fr": "{callsign} 1, Darkstar, Texaco est au bullseye 270 pour 20, niveau 220.",
               "choices": [
                 {
-                  "en": "Ninja one one, pushing to Texaco.",
-                  "fr": "Ninja 1-1, en route vers Texaco.",
+                  "en": "{callsign} one, pushing to Texaco.",
+                  "fr": "{callsign} 1, en route vers Texaco.",
                   "next": "texaco"
                 },
                 {
-                  "en": "Darkstar, Ninja one one, say again the tanker position.",
-                  "fr": "Darkstar, Ninja 1-1, répétez la position du ravitailleur.",
+                  "en": "Darkstar, {callsign} one, say again the tanker position.",
+                  "fr": "Darkstar, {callsign} 1, répétez la position du ravitailleur.",
                   "next": "tanker"
                 },
                 {
-                  "en": "Ninja one one, no time for the tanker. Heading home.",
-                  "fr": "Ninja 1-1, pas le temps pour le ravitailleur. On rentre.",
+                  "en": "{callsign} one, no time for the tanker. Heading home.",
+                  "fr": "{callsign} 1, pas le temps pour le ravitailleur. On rentre.",
                   "next": "dry-end"
                 }
               ]
@@ -1416,22 +1416,22 @@
             {
               "id": "texaco",
               "role": "texaco",
-              "en": "Ninja one one, Texaco, visual. You're cleared to join on the left wing.",
-              "fr": "Ninja 1-1, Texaco, je vous vois. Vous pouvez venir en patrouille sur mon aile gauche.",
+              "en": "{callsign} one, Texaco, visual. You're cleared to join on the left wing.",
+              "fr": "{callsign} 1, Texaco, je vous vois. Vous pouvez venir en patrouille sur mon aile gauche.",
               "choices": [
                 {
-                  "en": "Ninja one one, joining, two aircraft.",
-                  "fr": "Ninja 1-1, on arrive, deux avions.",
+                  "en": "{callsign} flight, joining, two aircraft.",
+                  "fr": "Patrouille {callsign}, on arrive, deux avions.",
                   "next": "full-end"
                 },
                 {
-                  "en": "Texaco, Ninja one one, my wingman goes first, lower on fuel.",
-                  "fr": "Texaco, Ninja 1-1, le numéro 2 passe en premier, il lui reste moins de carburant.",
+                  "en": "Texaco, {callsign} one, my wingman goes first, lower on fuel.",
+                  "fr": "Texaco, {callsign} 1, le numéro 2 passe en premier, il lui reste moins de carburant.",
                   "next": "full-end"
                 },
                 {
-                  "en": "Texaco, Ninja one one, say again your altitude.",
-                  "fr": "Texaco, Ninja 1-1, répétez votre altitude.",
+                  "en": "Texaco, {callsign} one, say again your altitude.",
+                  "fr": "Texaco, {callsign} 1, répétez votre altitude.",
                   "next": "texaco"
                 }
               ]
@@ -1439,16 +1439,16 @@
             {
               "id": "full-end",
               "role": "texaco",
-              "en": "Ninja one one, you're both full. Good hunting today. Texaco out.",
-              "fr": "Ninja 1-1, les deux avions ont fait le plein. Belle chasse aujourd'hui. Texaco, terminé.",
+              "en": "{callsign} one, you're both full. Good hunting today. Texaco out.",
+              "fr": "{callsign} 1, les deux avions ont fait le plein. Belle chasse aujourd'hui. Texaco, terminé.",
               "end": true,
               "ending": "Mission accomplie"
             },
             {
               "id": "mig-end",
               "role": "darkstar",
-              "en": "Ninja one one, negative! The Eagles have the MiGs. Your job was that SAM, and now the strike package is turning back.",
-              "fr": "Ninja 1-1, négatif ! Les Eagle s'occupent des MiG. Votre travail, c'était ce SAM, et maintenant les bombardiers font demi-tour.",
+              "en": "{callsign} one, negative! The Eagles have the MiGs. Your job was that SAM, and now the strike package is turning back.",
+              "fr": "{callsign} 1, négatif ! Les Eagle s'occupent des MiG. Votre travail, c'était ce SAM, et maintenant les bombardiers font demi-tour.",
               "end": true,
               "ending": "Chasse aux MiG, mission oubliée"
             },
@@ -1463,24 +1463,24 @@
             {
               "id": "bittersweet-end",
               "role": "darkstar",
-              "en": "Bittersweet, bittersweet! Ninja one one, abort! That radar is friendly!",
-              "fr": "Risque de tir fratricide ! Ninja 1-1, annulez ! Ce radar est ami !",
+              "en": "Bittersweet, bittersweet! {callsign} one, abort! That radar is friendly!",
+              "fr": "Risque de tir fratricide ! {callsign} 1, annulez ! Ce radar est ami !",
               "end": true,
               "ending": "Menace mal identifiée"
             },
             {
               "id": "hit-end",
               "role": "wingman",
-              "en": "Ninja one one, you're hit! Eject, eject, eject!",
-              "fr": "Ninja 1-1, tu es {touché|touchée|touché·e} ! Éjecte-toi, éjecte-toi, éjecte-toi !",
+              "en": "{callsign} one, you're hit! Eject, eject, eject!",
+              "fr": "{callsign} 1, tu es {touché|touchée|touché·e} ! Éjecte-toi, éjecte-toi, éjecte-toi !",
               "end": true,
               "ending": "Abattu par le SAM"
             },
             {
               "id": "dry-end",
               "role": "tower",
-              "en": "Ninja one one, runway two three, cleared to land. You made it with almost no fuel left.",
-              "fr": "Ninja 1-1, piste 23, autorisé à l'atterrissage. Il ne vous restait presque plus de carburant.",
+              "en": "{callsign} one, runway two three, cleared to land. You made it with almost no fuel left.",
+              "fr": "{callsign} 1, piste 23, autorisé à l'atterrissage. Il ne vous restait presque plus de carburant.",
               "end": true,
               "ending": "Retour à sec"
             }
