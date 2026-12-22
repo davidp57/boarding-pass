@@ -2,7 +2,8 @@
 
 Un modèle de reconnaissance vocale local comprend-il un pilote qui parle français avec des termes anglais ?
 C'est le ticket [TEC-017](../../.backlog/COMMS/tickets/00-reconnaissance-francais.md).
-Les chiffres et la recommandation sont dans [RESULTATS.md](RESULTATS.md).
+Les chiffres, la recommandation et la marche à suivre pour reprendre y sont aussi.
+L'essai est en attente après son étape 1, faite sur des voix de synthèse.
 
 Ce dossier est un essai : l'app, son image Docker et la CI ne s'en servent pas.
 
