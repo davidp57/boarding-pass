@@ -42,9 +42,11 @@ Il se coupe dans l'exercice.
 Il s'inspire de l'effet radio de SRS, celui que les pilotes entendent en vol : la chaîne de traitement est décrite dans `src/srs_gateway/radio_effect.py` de [VEAF-SRS-Gateway](https://github.com/VEAF/VEAF-SRS-Gateway).
 Ce dépôt est sous GPL-3.0 et celui-ci sous MIT : on n'en copie ni le code ni les fichiers son, le filtre et le déclic sont écrits et produits ici.
 
-**Contenu : douze modèles, VEAF et DCS.**
+**Contenu : quatorze modèles, VEAF et DCS**, un échantillon des modes décrits dans [MODES.md](MODES.md).
 - Huit pour l'ATC : descente avec QNH, cap, transpondeur, changement de fréquence, entrée en tour de piste, autorisation d'atterrir, remise de gaz, roulage.
 - Quatre pour l'AWACS et le ravitailleur : cap d'interception, altitude, passage sur la fréquence du ravitailleur, rejointe.
+- Deux pour le JTAC : collationnement d'un 9-line, attaque avec restrictions.
+  Le 9-line est le cas le plus dur pour la correction par éléments : beaucoup de nombres, et une partie seulement à collationner.
 
 Indicatifs, terrains et sources sont ceux du lot PILOTE (Ninja, Darkstar, Texaco ; Batumi, Incirlik, Ramat David).
 Les éléments à collationner suivent SERA.8015 pour l'ATC et le CAP 413.
@@ -89,6 +91,7 @@ pilote (SRS) → passerelle : réception → Whisper → moteur : tirage et corr
 ```
 
 **Le composant contrôleur** joue l'ATC ou l'AWACS.
+Un troisième rôle, le JTAC, complète les deux premiers ; les modes de chacun sont dans [MODES.md](MODES.md).
 Pour chaque pilote, il suit une procédure étape par étape (approche, tour, roulage ; contrôle, interception, ravitailleur), et décide quoi dire ensuite : l'instruction suivante, « negative, I say again… » si le collationnement est faux, « say again » s'il n'a pas compris, une relance si le pilote ne répond pas.
 
 - Des règles écrites décident des instructions, pas un modèle de langage : une piste ou une altitude inventée serait pire que pas de contrôleur.

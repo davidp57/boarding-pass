@@ -6,12 +6,12 @@ Files: `content/`, `frontend/src/views/`, `frontend/src/activities/`
 
 ## What to build
 
-Les douze modèles de messages, et l'exercice : série de 8 instructions, écoute, « Say again », texte affichable, collationnement en push-to-talk, résultat par élément, bilan avec les éléments les plus ratés.
+Les quatorze modèles de messages, et l'exercice : série de 8 instructions, écoute, « Say again », texte affichable, collationnement en push-to-talk, résultat par élément, bilan avec les éléments les plus ratés.
 L'entrée se trouve sur la page du thème « Pilote de chasse ».
 
 ## Acceptance criteria
 
-- [ ] Chaque terme et chaque élément à collationner est sourcé ici (SERA, CAP 413, ATP 1-02.1).
+- [ ] Chaque terme et chaque élément à collationner est sourcé ici (SERA, CAP 413, ATP 1-02.1, JP 3-09.3, documents VEAF).
 - [ ] Le résultat nomme l'élément faux ou absent, et montre la valeur entendue et la valeur attendue.
 - [ ] L'exercice affiche qu'il s'agit d'un entraînement pour la simulation.
 - [ ] Les modules radio n'importent rien des comptes, des thèmes ni de la séance (vérifié par un test ou une règle de lint).
