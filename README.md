@@ -13,6 +13,7 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 - Une prononciation approchée pour francophones sous chaque mot (« breakfast » → « brèk-feust »), cachée par défaut en intermédiaire et absente en avancé.
 - Vérification au micro, avec un repli « Je l'ai dit » quand le micro manque.
 - Répétition espacée (Leitner) pour le vocabulaire.
+- Un dictionnaire hors thème : des mots tirés au hasard, par rareté ou en langage familier UK et US.
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.
 - Plusieurs comptes, chacun avec ses thèmes, son niveau et ses réglages.
 - Fonctionne hors ligne ; la progression se synchronise au retour du réseau.
@@ -90,10 +91,10 @@ Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e
 Il construit le front, démarre le backend sur une base SQLite jetable, puis joue le parcours invitation, inscription, accueil.
 La première fois : `npx playwright install chromium`.
 
-### Fichiers audio des thèmes
+### Fichiers audio
 
 Les fichiers audio ne sont pas dans le dépôt : l'image Docker les génère à sa construction ([détails](docs/architecture.md#fichiers-audio)).
-Après un changement de texte anglais dans un thème, réécrire l'index et le commiter avec le thème (un test le vérifie) :
+Après un changement de texte anglais dans un thème ou dans le dictionnaire, réécrire l'index et le commiter avec le texte (un test le vérifie) :
 
 ```powershell
 .venv\Scripts\python scripts/generate_audio.py --index-only

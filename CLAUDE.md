@@ -10,6 +10,7 @@ Le backlog est dans `.backlog/` ([convention](docs/agents/issue-tracker.md)).
 backend/       FastAPI, SQLAlchemy async, Alembic (config.py, database.py, main.py)
 frontend/      Vue 3 + Vite + TypeScript (src/core = logique pure, src/services = voix, API)
 content/themes JSON, un fichier par thème
+content/vocabulary.json   dictionnaire hors thème
 design/        maquette cliquable
 tests/         tests du backend (pytest)
 ```

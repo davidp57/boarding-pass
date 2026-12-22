@@ -1,6 +1,6 @@
 # BIZ-036 — Exercice « Dictionnaire »
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `backend/content/`, `frontend/src/core/`, `frontend/src/views/`, `frontend/src/activities/`
 
@@ -11,8 +11,8 @@ La logique de tirage vit dans `src/core/`, pure et testée.
 
 ## Acceptance criteria
 
-- [ ] Le validateur refuse un fichier mal formé (identifiant en double, palier hors limites, champ manquant).
-- [ ] Tirage testé : palier ou catégorie respectés, filtre respecté, mots à revoir mêlés aux nouveaux, aucun doublon dans un tirage.
-- [ ] Les mots du dictionnaire entrent dans les révisions et dans les progrès.
-- [ ] Vérifié au format mobile, en clair et en sombre, sans aucun son.
-- [ ] Doc mise à jour (`docs/architecture.md`, `docs/design-system.md`).
+- [x] Le validateur refuse un fichier mal formé (identifiant en double, palier hors limites, champ manquant).
+- [x] Tirage testé : palier ou catégorie respectés, filtre respecté, mots à revoir mêlés aux nouveaux, aucun doublon dans un tirage.
+- [x] Les mots du dictionnaire entrent dans les révisions et dans les progrès.
+- [x] Vérifié au format mobile, en clair et en sombre, sans aucun son.
+- [x] Doc mise à jour (`docs/architecture.md`, `docs/design-system.md`).
