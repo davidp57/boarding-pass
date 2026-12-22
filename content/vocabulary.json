@@ -12743,6 +12743,980 @@
           "stress"
         ]
       }
+    },
+    {
+      "id": "dico-button",
+      "en": "button",
+      "fr": "bouton",
+      "phonetic": "beu-teun",
+      "example": {
+        "en": "Press the green button.",
+        "fr": "Appuyez sur le bouton vert."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2285,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-bath",
+      "en": "bath",
+      "fr": "bain",
+      "phonetic": "bath",
+      "example": {
+        "en": "I'm going to take a hot bath.",
+        "fr": "Je vais prendre un bain chaud."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2294,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-apologize",
+      "en": "apologize",
+      "fr": "s'excuser",
+      "phonetic": "eu-pâ-leu-djaïz",
+      "example": {
+        "en": "I apologize for being late.",
+        "fr": "Je m'excuse d'être en retard."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2301,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-grab",
+      "en": "grab",
+      "fr": "attraper, saisir",
+      "phonetic": "grab",
+      "example": {
+        "en": "She grabbed my arm.",
+        "fr": "Elle m'a saisi le bras."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2303,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-digital",
+      "en": "digital",
+      "fr": "numérique",
+      "phonetic": "di-dji-deul",
+      "example": {
+        "en": "I bought a digital camera.",
+        "fr": "J'ai acheté un appareil photo numérique."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2309,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-translate",
+      "en": "translate",
+      "fr": "traduire",
+      "phonetic": "trannz-léït",
+      "example": {
+        "en": "Can you translate this menu?",
+        "fr": "Tu peux traduire ce menu ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2310,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-overseas",
+      "en": "overseas",
+      "fr": "à l'étranger, outre-mer",
+      "phonetic": "o-ou-veur-siiz",
+      "example": {
+        "en": "His company sent him overseas.",
+        "fr": "Son entreprise l'a envoyé à l'étranger."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2315,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-rough",
+      "en": "rough",
+      "fr": "rugueux, difficile",
+      "phonetic": "reuf",
+      "example": {
+        "en": "My hands are rough from the cold.",
+        "fr": "J'ai les mains rugueuses à cause du froid."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2319,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-pen",
+      "en": "pen",
+      "fr": "stylo",
+      "phonetic": "pènn",
+      "example": {
+        "en": "This pen doesn't work.",
+        "fr": "Ce stylo ne marche pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2320,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-tower",
+      "en": "tower",
+      "fr": "tour",
+      "phonetic": "taou-eur",
+      "example": {
+        "en": "You can see the tower from here.",
+        "fr": "On voit la tour d'ici."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2324,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-dig",
+      "en": "dig",
+      "fr": "creuser",
+      "phonetic": "dig",
+      "example": {
+        "en": "The dog is digging in the garden.",
+        "fr": "Le chien creuse dans le jardin."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2331,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-wrap",
+      "en": "wrap",
+      "fr": "emballer, envelopper",
+      "phonetic": "rap",
+      "example": {
+        "en": "I still have to wrap the gifts.",
+        "fr": "Je dois encore emballer les cadeaux."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2334,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "silent-letters",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-virus",
+      "en": "virus",
+      "fr": "virus",
+      "phonetic": "vaï-reuss",
+      "example": {
+        "en": "She caught a virus.",
+        "fr": "Elle a attrapé un virus."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2341,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-teenager",
+      "en": "teenager",
+      "fr": "adolescent",
+      "phonetic": "tiin-éï-djeur",
+      "example": {
+        "en": "Teenagers sleep a lot.",
+        "fr": "Les adolescents dorment beaucoup."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2346,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-admire",
+      "en": "admire",
+      "fr": "admirer",
+      "phonetic": "eud-maï-eur",
+      "example": {
+        "en": "I really admire your courage.",
+        "fr": "J'admire vraiment ton courage."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2347,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-shower",
+      "en": "shower",
+      "fr": "douche",
+      "phonetic": "chaou-eur",
+      "example": {
+        "en": "I'm in the shower!",
+        "fr": "Je suis sous la douche !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2352,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cigarette",
+      "en": "cigarette",
+      "fr": "cigarette",
+      "phonetic": "si-gueu-rèt",
+      "example": {
+        "en": "He smoked his last cigarette.",
+        "fr": "Il a fumé sa dernière cigarette."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2356,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-charity",
+      "en": "charity",
+      "fr": "association caritative",
+      "phonetic": "tchè-reu-di",
+      "example": {
+        "en": "We give clothes to charity.",
+        "fr": "On donne des vêtements à une association."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2354,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cousin",
+      "en": "cousin",
+      "fr": "cousin, cousine",
+      "phonetic": "keu-zeun",
+      "example": {
+        "en": "My cousin is coming for Christmas.",
+        "fr": "Ma cousine vient pour Noël."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2361,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-twin",
+      "en": "twin",
+      "fr": "jumeau",
+      "phonetic": "twinn",
+      "example": {
+        "en": "She has a twin sister.",
+        "fr": "Elle a une sœur jumelle."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2366,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-sand",
+      "en": "sand",
+      "fr": "sable",
+      "phonetic": "sannd",
+      "example": {
+        "en": "There's sand in my shoes.",
+        "fr": "J'ai du sable dans les chaussures."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2373,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cap",
+      "en": "cap",
+      "fr": "casquette, bouchon",
+      "phonetic": "kap",
+      "example": {
+        "en": "He's wearing a baseball cap.",
+        "fr": "Il porte une casquette de baseball."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2374,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-rescue",
+      "en": "rescue",
+      "fr": "secourir, sauver",
+      "phonetic": "rès-kiou",
+      "example": {
+        "en": "They rescued a cat from the roof.",
+        "fr": "Ils ont sauvé un chat sur le toit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2381,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-mess",
+      "en": "mess",
+      "fr": "désordre",
+      "phonetic": "mèss",
+      "example": {
+        "en": "Your room is a mess.",
+        "fr": "Ta chambre est en désordre."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2382,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-cream",
+      "en": "cream",
+      "fr": "crème",
+      "phonetic": "kriim",
+      "example": {
+        "en": "Do you want cream in your coffee?",
+        "fr": "Tu veux de la crème dans ton café ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2388,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-cancel",
+      "en": "cancel",
+      "fr": "annuler",
+      "phonetic": "kann-seul",
+      "example": {
+        "en": "They canceled our flight.",
+        "fr": "Ils ont annulé notre vol."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2390,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-regret",
+      "en": "regret",
+      "fr": "regretter",
+      "phonetic": "ri-grèt",
+      "example": {
+        "en": "You won't regret it.",
+        "fr": "Tu ne le regretteras pas."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2391,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-ruin",
+      "en": "ruin",
+      "fr": "gâcher, ruiner",
+      "phonetic": "rou-inn",
+      "example": {
+        "en": "The rain ruined our picnic.",
+        "fr": "La pluie a gâché notre pique-nique."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2405,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.44,
+        "pitfalls": [
+          "vowel-length",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-bury",
+      "en": "bury",
+      "fr": "enterrer",
+      "phonetic": "bè-ri",
+      "example": {
+        "en": "The dog buried my shoe.",
+        "fr": "Le chien a enterré ma chaussure."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2406,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-valley",
+      "en": "valley",
+      "fr": "vallée",
+      "phonetic": "va-li",
+      "example": {
+        "en": "The village is down in the valley.",
+        "fr": "Le village est en bas, dans la vallée."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2415,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-float",
+      "en": "float",
+      "fr": "flotter",
+      "phonetic": "flo-out",
+      "example": {
+        "en": "Wood floats on water.",
+        "fr": "Le bois flotte sur l'eau."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2416,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-mad",
+      "en": "mad",
+      "fr": "en colère, fou",
+      "phonetic": "mad",
+      "example": {
+        "en": "Are you mad at me?",
+        "fr": "Tu es en colère contre moi ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2417,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-wealthy",
+      "en": "wealthy",
+      "fr": "riche, aisé",
+      "phonetic": "wèl-thi",
+      "example": {
+        "en": "He comes from a wealthy family.",
+        "fr": "Il vient d'une famille aisée."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2426,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "th"
+        ]
+      }
+    },
+    {
+      "id": "dico-brush",
+      "en": "brush",
+      "fr": "brosser, brosse",
+      "phonetic": "breuch",
+      "example": {
+        "en": "Brush your teeth before bed.",
+        "fr": "Brosse-toi les dents avant d'aller au lit."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2463,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-dust",
+      "en": "dust",
+      "fr": "poussière",
+      "phonetic": "deust",
+      "example": {
+        "en": "There's dust everywhere.",
+        "fr": "Il y a de la poussière partout."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2448,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-skirt",
+      "en": "skirt",
+      "fr": "jupe",
+      "phonetic": "skeurt",
+      "example": {
+        "en": "She bought a long skirt.",
+        "fr": "Elle a acheté une jupe longue."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2451,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-march",
+      "en": "march",
+      "fr": "marcher au pas, défiler",
+      "phonetic": "mârtch",
+      "example": {
+        "en": "The soldiers marched through the town.",
+        "fr": "Les soldats ont défilé dans la ville."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2453,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-weakness",
+      "en": "weakness",
+      "fr": "faiblesse, point faible",
+      "phonetic": "wiik-neuss",
+      "example": {
+        "en": "Chocolate is my weakness.",
+        "fr": "Le chocolat, c'est mon point faible."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2457,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-salt",
+      "en": "salt",
+      "fr": "sel",
+      "phonetic": "sâlt",
+      "example": {
+        "en": "Can you pass the salt?",
+        "fr": "Tu peux me passer le sel ?"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2459,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-embarrass",
+      "en": "embarrass",
+      "fr": "gêner, mettre mal à l'aise",
+      "phonetic": "imm-bè-reuss",
+      "example": {
+        "en": "Stop, you're embarrassing me!",
+        "fr": "Arrête, tu me mets mal à l'aise !"
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2464,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.55,
+        "pitfalls": [
+          "stress",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-chest",
+      "en": "chest",
+      "fr": "poitrine",
+      "phonetic": "tchèst",
+      "example": {
+        "en": "He has chest pains.",
+        "fr": "Il a des douleurs dans la poitrine."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2468,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-silent",
+      "en": "silent",
+      "fr": "silencieux",
+      "phonetic": "saï-leunt",
+      "example": {
+        "en": "The house was completely silent.",
+        "fr": "La maison était complètement silencieuse."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2474,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
+    },
+    {
+      "id": "dico-fantastic",
+      "en": "fantastic",
+      "fr": "fantastique, formidable",
+      "phonetic": "fann-tas-tik",
+      "example": {
+        "en": "We had a fantastic time.",
+        "fr": "On a passé un moment formidable."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2492,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-orange",
+      "en": "orange",
+      "fr": "orange",
+      "phonetic": "ôr-eundj",
+      "example": {
+        "en": "I drink orange juice every morning.",
+        "fr": "Je bois du jus d'orange tous les matins."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2499,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-throat",
+      "en": "throat",
+      "fr": "gorge",
+      "phonetic": "thro-out",
+      "example": {
+        "en": "My throat is dry.",
+        "fr": "J'ai la gorge sèche."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2504,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.62,
+        "pitfalls": [
+          "th",
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-forever",
+      "en": "forever",
+      "fr": "pour toujours",
+      "phonetic": "feu-rè-veur",
+      "example": {
+        "en": "Nothing lasts forever.",
+        "fr": "Rien ne dure éternellement."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2507,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.4,
+        "pitfalls": [
+          "stress"
+        ]
+      }
+    },
+    {
+      "id": "dico-joy",
+      "en": "joy",
+      "fr": "joie",
+      "phonetic": "djoï",
+      "example": {
+        "en": "She cried with joy.",
+        "fr": "Elle a pleuré de joie."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2510,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.5,
+        "pitfalls": [
+          "silent-letters"
+        ]
+      }
+    },
+    {
+      "id": "dico-pregnant",
+      "en": "pregnant",
+      "fr": "enceinte",
+      "phonetic": "prèg-neunt",
+      "example": {
+        "en": "My sister is pregnant.",
+        "fr": "Ma sœur est enceinte."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2511,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "dico-click",
+      "en": "click",
+      "fr": "cliquer",
+      "phonetic": "klik",
+      "example": {
+        "en": "Click on the link.",
+        "fr": "Clique sur le lien."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2514,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.25,
+        "pitfalls": [
+          "vowel-length"
+        ]
+      }
+    },
+    {
+      "id": "dico-pile",
+      "en": "pile",
+      "fr": "pile, tas",
+      "phonetic": "païl",
+      "example": {
+        "en": "There's a pile of clothes on the chair.",
+        "fr": "Il y a un tas de vêtements sur la chaise."
+      },
+      "source": "ngsl",
+      "register": "standard",
+      "rank": 2518,
+      "rarity": 5,
+      "pronunciation": {
+        "score": 0.0,
+        "pitfalls": []
+      }
     }
   ]
 }
