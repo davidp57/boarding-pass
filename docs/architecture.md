@@ -306,7 +306,7 @@ Le modèle Pydantic est dans `backend/content/vocabulary.py`.
 - `words` : un mot porte `id`, `en`, `fr`, `phonetic`, `example`, `source`, `register`, `rank`, `rarity` et `pronunciation`.
 - `form`, facultatif : le mot tel que sa phrase l'emploie, quand il change de forme (« lips » pour `lip`, « went pear-shaped » pour `go pear-shaped`).
   Le mot, ou sa `form`, apparaît une seule fois dans `example.en` ; le validateur refuse le reste.
-- `homophones`, facultatif : les mots qui sonnent comme cette forme, acceptés à sa place (voir [Mot obligatoire](#mot-obligatoire)).
+- `homophones`, facultatif : les mots qui sonnent comme cette forme et ses autres écritures, acceptés à sa place (voir [Mot obligatoire](#mot-obligatoire)).
 - `id` s'écrit `dico-<mot>`.
   Le journal le référence : un mot publié ne change plus d'identifiant et ne se retire pas.
   Un mot retiré resterait compté « à revoir » sur l'accueil, qui lit le journal seul.
@@ -362,7 +362,7 @@ Il télécharge la NGSL et le dictionnaire du CMU dans `~/.cache/boarding-pass/v
 
 - **Homophones** : les mots du dictionnaire du CMU qui ont les mêmes phonèmes que la forme employée, accent tonique mis à part.
   Seule la première prononciation compte : les variantes rapprochent des mots que personne ne confond (« dozen » et « doesn't »).
-  `scripts/vocabulary_spellings.json` y ajoute les graphies que la reconnaissance donne à un mot bien dit (« whinging » pour « whingeing »).
+  `scripts/vocabulary_spellings.json` y ajoute les écritures que la reconnaissance donne à un mot bien dit : « let me » pour « lemme », « moorish » pour « moreish ».
 - `scripts/vocabulary_phonemes.json` donne les phonèmes des mots absents du dictionnaire du CMU, surtout britanniques, ou mal servis par sa première prononciation.
 - **Ajouter une tranche** : écrire les mots dans un fichier JSON (forme décrite en tête du script), puis lancer `build_vocabulary.py add tranche.json`.
   Les mots existants et leurs identifiants ne changent pas ; un mot déjà présent est refusé.
@@ -765,7 +765,32 @@ Il a été retiré avec le paramètre `word` de `POST /api/asr` ; une ancienne v
 
 ### Mesures
 
-@@MESURES@@
+Mesures du 2026-12-22, avec `scripts/bench_sentences.py`, sur la part de mots gardée hors des réglages (493 mots), en % :
+
+| Voix | Exigence | Phrase juste refusée, sans mot obligatoire | avec | Mot faux accepté, sans mot obligatoire | avec |
+|---|---|---|---|---|---|
+| Propre | souple | 0,1 | 2,3 | 98,7 | 28,3 |
+| Propre | **normale** | **0,3** | **2,4** | **92,2** | **28,3** |
+| Propre | stricte | 1,9 | 3,3 | 75,9 | 27,8 |
+| Bruit et bande du téléphone | souple | 4,7 | 14,3 | 86,1 | 38,0 |
+| Bruit et bande du téléphone | **normale** | **11,4** | **17,5** | **69,1** | **37,2** |
+| Bruit et bande du téléphone | stricte | 16,9 | 20,9 | 53,5 | 34,8 |
+| Accent français | souple | 0,8 | 6,5 | 95,7 | 41,7 |
+| Accent français | **normale** | **2,6** | **7,3** | **83,9** | **41,3** |
+| Accent français | stricte | 6,7 | 9,5 | 63,0 | 39,6 |
+
+« Phrase juste refusée » porte sur 986 prises (493 avec l'accent), « mot faux accepté » sur 460 (230 avec l'accent).
+Un mot faux est un piège d'un francophone (« sink » pour « think »), un mot voisin, ou un oubli.
+
+- **Ces chiffres ne prédisent pas ce que donnera un vrai francophone** : toutes les voix sont synthétiques (Kokoro), même l'accent, une voix française qui lit des phonèmes anglais.
+  Le banc du mot isolé avait de bons chiffres, et n'a pas aidé sur un vrai téléphone.
+- **Ce qui reste accepté à tort** : Whisper corrige de lui-même le mot d'après la phrase.
+  « I sink it's a good idea. » s'écrit « I think it's a good idea. », et le comparateur ne peut pas le voir.
+  En exigence normale, avec des voix propres, 41 % des pièges passent ainsi, contre 6 % des mots voisins et aucun oubli.
+- **Avec du bruit**, les refus viennent surtout de mots mal entendus : la qualité de la prise compte plus que le jugement.
+- **Autres écritures** : vingt ont été choisies sur la part de réglage (« let me » pour « lemme »), et comptent dans le tableau.
+  Trois mots, une écriture de « brekkie » et un correctif (« you all » pour « y'all ») sont venus de la lecture de cette part de test, une fois mesurée.
+  Avec eux, le refus en voix propre et exigence normale passe de 2,4 à 1,7 ; le tableau garde 2,4.
 
 ## Micro gardé ouvert
 

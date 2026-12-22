@@ -25,7 +25,7 @@ journal d'événements référence.
   Dictionary et dans l'orthographe. `scripts/vocabulary_phonemes.json` donne les phonèmes des
   mots absents de ce dictionnaire, ou dont la première prononciation n'est pas la bonne.
 - Homophones de la forme employée dans la phrase : mêmes phonèmes, accent tonique mis à part.
-  `scripts/vocabulary_spellings.json` y ajoute les autres graphies du mot (« whinging »).
+  `scripts/vocabulary_spellings.json` y ajoute ses autres écritures (« let me » pour « lemme »).
 
 Les données sources se téléchargent au premier lancement dans
 `~/.cache/boarding-pass/vocabulary`, jamais dans le dépôt.

@@ -69,10 +69,10 @@ class VocabularyWord(_Model):
             "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`."
         ),
     )
-    homophones: list[Annotated[str, Field(pattern=r"^[a-z]+$")]] | None = Field(
+    homophones: list[Annotated[str, Field(pattern=r"^[a-z0-9']+( [a-z0-9']+)*$")]] | None = Field(
         default=None,
         min_length=1,
-        description="Mots qui sonnent comme la forme employée dans l'exemple, ou qui l'écrivent.",
+        description="Homophones et autres écritures de la forme employée dans l'exemple.",
     )
     source: Identifier = Field(description="Identifiant d'une source de `sources`.")
     register_: Register = Field(alias="register")

@@ -114,7 +114,7 @@
           "anyOf": [
             {
               "items": {
-                "pattern": "^[a-z]+$",
+                "pattern": "^[a-z0-9']+( [a-z0-9']+)*$",
                 "type": "string"
               },
               "minItems": 1,
@@ -125,7 +125,7 @@
             }
           ],
           "default": null,
-          "description": "Mots qui sonnent comme la forme employée dans l'exemple, ou qui l'écrivent."
+          "description": "Homophones et autres écritures de la forme employée dans l'exemple."
         },
         "source": {
           "description": "Identifiant d'une source de `sources`.",

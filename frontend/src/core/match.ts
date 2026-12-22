@@ -269,8 +269,11 @@ function align(expected: string[], heard: string[], required?: Required | null):
         if (s > 0) consider(s + best[at(i + 1, j + 1)]!, 'pair')
         // Coller deux mots n'est permis que s'il fait mieux que chacun des deux seul
         if (j + 1 < m) {
-          const merged = simAt(i, heard[j]! + heard[j + 1]!)
-          if (merged > Math.max(s, simAt(i, heard[j + 1]!))) {
+          const glued = heard[j]! + heard[j + 1]!
+          const merged = simAt(i, glued)
+          // … ou si, collés, ils écrivent le mot obligatoire (« you all » pour « y'all »)
+          const written = required?.at(i) && required.same.has(glued)
+          if (written || merged > Math.max(s, simAt(i, heard[j + 1]!))) {
             consider(merged + best[at(i + 1, j + 2)]!, 'merge')
           }
         }
@@ -344,6 +347,8 @@ interface Required {
   at(index: number): boolean
   /** Homophones, normalisés et collés. */
   same: ReadonlySet<string>
+  /** Homophones de plus de deux mots (« do not know ») : l'alignement n'en colle que deux. */
+  long: readonly string[][]
   /** Tout ce qui vaut le mot, normalisé et collé : la forme, ses homophones, le mot appris. */
   accepted: ReadonlySet<string>
 }
@@ -357,15 +362,30 @@ function locate(expected: string[], word: RequiredWord): Required {
   // Une phrase sans son mot est une faute de contenu : mieux vaut le dire que tout accepter
   if (words.length === 0 || start < 0)
     throw new Error(`« ${word.form} » n'est pas dans « ${expected.join(' ')} »`)
-  const same = new Set((word.homophones ?? []).map(glue))
+  const spellings = (word.homophones ?? []).map(normalize)
+  const same = new Set(spellings.map((words) => words.join('')))
   return {
     form: word.form,
     start,
     length: words.length,
     at: (index) => index >= start && index < start + words.length,
     same,
+    long: spellings.filter((words) => words.length > 2),
     accepted: new Set([words.join(''), ...same, ...(word.base ? [glue(word.base)] : [])]),
   }
+}
+
+/** Réunit en un seul mot entendu chaque homophone long du mot obligatoire (« don't know »). */
+function joinLong(tokens: Token[], required: Required | null): Token[] {
+  let joined = tokens
+  for (const words of required?.long ?? []) {
+    const at = joined.findIndex((_, i) => words.every((w, k) => joined[i + k]?.word === w))
+    if (at >= 0) {
+      const whole = { ...joined[at]!, word: words.join('') }
+      joined = [...joined.slice(0, at), whole, ...joined.slice(at + words.length)]
+    }
+  }
+  return joined
 }
 
 /** Au plus ce nombre de mots en trop « à la place » du mot obligatoire ; au-delà, rien n'y répond. */
@@ -373,14 +393,14 @@ const MAX_REPLACING_EXTRA = 1
 
 /**
  * Mots entendus entre ce qui répond aux mots voisins du mot obligatoire : c'est là qu'il devait
- * être. `found` dit s'il y est.
+ * être. `found` dit s'il y est, et `same` si c'est par un homophone.
  */
 function lookFor(
   required: Required,
   expected: string[],
   tokens: Token[],
   { partners }: Alignment,
-): { found: boolean; place: number[] } {
+): { found: boolean; same?: boolean; place: number[] } {
   const { start, length } = required
   const end = start + length
   const own = [...new Set(partners.slice(start, end).flat())]
@@ -400,7 +420,8 @@ function lookFor(
   }
   const complete = partners.slice(start, end).every((p) => p.length > 0)
   if (complete && said === whole) return { found: true, place: own }
-  if (!shared && required.accepted.has(said)) return { found: true, place: own }
+  if (!shared && required.accepted.has(said))
+    return { found: true, same: required.same.has(said), place: own }
 
   const before = partners.slice(0, start).flat()
   const after = partners.slice(end).flat()
@@ -427,12 +448,20 @@ function scoreAlignment(
   expected: string[],
   required: Required | null,
 ): Scored {
-  const { scores, close, extras } = alignment
+  const { extras } = alignment
+  const scores = [...alignment.scores]
+  const close = new Set(alignment.close)
+  let lacking: MatchResult['lacking']
+  const looked = required && lookFor(required, expected, tokens, alignment)
+  if (required && looked?.same) {
+    // Une autre écriture de plusieurs mots (« See you » pour « See ya ») vaut l'expression entière
+    scores.fill(1, required.start, required.start + required.length)
+    for (const index of looked.place) close.delete(index)
+  }
   const total = scores.reduce((sum, s) => sum + s, 0)
   const closeRaw = new Set([...close].map((index) => tokens[index]!.raw))
-  let lacking: MatchResult['lacking']
-  if (required) {
-    const { found, place } = lookFor(required, expected, tokens, alignment)
+  if (required && looked) {
+    const { found, place } = looked
     if (!found) {
       const instead = [...new Set(place.map((index) => tokens[index]!.raw))]
       for (const index of instead) closeRaw.add(index)
@@ -453,7 +482,8 @@ function trimPunctuation(text: string): string {
 }
 
 function scoreOne(expected: string[], alternative: string, required: Required | null): Scored {
-  const { raw, tokens } = tokenize(alternative)
+  const { raw, tokens: pieces } = tokenize(alternative)
+  const tokens = joinLong(pieces, required)
   const words = tokens.map((t) => t.word)
   return scoreAlignment(raw, tokens, align(expected, words, required), expected, required)
 }
@@ -491,10 +521,11 @@ function scoreRadio(
   if (!spelled && fixWriting(alternative) === alternative) return null
   const target = spelled ? plain : expected
   const spell = radioReader(target)
-  const { raw, tokens } = tokenize(alternative, (piece) => {
+  const { raw, tokens: pieces } = tokenize(alternative, (piece) => {
     const words = normalize(spell(fixWriting(piece)))
     return spelled ? words.map(plainWord) : words
   })
+  const tokens = joinLong(pieces, required)
   const words = tokens.map((t) => t.word)
   const alignment = align(target, words, required)
   return numbersAgree(target, words, alignment)

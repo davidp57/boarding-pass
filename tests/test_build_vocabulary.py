@@ -352,3 +352,12 @@ def test_only_add_may_create_the_file(command: str, tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         script.main([command, "--file", str(tmp_path / "absent.json")])
     assert not (tmp_path / "absent.json").exists()
+
+
+def test_each_spelling_belongs_to_a_word_of_the_dictionary() -> None:
+    words = {
+        (w.get("form") or w["en"]).lower(): w
+        for w in json.loads(script.VOCABULARY_FILE.read_text(encoding="utf-8"))["words"]
+    }
+    for form, spellings in script.load_spellings(script.SPELLINGS_FILE).items():
+        assert set(spellings) <= set(words[form]["homophones"]), form

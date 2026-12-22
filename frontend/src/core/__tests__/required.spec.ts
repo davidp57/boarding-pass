@@ -55,6 +55,18 @@ describe('mot obligatoire', () => {
     }
   })
 
+  it.each([
+    ['Lemme see your photos!', 'Let me see your photos.', 'lemme', 'let me'],
+    ['See ya tomorrow!', 'See you tomorrow!', 'see ya', 'see you'],
+    ["Are y'all hungry?", 'Are you all hungry?', "y'all", 'you all'],
+    ['We stop for elevenses.', 'We stop for 11ces.', 'elevenses', '11ces'],
+    ['I dunno.', "I don't know.", 'dunno', "don't know"],
+  ])('« %s » écrit « %s » est parfait', (expected, heard, form, spelling) => {
+    const result = say(expected, heard, { form, homophones: [spelling] }, 'strict')
+    expect(result).toMatchObject({ ok: true, score: 1 })
+    expect(result.heard?.some((w) => w.close)).toBe(false)
+  })
+
   it('un homophone ne vaut le mot qu’à sa place', () => {
     const sea = { form: 'sea', homophones: ['see'] }
     expect(say('I see the sea.', 'I see the see.', sea)).toMatchObject({ ok: true, score: 1 })
