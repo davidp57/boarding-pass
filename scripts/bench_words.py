@@ -26,6 +26,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
@@ -43,6 +44,7 @@ from word_neighbors import Lexicon, load_lexicon, vocabulary_words  # noqa: E402
 
 from backend.content.speech import Voice  # noqa: E402
 from backend.services.asr import SAMPLE_RATE, Audio, WhisperTranscriber  # noqa: E402
+from backend.services.word_asr import WordScores, judge_word, neighbors_of  # noqa: E402
 
 CACHE = Path.home() / ".cache" / "boarding-pass" / "bench-words"
 PARTS = ("tune", "test")
@@ -53,8 +55,15 @@ CONDITIONS = ("clean", "degraded", "accent")
 # Essais par part et par voix : mots justes, pièges d'un francophone, autres voisins, sans rapport
 COUNTS = {"right": 100, "trap": 70, "near": 30, "far": 20, "phrase": 15, "noise": 5}
 NOISE = "~"  # essai sans voix : le bruit de la pièce seul
-NEAR_LIMIT = 8
-THRESHOLDS = {"souple": 0.6, "normale": 0.75, "stricte": 0.9}
+# Colonnes du rapport : ce qui est dit à la place du mot
+WRONG = {
+    "trap": "piège",
+    "near": "voisin",
+    "far": "autre mot",
+    "phrase": "expression",
+    "noise": "bruit",
+}
+STRICTNESS = ("souple", "normale", "stricte")  # ordre de `THRESHOLDS`, dans match.ts
 
 
 @dataclass(frozen=True)
@@ -171,90 +180,38 @@ def take(word: str, voice: Voice, condition: str) -> Audio:
 # ── Écoute par Whisper ───────────────────────────────────────────────────────
 
 
-def pad(audio: Audio, seconds: float) -> Audio:
-    edge = np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32)
-    return np.concatenate([edge, audio, edge])
-
-
-class Listener:
-    """Relève tout ce qui sert à comparer les réglages, une fois par prise."""
-
-    def __init__(self, model: str) -> None:
-        self.app = WhisperTranscriber(model, 2)
-        self.model: Any = self.app._get_model()
-        from faster_whisper.tokenizer import Tokenizer
-
-        self.tokenizer: Any = Tokenizer(self.model.hf_tokenizer, False)
-
-    def scores(self, audio: Audio, words: Sequence[str]) -> tuple[list[str], dict[str, float]]:
-        """Hypothèses libres (sans les mots attendus) et vraisemblance de chaque mot."""
-        import ctranslate2
-        from faster_whisper.audio import pad_or_trim
-
-        features = self.model.feature_extractor(audio)
-        encoded = self.model.encode(pad_or_trim(features))
-        tok = self.tokenizer
-        [result] = self.model.model.generate(
-            encoded, [[*tok.sot_sequence, tok.no_timestamps]], beam_size=5, num_hypotheses=5
-        )
-        heard = [tok.decode(ids).strip() for ids in result.sequences_ids]
-        texts = [t for t in dict.fromkeys([*words, *(plain(h) for h in heard)]) if t]
-        forms = [f for t in texts for f in (f" {t[0].upper()}{t[1:]}.", f" {t}.")]
-        # Une seule passe du décodeur pour tous les mots : même audio, répété dans le lot
-        batch = np.repeat(np.asarray(encoded), len(forms), axis=0)
-        aligned = self.model.model.align(
-            ctranslate2.StorageView.from_array(batch),
-            tok.sot_sequence,
-            [tok.encode(form) for form in forms],
-            features.shape[-1],
-        )
-        scored = {
-            form.strip(): round(float(np.sum(np.log(np.maximum(a.text_token_probs, 1e-12)))), 3)
-            for form, a in zip(forms, aligned, strict=True)
-        }
-        return heard, scored
-
-
-def plain(text: str) -> str:
-    return re.sub(r"[^\w' ]", "", text).strip().lower()
-
-
 def result_file(model: str, part: str, condition: str) -> Path:
     return CACHE / "heard" / f"{model}-{part}-{condition}.json"
 
 
 def listen(model: str, part: str, condition: str, workers: int) -> None:
-    lexicon = load_lexicon()
-    items = corpus(part, lexicon)
+    """Relève une fois par prise tout ce que les réglages comparent, avec le code du serveur."""
+    items = corpus(part, load_lexicon())
     sounds = json.loads(phonemes_file().read_text(encoding="utf-8"))
     jobs = [
         (item, voice)
         for item in items
         for voice in voices(condition)
-        if item.kind == "right"
+        if item.kind in ("right", "phrase", "noise")
         or sounds[f"{voice.lang}/{item.said}"] != sounds[f"{voice.lang}/{item.expected}"]
     ]
-    listeners = [Listener(model) for _ in range(workers)]
 
     def work(n: int) -> list[dict[str, Any]]:
-        me = listeners[n]
+        transcriber = WhisperTranscriber(model, 2)
         rows = []
         for item, voice in jobs[n::workers]:
             audio = take(item.said, voice, condition)
-            traps = lexicon.traps(item.expected)
-            near = lexicon.near(item.expected)[:NEAR_LIMIT]
-            same = lexicon.homophones(item.expected)
-            heard, scored = me.scores(pad(audio, 0.5), [item.expected, *same, *traps, *near])
+            neighbors = neighbors_of(item.expected)
+            assert neighbors is not None, item.expected
+            words = [item.expected, *neighbors.same, *neighbors.others]
+            result = transcriber.score_word(audio, words)
             rows.append(
                 {
                     **asdict(item),
                     "voice": voice.name,
-                    "app": me.app.transcribe(audio),
-                    "heard": heard,
-                    "scores": scored,
-                    "same": same,
-                    "traps": traps,
-                    "near": near,
+                    "before": transcriber.transcribe(audio),
+                    "heard": result.heard if result else (),
+                    "scores": result.scores if result else None,
                 }
             )
         return rows
@@ -264,42 +221,87 @@ def listen(model: str, part: str, condition: str, workers: int) -> None:
     target = result_file(model, part, condition)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding="utf-8")
-    print(f"{target} : {len(rows)} prises")
+    print(f"{target} : {len(rows)} prises", flush=True)
 
 
 # ── Jugement par le comparateur de l'app ─────────────────────────────────────
 
 _JUDGE = """
 import { readFileSync } from 'node:fs'
-import { matchUtterance } from './match.mjs'
-const pairs = JSON.parse(readFileSync(0, 'utf8'))
-console.log(JSON.stringify(pairs.map(([e, a]) => matchUtterance(e, a, 0).score)))
+import { matchUtterance, THRESHOLDS } from './match.mjs'
+import { matchWord } from './word.mjs'
+const takes = JSON.parse(readFileSync(0, 'utf8'))
+const thresholds = Object.values(THRESHOLDS)
+console.log(JSON.stringify(takes.map(({ expected, alternatives, verdict }) =>
+  thresholds.map((t) => (verdict
+    ? matchWord(expected, verdict, t)
+    : matchUtterance(expected, alternatives, t)).ok))))
 """
 
 
-def judge(pairs: Sequence[tuple[str, list[str]]]) -> list[float]:
-    """Score donné par l'app à chaque couple (mot attendu, alternatives)."""
+def judge(takes: Sequence[dict[str, Any]]) -> list[list[bool]]:
+    """Validé ou non par le code de l'app, à chaque exigence de `STRICTNESS`."""
     with tempfile.TemporaryDirectory() as folder:
         frontend = ROOT / "frontend"
         rolldown = frontend / "node_modules" / "rolldown" / "bin" / "cli.mjs"
-        bundle = Path(folder) / "match.mjs"
-        subprocess.run(
-            ["node", str(rolldown), "src/core/match.ts", "-o", str(bundle)],
-            cwd=frontend,
-            check=True,
-            capture_output=True,
-        )
+        for name in ("match", "word"):
+            bundle = Path(folder) / f"{name}.mjs"
+            subprocess.run(
+                ["node", str(rolldown), f"src/core/{name}.ts", "-o", str(bundle)],
+                cwd=frontend,
+                check=True,
+                capture_output=True,
+            )
         script = Path(folder) / "judge.mjs"
         script.write_text(_JUDGE, encoding="utf-8")
         done = subprocess.run(
             ["node", str(script)],
-            input=json.dumps(pairs),
+            input=json.dumps(takes),
             check=True,
             capture_output=True,
             encoding="utf-8",
         )
-    scores: list[float] = json.loads(done.stdout)
-    return scores
+    accepted: list[list[bool]] = json.loads(done.stdout)
+    return accepted
+
+
+def as_before(row: dict[str, Any]) -> dict[str, Any]:
+    """Ce que l'app jugeait avant : la transcription libre, par le comparateur de phrases."""
+    return {"expected": row["expected"], "alternatives": row["before"]}
+
+
+def with_silence(row: dict[str, Any]) -> dict[str, Any]:
+    """Le même comparateur, sur la transcription du mot entouré de silence."""
+    return {"expected": row["expected"], "alternatives": row["heard"][:1]}
+
+
+def as_shipped(row: dict[str, Any]) -> dict[str, Any]:
+    """Le jugement du serveur ; sans voix détectée, rien n'est entendu."""
+    if row["scores"] is None:
+        return {"expected": row["expected"], "alternatives": []}
+    neighbors = neighbors_of(row["expected"])
+    assert neighbors is not None
+    result = WordScores(tuple(row["heard"]), row["scores"])
+    return {
+        "expected": row["expected"],
+        "verdict": asdict(judge_word(row["expected"], neighbors, result)),
+    }
+
+
+def report(model: str, part: str, condition: str) -> None:
+    rows = json.loads(result_file(model, part, condition).read_text(encoding="utf-8"))
+    counts = Counter(row["kind"] for row in rows)
+    print(f"{model}, part {part}, {condition} ({len(rows)} prises), en %")
+    print(f"{'':21}{'juste refusé':>13}" + "".join(f"{WRONG[k]:>13}" for k in WRONG))
+    print(f"{'':21}{'n=' + str(counts['right']):>13}", end="")
+    print("".join(f"{'n=' + str(counts[k]):>13}" for k in WRONG))
+    for name, how in (("avant", as_before), ("silence", with_silence), ("livré", as_shipped)):
+        accepted = judge([how(row) for row in rows])
+        for n, strictness in enumerate(STRICTNESS):
+            ok = Counter(r["kind"] for r, a in zip(rows, accepted, strict=True) if a[n])
+            refused = 100 * (1 - ok["right"] / counts["right"])
+            wrong = "".join(f"{100 * ok[k] / counts[k]:13.0f}" for k in WRONG)
+            print(f"{name + ', ' + strictness:21}{refused:13.0f}{wrong}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
         synthesize(corpus(args.part, load_lexicon()))
     elif args.action == "listen":
         listen(args.model, args.part, args.condition, args.workers)
+    else:
+        report(args.model, args.part, args.condition)
     return 0
 
 
