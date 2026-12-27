@@ -308,6 +308,65 @@ async def test_nouveau_lien_remplace_l_ancien(api: AsyncClient) -> None:
     assert (await api.post("/api/auth/reset", json={**body, "token": second})).status_code == 200
 
 
+# --- Vérification d'un lien avant le formulaire --------------------------------------------
+
+
+async def test_invitation_verifiee_dix_fois_sert_encore(api: AsyncClient) -> None:
+    token = await _invite(api)
+    for _ in range(10):
+        response = await api.get(f"/api/auth/invitations/{token}")
+        assert response.status_code == 204
+        assert response.content == b""
+    body = {"token": token, "username": "nouveau", "password": PASSWORD}
+    assert (await api.post("/api/auth/register", json=body)).status_code == 201
+    # Consommée par l'inscription
+    assert (await api.get(f"/api/auth/invitations/{token}")).status_code == 404
+
+
+async def test_invitation_expiree_ou_inconnue_meme_404(api: AsyncClient) -> None:
+    token = await _invite(api)
+    async with get_session() as db:
+        await db.execute(
+            update(Invitation)
+            .where(Invitation.token_hash == hash_token(token))
+            .values(expires_at=utcnow() - timedelta(seconds=1))
+        )
+    expired = await api.get(f"/api/auth/invitations/{token}")
+    unknown = await api.get(f"/api/auth/invitations/{'x' * 43}")
+    # Un jeton mal formé n'a pas droit à une autre réponse
+    malformed = await api.get("/api/auth/invitations/x")
+    assert expired.status_code == unknown.status_code == malformed.status_code == 404
+    assert expired.json() == unknown.json() == malformed.json()
+
+
+async def test_lien_de_reinitialisation_verifie_dix_fois_sert_encore(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    token = await _reset_token(api, user.id)
+    for _ in range(10):
+        assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 204
+    # Un jeton de réinitialisation n'est pas une invitation
+    assert (await api.get(f"/api/auth/invitations/{token}")).status_code == 404
+    body = {"token": token, "password": "nouveau-mot-de-passe"}
+    assert (await api.post("/api/auth/reset", json=body)).status_code == 200
+    assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 404
+
+
+async def test_lien_de_reinitialisation_expire_ou_inconnu_404(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    token = await _reset_token(api, user.id)
+    async with get_session() as db:
+        await db.execute(
+            update(ResetLink)
+            .where(ResetLink.token_hash == hash_token(token))
+            .values(expires_at=utcnow() - timedelta(seconds=1))
+        )
+    assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 404
+    assert (await api.get(f"/api/auth/reset-links/{'x' * 43}")).status_code == 404
+
+
+# --- Limiteur ----------------------------------------------------------------------------
+
+
 async def test_essais_simultanes_comptes_avant_la_verification(api: AsyncClient) -> None:
     import asyncio
 

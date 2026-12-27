@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
 import App from './App.vue'
-import router from './router'
+import router, { leadNewcomers } from './router'
 import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
 import { listenForInstallPrompt } from './services/pwa/install'
@@ -28,6 +28,7 @@ setUnauthorizedHandler(() => {
   }
 })
 
+leadNewcomers()
 void auth.init()
 // Index des fichiers audio : un morceau à part du bundle, chargé sans retarder l'affichage
 void loadAudioIndex().then(setAudioFiles)

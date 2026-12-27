@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "first-date",
   "title": "Premier rendez-vous",
+  "tagline": "Briser la glace, se raconter, proposer un autre rendez-vous",
   "emoji": "💞",
   "tags": ["rencontre"],
   "levels": {

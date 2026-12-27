@@ -44,13 +44,13 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `BoardingPass` | `flight`, `from`, `to` (`{ code, name }`), `fields` (`{ label, value }[]`), `overlap`, slot du pied | Carte d'embarquement de l'accueil ; `overlap` la fait chevaucher l'en-tête mandarine |
 | `XpBar` | `value`, `max`, `min`, `label`, `valueText`, `animateIn`, `size` | Barre d'XP en dégradé lagon, remplie depuis zéro au montage |
 | `StreakBadge` | `days` | Pastille de série, flamme soleil |
-| `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance |
+| `StepsBar` | `total`, `current` (à partir de 1) | Progression d'une séance, du parcours d'accueil |
 | `PassportPage` | `shake`, `label` | Page lignée qui reçoit les tampons ; `shake` la fait trembler à l'impact |
 | `PassportStamp` | `title`, `lines`, `tone` (`bad`, `lagoon`, `visa`), `size` (`l`, `s`), `tilt`, `slam` | Tampon ; `slam` le fait s'abattre (620 ms) |
-| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème, que l'on touche pour la mettre à bord ; avec `link(row)`, toute la ligne ouvre une page (un « › » l'annonce) et rien ne bascule ; `row.levels` affiche les niveaux A1, A2, B1, grisés quand ils ne sont pas écrits |
+| `DepartureBoard` | `rows` (`DepartureRow[]`), `title`, `animate`, `link` ; événement `toggle(id)` | Tableau des départs, une ligne par thème, que l'on touche pour la mettre à bord ; avec `link(row)`, toute la ligne ouvre une page (un « › » l'annonce), rien ne bascule, et une pastille « À bord » marque les thèmes du profil ; `row.sub` porte l'accroche du thème, et ne s'affiche pas quand il est vide ; `row.levels` affiche les niveaux A1, A2, B1, grisés quand ils ne sont pas écrits |
 | `FlapText` | `text`, `animate` | Lettres qui basculent, sans couper un mot |
 | `BottomSheet` | `v-model:open`, `title` | Feuille du bas modale (`<dialog>` : focus gardé, Échap) ; un appui sur le voile ne la ferme que s'il y commence |
-| `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées |
+| `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées ; avec `type="password"`, un bouton à icône affiche ou cache la saisie, sans prendre le focus |
 | `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label, disabled?, note? }[]`) | Choix exclusif en pastilles ; une option `disabled` est grisée, avec sa `note` en petit (« Bientôt ») |
 | `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
 | `ToastHost` | — | Déjà monté dans `App.vue` |
@@ -135,13 +135,15 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 
 ## Coquille
 
-- Routes : `home` (`/`), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `welcome` (`/bienvenue`, parcours d'accueil, plein écran), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
+- Parcours d'accueil (`WelcomeView`, `views/welcome/MicStep.vue`) : quatre étapes sous `StepsBar`, un lien « Plus tard » à chacune, le bouton « Continuer » en `.thumb-foot` ; voir [architecture.md](architecture.md#parcours-daccueil).
+  Le choix du niveau montre une phrase d'exemple et sa traduction ; les thèmes se choisissent sur `DepartureBoard`, trois au plus.
 - Dictionnaire (`/dictionnaire`, `DictionaryView`) : en tête, un champ de recherche ; dès la première lettre, les résultats prennent la place du reste de l'écran.
   Un résultat ouvre la carte du mot dans une feuille du bas (`components/dictionary/WordSheet.vue`) : la carte de l'activité Mots, « La phrase », « Lentement », et l'étoile du carnet.
   Sous la recherche, l'avancement, puis le choix entre « Tous les mots » et « Mon carnet ».
@@ -155,11 +157,11 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
-- Thèmes : pour jouer. Tableau des départs de tout le catalogue, filtré par niveau (celui du profil au départ) ; toute la ligne ouvre la page du thème.
-  Mettre un thème à bord (thèmes des séances et des missions) se fait seulement dans les réglages (`#s-themes`).
-- Page d'un thème : les activités sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
-  Les quêtes n'y figurent pas : elles relèvent des activités bonus.
-  Ces routes arrivent avec leurs propres lots (activités, Défi et Fiche) ; avant elles, le lien retombe sur l'accueil.
+- Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.
+- Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding`, partagé avec les réglages ; le dernier thème ne se retire pas).
+  Au bout de chaque ligne, `ProgressTag` dit « Nouveau », « En cours » ou « Fait », avec un chiffre quand il existe ; voir [architecture.md](architecture.md#continuer-un-thème).
+  Les bonus (côté jeu, quêtes comprises, et voix) sont repliés sous un titre.
+  Les activités vivent sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
 - Progrès : chiffres clés, passeport de tampons datés, récompenses réelles, mots par boîte Leitner (par niveau, ou « Dictionnaire »), calendrier de la série en cours (jours joués, jokers), records de vitesse et fins de quête, export JSON du journal et du profil.
 - Une récompense débloquée aujourd'hui s'anime une fois par appareil (tampon et confettis) sur l'accueil ou Progrès ; l'appareil retient celles déjà montrées dans `localStorage`.
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.

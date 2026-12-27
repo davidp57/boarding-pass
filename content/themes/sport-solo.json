@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "sport-solo",
   "title": "Sport : salle, boxe, danse, gym",
+  "tagline": "Suivre le coach, parler de sa séance, relever un défi",
   "emoji": "🥊",
   "tags": ["sport"],
   "levels": {

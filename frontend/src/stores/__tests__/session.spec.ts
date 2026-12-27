@@ -124,6 +124,43 @@ describe('auth et profile stores', () => {
     expect(useGameStore().state).not.toBeNull()
   })
 
+  it('compte neuf : seulement quand le serveur le confirme, et plus après une modification', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    expect(useProfileStore().untouched).toBe(true)
+    await useGameStore().close()
+    await useProfileStore().close()
+    expect(useProfileStore().untouched).toBe(false)
+
+    // Hors ligne, le cache a l'air neuf, mais le compte a pu servir sur un autre appareil
+    setActivePinia(createPinia())
+    server.online = false
+    await useAuthStore().init()
+    const profile = useProfileStore()
+    expect(profile.profile?.updatedAt).toBe('1970-01-01T00:00:00Z')
+    expect(profile.untouched).toBe(false)
+
+    // Le serveur répond : le profil avait été modifié ailleurs
+    server.online = true
+    server.profile = { ...server.profile, updatedAt: '2026-12-01T10:00:00Z' }
+    await profile.refresh()
+    expect(profile.untouched).toBe(false)
+  })
+
+  it('un enregistrement vide suffit à ne plus être un compte neuf', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    const profile = useProfileStore()
+    server.online = false
+    const saving = profile.save({})
+    expect(profile.untouched).toBe(false)
+    await saving
+    server.online = true
+    await profile.refresh()
+    expect(profile.untouched).toBe(false)
+    expect(Date.parse(server.profile.updatedAt)).toBeGreaterThan(0)
+  })
+
   it('serveur indisponible (503) : reprend aussi la dernière session', async () => {
     backend()
     await useAuthStore().init()

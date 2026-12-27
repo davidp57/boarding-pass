@@ -1,6 +1,6 @@
 # BIZ-048 — Lien d'invitation et mots de passe, sans mauvaise surprise
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `backend/api/auth.py`, `backend/schemas/auth.py`, `frontend/src/views/auth/`, `frontend/src/components/ui/TextField.vue`, `frontend/src/services/api/`, `tests/test_auth.py`, `docs/api.md`
 
@@ -29,9 +29,9 @@ Constaté le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Tests du serveur : lien valide 204, lien expiré, déjà utilisé ou inconnu 404 ; un lien vérifié dix fois reste utilisable.
-- [ ] Les deux routes répondent en temps comparable pour un lien inconnu et un lien expiré (même chemin de code).
-- [ ] Parcours Playwright : un lien expiré affiche le message, pas le formulaire.
-- [ ] Le bouton « afficher » garde le focus dans le champ et annonce son état.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre.
-- [ ] Doc à jour : `docs/api.md`.
+- [x] Tests du serveur : lien valide 204, lien expiré, déjà utilisé ou inconnu 404 ; un lien vérifié dix fois reste utilisable.
+- [x] Les deux routes répondent en temps comparable pour un lien inconnu et un lien expiré (même chemin de code).
+- [x] Parcours Playwright : un lien expiré affiche le message, pas le formulaire.
+- [x] Le bouton « afficher » garde le focus dans le champ et annonce son état.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
+- [x] Doc à jour : `docs/api.md`.

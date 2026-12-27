@@ -1,6 +1,6 @@
 # BIZ-045 — Parcours d'accueil en quatre écrans
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/views/` (nouvel écran), `frontend/src/router/index.ts`, `frontend/src/stores/profile.ts`, `frontend/src/views/auth/RegisterView.vue`, `frontend/e2e/invitation.spec.ts`, `design/index.html`, `docs/design-system.md`
 
@@ -32,12 +32,12 @@ Le dernier bouton, « Embarquer », ouvre la première séance.
 
 ## Acceptance criteria
 
-- [ ] Parcours Playwright : invitation, inscription, quatre étapes, arrivée sur le départ de la séance avec un programme non vide.
-- [ ] Un compte dont le profil a déjà été modifié n'entre jamais dans le parcours.
-- [ ] « Plus tard » à l'étape 2 : le prénom saisi à l'étape 1 est dans le profil.
-- [ ] Micro refusé : l'étape 4 l'explique et laisse terminer.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre, sans aucun son.
-- [ ] Doc à jour : `docs/design-system.md`, maquette.
+- [x] Parcours Playwright : invitation, inscription, quatre étapes, arrivée sur le départ de la séance avec un programme non vide.
+- [x] Un compte dont le profil a déjà été modifié n'entre jamais dans le parcours.
+- [x] « Plus tard » à l'étape 2 : le prénom saisi à l'étape 1 est dans le profil.
+- [x] Micro refusé : l'étape 4 l'explique et laisse terminer.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre, sans aucun son.
+- [x] Doc à jour : `docs/design-system.md`, maquette.
 
 ## À vérifier sur un vrai téléphone
 

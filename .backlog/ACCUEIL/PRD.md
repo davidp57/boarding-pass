@@ -1,6 +1,6 @@
 # Lot ACCUEIL — Du lien d'invitation à la première phrase
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement

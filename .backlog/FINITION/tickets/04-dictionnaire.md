@@ -28,6 +28,6 @@ Il ne dit pas combien de mots sont déjà dits, et l'apprenant ne peut pas mettr
       Vérifié avec le vrai serveur et deux navigateurs, retrait compris : `e2e/notebook.spec.ts`.
 - [x] Le test qui compare les types d'événement du front et du serveur passe avec les deux nouveaux types.
 - [x] La recherche répond sans attente perceptible sur les 1 000 mots (mesurée, chiffre dans la PR).
-      6 à 19 ms de la frappe à l'affichage, dans Chromium sur un PC ; pas mesuré sur un téléphone.
+      De la frappe à l'affichage, 17 ms en médiane et 27 ms au plus par lettre, sur 55 frappes, dans Chromium sur un PC ; pas mesuré sur un téléphone.
 - [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
 - [x] Doc à jour : `docs/architecture.md` (types d'événement).

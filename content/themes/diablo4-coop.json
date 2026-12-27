@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "diablo4-coop",
   "title": "Diablo 4 en coop",
+  "tagline": "Appeler à l'aide, partager le butin, préparer un boss",
   "emoji": "🎮",
   "tags": ["jeu vidéo"],
   "levels": {

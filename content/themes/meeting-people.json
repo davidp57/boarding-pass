@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "meeting-people",
   "title": "Faire connaissance",
+  "tagline": "Se présenter, parler de soi, poser des questions",
   "emoji": "👋",
   "tags": ["quotidien"],
   "levels": {

@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "getting-around",
   "title": "Se déplacer en ville",
+  "tagline": "Demander son chemin, prendre le bus, prévenir d'un retard",
   "emoji": "🚌",
   "tags": ["quotidien"],
   "levels": {

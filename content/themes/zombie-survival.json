@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "zombie-survival",
   "title": "Survie zombie",
+  "tagline": "Donner l'alerte, trouver des vivres, négocier avec des inconnus",
   "emoji": "🧟",
   "tags": ["survie"],
   "levels": {
