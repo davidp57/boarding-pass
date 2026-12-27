@@ -99,7 +99,6 @@ const router = createRouter({
           name: 'settings',
           component: () => import('@/views/SettingsView.vue'),
           meta: { title: 'Réglages' },
-          beforeEnter: (to) => formerSection(to.hash) ?? true,
         },
         {
           path: 'reglages/toi',
@@ -248,6 +247,8 @@ router.beforeEach(async (to, from) => {
   if (!signedIn)
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
   if (to.meta.admin && !auth.isAdmin) return { name: 'home' }
+  const moved = to.name === 'settings' && formerSection(to.hash)
+  if (moved) return moved
   // Compte neuf : l'accueil serait vide, le parcours passe d'abord. Un profil déjà modifié n'y
   // entre jamais ; une fois dedans, chaque étape modifie le profil sans en faire sortir.
   const { untouched } = useProfileStore()

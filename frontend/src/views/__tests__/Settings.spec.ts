@@ -52,6 +52,7 @@ describe('page d’entrée', () => {
       'Apparence sombre, sons du jeu activés',
       '1 récompense',
       'you',
+      '1 thème à bord',
     ])
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
     for (const name of ['me', 'voice', 'display', 'rewards', 'account']) {
@@ -59,7 +60,6 @@ describe('page d’entrée', () => {
       expect(router.hasRoute(`settings-${name}`)).toBe(true)
     }
     expect(targets).toContainEqual({ name: 'themes' })
-    expect(wrapper.text()).toContain('1 thème à bord')
   })
 
   it('les anciens liens vers une section arrivent au bon endroit', () => {

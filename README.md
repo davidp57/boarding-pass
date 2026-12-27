@@ -40,16 +40,17 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
 | Safari iOS, et tout navigateur sur iPhone | Oui | Le serveur : celle du navigateur n'écoute qu'une fois par page ([détails](docs/architecture.md#limites-connues-des-navigateurs)) |
 | Firefox | Oui | Le serveur |
 
-- **La reconnaissance de Chrome envoie l'audio aux serveurs de Google**, qui renvoient le texte reconnu.
+- **La reconnaissance de Chrome envoie l'audio aux serveurs de Google**, qui renvoient le texte reconnu ; [celle d'Edge passe par Microsoft](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/speechrecognitionenabled).
   Elle ne marche donc pas hors ligne, et la voix de l'apprenant quitte l'appareil le temps de l'écoute.
+  Celle de Safari est [la reconnaissance de Siri](https://webkit.org/blog/11648/new-webkit-features-in-safari-14-1/), qui peut envoyer la voix à Apple ; l'app ne s'en sert que si on l'impose.
 - **Le serveur de Boarding Pass**, lui, transcrit la phrase en mémoire puis l'oublie : rien n'est écrit sur disque ni journalisé, et aucun tiers ne l'entend.
   Lui aussi demande du réseau.
-- Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre sur cet appareil.
+- Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre sur cet appareil ; l'app dit dessous où part la voix.
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
   Il apparaît aussi après deux essais ratés sur la même phrase.
 - Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
-- La page `/diag-micro`, ouverte à tout compte connecté mais sans lien dans la navigation, lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
+- La page `/diag-micro`, ouverte à tout compte connecté depuis les réglages (« Voix et micro »), lance des essais d'écoute et montre ce que le navigateur renvoie ; son journal se copie d'un bouton.
   Elle compare aussi les réglages du micro : la même phrase, enregistrée avec et sans traitement du son, à réécouter.
 - Les navigateurs mobiles n'autorisent la voix et le micro qu'après un geste de l'utilisateur : tout part d'un bouton touché.
 - Le micro se maintient pour parler : on garde le doigt dessus pendant la phrase, on relâche pour l'envoyer ; deux appuis courts marchent aussi ([détails](docs/architecture.md#maintenir-pour-parler)).
@@ -128,11 +129,16 @@ Le `docker-compose.yml` du dépôt désigne une version fixe.
 1. Sur le serveur, créer un dossier avec `docker-compose.yml` et un fichier `.env` copié de [`.env.example`](.env.example).
 2. Renseigner `JWT_SECRET_KEY` (`python -c "import secrets; print(secrets.token_hex(32))"`) : sans elle, le serveur refuse de démarrer.
 3. Renseigner `ADMIN_USERNAME` et `ADMIN_PASSWORD` : le premier admin est créé au premier démarrage.
+   Le serveur refuse de démarrer si ce mot de passe est trop court ou trop courant.
    Une fois connecté, les retirer du `.env` ; ils ne servent plus tant qu'un compte existe.
 4. Lancer `docker compose up -d`. Les données (SQLite) vivent dans `./data`.
 
 Les autres comptes se créent sur invitation : l'admin génère un lien à usage unique et le transmet.
-Un mot de passe oublié se règle de la même façon, par un lien de réinitialisation.
+Un mot de passe oublié se règle de la même façon, par un « lien de mot de passe » : la progression ne bouge pas.
+L'écran « Comptes » de l'admin montre aussi les invitations en cours et la dernière activité de chaque compte ; il permet de désactiver un compte, en gardant ses données, ou de le supprimer.
+Chacun peut changer son mot de passe, déconnecter ses autres appareils et supprimer son compte dans les réglages.
+Un compte supprimé ne revient que par la [restauration](#restaurer) d'une sauvegarde de la base.
+Un nouveau mot de passe fait 10 caractères au moins, et les plus courants sont refusés ; ceux déjà en place marchent toujours.
 
 Le conteneur n'ouvre aucun port sur l'extérieur : un reverse proxy fournit le HTTPS, indispensable au micro et au service worker.
 Si Caddy tourne aussi dans Docker, mettre les deux conteneurs sur un même réseau et écrire dans le `Caddyfile` :
@@ -239,3 +245,6 @@ Ses mots viennent de deux listes sous cette même licence :
 - [Wiktionary](https://en.wiktionary.org/), pour les mots familiers.
 
 Les scores de prononciation sont calculés avec le [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), de Carnegie Mellon University (licence BSD à 2 clauses).
+
+La liste des mots de passe refusés (`backend/services/common_passwords.txt`) vient de [SecLists](https://github.com/danielmiessler/SecLists), de Daniel Miessler (licence MIT) : les 10 000 plus courants d'au moins 10 caractères, sous forme d'empreintes.
+`python scripts/build_common_passwords.py` la refait.

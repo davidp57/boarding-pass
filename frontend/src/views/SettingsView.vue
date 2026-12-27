@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Page d'entrée des réglages : une ligne par sous-page (`views/settings/`), avec la valeur courante.
+// Page d'entrée des réglages : une ligne par sous-page (`views/settings/`), avec la valeur
+// courante, et une ligne vers l'onglet Thèmes.
 import { computed } from 'vue'
 
 import { plural } from '@/components/progress/labels'
@@ -49,9 +50,13 @@ const rows = computed(() => {
         : (auth.account?.username ?? ''),
       to: { name: 'settings-account' },
     },
+    {
+      title: 'Thèmes',
+      value: `${plural(profile.activeThemes.length, 'thème')} à bord`,
+      to: { name: 'themes' },
+    },
   ]
 })
-const aboard = computed(() => plural(store.profile?.activeThemes.length ?? 0, 'thème'))
 </script>
 
 <template>
@@ -64,10 +69,6 @@ const aboard = computed(() => plural(store.profile?.activeThemes.length ?? 0, 't
   <p v-if="!store.profile" class="body muted">Chargement du profil…</p>
   <nav v-else class="body" aria-label="Réglages">
     <SettingsRow v-for="row in rows" :key="row.title" v-bind="row" />
-    <p class="themes">
-      {{ aboard }} à bord. On met un thème à bord, ou on le retire, dans l'onglet
-      <RouterLink :to="{ name: 'themes' }">Thèmes</RouterLink>.
-    </p>
   </nav>
 </template>
 
@@ -76,16 +77,5 @@ const aboard = computed(() => plural(store.profile?.activeThemes.length ?? 0, 't
 
 .body {
   gap: 10px;
-}
-
-.themes {
-  padding: 8px 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.themes a {
-  display: inline-block;
-  padding-block: 10px;
 }
 </style>

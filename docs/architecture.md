@@ -30,6 +30,7 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 | Comptes | Sur invitation uniquement : l'admin génère un lien à usage unique | Pas de serveur d'e-mail, pas d'inconnus sur le serveur |
 | Connexion | Identifiant + mot de passe ; session de 90 jours renouvelée à l'usage (cookie httpOnly, `PyJWT`) | Sur téléphone, on ne retape jamais son mot de passe |
 | Mot de passe oublié | L'admin génère un lien de réinitialisation à usage unique | Toujours sans e-mail |
+| Nouveau mot de passe | 10 caractères au moins, hors des 10 000 plus courants de cette longueur | La limite d'essais freine une attaque, elle ne l'empêche pas |
 | Synchro | Journal d'événements, voir plus bas | Hors ligne sans conflit, plusieurs appareils |
 | Thèmes | Fichiers JSON dans le dépôt, embarqués dans le front au build | Un thème invalide n'atteint jamais un téléphone, tout est disponible hors ligne |
 | Schéma des thèmes | Modèle Pydantic, source unique ; JSON Schema exporté, puis types TypeScript générés | Pas de double définition Python/TypeScript |
@@ -165,12 +166,31 @@ L'ancienne base ne dit pas de quel serveur elle vient.
 L'app la compare au dernier compte connu de l'appareil : même numéro mais autre date de création, elle n'est ni reprise ni supprimée.
 Si l'appareil n'a plus trace de ce compte (déconnexion avant la mise à jour), le premier compte de ce numéro la reprend : dans le doute, mieux vaut une progression en trop qu'une progression perdue.
 
+#### Changement de session et suppression du compte
+
+Changer de mot de passe, ou déconnecter les autres appareils, ferme toutes les sessions et donne un cookie neuf à cet appareil.
+Une synchro partie avec l'ancien cookie reviendrait en 401 et le déconnecterait.
+Le client de l'API ([client.ts](../frontend/src/services/api/client.ts)) laisse donc finir les requêtes en cours, envoie celle-ci seule, et retient les suivantes ; une requête refusée malgré tout repart une fois.
+Un autre appareil, lui, est renvoyé à la connexion : ses actions en attente restent dans sa base et partent quand il se reconnecte.
+
+La suppression du compte demande le réseau et le mot de passe.
+L'appareil note sa demande dans `localStorage` (`bp.deletion-<publicId>`) avant de l'envoyer ([deletion.ts](../frontend/src/services/sync/deletion.ts)) :
+
+1. Le serveur accepte : l'appareil efface la base du compte et ses clés de `localStorage`, puis la note.
+2. Le serveur refuse (mot de passe, dernier admin) : la note s'efface, rien d'autre ne bouge.
+3. La réponse se perd : l'appareil demande si le compte existe encore (`GET /auth/accounts/{publicId}`), tout de suite, au retour du réseau et au lancement suivant.
+   Il n'efface que sur un « non » explicite.
+
+Un autre onglet qui tient la base bloque son effacement : la note reste, et le lancement suivant finit.
+Les bases des autres comptes, et les réglages de l'appareil (reconnaissance, apparence), ne bougent pas.
+Un compte supprimé par l'admin, ou depuis un autre appareil, ferme la session ici sans effacer la base locale : un 401 ne dit pas pourquoi la session est fermée, et la base peut porter des actions pas encore envoyées.
+
 #### Mode avion et mises à jour
 
 Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
 Les routes `/api/` ne passent jamais par son cache.
 Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
-Les réglages proposent « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
+Les réglages (« Mon compte et l'app ») proposent « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
 
 Au démarrage, un serveur injoignable, indisponible (5xx) ou muet plus de 8 s rouvre la dernière session connue ; une réponse inattendue renvoie vers la connexion plutôt que de laisser l'app bloquée.
 Le design system, les boutons voix et les routes de la coquille sont décrits dans [design-system.md](design-system.md).
@@ -381,7 +401,8 @@ Dans le thème « Pilote de chasse », l'apprenant vole sous l'indicatif de la p
   `themes`, qui sert aux identifiants, aux titres et aux missions, est rempli avec l'indicatif par défaut.
   Un test parcourt tous les textes du thème avec chaque patrouille.
 - **Le choix** est dans le profil (`callsign`), nul tant que l'apprenant n'a pas choisi.
-  La page du thème le propose à la première ouverture, sans rien bloquer, et les Réglages permettent d'en changer.
+  La page du thème le propose à la première ouverture, sans rien bloquer, et « Changer » y rouvre le choix.
+  Les Réglages (« Toi ») le proposent aussi, tant qu'un thème qui le dit est à bord.
   Une patrouille retirée de la liste rend l'indicatif par défaut, et la page du thème repropose le choix.
 - **En cours de route** : une séance, une activité et un défi gardent l'indicatif de leur départ, même si le profil change depuis un autre appareil.
 - **Le comparateur** exige l'indicatif en plus du mot appris (`core/callsign.ts`).
@@ -832,6 +853,7 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
 - **Choix** (`services/voice/strategy.ts`) : en automatique, le serveur sur tout moteur WebKit (Safari, et tous les navigateurs d'iOS et d'iPadOS) et là où le navigateur n'a pas de reconnaissance (Firefox) ; la reconnaissance du navigateur ailleurs (Chrome sur Android et ordinateur, Edge).
   Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre ; un choix impossible sur ce navigateur cède la place à l'autre.
   Il vit sur l'appareil (`localStorage`), pas dans le profil : le bon choix dépend du navigateur, et un compte sert sur plusieurs appareils.
+  L'écran dit où part la voix pour le mode réellement actif (`services/voice/privacy.ts`) : Google pour Chrome, Microsoft pour Edge, peut-être Apple pour WebKit, « l'éditeur de ton navigateur » pour les autres.
 - **Écoute** (`services/voice/server-asr.ts`) : au plus un `getUserMedia`, celui de l'enregistreur ; l'enregistrement envoyé est aussi celui de « Moi ».
   Aucun quand le flux gardé est encore ouvert (section suivante).
   La capture dure tant que l'apprenant tient le micro ; le relâcher l'envoie (voir « Maintenir pour parler »), un butoir l'arrête au bout de 10 s.
