@@ -50,7 +50,14 @@ test('le micro, la réécoute, les confettis et le hors-ligne passent la CSP', a
     return route.fulfill({ json: { alternatives: PHRASES } })
   })
 
+  // Un compte à part, admin pour ouvrir la vitrine : le journal de l'autre sert à d'autres parcours
   expect((await page.request.post('/api/auth/login', { data: E2E_ADMIN })).ok()).toBe(true)
+  const invitation = await page.request.post('/api/admin/invitations', { data: { role: 'admin' } })
+  const { token } = (await invitation.json()) as { token: string }
+  const registered = await page.request.post('/api/auth/register', {
+    data: { token, username: 'csp-admin', password: 'long-enough-password' },
+  })
+  expect(registered.status()).toBe(201)
   const profile = (await (await page.request.get('/api/profile')).json()) as object
   const saved = await page.request.put('/api/profile', {
     data: { ...profile, soundsEnabled: false, updatedAt: new Date().toISOString() },
