@@ -129,6 +129,13 @@ def _check_no_callsign(text: str) -> str:
     return text
 
 
+def _check_plain(text: str) -> str:
+    """Texte que le front affiche tel quel : ni accord ni indicatif."""
+    if "{" in text or "}" in text:
+        raise PydanticCustomError("plain_text", "pas d'accolade ici : « {text} »", {"text": text})
+    return text
+
+
 def _check_english(text: str) -> str:
     """Texte anglais sans trou : mots, exemples, défi."""
     _check_no_agreement_group(text)
@@ -180,6 +187,8 @@ EnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_english)
 # Textes lus hors du catalogue du front (titre du thème, missions) ou par le générateur audio.
 FixedFrench = Annotated[FrenchText, AfterValidator(_check_no_callsign)]
 FixedEnglish = Annotated[EnglishText, AfterValidator(_check_no_callsign)]
+# Accroche d'un thème, sur une ligne ou deux du tableau des départs.
+Tagline = Annotated[str, Field(min_length=1, max_length=80), AfterValidator(_check_plain)]
 # Nom d'un personnage : « {callsign} two » pour l'ailier.
 CharacterName = Annotated[str, Field(min_length=1), AfterValidator(_check_no_agreement_group)]
 GappedEnglishText = Annotated[str, Field(min_length=1), AfterValidator(_check_gaps)]
@@ -450,6 +459,10 @@ class Theme(_Model):
     schema_version: Literal[2] = Field(description="Version du format ; voir SCHEMA_VERSION.")
     id: Identifier
     title: FixedFrench
+    tagline: Tagline | None = Field(
+        default=None,
+        description="Accroche en français : ce qu'on saura faire, en une phrase courte.",
+    )
     emoji: NonEmpty
     tags: list[NonEmpty] = Field(description="Étiquettes libres, pour filtrer le catalogue.")
     levels: ThemeLevels = Field(description="Contenu par niveau ; au moins un niveau.")

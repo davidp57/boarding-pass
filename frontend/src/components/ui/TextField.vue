@@ -35,7 +35,9 @@ const id = useId()
 
 const input = ref<HTMLInputElement | null>(null)
 const revealed = ref(false)
-const shownType = computed(() => (props.type === 'password' && revealed.value ? 'text' : props.type))
+const shownType = computed(() =>
+  props.type === 'password' && revealed.value ? 'text' : props.type,
+)
 
 /** Montre ou cache le mot de passe ; le curseur reste où il est (Safari le renvoie au début). */
 async function toggleReveal(): Promise<void> {

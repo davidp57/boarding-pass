@@ -4,6 +4,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { useBoarding } from '@/components/themes/boarding'
 import { themeDepartures } from '@/components/themes/departures'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import BpButton from '@/components/ui/BpButton.vue'
@@ -142,18 +143,9 @@ function saveName(): void {
   if (profile.value && name !== profile.value.displayName) void save({ displayName: name })
 }
 
-const departures = computed(() => themeDepartures(themes, profile.value?.activeThemes ?? []))
-function toggleTheme(id: string): void {
-  const active = profile.value?.activeThemes ?? []
-  if (active.includes(id) && active.length === 1) {
-    toast('Garde au moins un thème à bord.', { tone: 'info' })
-    return
-  }
-  void save({
-    activeThemes: active.includes(id) ? active.filter((t) => t !== id) : [...active, id],
-  })
-}
-const activeCount = computed(() => profile.value?.activeThemes.length ?? 0)
+const { active: activeThemes, toggle: toggleTheme } = useBoarding()
+const departures = computed(() => themeDepartures(themes, activeThemes.value))
+const activeCount = computed(() => activeThemes.value.length)
 
 // Récompenses réelles
 const rewards = computed(() => [...(profile.value?.rewards ?? [])].sort((a, b) => a.xp - b.xp))

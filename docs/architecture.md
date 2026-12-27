@@ -185,6 +185,7 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
   "schemaVersion": 2,
   "id": "travel-airport-hotel",
   "title": "Voyage : aéroport et hôtel",
+  "tagline": "Prendre l'avion, arriver à l'hôtel, régler un problème",
   "emoji": "🛫",
   "tags": ["voyage"],
   "speechFixes": [ { "match": "check-out", "say": "check out" } ],
@@ -230,7 +231,10 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
 ```
 
 Un niveau (`levels.beginner`, `levels.intermediate`, `levels.advanced`) porte le contenu jouable : `words` (au moins un), `dialogues`, `challenge` et `missions` (obligatoires, vides permis), et les activités bonus facultatives `chains`, `chats`, `slang`, `couchMission`.
-L'identité du thème (`id`, `title`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
+`tagline`, facultatif, est l'accroche du thème : ce qu'on saura faire, en une phrase courte (80 caractères au plus), sans groupe d'accord ni `{callsign}`.
+Le tableau des départs l'affiche sous la destination ; sans elle, il montre ce que le titre ajoute après les deux-points, ou rien.
+La voix ne la lit jamais.
+L'identité du thème (`id`, `title`, `tagline`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
 
 ### Niveaux du contenu
 
@@ -621,6 +625,7 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
+  Sans aucun thème du catalogue à bord, il n'y a pas de mission.
   Les missions génériques sont dans `frontend/src/core/state/rules.ts`.
   L'avancement ne compte que les événements du jour : mots différents dits juste, en activité Mots ou en révision (`words_said`), mots différents révisés, réussis ou non (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
   Une mission de thème ne compte que les événements de son thème, et de son dialogue si elle porte un `dialogueId`.

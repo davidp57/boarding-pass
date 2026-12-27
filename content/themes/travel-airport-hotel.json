@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "travel-airport-hotel",
   "title": "Voyage : aéroport et hôtel",
+  "tagline": "Prendre l'avion, arriver à l'hôtel, régler un problème",
   "emoji": "🛫",
   "tags": ["voyage"],
   "levels": {

@@ -687,6 +687,12 @@
       "minLength": 1,
       "type": "string"
     },
+    "tagline": {
+      "description": "Accroche en français : ce qu'on saura faire, en une phrase courte.",
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
     "emoji": {
       "minLength": 1,
       "type": "string"

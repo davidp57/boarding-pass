@@ -37,6 +37,24 @@ def test_real_themes_are_valid(file: Path) -> None:
     assert validate_file(file) == []
 
 
+@pytest.mark.parametrize("file", sorted(THEMES_DIR.glob("*.json")), ids=lambda f: f.stem)
+def test_real_themes_have_a_tagline(file: Path) -> None:
+    assert json.loads(file.read_text(encoding="utf-8")).get("tagline")
+
+
+def test_tagline_is_optional(tmp_path: Path) -> None:
+    data = _load("minimal")
+    data.pop("tagline", None)
+    assert validate_file(_write(tmp_path, data)) == []
+
+
+@pytest.mark.parametrize("tagline", ["", "x" * 81, "Parler à {callsign}"])
+def test_tagline_is_short_and_plain(tmp_path: Path, tagline: str) -> None:
+    data = _load("minimal") | {"tagline": tagline}
+    errors = validate_file(_write(tmp_path, data))
+    assert any("tagline" in str(error) for error in errors)
+
+
 def test_four_real_themes() -> None:
     assert len(list(THEMES_DIR.glob("*.json"))) >= 4
 

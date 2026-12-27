@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "board-game-night",
   "title": "Soirée jeux de société",
+  "tagline": "Jouer son tour, expliquer les règles, accuser un tricheur",
   "emoji": "🎲",
   "tags": ["jeu de société"],
   "levels": {

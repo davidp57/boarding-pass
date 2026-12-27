@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "kdramas",
   "title": "K-dramas : émotions et relations",
+  "tagline": "Dire ce qu'on ressent, se disputer, se réconcilier",
   "emoji": "📺",
   "tags": ["séries"],
   "levels": {
