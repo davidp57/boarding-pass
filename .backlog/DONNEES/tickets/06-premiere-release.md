@@ -37,7 +37,8 @@ La fusion dans `main`, l'étiquette et le changement sur le serveur de productio
 
 ## Acceptance criteria
 
-- [ ] Une étiquette d'essai sur une branche de travail produit une image au bon nom (vérifié puis supprimée).
+- [x] Une étiquette d'essai sur une branche de travail produit une image au bon nom (vérifié puis supprimée).
+  Essai du 2026-12-27, étiquettes `essai-v*` et image `boarding-pass-essai` : numéro et `latest` posés, relance sans effet, refus sur numéro discordant, image absente et numéro déjà pris, `latest` immobile pour une version plus ancienne.
 - [x] `/api/health` et les Réglages affichent `0.2.0`.
 - [x] `CHANGELOG.md` existe, et `CLAUDE.md` décrit la release.
 - [x] Revenir à la version précédente sur le serveur tient en une ligne modifiée et une commande, écrites dans le `README.md`.
