@@ -20,6 +20,7 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
 - Le bouton principal d'une activité reste sous le pouce : collé en bas de l'écran (`position: sticky`), au-dessus de `env(safe-area-inset-bottom)`.
   L'activité pose le bloc qui contient le micro, ou son bouton principal (« Go ! », « Embarquer »), dans un pied `.thumb-foot` (`base.css`).
   Ce pied doit être un enfant direct de la colonne de l'activité : `sticky` ne sort pas de son parent, et dans un bloc trop petit, le bouton finit sous la barre du navigateur.
+  Un pied qui contient aussi du texte, comme celui du micro, prend en plus `.thumb-foot--tall` : au-delà de 22 px de texte courant (environ 137 %), il ne colle plus et défile avec la page, sinon il cacherait la phrase à dire.
   Les écrans plein cadre prennent `100dvh`, avec repli `100svh`.
 - Un fil de dialogue (scène, chaîne de questions, chat de jeu) descend en douceur jusqu'au dernier message à chaque nouveau message, avec `useFollowBottom` (`src/activities/useFollowBottom.ts`).
   Sans conteneur, la page défile jusqu'en bas, pied `.thumb-foot` compris : le dernier message reste visible au-dessus du micro.
@@ -28,10 +29,52 @@ Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin su
 - Un bloc qui contient du texte du thème n'a pas de hauteur fixe : il grandit avec son contenu, car les expressions des niveaux A2 et B1 sont longues.
   La carte d'un mot (`SentenceCard`) et la question du quiz inverse réduisent leur titre quand il est long, pour laisser la place à la phrase et garder le micro visible en 375 × 667.
   `SentenceText` met le mot appris en valeur dans sa phrase ; sur un fond coloré, régler `--mark-ink` et `--mark-line`.
-- Rien en dessous de 13 px ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
+- Rien en dessous de 13 px, sauf le journal du diagnostic et la note d'une option (12 px) ; pas de capitales forcées, sauf sur les tampons et le tableau des départs.
+- Une taille de texte est toujours une variable `--text-N`, jamais des pixels : voir [Taille de texte](#taille-de-texte).
+- Le résultat d'une réponse s'annonce avec `announce()`, jamais avec un `aria-live` de plus : voir [Annonces](#annonces).
 - Sous « animations réduites », `base.css` coupe toute animation CSS ; en JavaScript, tester `prefersReducedMotion()` (`@/design`).
 - Les polices (Barlow Condensed pour l'affichage, Figtree pour le texte) sont servies par l'app et précachées : rien ne part chez un tiers.
 - La logique de jeu reste dans `src/core/` ; un composant n'attribue jamais d'XP lui-même, il émet un événement et l'écran l'enregistre (`useGameStore().record`).
+
+## Taille de texte
+
+L'app suit la taille de texte choisie sur le téléphone, de 100 à 200 %.
+
+- `--text-N` (`design/tokens.css`) vaut N pixels au réglage par défaut : `--text-16` pour le texte courant, `--text-22` pour un bouton principal.
+  Pour une taille nouvelle, ajouter sa variable à l'échelle.
+- Jusqu'à 20 px, la taille est proportionnelle au réglage.
+  Au-dessus, seule la part jusqu'à 20 px grandit : à 200 %, un texte de 16 px passe à 32 px, et un titre de 40 px à 60 px.
+- `--text-unit` est la taille du texte courant, bornée de 16 à 32 px.
+  Elle ne descend pas sous 16 px : Safari agrandit la page quand un champ y passe.
+- `--text-grow` est ce que le réglage ajoute à 16 px : 0 par défaut, 16 px à 200 %.
+  L'ajouter à la largeur d'une boîte qui contient du texte, comme un numéro dans un rond ou la base d'un élément `flex` qui doit passer à la ligne.
+- `--text-tab` plafonne les onglets du bas à 17 px, pour que les quatre libellés tiennent.
+- Une boîte qui contient du texte a une hauteur minimale, jamais une hauteur fixe.
+  Une rangée passe à la ligne (`flex-wrap`, ou `@container` avec une largeur en `em`).
+
+D'où vient le réglage :
+
+- **iPhone** : la taille racine de Safari ne suit pas « Taille du texte ».
+  La police système `-apple-system-body` la suit : `base.css` la pose sur la racine, sur iOS seulement, et `tokens.css` ramène à 16 px les 17 px qu'elle vaut par défaut.
+- **Android** : `<meta name="text-scale" content="scale">` (`index.html`) demande à Chrome, à partir de la version 146, de faire suivre la taille racine.
+  Avant cette version, l'app garde sa taille.
+- **Ordinateur** : la taille de police réglée dans le navigateur.
+
+Deux contrôles gardent la règle : `src/design/__tests__/text-scale.spec.ts` refuse une taille de police en `px` ou en `rem`, et `e2e/text-size.spec.ts` ouvre l'accueil, une séance, un thème et les réglages à 200 % en 375 × 667.
+
+## Annonces
+
+Un lecteur d'écran dit le résultat de chaque réponse, une seule fois.
+
+- `announce(texte)` (`@/components/ui`) écrit dans la zone unique que `LiveAnnouncer` pose dans `App.vue`.
+  La zone existe avant que son texte change : c'est ce qui la fait lire.
+- `texte` est une phrase française, `{ en: '…' }` pour de l'anglais, lu avec la voix anglaise, ou un tableau des deux.
+- Deux appels rapprochés n'en font qu'un : le dernier gagne.
+- `MicButton` annonce lui-même l'issue d'une écoute, avant d'émettre `result` ou `said`.
+  L'activité qui a mieux à dire appelle `announce()` dans son gestionnaire, et remplace cette annonce.
+- L'annonce dit si la réponse est juste, et donne la bonne réponse quand elle ne l'est pas.
+- Ne pas annoncer une réplique que l'app lit déjà à voix haute : les deux voix se couvriraient.
+- Une activité nouvelle ajoute son test dans `src/activities/__tests__/announcements.spec.ts`.
 
 ## Composants (`@/components/ui`)
 
@@ -57,10 +100,12 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label, disabled?, note? }[]`) | Choix exclusif en pastilles ; une option `disabled` est grisée, avec sa `note` en petit (« Bientôt ») |
 | `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
 | `ToastHost` | — | Déjà monté dans `App.vue` |
+| `LiveAnnouncer` | — | Zone invisible des annonces, déjà montée dans `App.vue` |
 
 Fonctions :
 
 - `toast(text, { tone, duration })` : message court ; `tone` vaut `info`, `ok`, `bad` ou `xp`. Trois au plus à l'écran. Quand une feuille est ouverte, les toasts s'affichent dedans : sinon la feuille modale les cacherait.
+- `announce(texte)` : phrase dite par le lecteur d'écran, sans rien afficher ; voir [Annonces](#annonces).
 - `celebrate('small' | 'big')` : confettis aux couleurs de la maquette (`canvas-confetti`), rien sous « animations réduites ».
 - `useSounds().play(name)` : son court (`tap`, `ok`, `retry`, `xp`, `stamp`), synthétisé, coupé quand le profil désactive les sons.
   Le premier son doit partir d'un geste de l'apprenant.
@@ -101,6 +146,7 @@ Pendant l'appui, le bouton grossit ; tant que le micro ne capte pas encore, il r
 Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
 Une phrase validée avec des mots écorchés titre « Validé ! » au lieu de « Parfait ! », et affiche aussi ce que l'app a entendu, les mots écorchés en mandarine (`--tangerine-ink`) soulignés d'une vague.
 Le seuil de validation suit l'exigence de prononciation du profil (`usePronunciation`, voir [architecture.md](architecture.md#vérification-vocale)) ; un `judge` le lit lui-même.
+Un lecteur d'écran entend « Parle ! », puis l'issue de l'écoute ([Annonces](#annonces)) ; le texte d'état n'est pas une zone annoncée.
 Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité colle le bloc qui le contient en bas de l'écran (`.thumb-foot`).
 
 | Prop | Rôle |
