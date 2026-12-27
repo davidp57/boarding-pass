@@ -89,11 +89,12 @@ Le premier compte admin se crée au démarrage depuis `ADMIN_USERNAME` et `ADMIN
 L'API est décrite dans [docs/api.md](docs/api.md).
 Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
 
-Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e` dans `frontend/`.
-Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours : invitation et accueil, scène, séance.
-`E2E_PORT` change le port du backend (8123 par défaut), quand un autre test tourne déjà sur la machine.
+Tests de bout en bout (Playwright) : `npm run test:e2e` dans `frontend/`.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours sur un Android émulé (Chromium) et un iPhone émulé (WebKit) : invitation et accueil, scène, séance, carnet, compte et réglages, hors ligne, accessibilité.
+WebKit émulé n'est pas Safari sur iOS : il voit les écarts du moteur, pas ceux du micro ni de l'audio d'un vrai téléphone.
+`E2E_PORT` change les ports des serveurs (8123 et 8124 par défaut), quand un autre test tourne déjà sur la machine.
 Un parcours échoue aussi quand le navigateur refuse une ressource au nom de la CSP.
-La première fois : `npx playwright install chromium`.
+La première fois : `npx playwright install chromium webkit`.
 
 ### Fichiers audio
 
