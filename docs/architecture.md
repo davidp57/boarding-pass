@@ -1052,7 +1052,7 @@ La page montre « non réglable » pour les deux options ignorées.
   L'app réduit les causes connues (pas de chevauchement, pas de coupure à la fin de la parole, lecture arrêtée avant le micro) sans pouvoir garantir la correction : c'est un défaut du navigateur.
   Mesuré sur iOS 18.7, Safari comme Firefox : la 1re écoute marche, les suivantes restent sourdes, même sans audio joué ni piste ouverte.
   En automatique, l'app passe donc par le serveur sur tout moteur WebKit.
-- **Diagnostic** : la page `/diag-micro` (tout compte connecté, sans lien dans la navigation) lance des essais à la demande.
+- **Diagnostic** : la page `/diag-micro` (tout compte connecté, lien dans « Voix et micro ») lance des essais à la demande.
   Deux écoutes de suite ; une écoute après un fichier audio ; une avec l'enregistreur puis une sans ; trois sur le même mot ; trois par le serveur, avec la durée de l'aller-retour de chaque envoi.
   Les essais d'écoute passent par la reconnaissance du navigateur, quel que soit le réglage ; seul l'essai « serveur » passe par le serveur.
   Deux essais de plus servent à comparer : l'ancienne coupure à la fin de la parole, et une voix muette (volume 0) avant chaque écoute, contournement proposé sur le bug WebKit.

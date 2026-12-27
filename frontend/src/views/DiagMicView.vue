@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Diagnostic du micro (`/diag-micro`), sans lien dans la navigation : des essais d'écoute à la
+// Diagnostic du micro (`/diag-micro`, lien dans « Voix et micro ») : des essais d'écoute à la
 // demande, avec en direct les événements reçus du navigateur et l'état des pistes du micro.
 // Pensé pour être lu sur un téléphone : le verdict de chaque essai en tête, le journal en
 // dessous, et un bouton qui copie tout pour l'envoyer.
@@ -22,6 +22,7 @@ import {
   type StepOutcome,
   type Verdict,
 } from '@/services/voice/diagnostic'
+import { voiceDestination } from '@/services/voice/privacy'
 import { cancelRecording, isRecordingAvailable, openTrackCount } from '@/services/voice/recorder'
 import { activeStrategy, getAsrMode } from '@/services/voice/strategy'
 import { stopSpeaking } from '@/services/voice/tts'
@@ -159,7 +160,11 @@ async function copyJournal(): Promise<void> {
 
 <template>
   <div class="diag">
-    <ScreenHeader title="Diagnostic du micro" :back="{ name: 'settings' }" back-label="Retour" />
+    <ScreenHeader
+      title="Diagnostic du micro"
+      :back="{ name: 'settings-voice' }"
+      back-label="Retour"
+    />
     <div class="body">
       <BpCard tone="surface">
         <ul class="summary" aria-live="polite">
@@ -179,6 +184,10 @@ async function copyJournal(): Promise<void> {
       <p class="note">
         Touche le bouton de chaque étape, puis dis le mot affiché. Un essai est réussi quand chaque
         écoute reçoit du texte. Les deux derniers servent à comparer.
+      </p>
+      <p class="note">
+        Ces essais passent par ton navigateur, quel que soit ton réglage, sauf celui du serveur.
+        {{ voiceDestination('browser') }}
       </p>
 
       <BpCard

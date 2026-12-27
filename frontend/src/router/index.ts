@@ -149,7 +149,7 @@ const router = createRouter({
           meta: { title: 'Écoute des voix', admin: true },
         },
         {
-          // Sans lien dans la navigation : on y vient par l'adresse, pour diagnostiquer le micro
+          // On y vient par « Voix et micro », dans les réglages
           path: 'diag-micro',
           name: 'diag-micro',
           component: () => import('@/views/DiagMicView.vue'),

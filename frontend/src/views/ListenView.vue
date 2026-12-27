@@ -85,7 +85,7 @@ const missing = computed(() =>
   <div class="listen">
     <ScreenHeader
       title="Écoute des voix"
-      :back="{ name: 'settings' }"
+      :back="{ name: 'settings-account' }"
       back-label="Retour aux réglages"
     />
     <div class="body">

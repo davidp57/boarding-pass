@@ -207,6 +207,11 @@ function since(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'medium' })
 }
 
+/** Avec l'heure : deux invitations du même jour doivent se distinguer. */
+function sinceTime(iso: string): string {
+  return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 function details(user: AdminAccount): string {
   const role = user.role === 'admin' ? 'Admin' : 'Apprenant'
   const seen = user.lastActivityAt ? `le ${since(user.lastActivityAt)}` : 'jamais'
@@ -217,7 +222,11 @@ onMounted(load)
 </script>
 
 <template>
-  <ScreenHeader title="Comptes" :back="{ name: 'settings' }" back-label="Retour aux réglages" />
+  <ScreenHeader
+    title="Comptes"
+    :back="{ name: 'settings-account' }"
+    back-label="Retour aux réglages"
+  />
   <div class="body">
     <BpButton variant="sun" :loading="busy === 'invite'" @click="invite">
       Créer un lien d'invitation
@@ -236,13 +245,13 @@ onMounted(load)
             <div class="who">
               <strong>{{ invitation.role === 'admin' ? 'Admin' : 'Apprenant' }}</strong>
               <small>
-                Créée le {{ since(invitation.createdAt) }}, valable jusqu'au
+                Créée le {{ sinceTime(invitation.createdAt) }}, valable jusqu'au
                 {{ since(invitation.expiresAt) }}.
               </small>
             </div>
             <IconButton
               icon="close"
-              :label="`Retirer l'invitation du ${since(invitation.createdAt)}`"
+              :label="`Retirer l'invitation du ${sinceTime(invitation.createdAt)}`"
               :disabled="busy !== null"
               @click="removeInvitation(invitation)"
             />

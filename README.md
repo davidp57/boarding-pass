@@ -161,7 +161,7 @@ Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mai
 Le conteneur applique les migrations Alembic à chaque démarrage.
 Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.2.0", "commit": "…"}`).
 Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
-Les Réglages montrent la version et le commit à côté du compte (« Version 0.2.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
+Les Réglages montrent la version et le commit en bas de « Mon compte et l'app » (« Version 0.2.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
 
 ## Mettre à jour, revenir en arrière
 

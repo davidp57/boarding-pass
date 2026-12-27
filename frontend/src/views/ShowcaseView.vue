@@ -22,15 +22,15 @@ import type { DepartureRow } from '@/components/ui/types'
 import XpBar from '@/components/ui/XpBar.vue'
 import MicButton from '@/components/voice/MicButton.vue'
 import SpeakButton from '@/components/voice/SpeakButton.vue'
+import { applyAppearance, getAppearance, type Appearance } from '@/design/appearance'
 
-type Scheme = 'auto' | 'light' | 'dark'
-const scheme = ref<Scheme>((document.documentElement.dataset.theme as Scheme) ?? 'auto')
-function setScheme(value: Scheme): void {
+// Le temps de la visite seulement : en partant, l'apparence choisie dans les réglages revient
+const scheme = ref<Appearance>(getAppearance())
+function setScheme(value: Appearance): void {
   scheme.value = value
-  if (value === 'auto') delete document.documentElement.dataset.theme
-  else document.documentElement.dataset.theme = value
+  applyAppearance(value)
 }
-onBeforeUnmount(() => setScheme('auto'))
+onBeforeUnmount(() => applyAppearance(getAppearance()))
 
 const sounds = useSounds()
 const sheet = ref(false)
@@ -57,7 +57,11 @@ function reward(): void {
 </script>
 
 <template>
-  <ScreenHeader title="Vitrine" :back="{ name: 'settings' }" back-label="Retour aux réglages" />
+  <ScreenHeader
+    title="Vitrine"
+    :back="{ name: 'settings-account' }"
+    back-label="Retour aux réglages"
+  />
   <div class="body">
     <SegmentedControl
       :model-value="scheme"
