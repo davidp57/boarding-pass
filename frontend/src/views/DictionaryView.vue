@@ -14,6 +14,7 @@ import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import { useMicHold } from '@/components/voice'
+import { useScreenAwake } from '@/services/pwa/wakeLock'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import {
   countDue,
@@ -88,6 +89,7 @@ const result = ref<ActivityResult | null>(null)
 const xp = useXpGain()
 // Le flux du micro reste ouvert d'un mot à l'autre, jusqu'au bilan
 useMicHold(() => deck.value !== null && !result.value)
+useScreenAwake(() => deck.value !== null && !result.value)
 
 function draw(): void {
   const state = game.state
