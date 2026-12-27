@@ -1,7 +1,8 @@
 """Moteur et sessions de base de données (SQLite asynchrone, mode WAL)."""
 
+import sqlite3
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,28 @@ def ensure_database_dir() -> None:
     database = make_url(get_settings().database_url).database
     if database and database != ":memory:":
         Path(database).parent.mkdir(parents=True, exist_ok=True)
+
+
+# Attente d'une base verrouillée par la vérification de santé, sous le délai du HEALTHCHECK (4 s)
+_CHECK_TIMEOUT_SECONDS = 1.0
+
+
+def check_database(path: str | None = None) -> None:
+    """Relit la base sur une connexion neuve ; lève `sqlite3.Error` si elle est illisible.
+
+    Neuve, parce qu'une connexion déjà ouverte lit encore un fichier effacé ou remplacé. La
+    requête touche une table : SQLite répond à un simple `SELECT 1` sans ouvrir le fichier.
+    Une base verrouillée est une base vivante : ce n'est pas une erreur.
+    """
+    database = path or make_url(get_settings().database_url).database
+    uri = f"{Path(database or '').absolute().as_uri()}?mode=rw"
+    try:
+        with closing(sqlite3.connect(uri, uri=True, timeout=_CHECK_TIMEOUT_SECONDS)) as connection:
+            connection.execute("SELECT 1 FROM alembic_version").fetchone()
+    except sqlite3.OperationalError as error:
+        # Code étendu : l'octet de poids faible porte le code principal
+        if error.sqlite_errorcode & 0xFF not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            raise
 
 
 async def init_db() -> None:

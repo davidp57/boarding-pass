@@ -102,7 +102,8 @@ export default defineConfig({
       allow: [fileURLToPath(new URL('./', import.meta.url)), contentDir],
     },
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
+      // `Host` garde localhost:5173, l'origine de la page : sinon le serveur refuse les envois
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false },
     },
   },
 })

@@ -1,19 +1,33 @@
 """Point d'entrée FastAPI : l'API sous `/api`, le front construit en dehors."""
 
+import logging
+import sqlite3
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import RequestResponseEndpoint
 
-from backend.api import admin, asr, auth, events, profile
+from backend.api import admin, asr, auth, client_errors, events, profile
 from backend.config import get_settings
-from backend.database import init_db
+from backend.database import check_database, init_db
 from backend.services.accounts import ensure_first_admin
 from backend.services.auth import check_startup_settings
+from backend.services.security import (
+    LOCAL_ORIGIN,
+    is_foreign_origin,
+    log_foreign_origin,
+    protect_access_log,
+    security_headers,
+    warn_about_settings,
+    warn_about_untrusted_proxy,
+)
+
+logger = logging.getLogger(__name__)
 
 # Front construit par Vite (module-level pour que les tests puissent le remplacer)
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
@@ -25,6 +39,7 @@ _NO_CACHE_FILES = frozenset({"index.html", "sw.js", "registerSW.js", "manifest.w
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    warn_about_settings(get_settings())
     await init_db()
     await ensure_first_admin()
     yield
@@ -59,6 +74,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     """Construit l'application FastAPI."""
     cfg = get_settings()
     check_startup_settings()
+    protect_access_log()
     swagger_enabled = cfg.swagger_enabled or cfg.debug
 
     app = FastAPI(
@@ -70,10 +86,10 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
-    cors_origins = cfg.cors_allowed_origins or (["*"] if cfg.debug else [])
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cors_origins,
+        allow_origins=cfg.cors_allowed_origins,
+        allow_origin_regex=LOCAL_ORIGIN if cfg.debug else None,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -81,19 +97,30 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def add_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
-        response: Response = await call_next(request)
+        warn_about_untrusted_proxy(request)
+        response: Response
+        if is_foreign_origin(request, cfg):
+            log_foreign_origin(request)
+            response = JSONResponse({"detail": "origine refusée"}, status_code=403)
+        else:
+            response = await call_next(request)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = _NO_CACHE
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers.update(security_headers(request.url.path, cfg))
         return response
 
     @app.get("/api/health", tags=["health"])
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "version": cfg.app_version, "commit": cfg.git_sha}
+    async def health(response: Response) -> dict[str, str]:
+        state = "ok"
+        try:
+            await run_in_threadpool(check_database)
+        except (sqlite3.Error, OSError) as error:
+            logger.error("Base de données illisible : %s", error)
+            state = "error"
+            response.status_code = 503
+        return {"status": state, "version": cfg.app_version, "commit": cfg.git_sha}
 
-    for module in (auth, admin, profile, events, asr):
+    for module in (auth, admin, profile, events, asr, client_errors):
         app.include_router(module.router, prefix="/api")
 
     dist = frontend_dist or FRONTEND_DIST

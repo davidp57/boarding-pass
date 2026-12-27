@@ -5,7 +5,7 @@ import hmac
 import logging
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -20,6 +20,12 @@ from backend.models.user import User
 logger = logging.getLogger(__name__)
 
 SESSION_COOKIE = "bp_session"
+# Le préfixe `__Host-` fait refuser par le navigateur un cookie posé par un autre sous-domaine.
+# Il exige `Secure` : en HTTP simple (COOKIE_SECURE=false), le cookie garde son nom court.
+SECURE_SESSION_COOKIE = f"__Host-{SESSION_COOKIE}"
+# Fin de la lecture de l'ancien nom. Les cookies émis sous ce nom vivent 90 jours : à cette date,
+# ceux d'avant la mise à jour (janvier 2027 au plus tard) ont expiré.
+LEGACY_COOKIE_END = datetime(2027, 4, 30, tzinfo=UTC)
 _SESSION_TYPE = "session"
 
 
@@ -80,6 +86,17 @@ def is_usable(expires_at: datetime, used_at: datetime | None) -> bool:
 
 
 # --- Session ----------------------------------------------------------------------------
+
+
+def session_cookie_name() -> str:
+    return SECURE_SESSION_COOKIE if get_settings().cookie_secure else SESSION_COOKIE
+
+
+def legacy_cookie_name() -> str | None:
+    """Ancien nom du cookie, tant qu'il se lit encore à côté du nouveau."""
+    if not get_settings().cookie_secure or utcnow() >= LEGACY_COOKIE_END:
+        return None
+    return SESSION_COOKIE
 
 
 @lru_cache

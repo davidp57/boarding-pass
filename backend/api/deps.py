@@ -1,6 +1,6 @@
 """Dépendances communes : session courante, rôle admin, cookie de session."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response, status
@@ -9,7 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.config import get_settings
 from backend.database import get_db, utcnow
 from backend.models.user import User, UserRole
-from backend.services.auth import SESSION_COOKIE, create_session_token, decode_session_token
+from backend.services.auth import (
+    SESSION_COOKIE,
+    create_session_token,
+    decode_session_token,
+    legacy_cookie_name,
+    session_cookie_name,
+)
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
@@ -17,7 +23,7 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 def set_session_cookie(response: Response, user: User) -> None:
     settings = get_settings()
     response.set_cookie(
-        key=SESSION_COOKIE,
+        key=session_cookie_name(),
         value=create_session_token(user),
         max_age=settings.session_days * 86400,
         path="/",
@@ -27,39 +33,68 @@ def set_session_cookie(response: Response, user: User) -> None:
     )
 
 
-def clear_session_cookie(response: Response) -> None:
-    settings = get_settings()
+def _delete_cookie(response: Response, name: str) -> None:
     response.delete_cookie(
-        key=SESSION_COOKIE,
+        key=name,
         path="/",
         httponly=True,
-        secure=settings.cookie_secure,
+        secure=get_settings().cookie_secure,
         samesite="lax",
     )
+
+
+def open_session(response: Response, user: User) -> None:
+    """Pose le cookie d'une nouvelle connexion, et retire celui d'avant sous l'ancien nom.
+
+    Resté là, il rouvrirait le compte précédent de l'appareil à la fin de cette session.
+    """
+    set_session_cookie(response, user)
+    if get_settings().cookie_secure:
+        _delete_cookie(response, SESSION_COOKIE)
+
+
+def clear_session_cookie(response: Response) -> None:
+    """Efface le cookie sous ses deux noms : l'ancien, oublié, rouvrirait la session."""
+    _delete_cookie(response, session_cookie_name())
+    if get_settings().cookie_secure:
+        _delete_cookie(response, SESSION_COOKIE)
 
 
 def _unauthorized() -> HTTPException:
     return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="session invalide")
 
 
+async def _session_user(token: str | None, db: AsyncSession) -> tuple[User, datetime] | None:
+    """Compte et fin de la session que porte ce cookie, ou None si elle ne vaut plus."""
+    claims = decode_session_token(token) if token else None
+    if claims is None:
+        return None
+    user = await db.get(User, claims.user_id)
+    if user is None or user.session_version != claims.version:
+        return None
+    return user, claims.expires_at
+
+
 async def get_current_user(request: Request, response: Response, db: DbSession) -> User:
     """Compte de la session ; 401 si le cookie manque, est altéré, expiré ou révoqué.
 
-    Renouvelle le cookie quand il lui reste moins de `session_renew_below_days` jours.
+    Renouvelle le cookie quand il lui reste moins de `session_renew_below_days` jours. Une session
+    ouverte sous l'ancien nom du cookie est renouvelée tout de suite, sous le nouveau. L'ancien
+    reste sur l'appareil : revenir à la version précédente du serveur ne déconnecte personne.
     """
-    token = request.cookies.get(SESSION_COOKIE)
-    if not token:
-        raise _unauthorized()
-    claims = decode_session_token(token)
-    if claims is None:
-        raise _unauthorized()
-    user = await db.get(User, claims.user_id)
-    if user is None or user.session_version != claims.version:
-        raise _unauthorized()
+    session = await _session_user(request.cookies.get(session_cookie_name()), db)
     renew_below = timedelta(days=get_settings().session_renew_below_days)
-    if claims.expires_at - utcnow() < renew_below:
-        set_session_cookie(response, user)
-    return user
+    if session is not None:
+        renew = session[1] - utcnow() < renew_below
+    else:
+        legacy = legacy_cookie_name()
+        session = await _session_user(request.cookies.get(legacy), db) if legacy else None
+        renew = True
+    if session is None:
+        raise _unauthorized()
+    if renew:
+        set_session_cookie(response, session[0])
+    return session[0]
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
@@ -72,3 +107,16 @@ async def require_admin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+async def read_body(request: Request, max_bytes: int, too_large: str) -> bytes:
+    """Lit le corps sans dépasser `max_bytes` : un envoi trop gros est coupé en route (413)."""
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > max_bytes:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, too_large)
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > max_bytes:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, too_large)
+    return bytes(body)

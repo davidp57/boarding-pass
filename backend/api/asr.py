@@ -6,7 +6,7 @@ mémoire et jamais écrit sur disque. Ni l'audio ni le texte ne sont journalisé
 
 from fastapi import APIRouter, HTTPException, Request, status
 
-from backend.api.deps import CurrentUser
+from backend.api.deps import CurrentUser, read_body
 from backend.config import get_settings
 from backend.schemas.asr import AsrResult
 from backend.services.asr import (
@@ -18,19 +18,6 @@ from backend.services.asr import (
 )
 
 router = APIRouter(prefix="/asr", tags=["asr"])
-
-
-async def _read_body(request: Request, max_bytes: int) -> bytes:
-    """Lit le corps sans dépasser `max_bytes` : un envoi trop gros est coupé en route."""
-    declared = request.headers.get("content-length")
-    if declared is not None and declared.isdigit() and int(declared) > max_bytes:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "enregistrement trop gros")
-    body = bytearray()
-    async for chunk in request.stream():
-        body += chunk
-        if len(body) > max_bytes:
-            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "enregistrement trop gros")
-    return bytes(body)
 
 
 @router.post("")
@@ -49,7 +36,7 @@ async def recognize(request: Request, user: CurrentUser) -> AsrResult:
             "trop de requêtes, réessaie dans un instant",
             headers={"Retry-After": str(wait)},
         )
-    data = await _read_body(request, settings.asr_max_bytes)
+    data = await read_body(request, settings.asr_max_bytes, "enregistrement trop gros")
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "enregistrement vide")
     try:
