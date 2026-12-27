@@ -127,9 +127,10 @@ describe('erreurs du front', () => {
       reportError(error, 'home')
     }
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    for (const { message, stack } of bodies()) {
-      expect(message + stack).toContain('🛫')
-      expect(message + stack).not.toMatch(/\p{Surrogate}/u)
+    for (const body of bodies()) {
+      const text = `${body.message}${body.stack}`
+      expect(text).toContain('🛫')
+      expect(text).not.toMatch(/\p{Surrogate}/u)
     }
   })
 
