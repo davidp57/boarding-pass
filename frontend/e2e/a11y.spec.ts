@@ -20,6 +20,16 @@ async function audit(page: Page, screen: string): Promise<void> {
   expect.soft(serious, screen).toEqual([])
 }
 
+/** La page des réglages et ses sous-pages, avec leur titre. */
+const SETTINGS = [
+  ['/reglages', 'Réglages'],
+  ['/reglages/toi', 'Toi'],
+  ['/reglages/voix', 'Voix et micro'],
+  ['/reglages/affichage', 'Affichage et sons'],
+  ['/reglages/recompenses', 'Récompenses réelles'],
+  ['/reglages/compte', "Mon compte et l'app"],
+]
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`écrans principaux sans violation grave, en ${colorScheme === 'light' ? 'clair' : 'sombre'}`, async ({
     page,
@@ -54,9 +64,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('button', { name: 'La phrase' })).toBeVisible()
     await audit(page, 'séance en cours')
 
-    await page.goto('/reglages')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
-    await audit(page, 'réglages')
+    for (const [url, title] of SETTINGS) {
+      await page.goto(url!)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!)
+      await page.waitForLoadState('networkidle')
+      await audit(page, url!)
+    }
   })
 }

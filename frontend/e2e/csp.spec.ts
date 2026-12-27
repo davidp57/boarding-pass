@@ -10,6 +10,11 @@ import { resolve } from 'node:path'
 import { E2E_ADMIN } from '../playwright.config'
 import { expect, test } from './fixtures'
 
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'Micro et caméra factices et permission `screen-wake-lock` n’existent que sous Chromium ; ' +
+    'les autres parcours contrôlent la CSP sous WebKit aussi',
+)
 test.use({
   serviceWorkers: 'allow',
   permissions: ['microphone', 'screen-wake-lock'],

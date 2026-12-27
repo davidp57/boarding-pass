@@ -8,7 +8,7 @@ import { expect, test } from './fixtures'
 
 const PASSWORD = 'long-enough-password'
 
-test.use({ launchOptions: { args: ['--mute-audio'] }, viewport: { width: 375, height: 667 } })
+test.use({ viewport: { width: 375, height: 667 } })
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
