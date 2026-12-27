@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     # Origines CORS autorisées, séparées par des virgules dans l'environnement
     cors_allowed_origins: list[str] = []
 
+    # Journal d'événements : envois par compte et par minute, puis nombre d'événements gardés
+    # par compte (une séance en écrit quelques dizaines : le total couvre plusieurs années)
+    events_per_minute: int = 60
+    events_max_per_user: int = 200_000
+
     # Reconnaissance vocale sur le serveur (faster-whisper). `asr_model` est un nom de modèle
     # (téléchargé au premier appel) ou un dossier ; l'image Docker l'embarque dans un dossier.
     asr_enabled: bool = True

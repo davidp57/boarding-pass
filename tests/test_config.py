@@ -10,9 +10,7 @@ import pytest
 from backend.config import ENV_FILE_VARIABLE, Settings
 
 ROOT = Path(__file__).parent.parent
-_PRINT = (
-    "from backend.config import get_settings as g; print(g().asr_enabled, g().asr_per_minute)"
-)
+_PRINT = "from backend.config import get_settings as g; print(g().asr_enabled, g().asr_per_minute)"
 
 
 def _settings_in(folder: Path, env_file: str | None) -> str:
