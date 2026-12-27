@@ -11,6 +11,8 @@ export type Announcement = AnnouncementPart | readonly AnnouncementPart[]
 
 /** Pause avant d'écrire le texte : le temps de vider la zone, et de regrouper les appels. */
 export const ANNOUNCE_DELAY_MS = 100
+/** Au-delà, la zone se vide : qui balaie l'écran n'y retrouve pas un vieux résultat. */
+export const ANNOUNCE_CLEAR_MS = 10_000
 
 export const announcement = shallowRef<readonly AnnouncementPart[]>([])
 
@@ -27,5 +29,8 @@ export function announce(text: Announcement): void {
   const parts = typeof text === 'string' || 'en' in text ? [text] : text
   timer = setTimeout(() => {
     announcement.value = parts
+    timer = setTimeout(() => {
+      announcement.value = []
+    }, ANNOUNCE_CLEAR_MS)
   }, ANNOUNCE_DELAY_MS)
 }

@@ -72,7 +72,9 @@ Un lecteur d'écran dit le résultat de chaque réponse, une seule fois.
 - Deux appels rapprochés n'en font qu'un : le dernier gagne.
 - `MicButton` annonce lui-même l'issue d'une écoute, avant d'émettre `result` ou `said`.
   L'activité qui a mieux à dire appelle `announce()` dans son gestionnaire, et remplace cette annonce.
-- L'annonce dit si la réponse est juste, et donne la bonne réponse quand elle ne l'est pas.
+- L'annonce dit si la réponse est juste.
+  Une réponse fausse et définitive, comme au quiz d'écoute, est suivie de la bonne réponse ; tant que l'apprenant peut réessayer, l'annonce dit ce qu'affiche l'écran.
+- La zone se vide après 10 secondes : un vieux résultat ne se retrouve pas en balayant l'écran.
 - Ne pas annoncer une réplique que l'app lit déjà à voix haute : les deux voix se couvriraient.
 - Une activité nouvelle ajoute son test dans `src/activities/__tests__/announcements.spec.ts`.
 

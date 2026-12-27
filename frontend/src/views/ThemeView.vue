@@ -521,7 +521,7 @@ h3 {
   display: flex;
   flex-direction: column;
   /* À grand texte, l'avancement passe sous le titre */
-  flex: 1 1 calc(90px + var(--text-grow) * 7);
+  flex: 1 1 calc(60px + var(--text-grow) * 9);
   min-width: 0;
 }
 

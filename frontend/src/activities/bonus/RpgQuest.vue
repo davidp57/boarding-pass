@@ -101,7 +101,7 @@ async function play(mine: number): Promise<void> {
     if (!line) return
     if (line.role === learner) {
       toSay.value = line
-      announce(['À toi :', { en: plain(line.en) }])
+      announce(['À toi :', { en: plain(line.en) }, fr(line.fr)])
       return
     }
     npc.value = line
@@ -164,6 +164,17 @@ function onWheelResult(result: MatchResult): void {
     doubt.value = pick.candidates
     announce('Tu as dit laquelle ? Touche ta réplique.')
   }
+}
+
+/** Sans micro, « Je l'ai dit » ne suffit pas : il faut savoir quelle réplique a été dite. */
+function chooseByTouch(): void {
+  touch.value = true
+  announce('Touche la réplique que tu as dite.')
+}
+
+function touchSpoke(index: number): void {
+  announce("C'est noté.")
+  void commit(index)
 }
 
 function onLineResult(result: MatchResult): void {
@@ -283,7 +294,7 @@ onBeforeUnmount(() => {
               type="button"
               class="spoke"
               :disabled="committed"
-              @click="commit(n)"
+              @click="touchSpoke(n)"
             >
               <b lang="en">{{ plain(choice.en) }}</b>
               <span>{{ fr(choice.fr) }}</span>
@@ -306,7 +317,7 @@ onBeforeUnmount(() => {
             idle-help="Garde le doigt sur le micro et dis la réplique que tu choisis."
             success-help="Réplique choisie."
             @result="onWheelResult"
-            @said="touch = true"
+            @said="chooseByTouch"
           />
         </div>
       </div>

@@ -97,6 +97,26 @@ test('à 200 %, accueil, séance, thème et réglages restent utilisables', asyn
   await expectReachable(mic)
 })
 
+test('à 200 %, « Je l’ai dit » ne recouvre pas le micro, même en 320 px de large', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await register(page, () => createInvitation(playwright.request, baseURL), 'big-said')
+  // Ni reconnaissance ni enregistreur : les deux boutons sont là d'emblée
+  await page.addInitScript(() => {
+    for (const api of ['SpeechRecognition', 'webkitSpeechRecognition', 'MediaRecorder'])
+      Object.defineProperty(window, api, { value: undefined, configurable: true })
+  })
+  await page.goto(`/play/${TRAVEL}/words`)
+  await enlarge(page)
+  const mic = await page.locator('.mic').boundingBox()
+  const said = await page.getByRole('button', { name: "Je l'ai dit" }).boundingBox()
+  expect(said!.x).toBeGreaterThanOrEqual(mic!.x + mic!.width)
+  expect(said!.x + said!.width).toBeLessThanOrEqual(320)
+})
+
 test('à taille normale, le micro se voit sans défiler', async ({ page, playwright, baseURL }) => {
   await register(page, () => createInvitation(playwright.request, baseURL), 'normal-text')
   for (const activity of ['words', 'quiz-reverse', 'chain']) {

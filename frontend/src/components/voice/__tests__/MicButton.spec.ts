@@ -28,6 +28,7 @@ import {
 import type { Profile } from '@/services/api'
 import { useProfileStore } from '@/stores/profile'
 
+import { ANNOUNCE_DELAY_MS, announcement } from '@/components/ui/announcer'
 import MicButton from '../MicButton.vue'
 
 // Les bruitages passeraient par le double d'AudioContext du mode serveur : ils restent muets ici
@@ -250,6 +251,18 @@ describe('MicButton : bouton suivant et réécoute', () => {
     await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
     expect(wrapper.find('.compare').exists()).toBe(true)
+  })
+
+  it("« Je l'ai dit » pendant l'enregistrement : l'annonce ne redemande pas de le toucher", async () => {
+    recordRecordingConflict()
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, ANNOUNCE_DELAY_MS + 20))
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+    expect(announcement.value).toEqual(["C'est noté."])
   })
 
   it('la durée maximale coupe le micro : l’écran passe à la réécoute', async () => {

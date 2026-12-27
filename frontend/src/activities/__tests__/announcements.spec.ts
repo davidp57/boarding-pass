@@ -196,7 +196,9 @@ describe('annonce du résultat, activité par activité', () => {
     const { wrapper } = mountActivity(QuestionChain, { theme: TRAVEL, chain })
     await settle()
     const sample = chain.steps[0]!.reply.sample.en
-    expect(await say(wrapper, 'banana')).toEqual([`Presque ! Tu peux dire : ${sample}`])
+    expect(await say(wrapper, 'banana')).toEqual([
+      `Presque ! Tu peux dire : ${sample} Oui, c'est la première fois.`,
+    ])
     expect(await say(wrapper, sample)).toEqual(['Parfait ! Réponse comprise.'])
   })
 
@@ -224,6 +226,23 @@ describe('annonce du résultat, activité par activité', () => {
     heard = []
     await settle(3_000)
     expect(heard).toEqual(["Nouvelle fin découverte : La cave reste fermée, et l'araignée avec."])
+  })
+
+  it('Quête sans micro : « Je l’ai dit » demande de toucher la réplique', async () => {
+    withoutRecognition()
+    silentVoice()
+    const dialogue = DIABLO.dialogues.find((d) => d.id === 'village-cellar')!
+    const { wrapper } = mountActivity(RpgQuest, { theme: DIABLO, dialogue })
+    await buttons(wrapper, 'Commencer la quête')[0]!.trigger('click')
+    await settle(2_000)
+    heard = []
+    await wrapper.get('.said').trigger('click')
+    await settle()
+    expect(heard).toEqual(['Touche la réplique que tu as dite.'])
+    heard = []
+    await wrapper.get('button.spoke').trigger('click')
+    await settle()
+    expect(heard).toEqual(["C'est noté."])
   })
 
   it('Phrase la plus rapide : le temps, une seule fois', async () => {

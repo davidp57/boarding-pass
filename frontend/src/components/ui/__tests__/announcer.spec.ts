@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
-import { announce, ANNOUNCE_DELAY_MS, announcement } from '../announcer'
+import { announce, ANNOUNCE_CLEAR_MS, ANNOUNCE_DELAY_MS, announcement } from '../announcer'
 import LiveAnnouncer from '../LiveAnnouncer.vue'
 
 beforeEach(() => {
@@ -34,6 +34,13 @@ describe('zone annoncée des résultats', () => {
     expect(zone.textContent!.trim()).toBe('')
     await elapse()
     expect(zone.textContent!.trim()).toBe('Parfait !')
+  })
+
+  it('se vide après quelques secondes', async () => {
+    announce('Parfait !')
+    await elapse()
+    vi.advanceTimersByTime(ANNOUNCE_CLEAR_MS)
+    expect(announcement.value).toEqual([])
   })
 
   it("deux annonces rapprochées n'en font qu'une, la dernière", async () => {

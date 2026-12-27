@@ -24,7 +24,7 @@
 // « Modèle » : une rangée de moins, pour que la phrase à dire reste visible sur un petit écran.
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, useId, watch } from 'vue'
 
 import { announce, type AnnouncementPart } from '@/components/ui/announcer'
 import BpIcon from '@/components/ui/BpIcon.vue'
@@ -556,13 +556,14 @@ async function keepRecording(turn: number): Promise<void> {
   if (turn === attempt) mine.value = recording?.url ?? null
 }
 
-async function finishRecording(turn: number): Promise<void> {
+/** `quiet` : l'apprenant a déjà touché « Je l'ai dit », il n'y a plus rien à lui demander. */
+async function finishRecording(turn: number, quiet = false): Promise<void> {
   // La garde de durée a pu arrêter l'enregistrement avant l'apprenant
   const recording = (await stopRecording()) ?? lastRecording()
   if (turn === attempt) mine.value = recording?.url ?? null
   if (turn !== attempt) return
   status.value = mine.value ? 'recorded' : 'idle'
-  if (mine.value) announceOutcome()
+  if (!quiet) announceOutcome()
 }
 
 async function playMine(): Promise<void> {
@@ -594,7 +595,7 @@ async function playModel(): Promise<void> {
 
 function onSaid(): void {
   if (busy.value) {
-    if (recordOnly.value) void finishRecording(attempt)
+    if (recordOnly.value) void finishRecording(attempt, true)
     else stopListening()
   }
   announce("C'est noté.")
@@ -652,6 +653,9 @@ onBeforeUnmount(() => {
   if (comparing.value === 'me') stopAudio()
   else if (comparing.value) stopSpeaking()
 })
+
+// Un lecteur d'écran clique, il ne maintient pas : la consigne se lit avec le bouton, avant l'écoute
+const tapHelpId = useId()
 
 defineExpose({ reset, status })
 </script>
@@ -715,6 +719,7 @@ defineExpose({ reset, status })
         :class="{ 'mic--held': held, 'mic--outside': outside }"
         :aria-label="micLabel"
         :aria-pressed="busy"
+        :aria-describedby="busy ? undefined : tapHelpId"
         :disabled="!micEnabled"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
@@ -730,6 +735,9 @@ defineExpose({ reset, status })
         <BpIcon v-else-if="status === 'retry'" name="retry" :size="44" />
         <BpIcon v-else name="mic" :size="44" />
       </button>
+      <span v-if="!silent" :id="tapHelpId" class="sr-only" aria-hidden="true"
+        >Un appui pour parler, un second pour envoyer.</span
+      >
       <Transition name="swap">
         <button v-if="hasNext" type="button" class="next" @click="onNext">{{ next }}</button>
       </Transition>
@@ -931,6 +939,8 @@ defineExpose({ reset, status })
   top: 50%;
   right: 0;
   translate: 0 -50%;
+  /* La place libre à droite du micro (104 px) : à grand texte, passe sur deux lignes, jamais dessus */
+  max-width: calc(50% - 60px);
   border: 0;
   background: none;
   min-height: var(--tap);
@@ -951,6 +961,7 @@ defineExpose({ reset, status })
   left: 50%;
   translate: -50% -50%;
   width: min(220px, 100%);
+  max-width: none;
   min-height: 72px;
   border-radius: var(--r-pill);
   background: var(--tangerine);

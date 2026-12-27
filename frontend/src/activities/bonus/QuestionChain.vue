@@ -119,7 +119,11 @@ async function advanceTo(next: ChainState): Promise<void> {
 
 function onResult(result: MatchResult): void {
   if (!result.ok && step.value)
-    announce(['Presque ! Tu peux dire :', { en: step.value.reply.sample.en }])
+    announce([
+      'Presque ! Tu peux dire :',
+      { en: step.value.reply.sample.en },
+      fr(step.value.reply.sample.fr),
+    ])
   if (result.ok && pending && !accepted.value) void advanceTo(pending)
 }
 

@@ -245,8 +245,9 @@ async function claim(id: string): Promise<void> {
 
 /* À grand texte, la série et les réglages passent sous le nom */
 .greet {
-  flex: 1 1 calc(130px + var(--text-grow) * 10);
-  min-width: 0;
+  flex: 1 1 calc(60px + var(--text-grow) * 20);
+  /* « l'embarquement ? » tient : sinon, sur 320 px, la page déborderait */
+  min-width: 120px;
 }
 
 .hello h1 {
@@ -322,6 +323,7 @@ async function claim(id: string): Promise<void> {
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 8px;

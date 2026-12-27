@@ -100,6 +100,7 @@ async function play(mine: number): Promise<void> {
       announce([
         `Réponds à ${nameOf(step.message.player)}, par exemple :`,
         { en: step.reply.sample.en },
+        fr(step.reply.sample.fr),
       ])
       await scrollDown()
       return

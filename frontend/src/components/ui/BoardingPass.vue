@@ -58,6 +58,7 @@ withDefaults(
 
 <style scoped>
 .pass {
+  container-type: inline-size;
   position: relative;
   background: var(--surface);
   border-radius: var(--r-m);
@@ -128,14 +129,21 @@ withDefaults(
 }
 
 .pass-grid {
-  /* Cases à la taille du contenu : un titre long (« Voyageuse ») tient sur 375 px, et une case
-     passe à la ligne quand le texte est grand */
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  /* Colonnes à la taille du contenu : un titre long (« Voyageuse ») tient sur 375 px */
+  grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   gap: 10px;
   margin: 0;
   padding: 14px 16px;
+}
+
+/* Grand texte : une case passe à la ligne */
+@container (max-width: 18em) {
+  .pass-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
 }
 
 .field dt {
