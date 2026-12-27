@@ -1,6 +1,6 @@
 # TEC-018 — Journal d'événements : rythme et total limités, contenu contrôlé
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `backend/api/events.py`, `backend/schemas/events.py`, `backend/config.py`, `backend/services/rate_limit.py`, `frontend/src/services/sync/queue.ts`, `tests/test_events.py`, `docs/api.md`, `docs/architecture.md`, `.env.example`
 
@@ -31,11 +31,24 @@ Ces événements redescendent ensuite sur tous les appareils du compte, et `comp
 
 ## Acceptance criteria
 
-- [ ] Un test envoie plus de requêtes que la limite : la suivante répond 429, avec `Retry-After`.
-- [ ] Un test atteint le total : la requête répond 507, les événements déjà stockés restent lisibles.
-- [ ] Côté client : un 507 ne retire rien du journal local ni de la file (test de `queue.ts`).
-- [ ] Un test par type : contenu juste accepté, champ du mauvais type refusé, champ inconnu accepté.
-- [ ] Le test qui compare la liste des types du front et du serveur couvre aussi les champs.
-- [ ] Côté client : un 429 ne vide ni la file ni le journal local (test de `queue.ts`).
-- [ ] Aucun événement n'est refusé pour sa date.
-- [ ] Doc à jour : `docs/api.md`, `docs/architecture.md`, `.env.example`.
+- [x] Un test envoie plus de requêtes que la limite : la suivante répond 429, avec `Retry-After`.
+  Mesure : `test_rythme_limite_par_compte`.
+- [x] Un test atteint le total : la requête répond 507, les événements déjà stockés restent lisibles.
+  Mesure : `test_journal_plein_507`.
+- [x] Côté client : un 507 ne retire rien du journal local ni de la file (test de `queue.ts`).
+  Mesure : statut `full`, puis reprise quand la limite est relevée.
+- [x] Un test par type : contenu juste accepté, champ du mauvais type refusé, champ inconnu accepté.
+  Mesure : `test_contenu_controle_par_type`, sur les 16 types ; un champ absent est accepté aussi.
+- [x] Le test qui compare la liste des types du front et du serveur couvre aussi les champs.
+  Mesure : `test_payload_fields_match_frontend` compare noms et types.
+- [x] Côté client : un 429 ne vide ni la file ni le journal local (test de `queue.ts`).
+  Mesure : trois tests, dont la reprise au bout de `Retry-After`.
+- [x] Aucun événement n'est refusé pour sa date.
+  Mesure : dates de 1970 à 2099 acceptées.
+- [x] Doc à jour : `docs/api.md`, `docs/architecture.md`, `.env.example`.
+
+## Relevé
+
+- Plus grosse charge légitime : 308 octets, soit `couch_completed` avec les 26 mots du thème le plus long (une vraie carte en tire 5).
+  La limite de 1 024 octets garde une marge de trois fois.
+- Une synchro après des jours hors ligne tient en quelques envois : 10 000 actions partent en 20 requêtes.

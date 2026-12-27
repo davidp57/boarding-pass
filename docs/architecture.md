@@ -66,7 +66,7 @@ Chaque action de l'apprenant produit un événement :
 
 Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, genre) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
 
-Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serveur accepte la même liste (`backend/schemas/events.py`), et un test vérifie qu'elles restent identiques :
+Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serveur accepte la même liste (`backend/schemas/events.py`), et un test vérifie que types et champs restent identiques :
 
 | Type | Payload |
 |---|---|
@@ -92,21 +92,55 @@ Les sept derniers viennent des activités bonus (lot BONUS).
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
 
+Le serveur limite le journal de chaque compte : 60 envois par minute, 200 000 événements, 1 024 octets par contenu (voir [api.md](api.md#journal-dévénements)).
+La plus grosse charge légitime relevée fait 308 octets : une mission canapé qui citerait les 26 mots du thème le plus long, alors qu'une vraie carte en tire 5.
+Le client efface un événement refusé : le serveur ne refuse donc que ce qui ne servira jamais, soit un type inconnu, un contenu trop gros ou un champ connu du mauvais type.
+Une date étrange, un champ inconnu ou un champ absent passent : ils viennent d'une horloge déréglée ou d'une autre version de l'app.
+
 ### Côté client
 
 La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/services/sync/) :
 
-- Chaque compte a sa base IndexedDB (`boarding-pass-user-<id>`) : deux personnes sur un même appareil ne mélangent pas leurs journaux.
+- Chaque compte a sa base IndexedDB (`boarding-pass-account-<publicId>`) : deux personnes sur un même appareil ne mélangent pas leurs journaux.
 - Une action est écrite dans le journal local et dans la file d'envoi avant tout appel réseau.
 - La synchro part au démarrage, au retour du réseau, au retour au premier plan et toutes les minutes.
 - Elle envoie la file par lots de 500, puis récupère depuis le curseur `after` ce que les autres appareils ont envoyé.
 - Un événement ne quitte la file qu'une fois accepté par le serveur ; après un échec, la reprise attend 2 s, puis 4 s, 8 s… jusqu'à 5 min.
 - Un événement refusé par le serveur sort de la file et du journal local : il ne compterait sur aucun autre appareil.
-- Un lot mal formé (422) est renvoyé événement par événement : seul le fautif est écarté, la file ne se bloque pas.
+- Un lot mal formé (422) est renvoyé par moitiés, jusqu'à isoler le fautif : lui seul est écarté, la file ne se bloque pas, et une vingtaine d'envois suffit pour un lot de 500.
+- Un 429 suspend les envois pendant `Retry-After` ; un journal plein (507) les suspend 5 min, et le bandeau dit de prévenir la personne qui gère l'app.
+  Dans les deux cas, rien ne quitte l'appareil, et les événements des autres appareils arrivent toujours.
 
 Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState`.
 Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
 Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
+
+#### Base locale d'un compte
+
+La base porte le `publicId` du compte, un UUID tiré par le serveur, et non son numéro.
+Deux serveurs donnent le même numéro à des comptes différents : une base nommée par le numéro montrait à un compte neuf la progression d'un autre.
+
+Un appareil en service avant ce changement a une base `boarding-pass-user-<id>`.
+`prepareAccountDb` ([accountDb.ts](../frontend/src/services/sync/accountDb.ts)) la reprend à l'ouverture de la session, avant que les stores ouvrent la leur :
+
+1. Il lit l'ancienne base et fusionne journal, file d'envoi et profil dans la nouvelle, en une transaction.
+2. Il relit la nouvelle base et vérifie que tout y est.
+3. Il demande un accès exclusif à l'ancienne, vérifie qu'elle ne contient rien de plus que la copie, puis la vide et la supprime.
+
+La reprise n'a pas d'état : tant que l'ancienne base existe, chaque ouverture recommence, et renvoyer un événement déjà accepté est sans effet.
+Une coupure à n'importe quelle étape ne perd donc rien.
+Si un autre onglet tient encore l'ancienne base, elle n'est pas supprimée, et ce qu'il y écrit est repris au lancement suivant.
+Si la copie échoue, l'app s'ouvre sur l'ancienne base et réessaie au lancement suivant.
+Le curseur n'est pas repris : l'app relit une fois tout le journal du serveur.
+
+Face à un serveur qui ne donne pas de `publicId`, l'app garde l'ancienne base ; si elle connaît déjà le `publicId` du compte, elle garde la nouvelle.
+Un compte gardé pour le mode avion sans `publicId` est complété au retour du réseau, et la base change au lancement suivant, jamais pendant une activité.
+
+L'ancienne base ne dit pas de quel serveur elle vient.
+L'app la compare au dernier compte connu de l'appareil : même numéro mais autre date de création, elle n'est ni reprise ni supprimée.
+Si l'appareil n'a plus trace de ce compte (déconnexion avant la mise à jour), le premier compte de ce numéro la reprend : dans le doute, mieux vaut une progression en trop qu'une progression perdue.
+
+#### Mode avion et mises à jour
 
 Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
 Les routes `/api/` ne passent jamais par son cache.

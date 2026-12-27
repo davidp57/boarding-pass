@@ -1,6 +1,6 @@
 # CHR-002 — Tests backend indépendants du `.env` du poste
 
-Status: ⬜ ready
+Status: ✅ done
 Type: maintenance · P2
 Files: `tests/conftest.py`, `backend/config.py`
 
@@ -19,6 +19,9 @@ Les autres viennent du `.env`, que `Settings` lit dans le dossier courant.
 
 ## Acceptance criteria
 
-- [ ] Avec un `.env` qui contient `ASR_ENABLED=false`, `DEBUG=true` et `COOKIE_SECURE=false`, `pytest -q` passe.
-- [ ] Sans `.env`, `pytest -q` passe aussi.
-- [ ] Le serveur lancé à la main lit toujours son `.env`.
+- [x] Avec un `.env` qui contient `ASR_ENABLED=false`, `DEBUG=true` et `COOKIE_SECURE=false`, `pytest -q` passe.
+  Mesure : 360 tests passent, le 2026-12-27.
+- [x] Sans `.env`, `pytest -q` passe aussi.
+  Mesure : même résultat.
+- [x] Le serveur lancé à la main lit toujours son `.env`.
+  Mesure : `tests/test_config.py` : un processus lancé dans un dossier qui a un `.env` le lit.
