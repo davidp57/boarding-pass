@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
   flex: none;
   min-height: 44px;
   margin-block: -12px;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .passes {
@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
   padding: 8px 4px;
   text-align: center;
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--text-14);
   border: 2px solid var(--line);
   color: var(--muted);
 }

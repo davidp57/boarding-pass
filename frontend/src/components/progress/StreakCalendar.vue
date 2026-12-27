@@ -103,7 +103,7 @@ const summary = computed(() => {
 
 .joker-state {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .grid {
@@ -114,7 +114,7 @@ const summary = computed(() => {
 
 .wd {
   text-align: center;
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
   color: var(--muted);
 }
@@ -127,7 +127,7 @@ const summary = computed(() => {
   background: var(--sunk);
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--text-17);
   color: var(--muted);
 }
 
@@ -158,7 +158,7 @@ const summary = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
 }
 

@@ -83,11 +83,11 @@ async function share(): Promise<void> {
 }
 
 h2 {
-  font-size: 30px;
+  font-size: var(--text-30);
 }
 
 h3 {
-  font-size: 22px;
+  font-size: var(--text-22);
   margin-bottom: 8px;
   color: var(--tangerine-ink);
 }
@@ -141,7 +141,7 @@ ol {
   top: 10px;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
 }
 

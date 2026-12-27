@@ -131,7 +131,7 @@ function onToggle(row: DepartureRow): void {
 
 .clock {
   font-family: var(--f-display);
-  font-size: 24px;
+  font-size: var(--text-24);
   color: var(--board-ink);
 }
 
@@ -144,7 +144,7 @@ function onToggle(row: DepartureRow): void {
 
 .cols {
   color: var(--board-muted);
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 600;
   padding: 0 6px 6px;
 }
@@ -188,14 +188,14 @@ function onToggle(row: DepartureRow): void {
 .go {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1;
   color: var(--board-ink);
   padding: 0 6px;
 }
 
 .code {
-  font-size: 20px;
+  font-size: var(--text-20);
 }
 
 .dest {
@@ -204,13 +204,13 @@ function onToggle(row: DepartureRow): void {
 }
 
 .city {
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--board-text);
 }
 
 .dest small {
   color: var(--board-muted);
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .levels {
@@ -223,7 +223,7 @@ function onToggle(row: DepartureRow): void {
   font-style: normal;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--text-13);
   line-height: 1;
   padding: 3px 6px;
   border-radius: 4px;
@@ -241,7 +241,7 @@ function onToggle(row: DepartureRow): void {
   justify-self: end;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 17px;
+  font-size: var(--text-17);
   padding: 4px 8px;
   border-radius: 6px;
   text-align: center;

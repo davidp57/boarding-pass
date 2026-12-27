@@ -73,7 +73,7 @@ const isBlock = computed(
   border-radius: var(--r-m);
   color: var(--on-bright);
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 800;
   letter-spacing: 0.02em;
   transition:

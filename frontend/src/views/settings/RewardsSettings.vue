@@ -102,7 +102,7 @@ function removeReward(id: string): void {
 .rewards .xp {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--lagoon);
   white-space: nowrap;
 }

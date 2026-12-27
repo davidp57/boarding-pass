@@ -184,22 +184,22 @@ onBeforeUnmount(() => {
 }
 
 h2 {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 h3 {
-  font-size: 20px;
+  font-size: var(--text-20);
   line-height: 1.2;
 }
 
 .note {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .phrase {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 800;
 }
 
@@ -210,7 +210,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 15px;
+  font-size: var(--text-15);
   overflow-wrap: anywhere;
 }
 

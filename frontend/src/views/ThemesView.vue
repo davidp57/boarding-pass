@@ -46,7 +46,7 @@ function link(row: DepartureRow) {
 
 .legend {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-14);
   color: var(--muted);
 }
 </style>

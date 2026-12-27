@@ -161,7 +161,7 @@ const level = computed(() => props.report.level)
 }
 
 .head h1 {
-  font-size: 44px;
+  font-size: var(--text-44);
 }
 
 .head p {
@@ -173,7 +173,7 @@ const level = computed(() => props.report.level)
 .head .gain {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 76px;
+  font-size: var(--text-76);
   line-height: 1;
   color: var(--sun);
   margin-top: 6px;
@@ -182,7 +182,7 @@ const level = computed(() => props.report.level)
 }
 
 .head .note {
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .body {
@@ -193,7 +193,7 @@ const level = computed(() => props.report.level)
 }
 
 h2 {
-  font-size: 22px;
+  font-size: var(--text-22);
   margin-bottom: 4px;
 }
 
@@ -215,7 +215,7 @@ h2 {
 
 .lvl-row strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .lvl-row span {
@@ -238,7 +238,7 @@ h2 {
   border-radius: var(--r-pill);
   padding: 4px 12px;
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
 }
 
@@ -258,12 +258,12 @@ h2 {
 .stat strong {
   display: block;
   font-family: var(--f-display);
-  font-size: 34px;
+  font-size: var(--text-34);
   line-height: 1;
 }
 
 .stat span {
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
   font-weight: 600;
 }
@@ -272,7 +272,7 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .lines li {
@@ -285,7 +285,7 @@ h2 {
 
 .lines b {
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
   white-space: nowrap;
 }

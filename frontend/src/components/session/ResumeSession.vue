@@ -34,7 +34,7 @@ const place = computed(() =>
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
 }
 
 p {

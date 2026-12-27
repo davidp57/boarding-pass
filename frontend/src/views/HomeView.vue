@@ -243,7 +243,7 @@ async function claim(id: string): Promise<void> {
 }
 
 .hello h1 {
-  font-size: 40px;
+  font-size: var(--text-40);
   overflow-wrap: anywhere;
 }
 
@@ -268,7 +268,7 @@ async function claim(id: string): Promise<void> {
   justify-content: space-between;
   gap: 10px;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   margin-bottom: 6px;
 }
 
@@ -282,7 +282,7 @@ async function claim(id: string): Promise<void> {
   align-items: center;
   gap: 8px;
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: var(--text-14);
   font-weight: 600;
   color: var(--muted);
 }
@@ -321,7 +321,7 @@ async function claim(id: string): Promise<void> {
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
 }
 
 .solo {
@@ -331,7 +331,7 @@ h2 {
 .count {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
 }
 
@@ -374,7 +374,7 @@ h2 {
 }
 
 .mine-link .emoji {
-  font-size: 28px;
+  font-size: var(--text-28);
 }
 
 .mine-link .txt {
@@ -384,18 +384,18 @@ h2 {
 
 .mine-link strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .mine-link small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .go {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1;
   color: var(--tangerine-ink);
 }

@@ -83,7 +83,7 @@ async function retry(): Promise<void> {
   border-radius: var(--r-pill);
   background: var(--ink);
   color: var(--bg);
-  font-size: 14px;
+  font-size: var(--text-14);
   font-weight: 700;
   box-shadow: var(--shadow-ticket);
 }

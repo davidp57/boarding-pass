@@ -38,13 +38,13 @@ const model = defineModel<T>({ required: true })
   border-radius: var(--r-pill);
   border: 2px solid var(--line);
   background: transparent;
-  font-size: 15px;
+  font-size: var(--text-15);
   font-weight: 700;
 }
 
 .seg button small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-12);
   font-weight: 600;
   line-height: 1;
 }

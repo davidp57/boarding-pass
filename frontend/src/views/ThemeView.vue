@@ -402,7 +402,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 }
 
 .emoji {
-  font-size: 40px;
+  font-size: var(--text-40);
   line-height: 1;
 }
 
@@ -410,7 +410,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
   margin: 0;
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--text-18);
   color: var(--board-ink);
   letter-spacing: 0.04em;
 }
@@ -433,12 +433,12 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
   margin-bottom: 8px;
 }
 
 h3 {
-  font-size: 20px;
+  font-size: var(--text-20);
   margin-bottom: 8px;
 }
 
@@ -452,7 +452,7 @@ h3 {
   background: var(--sunk);
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   cursor: pointer;
   list-style: none;
 }
@@ -471,7 +471,7 @@ h3 {
   content: '›';
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1;
   transform: rotate(90deg);
 }
@@ -523,13 +523,13 @@ h3 {
 
 .txt strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
 .txt small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .dialogue {
@@ -557,7 +557,7 @@ h3 {
   border-radius: var(--r-pill);
   border: 2px solid var(--line);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: inherit;
   text-decoration: none;
   text-align: center;

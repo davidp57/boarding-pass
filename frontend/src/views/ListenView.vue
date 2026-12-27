@@ -148,15 +148,15 @@ const missing = computed(() =>
 .howto p,
 .note {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 code {
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .theme h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
   margin-bottom: 6px;
 }
 
@@ -180,6 +180,6 @@ audio {
 .none {
   color: var(--bad);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 </style>

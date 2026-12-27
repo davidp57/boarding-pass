@@ -118,7 +118,7 @@ function onClick(event: MouseEvent): void {
 
 .sheet-head h2 {
   flex: 1;
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 
 .sheet-body {

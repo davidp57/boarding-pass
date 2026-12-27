@@ -69,7 +69,7 @@ li {
 .prog {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
 }
 </style>

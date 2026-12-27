@@ -7,7 +7,7 @@
 }
 
 .form h1 {
-  font-size: 32px;
+  font-size: var(--text-32);
 }
 
 .lead {
@@ -22,11 +22,11 @@
   background: color-mix(in srgb, var(--bad) 12%, transparent);
   color: var(--bad);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .help {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
   text-align: center;
 }

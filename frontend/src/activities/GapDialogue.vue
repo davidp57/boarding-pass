@@ -260,7 +260,7 @@ emit('progress', 1, 2)
 .set {
   color: var(--muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .set b,
@@ -270,7 +270,7 @@ emit('progress', 1, 2)
 
 .kicker {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .thread {
@@ -291,12 +291,12 @@ emit('progress', 1, 2)
 .bubble small {
   display: block;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   margin-bottom: 2px;
 }
 
 .bubble p {
-  font-size: 18px;
+  font-size: var(--text-18);
   font-weight: 700;
   line-height: 1.6;
 }
@@ -305,7 +305,7 @@ emit('progress', 1, 2)
   display: block;
   font-style: normal;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 4px;
 }
 
@@ -334,7 +334,7 @@ emit('progress', 1, 2)
   background: none;
   padding: 0;
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
   color: var(--muted);
   text-decoration: underline;
@@ -407,7 +407,7 @@ emit('progress', 1, 2)
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-16);
   box-shadow: 0 3px 0 var(--line);
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -421,7 +421,7 @@ emit('progress', 1, 2)
 
 .count {
   margin-inline-start: 4px;
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
 }
 

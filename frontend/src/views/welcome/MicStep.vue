@@ -107,7 +107,7 @@ onBeforeUnmount(() => void cancelRecording())
 <style scoped>
 .where {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .phrase {
@@ -117,7 +117,7 @@ onBeforeUnmount(() => void cancelRecording())
 .en {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 32px;
+  font-size: var(--text-32);
   line-height: 1.1;
 }
 

@@ -75,7 +75,7 @@ async function run(action: (offer: LevelUpOffer) => Promise<void>): Promise<void
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: var(--muted);
   letter-spacing: 0.04em;
 }
@@ -84,13 +84,13 @@ async function run(action: (offer: LevelUpOffer) => Promise<void>): Promise<void
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
 .text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .actions {

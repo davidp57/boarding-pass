@@ -136,7 +136,7 @@ async function next(): Promise<void> {
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

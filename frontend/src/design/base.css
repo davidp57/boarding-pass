@@ -13,9 +13,16 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* iOS : la racine suit « Taille du texte » (voir `--text-unit`) ; `body` reprend sa propre police */
+@supports (-webkit-touch-callout: none) and (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
 body {
   margin: 0;
-  font: 16px/1.5 var(--f-body);
+  font: var(--text-16)/1.5 var(--f-body);
   color: var(--ink);
   overflow-x: clip;
 }

@@ -193,12 +193,12 @@ onBeforeUnmount(() => wake.release())
 .kicker {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-18);
   color: var(--board-ink);
 }
 
 .card-head h2 {
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.05;
 }
 
@@ -227,20 +227,20 @@ onBeforeUnmount(() => wake.release())
   grid-row: span 3;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1;
   color: var(--visa);
 }
 
 .phrases .en {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
 }
 
 .phrases .fr,
 .phrases :deep(.pron) {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .phrases .now {
@@ -256,7 +256,7 @@ onBeforeUnmount(() => wake.release())
 }
 
 .card.big .en {
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 
 .panel {
@@ -264,7 +264,7 @@ onBeforeUnmount(() => wake.release())
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .say {
@@ -282,18 +282,18 @@ onBeforeUnmount(() => wake.release())
 }
 
 .example-en {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 700;
   line-height: 1.25;
 }
 
 .example-fr {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .note {
-  font-size: 15px;
+  font-size: var(--text-15);
   color: var(--muted);
   border-left: 3px solid var(--sun);
   padding-left: 10px;
@@ -319,13 +319,13 @@ onBeforeUnmount(() => wake.release())
 .check legend {
   font-weight: 700;
   margin-bottom: 8px;
-  font-size: 18px;
+  font-size: var(--text-18);
 }
 
 .handoff {
   display: block;
   font-family: var(--f-display);
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.05;
   color: var(--visa);
   margin-bottom: 4px;
@@ -355,7 +355,7 @@ onBeforeUnmount(() => wake.release())
 }
 
 .tick .en {
-  font-size: 19px;
+  font-size: var(--text-19);
   font-weight: 800;
 }
 </style>

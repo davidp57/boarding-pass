@@ -31,7 +31,7 @@ withDefaults(defineProps<{ title?: string; back?: RouteLocationRaw; backLabel?: 
 
 h1 {
   flex: 1;
-  font-size: 32px;
+  font-size: var(--text-32);
 }
 
 .actions {

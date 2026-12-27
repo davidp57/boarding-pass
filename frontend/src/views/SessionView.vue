@@ -518,7 +518,7 @@ async function leave(): Promise<void> {
 }
 
 h1 {
-  font-size: 38px;
+  font-size: var(--text-38);
 }
 
 .kicker {
@@ -570,7 +570,7 @@ h1 {
   place-items: center;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-18);
   border: 2px solid var(--line);
 }
 

@@ -390,13 +390,13 @@ function chooseAgain(): void {
 
 .txt strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
 .choices small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .count {

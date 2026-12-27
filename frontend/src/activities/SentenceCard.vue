@@ -99,7 +99,7 @@ const parts = computed(() => utterance(props.word).parts)
   background: var(--sun);
   color: var(--on-bright);
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .head {
@@ -113,7 +113,7 @@ const parts = computed(() => utterance(props.word).parts)
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: clamp(30px, 10vw, 40px);
+  font-size: clamp(var(--text-30), 10vw, var(--text-40));
   line-height: 1;
   overflow-wrap: anywhere;
   min-width: 0;
@@ -121,19 +121,19 @@ const parts = computed(() => utterance(props.word).parts)
 
 /* Une expression longue (« what do you do for a living? ») laisse sa place à la phrase */
 .card-en.long {
-  font-size: clamp(24px, 7.5vw, 30px);
+  font-size: clamp(var(--text-24), 7.5vw, var(--text-30));
 }
 
 .card-en.longest {
-  font-size: 23px;
+  font-size: var(--text-23);
 }
 
 .sentence.long .sentence-en {
-  font-size: 20px;
+  font-size: var(--text-20);
 }
 
 .sentence.long .sentence-fr {
-  font-size: 15px;
+  font-size: var(--text-15);
   line-height: 1.35;
 }
 
@@ -145,13 +145,13 @@ const parts = computed(() => utterance(props.word).parts)
 
 .card :deep(.pron) {
   margin-top: 0;
-  font-size: 18px;
+  font-size: var(--text-18);
 }
 
 .card-fr {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .sentence {
@@ -166,7 +166,7 @@ const parts = computed(() => utterance(props.word).parts)
 }
 
 .sentence-en {
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 700;
   line-height: 1.25;
 }

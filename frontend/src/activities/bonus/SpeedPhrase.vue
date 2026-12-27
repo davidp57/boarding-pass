@@ -227,7 +227,7 @@ onBeforeUnmount(stopTimer)
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .card {
@@ -259,25 +259,25 @@ onBeforeUnmount(stopTimer)
 
 .tag {
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   opacity: 0.9;
 }
 
 .big {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: clamp(32px, 11vw, 48px);
+  font-size: clamp(var(--text-32), 11vw, var(--text-48));
   line-height: 1.05;
 }
 
 /* Une phrase d'exemple entière : le chrono et le micro restent à l'écran */
 .big.long {
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1.15;
 }
 
 .big.longest {
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 
 .mask {
@@ -300,7 +300,7 @@ onBeforeUnmount(stopTimer)
 .chrono {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 40px;
+  font-size: var(--text-40);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--sun);
@@ -309,7 +309,7 @@ onBeforeUnmount(stopTimer)
 .verdict {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.15;
   text-align: center;
 }
@@ -318,7 +318,7 @@ onBeforeUnmount(stopTimer)
   display: block;
   font-family: var(--f-body);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: var(--muted);
 }
 
@@ -329,7 +329,7 @@ onBeforeUnmount(stopTimer)
 
 .verdict[data-kind='invalid'] {
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--text-18);
 }
 
 .say {

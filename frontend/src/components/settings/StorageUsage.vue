@@ -29,6 +29,6 @@ onMounted(async () => {
 .usage {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 </style>

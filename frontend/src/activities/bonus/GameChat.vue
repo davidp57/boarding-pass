@@ -273,11 +273,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .title {
-  font-size: 40px;
+  font-size: var(--text-40);
   line-height: 1;
 }
 
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
 }
 
 .lexicon h3 {
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--board-ink);
   margin-bottom: 8px;
 }
@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
 .term dt {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 28px;
+  font-size: var(--text-28);
   line-height: 1;
   color: var(--board-ink);
 }
@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
 .term small {
   color: var(--board-muted);
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .intro > :last-child {
@@ -358,14 +358,14 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 8px 12px;
   border-bottom: 2px solid var(--board-line);
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
 }
 
 .channel {
   color: var(--board-ink);
   font-family: var(--f-display);
-  font-size: 18px;
+  font-size: var(--text-18);
   letter-spacing: 0.02em;
 }
 
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
 }
 
 .line p {
-  font-size: 18px;
+  font-size: var(--text-18);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
 .fr {
   display: block;
   color: var(--board-muted);
-  font-size: 14px;
+  font-size: var(--text-14);
   margin-top: 2px;
 }
 
@@ -453,7 +453,7 @@ abbr {
 }
 
 .glossary li {
-  font-size: 14px;
+  font-size: var(--text-14);
   border: 1px solid var(--board-line);
   border-radius: var(--r-pill);
   padding: 2px 10px;
@@ -470,7 +470,7 @@ abbr {
 
 .typing {
   color: var(--board-muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   font-weight: 600;
 }
 
@@ -526,17 +526,17 @@ abbr {
 .prompt {
   color: var(--muted);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .sample {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
 }
 
 .sample-fr {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 @keyframes arrive {

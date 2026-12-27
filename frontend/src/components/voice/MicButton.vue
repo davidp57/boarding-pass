@@ -901,7 +901,7 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   font-family: var(--f-display);
-  font-size: 24px;
+  font-size: var(--text-24);
   font-weight: 800;
   letter-spacing: 0.02em;
   transition:
@@ -957,7 +957,7 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   font-family: var(--f-display);
-  font-size: 24px;
+  font-size: var(--text-24);
   font-weight: 800;
   text-decoration: none;
 }
@@ -973,20 +973,20 @@ defineExpose({ reset, status })
 .mic-state {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.1;
 }
 
 .mic-help {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   max-width: 32ch;
 }
 
 /* Ce que l'app a entendu : un retour sur l'accent, sans jugement */
 .mic-heard {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   max-width: 32ch;
 }
 
@@ -1018,7 +1018,7 @@ defineExpose({ reset, status })
 .compare:has(:deep(.speak)) .cmp {
   min-width: 0;
   padding: 0 12px;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .cmp {

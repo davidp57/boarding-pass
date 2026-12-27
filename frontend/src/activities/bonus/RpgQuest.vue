@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 17px;
+  font-size: var(--text-17);
   flex: 1;
 }
 
@@ -342,12 +342,12 @@ onBeforeUnmount(() => {
 .kicker {
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--visa);
 }
 
 .title {
-  font-size: 44px;
+  font-size: var(--text-44);
   line-height: 0.95;
 }
 
@@ -364,7 +364,7 @@ onBeforeUnmount(() => {
 
 .tally b {
   font-family: var(--f-display);
-  font-size: 26px;
+  font-size: var(--text-26);
   color: var(--visa);
 }
 
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
   margin: 6px 0 0;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .echo {
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
   transform: rotate(45deg);
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
 }
 
 .sigil > span {
@@ -429,14 +429,14 @@ onBeforeUnmount(() => {
 .who {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--sun);
   margin-left: 64px;
   margin-top: -26px;
 }
 
 .npc-line {
-  font-size: 21px;
+  font-size: var(--text-21);
   font-weight: 700;
   line-height: 1.35;
   margin-top: 14px;
@@ -444,7 +444,7 @@ onBeforeUnmount(() => {
 
 .box .fr {
   color: var(--board-muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 6px;
 }
 
@@ -544,12 +544,12 @@ button.spoke:active:not(:disabled) {
 }
 
 .spoke b {
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .spoke span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .doubt-actions {
@@ -577,7 +577,7 @@ button.spoke:active:not(:disabled) {
 }
 
 .to-say {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
   text-align: center;
   padding-top: 14px;
@@ -601,7 +601,7 @@ button.spoke:active:not(:disabled) {
 }
 
 .ending-name {
-  font-size: 42px;
+  font-size: var(--text-42);
   line-height: 1;
   color: var(--board-text);
   text-wrap: balance;
@@ -611,20 +611,20 @@ button.spoke:active:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 17px;
+  font-size: var(--text-17);
   font-weight: 700;
 }
 
 .ending-line b {
   color: var(--sun);
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
 }
 
 .ending-line small {
   color: var(--board-muted);
   font-weight: 500;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .pips {

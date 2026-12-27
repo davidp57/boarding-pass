@@ -272,7 +272,7 @@ onBeforeUnmount(() => {
   align-items: center;
   color: var(--muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .set b {
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .thread {
@@ -306,12 +306,12 @@ onBeforeUnmount(() => {
 .bubble small {
   display: block;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   margin-bottom: 2px;
 }
 
 .bubble p {
-  font-size: 19px;
+  font-size: var(--text-19);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
   display: block;
   font-style: normal;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 4px;
 }
 
@@ -384,12 +384,12 @@ onBeforeUnmount(() => {
 }
 
 .choice b {
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .choice span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .say {

@@ -63,13 +63,13 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 
 .stamp b {
   display: block;
-  font-size: 25px;
+  font-size: var(--text-25);
   padding: 0 12px;
 }
 
 .stamp small {
   display: block;
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 2px;
 }
 
@@ -92,11 +92,11 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 }
 
 .stamp--s b {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .stamp--s small {
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .stamp--slam {

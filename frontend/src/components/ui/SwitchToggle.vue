@@ -40,7 +40,7 @@ const model = defineModel<boolean>({ required: true })
 
 small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .track {

@@ -162,7 +162,7 @@ function replay(): void {
 
 .en {
   font-family: var(--f-display);
-  font-size: 38px;
+  font-size: var(--text-38);
   line-height: 1.1;
   font-weight: 700;
 }
@@ -199,7 +199,7 @@ function replay(): void {
 
 .score {
   font-family: var(--f-display);
-  font-size: 88px;
+  font-size: var(--text-88);
   line-height: 1;
 }
 

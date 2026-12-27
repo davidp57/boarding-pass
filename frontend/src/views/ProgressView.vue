@@ -330,7 +330,7 @@ const quests = computed(() =>
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
   margin-bottom: 10px;
 }
 
@@ -354,12 +354,12 @@ h2 {
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 34px;
+  font-size: var(--text-34);
   line-height: 1;
 }
 
 .stats dt {
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
   font-weight: 600;
 }
@@ -395,7 +395,7 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .locked li {
@@ -413,7 +413,7 @@ h2 {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .lines li {
@@ -434,12 +434,12 @@ h2 {
   display: block;
   color: var(--muted);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .lines b {
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
   white-space: nowrap;
 }
