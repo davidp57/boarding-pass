@@ -215,12 +215,13 @@ async def test_ancien_cookie_revoque_refuse(api: AsyncClient) -> None:
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
-async def test_ancien_cookie_plus_lu_apres_la_periode(
-    api: AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    user = await add_user("apprenant")
-    monkeypatch.setattr("backend.services.auth.LEGACY_COOKIE_END", utcnow() - timedelta(days=1))
-    api.cookies.set(SESSION_COOKIE, _session(user, days_left=80))
+async def test_session_recente_refusee_sous_l_ancien_nom(api: AsyncClient) -> None:
+    # Un sous-domaine voisin peut poser `bp_session` : une session d'aujourd'hui n'y vaut rien
+    await add_user("intrus")
+    await login(api, "intrus")
+    token = api.cookies[SECURE_SESSION_COOKIE]
+    api.cookies.clear()
+    api.cookies.set(SESSION_COOKIE, token)
     assert (await api.get("/api/auth/me")).status_code == 401
 
 

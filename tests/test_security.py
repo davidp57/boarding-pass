@@ -10,7 +10,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from backend.config import get_settings
 from backend.main import create_app
-from backend.services.security import one_line, protect_access_log, warn_about_settings
+from backend.services.security import one_line, setup_logging, warn_about_settings
 
 HSTS = "strict-transport-security"
 
@@ -189,7 +189,7 @@ def test_avertissements_au_demarrage(
     ],
 )
 def test_jeton_masque_dans_le_journal_d_acces(path: str) -> None:
-    protect_access_log()
+    setup_logging()
     token = "Zm9v-YmFy_" * 4
     records: list[logging.LogRecord] = []
     logger = logging.getLogger("uvicorn.access")
@@ -212,11 +212,11 @@ def test_jeton_masque_dans_le_journal_d_acces(path: str) -> None:
     assert "203.0.113.7:0" in line and "204" in line
 
 
-def test_filtre_du_journal_pose_une_seule_fois() -> None:
-    protect_access_log()
-    count = len(logging.getLogger("uvicorn.access").filters)
-    protect_access_log()
-    assert len(logging.getLogger("uvicorn.access").filters) == count
+def test_journaux_regles_une_seule_fois() -> None:
+    setup_logging()
+    setup_logging()
+    assert len(logging.getLogger("uvicorn.access").filters) == 1
+    assert len(logging.getLogger("backend").handlers) == 1
 
 
 def test_texte_d_un_client_sur_une_seule_ligne() -> None:

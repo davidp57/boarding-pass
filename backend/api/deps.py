@@ -10,10 +10,10 @@ from backend.config import get_settings
 from backend.database import get_db, utcnow
 from backend.models.user import User, UserRole
 from backend.services.auth import (
+    SECURE_SESSION_COOKIE,
     SESSION_COOKIE,
     create_session_token,
     decode_session_token,
-    legacy_cookie_name,
     session_cookie_name,
 )
 
@@ -64,10 +64,18 @@ def _unauthorized() -> HTTPException:
     return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="session invalide")
 
 
-async def _session_user(token: str | None, db: AsyncSession) -> tuple[User, datetime] | None:
+async def _session_user(
+    request: Request, name: str, db: AsyncSession
+) -> tuple[User, datetime] | None:
     """Compte et fin de la session que porte ce cookie, ou None si elle ne vaut plus."""
+    token = request.cookies.get(name)
     claims = decode_session_token(token) if token else None
     if claims is None:
+        return None
+    # Un autre sous-domaine peut poser un cookie `bp_session`. Ce nom n'accepte donc que les
+    # sessions d'avant `__Host-` : la dernière expire 90 jours après la mise à jour du serveur,
+    # et ce repli peut alors disparaître.
+    if claims.host_only and name != SECURE_SESSION_COOKIE:
         return None
     user = await db.get(User, claims.user_id)
     if user is None or user.session_version != claims.version:
@@ -82,19 +90,20 @@ async def get_current_user(request: Request, response: Response, db: DbSession) 
     ouverte sous l'ancien nom du cookie est renouvelée tout de suite, sous le nouveau. L'ancien
     reste sur l'appareil : revenir à la version précédente du serveur ne déconnecte personne.
     """
-    session = await _session_user(request.cookies.get(session_cookie_name()), db)
-    renew_below = timedelta(days=get_settings().session_renew_below_days)
-    if session is not None:
-        renew = session[1] - utcnow() < renew_below
-    else:
-        legacy = legacy_cookie_name()
-        session = await _session_user(request.cookies.get(legacy), db) if legacy else None
+    name = session_cookie_name()
+    session = await _session_user(request, name, db)
+    if session is None and name != SESSION_COOKIE:
+        session = await _session_user(request, SESSION_COOKIE, db)
         renew = True
+    else:
+        renew_below = timedelta(days=get_settings().session_renew_below_days)
+        renew = session is not None and session[1] - utcnow() < renew_below
     if session is None:
         raise _unauthorized()
+    user, _ = session
     if renew:
-        set_session_cookie(response, session[0])
-    return session[0]
+        set_session_cookie(response, user)
+    return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

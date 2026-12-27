@@ -8,6 +8,7 @@ import re
 from urllib.parse import urlsplit
 
 from fastapi import Request
+from uvicorn.logging import DefaultFormatter
 
 from backend.config import Settings
 
@@ -221,7 +222,13 @@ class RedactTokens(logging.Filter):
         return True
 
 
-def protect_access_log() -> None:
+def setup_logging() -> None:
+    """Journaux de l'app au format d'uvicorn, qui ne règle que les siens ; jetons masqués."""
+    app_logger = logging.getLogger("backend")
+    if not app_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(DefaultFormatter("%(levelprefix)s %(message)s"))
+        app_logger.addHandler(handler)
     access = logging.getLogger("uvicorn.access")
     if not any(isinstance(f, RedactTokens) for f in access.filters):
         access.addFilter(RedactTokens())

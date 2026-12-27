@@ -21,8 +21,8 @@ from backend.services.security import (
     LOCAL_ORIGIN,
     is_foreign_origin,
     log_foreign_origin,
-    protect_access_log,
     security_headers,
+    setup_logging,
     warn_about_settings,
     warn_about_untrusted_proxy,
 )
@@ -74,7 +74,7 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     """Construit l'application FastAPI."""
     cfg = get_settings()
     check_startup_settings()
-    protect_access_log()
+    setup_logging()
     swagger_enabled = cfg.swagger_enabled or cfg.debug
 
     app = FastAPI(
