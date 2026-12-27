@@ -544,6 +544,7 @@ Chaque palier, et « Familier », donne le sien ; avec le filtre « Prononciatio
 - Chaque mot cherché doit être le début d'un mot, dans l'anglais ou dans la traduction : « mist » trouve « mistletoe », « toe » non.
 - La casse, les accents et les ligatures ne comptent pas (« oeil » trouve « œil »).
 - Une apostrophe, droite ou courbe, et un trait d'union séparent deux mots, ou s'oublient : « heads-up », « heads up » et « headsup » donnent le même résultat.
+- Un article ou un « to » en tête ne bloque rien : « la maison » trouve « maison », « to steal » trouve « steal ».
 - Toutes les formes accordées d'une traduction se cherchent, quel que soit le genre du profil.
 - Ordre : le mot anglais exact, le sens exact, l'anglais qui commence ainsi, le sens qui commence ainsi, puis le reste ; à égalité, l'ordre du fichier.
 - L'écran montre 50 résultats au plus, et donne le nombre total.

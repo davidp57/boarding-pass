@@ -224,29 +224,35 @@ export function searchIndex<T extends Pick<VocabularyWord, 'en' | 'fr'>>(
   })
 }
 
+/** Un article ou un « to » en tête : la liste n'en a presque jamais (« maison », « steal »). */
+const LEADING = new Set(['le', 'la', 'l', 'les', 'un', 'une', 'des', 'du', 'the', 'a', 'an', 'to'])
+
 /** Rang d'un résultat, le plus petit d'abord ; `null` si le mot ne répond pas. */
-function searchRank<T>(entry: SearchEntry<T>, query: string[], phrase: string): number | null {
+function searchRank<T>(entry: SearchEntry<T>, query: string[], phrases: string[]): number | null {
   const matches = (text: string[]) => query.every((q) => text.some((t) => t.startsWith(q)))
   const en = matches(entry.en)
   if (!en && !matches(entry.fr)) return null
-  if (entry.phraseEn === phrase) return 0
-  if (entry.sensesFr.includes(phrase)) return 1
-  if (entry.phraseEn.startsWith(phrase)) return 2
-  if (entry.sensesFr.some((sense) => sense.startsWith(phrase))) return 3
+  const some = (test: (phrase: string) => boolean) => phrases.some(test)
+  if (some((phrase) => entry.phraseEn === phrase)) return 0
+  if (some((phrase) => entry.sensesFr.includes(phrase))) return 1
+  if (some((phrase) => entry.phraseEn.startsWith(phrase))) return 2
+  if (some((phrase) => entry.sensesFr.some((sense) => sense.startsWith(phrase)))) return 3
   return en ? 4 : 5
 }
 
 /**
  * Mots dont l'anglais ou la traduction contient un début de mot pour chaque mot cherché, les plus
- * proches d'abord ; à égalité, dans l'ordre du dictionnaire. `null` quand il n'y a rien à chercher.
+ * proches d'abord ; à égalité, dans l'ordre du dictionnaire. Un article ou un « to » en tête ne
+ * compte que pour le classement, dès qu'un autre mot le suit. `null` quand il n'y a rien à chercher.
  */
 export function searchWords<T>(index: readonly SearchEntry<T>[], query: string): T[] | null {
   const wanted = tokens(query)
   if (wanted.length === 0) return null
-  const phrase = wanted.join(' ')
+  const kept = wanted.length > 1 && LEADING.has(wanted[0]!) ? wanted.slice(1) : wanted
+  const phrases = [wanted.join(' '), kept.join(' ')]
   return index
     .flatMap((entry) => {
-      const rank = searchRank(entry, wanted, phrase)
+      const rank = searchRank(entry, kept, phrases)
       return rank === null ? [] : [{ word: entry.word, rank }]
     })
     .sort((a, b) => a.rank - b.rank)

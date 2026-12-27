@@ -231,6 +231,14 @@ describe('searchWords', () => {
     expect(search('prendre bateau')).toEqual([])
   })
 
+  it('un article ou un « to » en tête n’empêche pas de trouver', () => {
+    for (const query of ['un œuf', "l'œuf", 'des œuf', 'the egg', 'an egg'])
+      expect(search(query)).toEqual(['egg'])
+    expect(search('to steal')).toEqual(['steal'])
+    // Seul, l'article se cherche comme un autre début de mot
+    expect(search('l')).toEqual(['fly', 'abroad'])
+  })
+
   it('sans lettre ni chiffre, il n’y a pas de recherche', () => {
     for (const query of ['', '  ', '?', '’']) expect(searchWords(index, query)).toBeNull()
   })

@@ -103,7 +103,7 @@ describe('DictionaryView', () => {
     expect(button(wrapper, 'Tirer').text()).toBe('Tirer 1 mot')
     await button(wrapper, 'Très rares').trigger('click')
     expect(button(wrapper, 'Aucun mot à tirer').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[role="status"]').text()).toContain('Aucun mot ici')
+    expect(wrapper.get('.empty').text()).toContain('Aucun mot ici')
   })
 
   it('joue un mélange : révision et mot nouveau ont chacun leur événement', async () => {
@@ -166,6 +166,15 @@ describe('recherche', () => {
     expect(wrapper.get('[role="status"]').text()).toContain('Aucun mot trouvé')
     await search(wrapper, '')
     expect(wrapper.find('.choices').exists()).toBe(true)
+  })
+
+  it('répond à chaque lettre, même quand le clavier compose encore le mot', async () => {
+    const { wrapper } = await open()
+    const input = wrapper.get<HTMLInputElement>('input[type="search"]')
+    await input.trigger('compositionstart')
+    input.element.value = 'qui'
+    await input.trigger('input')
+    expect(list(wrapper)).toHaveLength(1)
   })
 
   it('ouvre la carte : sa phrase, ses boutons d’écoute, son étiquette, son étoile', async () => {

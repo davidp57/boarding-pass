@@ -57,6 +57,10 @@ test('un mot mis dans le carnet suit l’apprenant sur son autre appareil', asyn
   await removed
   await expect(tablet.getByText('Ton carnet est vide')).toBeVisible()
 
+  // Le mot n'est plus dans la liste : le focus revient au carnet, pas en haut de la page
+  await tablet.getByRole('button', { name: 'Fermer' }).click()
+  await expect(tablet.getByRole('button', { name: 'Mon carnet (0)' })).toBeFocused()
+
   // De retour sur le téléphone, le carnet est vide
   await phone.goto('/dictionnaire')
   await expect(phone.getByRole('button', { name: 'Mon carnet (0)' })).toBeVisible()

@@ -5,7 +5,7 @@
 // recherche dans tout le dictionnaire (BIZ-055). Le dictionnaire se charge à l'ouverture de l'écran,
 // pas au démarrage de l'app.
 // Les règles (tirage, recherche, avancement) sont dans `core/dictionary.ts`.
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { WordCards, type ActivityResult } from '@/activities'
 import { freshSeed } from '@/activities/text'
@@ -98,6 +98,19 @@ function openCard(word: VocabularyWord): void {
   sheetOpen.value = true
 }
 
+/** Le mot retiré du carnet a quitté la liste, son bouton aussi : le focus revient au carnet. */
+function restoreFocus(): void {
+  // Après la fermeture, qui rend elle-même le focus quand le bouton existe encore
+  setTimeout(() => {
+    // Resté sur « Fermer », déjà caché, ou retombé sur la page : dans les deux cas, il est perdu
+    const active = document.activeElement
+    if (active && active !== document.body && !active.closest('dialog')) return
+    root.value?.querySelector<HTMLElement>('.seg [aria-pressed="true"]')?.focus()
+  })
+}
+const root = ref<HTMLElement | null>(null)
+watch(sheetOpen, (value) => !value && restoreFocus())
+
 // L'avancement
 
 const said = computed(() => (game.state ? countSaid(words.value, game.state.words) : 0))
@@ -186,7 +199,7 @@ function chooseAgain(): void {
 </script>
 
 <template>
-  <div class="dictionary">
+  <div ref="root" class="dictionary">
     <template v-if="!deck">
       <ScreenHeader
         :title="DICTIONARY_TITLE"
@@ -205,8 +218,9 @@ function chooseAgain(): void {
           <form role="search" @submit.prevent="hideKeyboard">
             <TextField v-model="query" type="search" label="Chercher un mot" />
           </form>
+          <!-- Toujours là : un lecteur d'écran n'annonce que ce qui change dans une zone déjà posée -->
+          <p :class="found ? 'lead' : 'sr-only'" role="status">{{ found ? foundText : '' }}</p>
           <template v-if="found">
-            <p class="lead" role="status">{{ foundText }}</p>
             <WordList
               v-if="found.length > 0"
               :words="found.slice(0, MAX_RESULTS)"

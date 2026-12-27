@@ -3,7 +3,7 @@
 // Usage : <TextField v-model="name" label="Identifiant" autocomplete="username" />
 import { useId } from 'vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label: string
     type?: 'text' | 'password' | 'number' | 'search'
@@ -29,6 +29,14 @@ withDefaults(
 
 const model = defineModel<string>({ default: '' })
 const id = useId()
+
+/**
+ * `v-model` attend la fin d'un mot que le clavier compose encore, ce que font des claviers
+ * d'Android : une recherche doit répondre à chaque lettre.
+ */
+function onInput(event: Event): void {
+  if (props.type === 'search') model.value = (event.target as HTMLInputElement).value
+}
 </script>
 
 <template>
@@ -38,6 +46,7 @@ const id = useId()
       :id="id"
       v-model="model"
       :type="type"
+      @input="onInput"
       :autocomplete="autocomplete"
       :required="required"
       :minlength="minlength"
