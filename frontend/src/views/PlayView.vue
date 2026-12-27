@@ -28,6 +28,7 @@ import { useMicHold } from '@/components/voice'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
 import { dueWords, wordsToSay } from '@/core/theme-progress'
+import { useScreenAwake } from '@/services/pwa/wakeLock'
 import { isAsrAvailable } from '@/services/voice/asr'
 import { useGameStore } from '@/stores/game'
 import type { Word } from '@/types/generated/theme'
@@ -144,6 +145,7 @@ watch(
 )
 // Le flux du micro reste ouvert d'une étape et d'une manche à l'autre, jusqu'au bilan
 useMicHold(() => !problem.value && !result.value)
+useScreenAwake(() => !problem.value && !result.value)
 
 function onProgress(current: number, total: number): void {
   step.value = { current, total }

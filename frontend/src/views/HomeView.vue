@@ -14,6 +14,8 @@ import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { flightNumber, destination } from '@/components/themes/departures'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
+import ResumeSession from '@/components/session/ResumeSession.vue'
+import { useSavedSession } from '@/components/session/useSavedSession'
 import {
   BoardingPass,
   BpButton,
@@ -57,6 +59,9 @@ const myThemes = computed(() =>
 const dictionaryDue = computed(() =>
   state.value ? dueInJournal(state.value.words, state.value.today) : 0,
 )
+
+/** Séance en pause : la reprendre est alors le geste principal. */
+const { saved: paused } = useSavedSession()
 
 const { activeOffers } = useLevelUps()
 /** Une proposition de monter à la fois : la première des thèmes à bord. */
@@ -156,9 +161,12 @@ async function claim(id: string): Promise<void> {
   </BoardingPass>
 
   <div class="body">
+    <ResumeSession />
     <!-- Sans thème à bord, la séance serait vide : le bouton mène à ce qui manque -->
     <BpButton v-if="profile && !myThemes.length" :to="THEMES">Choisir mes thèmes</BpButton>
-    <BpButton v-else :to="{ name: 'session' }">Lancer une séance de 10 minutes</BpButton>
+    <BpButton v-else :to="{ name: 'session' }" :variant="paused ? 'ghost' : 'primary'" block
+      >Lancer une séance de 10 minutes</BpButton
+    >
 
     <LevelUpCard v-if="offer" :offer="offer" />
 

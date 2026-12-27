@@ -819,11 +819,38 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
   Le navigateur lit l'audio par requêtes partielles, que le cache ne garde pas : après la lecture, `speak()` redemande le fichier entier pour l'y ranger.
   Le serveur les envoie avec un cache long (`immutable`) : leur nom change avec leur contenu.
+  Pour un fichier absent, le serveur répond 200 avec `index.html` : le cache n'accepte donc que le type `audio/mpeg`.
+  Sa limite d'entrées suit le contenu : `vite.config.ts` compte les fichiers des deux index et ajoute 2 000 places pour ceux d'anciens textes.
+  Tout l'audio y tient, donc un thème téléchargé n'en chasse jamais un autre.
 - **Écouter** : la page `/ecoute`, réservée à l'admin, liste chaque texte avec son fichier, par accent, pour repérer un mot raté.
   Un test vérifie que chaque texte lu par le front a son fichier dans l'index, pour les deux accents.
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
+
+## Hors ligne
+
+L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non.
+
+- **Audio d'un thème** : sur la page d'un thème à bord, « Disponible hors ligne » télécharge ses voix (`components/themes/OfflineAudio.vue`, `services/voice/offline.ts`).
+  Il ne prend que le niveau joué par l'apprenant, sa voix et son indicatif, quel que soit l'onglet affiché.
+  Une révision d'un mot d'un autre niveau, jamais écouté sur l'appareil, passe donc par la voix du navigateur.
+- **Deux gestes** : le premier demande au serveur la taille exacte de ce qui manque (`HEAD` sur chaque fichier), le second télécharge.
+  Rien ne part tout seul.
+- **Taille** : de 0,6 à 1,5 Mo par thème, pour un niveau et une voix ; 1,1 Mo en moyenne.
+  Mesuré le 2026-12-27 sur les 72 combinaisons des 12 thèmes sans indicatif, de 65 à 112 fichiers chacune.
+  « Pilote de chasse » est le plus lourd : 0,9 Mo en débutant, 1,6 Mo en intermédiaire, 1,8 Mo en avancé, à peu près pareil pour les deux voix et les neuf indicatifs (fichiers de l'image `develop`).
+- **Où** : les fichiers vont dans le cache `audio`, celui que le service worker lit déjà.
+  La page les y range elle-même : cela marche aussi à la toute première visite, avant que le service worker ne prenne la main.
+- **État** : ce que montre le bouton se relit toujours dans le cache.
+  Une annulation ou une coupure garde les fichiers déjà arrivés, et la fois suivante ne prend que le reste.
+- **Écran allumé** : `useScreenAwake(actif)` (`services/pwa/wakeLock.ts`) garde l'écran allumé pendant le vol d'une séance, une activité et l'exercice du dictionnaire.
+  Il se branche comme `useMicHold`.
+  Le verrou se relâche au bilan et en arrière-plan, et il est redemandé au retour si l'exercice continue.
+- **Stockage durable** : l'app le demande (`navigator.storage.persist()`) à la fin d'une séance complète, jamais à l'ouverture.
+  Sans lui, le navigateur peut effacer la base locale quand la place manque, et avec elle les actions pas encore envoyées.
+  Les réglages affichent la place occupée (`navigator.storage.estimate()`), et si elle est protégée.
+- Un navigateur sans ces API garde tout le reste : aucune ne lève d'erreur.
 
 ## Se réécouter
 
@@ -1026,7 +1053,7 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
   Il s'ouvre au premier appui, pas avant : pas de témoin d'enregistrement tant que l'apprenant n'a rien demandé.
   Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
 - **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe.
-  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol.
+  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol, sauf dans une séance sans micro.
   Un micro qui disparaît entre deux étapes (réplique de l'autre personnage, activité suivante de la séance, manche suivante) ne coupe donc plus le flux.
   Le flux se coupe au bilan, ou quand on quitte la page.
   L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
@@ -1199,8 +1226,37 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 - L'écran `/session` montre le programme, puis enchaîne les activités sous une barre de progression façon vol (départ, une encoche par étape, l'avion avance aussi dans l'étape).
   Le programme est figé au départ : les révisions faites en route ne le recomposent pas.
 - Chaque activité enregistre ses événements : quitter en route ne perd rien.
-  La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil avant toute action.
+  Avant toute action, la croix ramène à l'accueil ; ensuite, elle ouvre une feuille : « Mettre en pause » ou « Abandonner ».
+  « Abandonner » oublie la séance et montre le bilan de ce qui est fait, sans `session_completed`.
 - Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après, calculés tous deux sur le jour du départ : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées.
   `stepXp` donne l'XP de chaque étape, et celle de l'étape en cours quand la séance s'arrête avant la fin.
   `session_completed` part quand toutes les étapes sont faites.
 - Quitter le bilan installe une nouvelle version de l'app si elle attend : c'est le moment calme prévu par le service worker.
+
+### Reprendre une séance
+
+- Une séance commencée se garde sur l'appareil à chaque action écrite au journal, à chaque étape finie et à chaque passage en arrière-plan.
+  Un appel, un rechargement ou une page tuée ne la perdent donc pas.
+- `SavedSession` (`core/session.ts`) contient le programme figé, le bilan des étapes finies, l'indicatif du départ, le choix « sans micro » et les moments joués.
+  Aucun événement n'y est : ils sont au journal.
+- Elle vit dans `localStorage`, sous une clé par compte (`accountKey` du store `auth`, `services/savedSession.ts`) : l'écriture y est immédiate, donc sûre quand la page se ferme.
+  Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
+- L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
+  Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
+  Tant qu'une séance attend, « Reprendre » est le bouton principal de ces deux écrans, et celui d'une nouvelle séance passe en secondaire.
+- La reprise repart du début de l'étape atteinte, avec les mêmes mots : ils sont dans le programme figé, pas retirés du journal.
+  Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).
+- `resumeSession` décide ce qui peut reprendre :
+  - passé minuit dans le fuseau du profil, la séance est oubliée, et la feuille ne propose plus la pause ;
+  - les étapes à venir d'un thème retiré, du catalogue ou des thèmes à bord, tombent ; de même les mots et les dialogues disparus ;
+  - un niveau ou un indicatif changé entre-temps attend la séance suivante ;
+  - s'il ne reste rien à jouer, la séance est oubliée.
+- Le bilan additionne les moments joués (`sessionReportOver`, `xpDuring`) : l'XP gagnée ailleurs pendant la pause n'est pas à la séance.
+
+### Séance sans micro
+
+- « Je ne peux pas parler », sur l'écran du programme, vaut pour cette séance seulement, pause comprise ; ce n'est pas un réglage du profil.
+  Il peut aussi se choisir sur cet écran juste avant de reprendre une séance commencée au micro.
+- L'écran l'annonce avec `provideSilentMode`, et chaque `MicButton` en dessous le lit : il fait écouter la phrase, puis « Je l'ai dit » prend la place du micro.
+  Rien n'appelle `getUserMedia` ni la reconnaissance du navigateur.
+- Les points suivent la règle de « Je l'ai dit » : même XP, et les mots dits ou révisés portent `selfAssessed`.

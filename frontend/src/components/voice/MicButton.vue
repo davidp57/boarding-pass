@@ -18,6 +18,8 @@
 // Avec `next`, le micro glisse sur le côté et rétrécit, et le bouton suivant prend sa place :
 // le bouton principal reste au même endroit, sous le pouce (l'activité colle le bloc du micro en
 // bas de l'écran avec `.thumb-foot`).
+// Dans une séance sans micro (`useSilentMode`), le bouton n'ouvre rien : il fait écouter la phrase,
+// et « Je l'ai dit » prend la place du micro.
 // Le slot `listen` met les boutons d'écoute du modèle sur la rangée de « Moi », à la place de
 // « Modèle » : une rangée de moins, pour que la phrase à dire reste visible sur un petit écran.
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
@@ -56,6 +58,7 @@ import { speak, stopSpeaking } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
 import { usePronunciation } from './usePronunciation'
+import { useSilentMode } from './useSilentMode'
 import { useVoiceState } from './useVoiceState'
 
 export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error' | 'recorded'
@@ -107,6 +110,7 @@ const props = withDefaults(
 const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>()
 
 const voice = useVoiceState()
+const silent = useSilentMode()
 const sounds = useSounds()
 const profile = useProfileStore()
 const { threshold } = usePronunciation()
@@ -137,7 +141,7 @@ const heard = ref<HeardWord[]>([])
 const lastScore = ref(0)
 const micEl = ref<HTMLButtonElement | null>(null)
 
-const canRecord = computed(() => props.record && isRecordingAvailable())
+const canRecord = computed(() => !silent.value && props.record && isRecordingAvailable())
 const asrAvailable = computed(() => voice.value.asrAvailable)
 // Sans reconnaissance (ou quand elle se bat avec l'enregistrement pour le micro), le micro
 // ne fait plus qu'enregistrer : un appui pour commencer, un autre pour arrêter. Seulement si
@@ -146,12 +150,18 @@ const recordOnly = computed(
   () =>
     props.allowSaid && canRecord.value && (!asrAvailable.value || voice.value.recordingConflict),
 )
-const micEnabled = computed(() => asrAvailable.value || recordOnly.value)
-const showSaid = computed(() => props.allowSaid && needsSelfAssessment(voice.value))
+const micEnabled = computed(() => !silent.value && (asrAvailable.value || recordOnly.value))
+const showSaid = computed(
+  () => props.allowSaid && (silent.value || needsSelfAssessment(voice.value)),
+)
 const busy = computed(() => status.value === 'listen' || status.value === 'analyse')
 const hasNext = computed(() => Boolean(props.next))
 const modelText = computed(() => props.model ?? (props.judge ? '' : props.expected))
 const showCompare = computed(() => mine.value !== null && !busy.value)
+/** « Modèle » : pour comparer, ou pour écouter la phrase quand on ne peut pas la dire. */
+const showModel = computed(
+  () => (showCompare.value || silent.value) && Boolean(modelText.value) && !slots.listen,
+)
 /** Validée sans être parfaite : un mot écorché, manquant ou en trop. Retour sur l'accent. */
 const imperfect = computed(() => status.value === 'ok' && lastScore.value < 1)
 const hasClose = computed(() => heard.value.some((word) => word.close))
@@ -160,6 +170,10 @@ const showHeard = computed(
 )
 
 const title = computed(() => {
+  if (silent.value) {
+    if (hasNext.value) return "C'est noté"
+    return modelText.value || slots.listen ? 'Écoute la phrase' : 'Dis-le dans ta tête'
+  }
   switch (status.value) {
     case 'listen':
       if (outside.value) return 'Relâche pour annuler'
@@ -184,6 +198,10 @@ const title = computed(() => {
 const modelName = slots.listen ? 'la phrase' : 'le modèle'
 
 const help = computed(() => {
+  if (silent.value) {
+    if (hasNext.value) return 'Tu la diras à voix haute une prochaine fois.'
+    return "Répète dans ta tête, puis touche « Je l'ai dit »."
+  }
   switch (status.value) {
     case 'listen':
       if (outside.value) return 'Rien ne sera envoyé.'
@@ -320,7 +338,7 @@ let releaseMic = () => {}
 
 onMounted(() => {
   micEl.value?.addEventListener('touchstart', onTouchStart, { passive: false })
-  releaseMic = retainMic()
+  if (!silent.value) releaseMic = retainMic()
 })
 
 watch(held, (value) => {
@@ -637,7 +655,7 @@ defineExpose({ reset, status })
       </p>
     </div>
     <div
-      v-if="showCompare || $slots.listen"
+      v-if="showCompare || showModel || $slots.listen"
       class="compare"
       role="group"
       :aria-label="showCompare ? 'Comparer' : 'Écouter'"
@@ -653,7 +671,7 @@ defineExpose({ reset, status })
         <BpIcon name="mic" :size="18" />Moi
       </button>
       <button
-        v-if="showCompare && modelText && !$slots.listen"
+        v-if="showModel"
         type="button"
         class="cmp"
         :class="{ 'cmp--on': comparing === 'model' }"
@@ -663,8 +681,9 @@ defineExpose({ reset, status })
         <BpIcon name="speaker" :size="18" />Modèle
       </button>
     </div>
-    <div class="dock">
+    <div class="dock" :class="{ 'dock--silent': silent }">
       <button
+        v-if="!silent"
         ref="micEl"
         type="button"
         class="mic"
@@ -895,6 +914,27 @@ defineExpose({ reset, status })
   color: var(--lagoon);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* Séance sans micro : « Je l'ai dit » est le bouton principal, à la place du micro */
+.dock--silent {
+  height: 72px;
+}
+
+.dock--silent .said {
+  right: auto;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(220px, 100%);
+  min-height: 72px;
+  border-radius: var(--r-pill);
+  background: var(--tangerine);
+  color: var(--on-bright);
+  box-shadow: var(--shadow-press);
+  font-family: var(--f-display);
+  font-size: 24px;
+  font-weight: 800;
+  text-decoration: none;
 }
 
 .mic-text {

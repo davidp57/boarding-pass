@@ -69,6 +69,7 @@ Composants de thème (`@/components/themes`) :
 |---|---|---|
 | `PronText` | `text`, `level`, `sep` | Prononciation figurée selon le niveau du contenu : affichée en débutant ; en intermédiaire, un bouton « Prononciation » l'affiche (elle se recache au mot suivant) ; rien en avancé |
 | `LevelUpCard` | `offer` (`LevelUpOffer`) | Proposition de monter de niveau : « Passer ce thème en … », « Passer tout mon profil en … » quand le niveau maîtrisé est celui du profil, « Pas maintenant » |
+| `OfflineAudio` | `themeId` | « Disponible hors ligne » : taille, avancement, annulation ; rien pour un thème qui n'est pas à bord ([détails](architecture.md#hors-ligne)) |
 
 - `useLevelUps()` : propositions en cours pour les thèmes actifs, et les gestes qui y répondent (monter le thème, monter le profil, refuser), enregistrés dans le profil.
 - `useRouteTheme()` : le thème de la route au niveau demandé par `?level=`, ou au niveau joué du profil.
@@ -117,6 +118,9 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 - `said` quand l'apprenant touche « Je l'ai dit ».
 - `next` quand l'apprenant touche le bouton suivant.
 
+Sous une page qui a appelé `provideSilentMode` (séance sans micro), le bouton n'ouvre jamais le micro : il fait écouter, et « Je l'ai dit » prend sa place, au centre.
+Une activité qui parle du micro dans ses textes lit `useSilentMode()`.
+
 Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
 Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
 Le slot `listen` pose les boutons d'écoute de l'activité sur cette même rangée, dès le départ, et remplace « Modèle » : une rangée de moins sur un petit écran.
@@ -131,6 +135,7 @@ L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bo
 Le micro se montre directement, prêt à être maintenu : jamais derrière un bouton intermédiaire comme « À toi ».
 D'un mot ou d'une phrase à l'autre, l'activité garde le même `MicButton` et le remet au départ (nouvelle `expected`, ou `reset`), sans `v-if` ni `:key` qui le recréerait.
 Une page qui enchaîne des étapes ou des activités appelle `useMicHold(actif)` : en mode serveur, le flux du micro reste ouvert tant que `actif` est vrai, même quand un micro disparaît entre deux étapes (voir [architecture.md](architecture.md#micro-gardé-ouvert)).
+Elle appelle aussi `useScreenAwake(actif)` (`services/pwa/wakeLock.ts`), qui garde l'écran allumé.
 L'écran Mots de la maquette montre cette disposition : la carte, l'écoute normale et lente, puis le micro.
 
 ## Coquille
@@ -141,7 +146,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 - Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, séance en pause à reprendre, bouton de séance (secondaire tant qu'une séance attend), « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Parcours d'accueil (`WelcomeView`, `views/welcome/MicStep.vue`) : quatre étapes sous `StepsBar`, un lien « Plus tard » à chacune, le bouton « Continuer » en `.thumb-foot` ; voir [architecture.md](architecture.md#parcours-daccueil).
   Le choix du niveau montre une phrase d'exemple et sa traduction ; les thèmes se choisissent sur `DepartureBoard`, trois au plus.
 - Dictionnaire (`/dictionnaire`, `DictionaryView`) : en tête, un champ de recherche ; dès la première lettre, les résultats prennent la place du reste de l'écran.
@@ -156,7 +161,8 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   Le mot s'écoute par deux boutons ronds à côté de lui ; la phrase, par « La phrase » et « Lentement », sur la rangée de « Moi ».
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
-- Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`) ; voir [architecture.md](architecture.md#séance-de-10-minutes).
+- Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`).
+  La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.
 - Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding`, partagé avec les réglages ; le dernier thème ne se retire pas).
   Au bout de chaque ligne, `ProgressTag` dit « Nouveau », « En cours » ou « Fait », avec un chiffre quand il existe ; voir [architecture.md](architecture.md#continuer-un-thème).
@@ -171,7 +177,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   Avant les essais, « Réglages du micro » compare cinq prises de la même phrase (`components/diag/MicCompare.vue`) : une carte par réglage, « Enregistrer » / « Arrêter », les mesures, puis « Réécouter ».
 - Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes et du dictionnaire avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
   Un texte sans fichier est signalé.
-- Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, déconnexion.
+- Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, place occupée, déconnexion.
   Chaque changement s'enregistre tout de suite par `useProfileStore().save`.
 
 ## Icônes de l'app

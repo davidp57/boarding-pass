@@ -2,6 +2,8 @@ import { RouterLinkStub } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { celebrate } from '@/components/ui/confetti'
+import type { SessionPlan } from '@/core/session'
+import { writeSavedSession } from '@/services/savedSession'
 
 import HomeView from '../HomeView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
@@ -26,6 +28,34 @@ function fields(wrapper: ReturnType<typeof mountScreen>): Record<string, string>
 }
 
 describe('HomeView', () => {
+  it('séance en pause : « Reprendre » prend la place du bouton principal', () => {
+    const main = (wrapper: ReturnType<typeof mountScreen>) =>
+      wrapper.findAll('.bp-btn--primary').map((b) => b.text())
+    const { pinia } = setupGame({ activeThemes: [TRAVEL] })
+    expect(main(mountScreen(HomeView, pinia))).toEqual(['Lancer une séance de 10 minutes'])
+
+    const step = { kind: 'words', themeId: TRAVEL, wordIds: ['hello'], seconds: 60 }
+    writeSavedSession('7', {
+      version: 1,
+      day: TODAY,
+      plan: {
+        themeId: TRAVEL,
+        level: 'beginner',
+        exhausted: false,
+        seconds: 120,
+        steps: [step, step],
+      } as SessionPlan,
+      callsign: null,
+      silent: false,
+      done: ['1 mot dit'],
+      marks: [1, 2],
+      spans: [{ from: 1, to: 2 }],
+    })
+    const paused = mountScreen(HomeView, pinia)
+    expect(main(paused)).toEqual(['Reprendre ma séance'])
+    expect(paused.text()).toContain('Lancer une séance de 10 minutes')
+  })
+
   it('débutant à 0 XP : carte de niveau 1, série à zéro, joker disponible', () => {
     const { pinia } = setupGame()
     const wrapper = mountScreen(HomeView, pinia)

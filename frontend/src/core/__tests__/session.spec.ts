@@ -4,10 +4,15 @@ import { themes } from '@/content/themes'
 
 import {
   buildSession,
-  eventsSince,
+  eventsDuring,
+  parseSavedSession,
+  resumeSession,
   SESSION_SECONDS,
   sessionReport,
+  sessionReportOver,
   stepXp,
+  xpDuring,
+  type SavedSession,
   type SessionLevel,
   type SessionPlan,
   type SessionTheme,
@@ -294,11 +299,124 @@ describe('stepXp', () => {
   })
 })
 
-describe('eventsSince', () => {
-  it('garde les événements à partir de l’instant donné', () => {
-    const at = (ts: string) => ({ id: ts, ts, type: 'session_completed', payload: {} }) as const
-    const events = [at('2026-12-20T10:00:00.000Z'), at('2026-12-20T10:00:01.000Z')]
-    expect(eventsSince(events, Date.parse('2026-12-20T10:00:01.000Z'))).toEqual([events[1]])
+describe('moments joués', () => {
+  const spans = [
+    { from: 1000, to: 3000 },
+    { from: 5000, to: 6000 },
+  ]
+
+  it('ne garde que les événements des moments joués, début compris et fin exclue', () => {
+    const at = (ms: number) => {
+      const ts = new Date(ms).toISOString()
+      return { id: ts, ts, type: 'session_completed', payload: {} } as const
+    }
+    const events = [999, 1000, 2999, 3000, 4000, 5000, 6000].map(at)
+    expect(eventsDuring(events, spans).map((e) => Date.parse(e.ts))).toEqual([1000, 2999, 5000])
+  })
+
+  it('l’XP d’une pause ne compte ni dans le total, ni dans l’étape reprise', () => {
+    // 10 XP avant, 3 à la première étape, 25 pendant la pause, 5 après la reprise
+    const gains = [
+      [500, 10],
+      [2000, 3],
+      [4000, 25],
+      [5500, 5],
+    ] as const
+    const xpAt = (t: number) => gains.reduce((sum, [at, xp]) => (at < t ? sum + xp : sum), 0)
+    expect(xpDuring(xpAt, spans, 6000)).toBe(8)
+    // L'étape 1 a commencé juste avant la pause
+    expect(stepXp((t) => xpDuring(xpAt, spans, t), [1000, 2900, 6000], 2, 6000)).toEqual({
+      steps: [3, 5],
+      current: 0,
+    })
+  })
+})
+
+describe('séance gardée', () => {
+  const plan = buildSession(state(), catalog, profile, TODAY)
+  const saved: SavedSession = {
+    version: 1,
+    day: TODAY,
+    plan,
+    callsign: null,
+    silent: false,
+    done: ['5 mots dits', 'Quiz'],
+    marks: [1000, 2000, 3000],
+    spans: [{ from: 1000, to: 3500 }],
+  }
+  const stored = (value: unknown) => parseSavedSession(JSON.parse(JSON.stringify(value)))
+
+  it('se relit telle quelle, et reprend à l’étape atteinte', () => {
+    expect(stored(saved)).toEqual(saved)
+    const resumed = resumeSession(stored(saved)!, catalog, profile, TODAY)!
+    expect(resumed).toEqual(saved)
+    expect(resumed.plan.steps[resumed.done.length]!.kind).toBe(plan.steps[2]!.kind)
+  })
+
+  it('est oubliée quand la journée a changé', () => {
+    expect(resumeSession(saved, catalog, profile, '2026-12-21')).toBeNull()
+  })
+
+  it('refuse une forme inconnue ou abîmée', () => {
+    const [first, ...others] = plan.steps
+    for (const broken of [
+      null,
+      'texte',
+      { ...saved, version: 2 },
+      { ...saved, marks: [1000] },
+      { ...saved, spans: [] },
+      { ...saved, plan: { ...plan, steps: [{ ...first, wordIds: undefined }, ...others] } },
+      { ...saved, plan: { ...plan, steps: [{ ...first, kind: 'autre' }, ...others] } },
+      // Toutes les étapes faites : il n'y a rien à reprendre
+      { ...saved, plan: { ...plan, steps: plan.steps.slice(0, 2) } },
+    ])
+      expect(stored(broken)).toBeNull()
+  })
+
+  it('oublie la séance d’un thème retiré du catalogue ou des thèmes à bord', () => {
+    expect(resumeSession(saved, [theme('sport', 6)], profile, TODAY)).toBeNull()
+    expect(resumeSession(saved, catalog, { activeThemes: ['sport'] }, TODAY)).toBeNull()
+  })
+
+  it('un thème retiré ne fait tomber que ses étapes à venir', () => {
+    const due = [progress('sport', 'sport-w0'), progress('travel', 'travel-w0')]
+    const both = { activeThemes: ['travel', 'sport'] }
+    const seeds = ['a', 'b', 'c', 'd', 'e', 'f']
+    const full = seeds
+      .map((seed) => buildSession(state(due, due), catalog, { id: 'p', ...both }, TODAY, { seed }))
+      .find((p) => p.themeId === 'travel')!
+    expect(full.steps.slice(0, 2).map((s) => s.themeId)).toEqual(['sport', 'travel'])
+    const start = { ...saved, plan: full, done: [], marks: [1000] }
+    const resumed = resumeSession(start, catalog, { activeThemes: ['travel'] }, TODAY)!
+    expect(resumed.plan.steps).toEqual(full.steps.slice(1))
+    expect(resumed.plan.seconds).toBe(full.seconds - full.steps[0]!.seconds)
+    // Déjà faite, elle reste au programme : la position ne bouge pas
+    const later = { ...saved, plan: full, done: ['1 mot dit'], marks: [1000, 2000] }
+    expect(resumeSession(later, catalog, { activeThemes: ['travel'] }, TODAY)!.plan).toEqual(full)
+  })
+
+  it('retire les mots et les dialogues disparus, et joue un dialogue qui n’a plus de trou', () => {
+    const start = { ...saved, done: [], marks: [1000] }
+    const smaller = resumeSession(start, [theme('travel', 2, false)], profile, TODAY)!.plan
+    expect(step(smaller, 'words').wordIds).toEqual(['travel-w0', 'travel-w1'])
+    expect(kinds(smaller)).toContain('scene')
+    expect(kinds(smaller)).not.toContain('gaps')
+    const level = { ...theme('travel', 12).levels.beginner!, dialogues: [] }
+    const silent = resumeSession(
+      start,
+      [{ id: 'travel', levels: { beginner: level } }],
+      profile,
+      TODAY,
+    )!.plan
+    expect(kinds(silent)).toEqual(['words', 'quiz', 'final'])
+  })
+
+  it('finit au niveau du départ, sauf s’il n’est plus écrit', () => {
+    const levels = { beginner: level('travel', 12), intermediate: level('inter', 12) }
+    const raised = { activeThemes: ['travel'], level: 'intermediate' as const }
+    expect(resumeSession(saved, [{ id: 'travel', levels }], raised, TODAY)).toEqual(saved)
+    const moved = [{ id: 'travel', levels: { intermediate: level('inter', 12) } }]
+    expect(resumeSession(saved, moved, raised, TODAY)).toBeNull()
   })
 })
 
@@ -362,5 +480,29 @@ describe('sessionReport', () => {
     }
     const report = sessionReport(same, same)
     expect(report).toMatchObject({ xpGained: 0, levelUp: false, newBadges: [], missions: [] })
+  })
+
+  it('en plusieurs fois : additionne les moments joués, sans ce que la pause a rapporté', () => {
+    const at = (xp: number, number: number, badges: GameState['badges'], said: number) => ({
+      xp: { total: xp, today: xp },
+      level: level(number, xp % 100),
+      badges,
+      missions: [mission('mots', said, 5), mission('xp', 0, 3)],
+      streak,
+    })
+    const first = { id: 'first-word' as const, on: TODAY }
+    const pause = { id: 'check-in' as const, on: TODAY }
+    const report = sessionReportOver([
+      { before: at(90, 1, [], 0), after: at(96, 1, [first], 2) },
+      { before: at(196, 2, [first, pause], 4), after: at(199, 2, [first, pause], 5) },
+    ])
+    expect(report.xpGained).toBe(9)
+    expect(report.newBadges).toEqual([first])
+    // Le niveau a monté pendant la pause : ce n'est pas la séance qui l'a gagné
+    expect(report.levelUp).toBe(false)
+    expect(report.level.number).toBe(2)
+    expect(report.missions).toEqual([
+      { id: 'mots', label: 'mots', progress: 5, target: 5, done: true, justDone: true },
+    ])
   })
 })

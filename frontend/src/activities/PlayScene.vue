@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
+import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
 import {
   advance,
@@ -34,6 +34,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale } = useActivity()
 const profile = useProfileStore()
+const silent = useSilentMode()
 
 interface Spoken {
   id: string
@@ -184,7 +185,12 @@ onBeforeUnmount(() => {
             .filter((r) => r.id !== learner)
             .map((r) => r.name)
             .join(', ')
-        }}. Toi, tu dis tes répliques au micro : la scène continue toute seule.
+        }}.
+        {{
+          silent
+            ? 'Toi, tu te dis tes répliques dans ta tête, puis tu touches « Je l’ai dit ».'
+            : 'Toi, tu dis tes répliques au micro : la scène continue toute seule.'
+        }}
       </p>
       <div class="thumb-foot">
         <BpButton @click="start">Jouer la scène</BpButton>

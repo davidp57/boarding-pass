@@ -14,6 +14,17 @@ const gitSha = (process.env.GIT_SHA || 'dev').slice(0, 7)
 // Thèmes JSON, à la racine du dépôt : embarqués dans le bundle au build
 const contentDir = fileURLToPath(new URL('../content', import.meta.url))
 
+// Fichiers audio de tout le contenu, toutes voix et tous indicatifs confondus. Le cache audio du
+// téléphone les tient tous, avec de la marge pour ceux d'un ancien texte : un thème téléchargé pour
+// le hors-ligne n'en chasse donc jamais un autre.
+const audioFiles = ['audio-index.json', 'audio-index-vocabulary.json'].flatMap((name) => {
+  const { voices } = JSON.parse(
+    readFileSync(new URL(`../content/${name}`, import.meta.url), 'utf-8'),
+  ) as { voices: Record<string, Record<string, string>> }
+  return Object.values(voices).flatMap((files) => Object.values(files))
+})
+const audioCacheEntries = new Set(audioFiles).size + 2000
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -53,6 +64,8 @@ export default defineConfig({
         // Les fichiers audio ne sont pas précachés : chacun entre dans le cache à sa première
         // lecture (CacheFirst, leur nom change avec leur contenu). Les lectures partielles
         // (`Range`) de Safari sont servies depuis le fichier entier en cache.
+        // « Disponible hors ligne » (`services/voice/offline.ts`) y range d'avance ceux d'un thème.
+        // Le type est vérifié : pour un fichier absent, le serveur répond 200 avec `index.html`.
         // `/api/` passe toujours par le réseau.
         runtimeCaching: [
           {
@@ -61,8 +74,11 @@ export default defineConfig({
             options: {
               cacheName: 'audio',
               rangeRequests: true,
-              cacheableResponse: { statuses: [200] },
-              expiration: { maxEntries: 2000 },
+              cacheableResponse: {
+                statuses: [200],
+                headers: { 'Content-Type': 'audio/mpeg' },
+              },
+              expiration: { maxEntries: audioCacheEntries },
             },
           },
         ],
