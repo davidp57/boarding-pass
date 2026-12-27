@@ -1,6 +1,6 @@
 // Réglages, apparence, « Mon compte » et écran « Comptes », contre le vrai serveur : cookies des
 // autres appareils, base locale effacée, réponse perdue.
-// Aucun son : Chromium muet, synthèse vocale retirée.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée.
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { E2E_ADMIN } from '../playwright.config'

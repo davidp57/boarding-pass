@@ -35,7 +35,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     page,
     playwright,
     baseURL,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(120_000)
     // Sans animation : un texte à moitié apparu fausserait la mesure du contraste
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
@@ -47,7 +47,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('button', { name: 'Me connecter' })).toBeVisible()
     await audit(page, 'connexion')
 
-    await register(page, () => createInvitation(playwright.request, baseURL), `axe-${colorScheme}`)
+    // Un compte par passage : une nouvelle tentative ne retombe pas sur un identifiant pris
+    const username = `axe-${colorScheme}-${testInfo.repeatEachIndex}-${testInfo.retry}`
+    await register(page, () => createInvitation(playwright.request, baseURL), username)
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hello/)
     await expect(page.getByRole('link', { name: 'Lancer une séance' })).toBeVisible()

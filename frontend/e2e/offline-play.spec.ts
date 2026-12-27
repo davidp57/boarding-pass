@@ -73,10 +73,7 @@ test('réseau coupé : l’activité se joue, puis ses événements arrivent au 
   await context.setOffline(false)
   expect(await reachable()).toBe(true)
   await expect
-    .poll(async () => (await stored()).filter((e) => e.type === 'word_said').length, {
-      timeout: 20_000,
-    })
-    .toBe(5)
-  expect(new Set((await stored()).map((e) => e.id)).size).toBe((await stored()).length)
+    .poll(async () => (await stored()).map((e) => e.type), { timeout: 20_000 })
+    .toEqual(Array(5).fill('word_said'))
   await server.dispose()
 })

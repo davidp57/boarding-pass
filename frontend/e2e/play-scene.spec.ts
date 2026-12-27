@@ -55,7 +55,12 @@ test('joue la scène du check-in avec le repli « Je l’ai dit »', async ({
   for (let line = 0; line < LEARNER_LINES; line++) {
     await expect(said).toBeVisible({ timeout: 20_000 })
     await said.click()
-    await expect(said).toBeHidden()
+    // La réplique passée dans le fil, et non le bouton caché : sans fichier audio, WebKit sous
+    // Linux « lit » la réplique suivante en un instant, et le bouton revient aussitôt. La
+    // dernière réplique mène droit au bilan, qui remplace le fil.
+    if (line < LEARNER_LINES - 1) {
+      await expect(page.locator('.bubble.me.done')).toHaveCount(line + 1)
+    }
   }
 
   await expect(page.getByRole('heading', { name: 'Bien joué !' })).toBeVisible({ timeout: 20_000 })

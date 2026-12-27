@@ -1,6 +1,6 @@
 // Dictionnaire (BIZ-055), avec le vrai serveur : un mot trouvé par la recherche et mis dans le
 // carnet sur un appareil est dans le carnet de l'autre, retrait compris.
-// Aucun son : Chromium muet, sons de l'app coupés, et le parcours n'appuie sur aucun haut-parleur.
+// Aucun son : voir `fixtures.ts`, sons de l'app coupés, et le parcours n'appuie sur aucun haut-parleur.
 
 import type { Browser, Page } from '@playwright/test'
 

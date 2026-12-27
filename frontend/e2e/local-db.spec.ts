@@ -1,7 +1,7 @@
 // Mise à jour d'un appareil déjà en service (TEC-019), dans un vrai navigateur : l'ancienne base
 // locale, nommée d'après le numéro du compte, est reprise dans celle nommée d'après `publicId`.
 // L'IndexedDB des tests unitaires est simulée : ici, les verrous entre onglets sont les vrais.
-// Aucun son : Chromium muet, et le parcours ne lance aucune activité.
+// Aucun son : voir `fixtures.ts`, et le parcours ne lance aucune activité.
 
 import type { Page } from '@playwright/test'
 
@@ -15,8 +15,11 @@ interface Account {
   createdAt: string
 }
 
-/** Page du même site sans l'app : personne n'y tient de base ouverte. */
-const BLANK = '/api/health'
+/**
+ * Page du même site sans l'app : personne n'y tient de base ouverte. Le test la sert lui-même :
+ * sur une réponse JSON du serveur, WebKit sous Linux ajoute une feuille de style que la CSP refuse.
+ */
+const BLANK = '/e2e-blank'
 
 const databases = (page: Page) =>
   page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name!).sort())
@@ -105,6 +108,9 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
   // l'app le 2026-12-27) : recopier les 700 actions y prend plus de 20 s
   test.setTimeout(180_000)
   const slow = { timeout: 60_000 }
+  await context.route(`**${BLANK}`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>vide</title>' }),
+  )
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const login = await page.request.post('/api/auth/login', { data: E2E_ADMIN })

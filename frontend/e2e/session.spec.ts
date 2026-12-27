@@ -4,7 +4,7 @@
 //   comparateur y trouve celle qui est attendue, et chaque étape se valide au micro ;
 // - sur un navigateur qui ne sait pas écouter, avec le repli « Je l'ai dit ».
 // Le dialogue de la séance est tiré au sort (trous ou scène) : le parcours sait faire les deux.
-// Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
 import type { Page } from '@playwright/test'
 

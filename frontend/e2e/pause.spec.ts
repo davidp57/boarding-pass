@@ -1,5 +1,5 @@
 // Séance mise en pause, coupée par un rechargement, puis reprise ; séance sans micro.
-// Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
 import type { Page } from '@playwright/test'
 

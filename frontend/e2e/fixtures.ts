@@ -25,6 +25,12 @@ function silence(context: BrowserContext): Promise<unknown> {
       this.muted = true
       return play.call(this)
     }
+    // Et les lectures qui ne passent pas par `play()` : contrôles natifs, `autoplay`
+    document.addEventListener(
+      'play',
+      (event) => void ((event.target as HTMLMediaElement).muted = true),
+      true,
+    )
     if (typeof AudioNode === 'undefined') return
     const connect = AudioNode.prototype.connect as (...args: unknown[]) => AudioNode
     const muted = new WeakMap<BaseAudioContext, GainNode>()

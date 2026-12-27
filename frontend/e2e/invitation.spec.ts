@@ -1,7 +1,7 @@
 // Du lien d'invitation à la première séance : l'admin crée une invitation par l'API, la personne
 // invitée s'inscrit, passe les quatre étapes du parcours d'accueil et arrive sur le départ de sa
 // séance. Puis les chemins de côté : « Plus tard », micro refusé, compte déjà réglé.
-// Aucun son : Chromium muet, synthèse vocale retirée.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée.
 
 import type { Page } from '@playwright/test'
 
