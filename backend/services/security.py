@@ -43,6 +43,8 @@ CONTENT_SECURITY_POLICY = "; ".join(
 PERMISSIONS_POLICY = ", ".join(
     (
         "microphone=(self)",
+        # Écran gardé allumé pendant une séance (`services/pwa/wakeLock.ts`)
+        "screen-wake-lock=(self)",
         "accelerometer=()",
         "bluetooth=()",
         "camera=()",

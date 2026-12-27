@@ -38,7 +38,8 @@ async def test_en_tetes_sur_l_api_et_sur_le_front(dist: Path, path: str) -> None
     csp = headers["content-security-policy"]
     assert "default-src 'self'" in csp
     assert "unsafe" not in csp
-    assert "microphone=(self)" in headers["permissions-policy"]
+    for feature in ("microphone", "screen-wake-lock"):
+        assert f"{feature}=(self)" in headers["permissions-policy"]
     assert headers[HSTS] == "max-age=31536000"
     assert headers["x-content-type-options"] == "nosniff"
 

@@ -1,5 +1,7 @@
 // Ce que la CSP pourrait casser sans qu'aucun test unitaire le voie : le service worker, le micro,
-// la réécoute (`blob:`), les confettis (worker en `blob:`), l'export de la progression.
+// la réécoute (`blob:`), les confettis (worker en `blob:`), l'export de la progression ; et ce que
+// la Permissions-Policy pourrait fermer : l'écran gardé allumé. L'audio hors ligne et la reprise d'une
+// séance ont leur parcours, qui échoue lui aussi au premier refus.
 // Aucun son : Chromium muet, micro factice, synthèse vocale retirée, sons de l'app coupés.
 
 import { readFileSync } from 'node:fs'
@@ -10,7 +12,7 @@ import { expect, test } from './fixtures'
 
 test.use({
   serviceWorkers: 'allow',
-  permissions: ['microphone'],
+  permissions: ['microphone', 'screen-wake-lock'],
   launchOptions: {
     args: ['--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
   },
@@ -24,7 +26,7 @@ const theme = JSON.parse(
 ) as { levels: { beginner: { words: { en: string; example: { en: string } }[] } } }
 const PHRASES = theme.levels.beginner.words.flatMap((w) => [w.en, w.example.en])
 
-test('le micro, la réécoute, les confettis et le hors-ligne passent la CSP', async ({
+test('micro, réécoute, écran allumé, confettis et hors-ligne passent les en-têtes', async ({
   page,
   context,
   cspViolations,
@@ -33,8 +35,19 @@ test('le micro, la réécoute, les confettis et le hors-ligne passent la CSP', a
     for (const api of ['SpeechRecognition', 'webkitSpeechRecognition', 'speechSynthesis'])
       Object.defineProperty(window, api, { value: undefined, configurable: true })
     // Adresses vraiment lues par un élément <audio>
-    const w = window as unknown as { played: string[] }
+    const w = window as unknown as { played: string[]; wakeLocks: string[] }
     w.played = []
+    // Réponse du navigateur à chaque demande de verrou d'écran
+    w.wakeLocks = []
+    const request = navigator.wakeLock.request.bind(navigator.wakeLock)
+    navigator.wakeLock.request = (type) => {
+      const lock = request(type)
+      lock.then(
+        () => w.wakeLocks.push('accordé'),
+        (error: Error) => w.wakeLocks.push(String(error)),
+      )
+      return lock
+    }
     document.addEventListener('DOMContentLoaded', () => {
       const play = HTMLMediaElement.prototype.play
       HTMLMediaElement.prototype.play = function () {
@@ -74,6 +87,9 @@ test('le micro, la réécoute, les confettis et le hors-ligne passent la CSP', a
   // Micro et réécoute
   await page.goto('/play/travel-airport-hotel/words')
   const mic = page.getByRole('button', { name: 'Parler dans le micro' })
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { wakeLocks: string[] }).wakeLocks))
+    .toContain('accordé')
   await mic.click()
   await expect(page.locator('.mic-zone[data-capture="on"]')).toBeVisible()
   await page.waitForTimeout(700)
@@ -83,6 +99,10 @@ test('le micro, la réécoute, les confettis et le hors-ligne passent la CSP', a
     .poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played))
     .toContainEqual(expect.stringMatching(/^blob:/))
   expect(recording).toBeGreaterThan(0)
+
+  // Place occupée, lue par l'API de stockage
+  await page.goto('/reglages')
+  await expect(page.getByText(/Place occupée sur cet appareil/)).toContainText(/\d+.(Ko|Mo)/)
 
   // Confettis
   await page.goto('/vitrine')

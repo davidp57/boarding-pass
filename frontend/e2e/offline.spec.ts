@@ -5,8 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { expect, test } from '@playwright/test'
-
+import { expect, test } from './fixtures'
 import { createInvitation, register, theme, TRAVEL } from './support'
 
 /** Fichier de chaque texte, pour l'accent d'un profil neuf. */

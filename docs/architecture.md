@@ -98,7 +98,7 @@ La liste des ressources vient d'un relevé dans le navigateur, écran par écran
 Tout vient du site, sans script ni style en ligne, avec deux exceptions en `blob:` : la réécoute de l'apprenant (`media-src`) et le worker des confettis (`worker-src`).
 Les parcours Playwright échouent au premier refus : une ressource nouvelle demande d'abord sa place dans la liste.
 Le service worker garde `index.html` avec ses en-têtes : une CSP corrigée arrive donc sur un téléphone avec la version suivante de l'app, pas avant.
-`Permissions-Policy` ferme ce dont l'app ne se sert pas et laisse le micro au site.
+`Permissions-Policy` ferme ce dont l'app ne se sert pas et laisse au site le micro et le verrou d'écran.
 HSTS part quand `COOKIE_SECURE` est vrai, sans `includeSubDomains` : les autres sites du domaine ne sont pas concernés.
 
 ### Origine des envois
