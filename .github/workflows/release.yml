@@ -67,9 +67,15 @@ jobs:
           digest() { docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}'; }
           wanted=$(digest "$SOURCE")
 
-          # Un numéro déjà publié ne change pas de contenu
-          if published=$(digest "$IMAGE:$VERSION" 2>/dev/null) && [[ "$published" != "$wanted" ]]; then
-            echo "::error::$IMAGE:$VERSION existe déjà avec une autre image ($published) : changer de numéro."
+          # Un numéro déjà publié ne change pas de contenu. Seul « not found » dit qu'il est libre :
+          # sur une autre erreur du registre, rien ne s'écrit.
+          if published=$(digest "$IMAGE:$VERSION" 2>&1); then
+            if [[ "$published" != "$wanted" ]]; then
+              echo "::error::$IMAGE:$VERSION existe déjà avec une autre image ($published) : changer de numéro."
+              exit 1
+            fi
+          elif [[ "$published" != *"not found"* ]]; then
+            echo "::error::Impossible de savoir si $IMAGE:$VERSION existe : $published"
             exit 1
           fi
 

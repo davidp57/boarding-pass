@@ -80,6 +80,7 @@ Une release ne construit rien : elle donne un numéro, et `latest`, à l'image q
 4. **Attendre** le workflow « Release », puis changer le numéro sur le serveur ([README](README.md#mettre-à-jour-revenir-en-arrière)).
 
 Le workflow échoue avec un message si l'image manque, si le commit n'est pas dans `main`, ou si le numéro ne correspond pas aux fichiers.
+Une étiquette refusée se supprime (`git push --delete origin vX.Y.Z`, puis `git tag -d vX.Y.Z`) : tant qu'elle reste, elle compte pour décider qui prend `latest`.
 
 ## Règles du dépôt public
 
