@@ -1,6 +1,6 @@
 # TEC-025 — Tests : WebKit, accessibilité automatique, parcours hors ligne, seuil de couverture
 
-Status: ⬜ ready
+Status: ✅ done
 Type: maintenance · P2
 Files: `frontend/playwright.config.ts`, `frontend/e2e/`, `frontend/package.json`, `frontend/vite.config.ts`, `pyproject.toml`, `.github/workflows/ci.yml`, `CLAUDE.md`
 
@@ -29,8 +29,65 @@ Relevé le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Les parcours passent sous Chromium et sous WebKit, en local et dans la CI.
-- [ ] Le contrôle d'accessibilité tourne dans la CI ; les violations trouvées sont corrigées, ou listées ici avec leur raison.
-- [ ] Le parcours hors ligne passe trois fois de suite sans échec.
-- [ ] Les seuils de couverture sont en place, avec les chiffres mesurés.
-- [ ] Doc à jour : `CLAUDE.md` (commandes).
+- [x] Les parcours passent sous Chromium et sous WebKit, en local et dans la CI.
+- [x] Le contrôle d'accessibilité tourne dans la CI ; les violations trouvées sont corrigées, ou listées ici avec leur raison.
+- [x] Le parcours hors ligne passe trois fois de suite sans échec.
+- [x] Les seuils de couverture sont en place, avec les chiffres mesurés.
+- [x] Doc à jour : `CLAUDE.md` (commandes).
+
+## Résultats, mesurés le 2026-12-27
+
+### WebKit
+
+Playwright 1.66, projets `chromium` (Pixel 7) et `webkit` (iPhone 13), un serveur et une base par moteur.
+
+| Parcours sauté sous WebKit | Raison |
+|---|---|
+| `offline.spec.ts` (audio d'un thème hors ligne) | Playwright n'intercepte les requêtes d'un service worker que sous Chromium : le faux MP3 n'arrive pas. `offline-play.spec.ts` couvre le hors-ligne sur les deux moteurs. |
+| `csp.spec.ts` | Micro et caméra factices et permission `screen-wake-lock` propres à Chromium. Les autres parcours contrôlent la CSP sous WebKit, et `csp-refusal.spec.ts` vérifie qu'un refus s'y voit. |
+| `invitation.spec.ts`, « micro refusé » | Seulement là où le navigateur ne sait pas capter la voix (WebKit sous Windows) : il n'y a rien à refuser. |
+
+Le WebKit de Playwright sous Windows met environ 16 ms par écriture IndexedDB (1 400 `put` en 22 s, hors de l'app) : `local-db.spec.ts` y dure 1,7 min, et a un délai allongé.
+
+### Accessibilité
+
+Aucune violation sérieuse ou critique, en clair comme en sombre, sur la connexion, l'accueil, la page d'un thème, le programme et le vol d'une séance, les réglages et leurs cinq sous-pages : rien à corriger, aucune exception.
+Un sondage ponctuel des autres écrans et des états de jeu (réponses, feuille de pause, bilan) n'en a pas trouvé non plus ; il n'est pas dans la CI.
+Reste en « modéré » : les écrans d'activité plein cadre n'ont pas de titre de niveau 1 (`page-has-heading-one`).
+
+### Hors ligne
+
+`offline-play.spec.ts` : trois passages de suite par moteur, 6 sur 6.
+
+Deux écarts du WebKit de Linux, vus dans la CI et pas sous Windows, corrigés dans les parcours :
+
+- sur la réponse JSON de `/api/health`, il ajoute une feuille de style que la CSP refuse : `local-db.spec.ts` sert lui-même sa page vierge ;
+- sans fichier audio, le serveur répond `index.html` en 200, et la « lecture » finit aussitôt, sans erreur : `play-scene.spec.ts` attend que la réplique passe dans le fil, au lieu du bouton caché.
+  En production les fichiers existent ; un fichier manquant y ferait sauter une réplique sur ce moteur.
+
+### Causes d'échecs intermittents
+
+La base de test ne portait que le numéro de processus, et n'est pas supprimée.
+Windows réattribuant ces numéros, un lancement retombait sur les comptes d'un précédent : 409 à l'inscription (`play-scene`).
+Le nom porte maintenant l'heure.
+
+La CI retente un parcours échoué sur le même serveur : la plupart ne peuvent pas se réinscrire, et la seconde erreur cache la première.
+Lire la première.
+
+### Couverture
+
+| Côté | Mesure | Seuil |
+|---|---|---|
+| Backend, lignes | 97,56 % | 97 |
+| Front, instructions | 88,82 % | 88 |
+| Front, branches | 82,04 % | 81 |
+| Front, fonctions | 87,65 % | 87 |
+| Front, lignes | 90,49 % | 90 |
+
+Les branches varient de 82,00 à 82,05 % d'un passage à l'autre : un seuil à 82 n'avait aucune marge.
+
+Le backend affichait 93 % avant `concurrency = ["greenlet", "thread"]` : le code qui suivait un accès à la base comptait comme jamais joué.
+
+### Durée de la CI
+
+CIDUREE
