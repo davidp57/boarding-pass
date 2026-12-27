@@ -11,7 +11,7 @@ import { expect, test as base, type BrowserContext } from '@playwright/test'
 export { expect }
 
 /** Muets : synthèse vocale, éléments `<audio>` et Web Audio. */
-function silence(context: BrowserContext): Promise<void> {
+function silence(context: BrowserContext): Promise<unknown> {
   return context.addInitScript(() => {
     const synthesis = window.speechSynthesis
     if (synthesis) {

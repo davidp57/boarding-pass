@@ -15,7 +15,7 @@ export default mergeConfig(
         include: ['src/**/*.{ts,vue}'],
         exclude: ['src/types/generated/**', 'src/**/__tests__/**'],
         // Mesuré le 2026-12-27 ; chaque seuil est l'entier juste en dessous
-        thresholds: { statements: 88, branches: 81, functions: 87, lines: 90 },
+        thresholds: { statements: 88, branches: 82, functions: 87, lines: 90 },
       },
     },
   }),

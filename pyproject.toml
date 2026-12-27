@@ -81,5 +81,5 @@ omit = ["backend/alembic/*"]
 concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
-# Mesuré le 2026-12-27 : 97,4 % ; le seuil est l'entier juste en dessous (`pytest --cov`)
+# Mesuré le 2026-12-27 : 97,6 % ; le seuil est l'entier juste en dessous (`pytest --cov`)
 fail_under = 97
