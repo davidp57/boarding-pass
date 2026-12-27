@@ -3,7 +3,9 @@
 // séance. Puis les chemins de côté : « Plus tard », micro refusé, compte déjà réglé.
 // Aucun son : Chromium muet, synthèse vocale retirée.
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 import { playUntil } from './support'
