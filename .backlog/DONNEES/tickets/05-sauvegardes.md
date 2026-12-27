@@ -1,6 +1,6 @@
 # CHR-004 — Sauvegarde nocturne de la base, hors du serveur, avec un essai de restauration
 
-Status: 🧑 waiting-human — David choisit la destination des sauvegardes
+Status: 🧑 waiting-human — script et restauration faits ; restent l'envoi hors du serveur et la planification
 Type: maintenance · P1
 Files: `scripts/backup_db.py`, `docker-compose.yml`, `README.md`, `docs/architecture.md`, `.env.example`
 
@@ -10,6 +10,23 @@ Toute la progression des apprenants tient dans `data/boarding-pass.db`.
 Le dépôt ne prévoit aucune sauvegarde automatique ; l'état du serveur de production reste à confirmer.
 La base est en mode WAL : une copie du fichier seul peut être incohérente.
 Aujourd'hui, la seule sauvegarde est une commande à lancer à la main avant une migration.
+
+## Avancement
+
+Fait :
+
+- `scripts/backup_db.py`, dans l'image, avec sa rotation et ses tests.
+- La procédure de restauration dans le `README.md`.
+  Jouée le 2026-12-27 sur une base de travail, serveur réel sous Windows : après perte puis restauration, le compte se connecte et son journal est identique.
+  La CI rejoue les commandes du `README.md` sur l'image (sans compte ni journal).
+
+Reste :
+
+- **Confirmer ce que la sauvegarde nocturne du serveur (restic) couvre.**
+  Si elle copie `data/` tel quel, la copie de la base en cours d'écriture n'est pas sûre : elle doit emporter `data/backups/`.
+- **La planification** : lancer le script chaque nuit, avant restic.
+- **L'envoi hors du serveur**, si restic ne s'en charge pas déjà.
+- **L'alerte** : le code de sortie non nul est là, rien ne le surveille encore.
 
 ## À décider par David
 
@@ -31,10 +48,10 @@ Elle demande un stockage objet : la retenir seulement si David en choisit un.
 
 ## Acceptance criteria
 
-- [ ] Un test lance le script sur une base en mode WAL avec des écritures en cours : la copie s'ouvre et passe `integrity_check`.
-- [ ] Une restauration complète est jouée une fois, sur une base de travail : le serveur démarre dessus, un compte se connecte, son journal est là.
-- [ ] La rotation supprime bien la huitième sauvegarde quotidienne.
-- [ ] Doc à jour : `README.md` (sauvegarder, restaurer), `docs/architecture.md`.
+- [x] Un test lance le script sur une base en mode WAL avec des écritures en cours : la copie s'ouvre et passe `integrity_check`.
+- [x] Une restauration complète est jouée une fois, sur une base de travail : le serveur démarre dessus, un compte se connecte, son journal est là.
+- [x] La rotation supprime bien la huitième sauvegarde quotidienne.
+- [x] Doc à jour : `README.md` (sauvegarder, restaurer), `docs/architecture.md`.
 
 ## Hors champ
 

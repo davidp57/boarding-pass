@@ -148,6 +148,48 @@ Son état de santé se lit sur `GET /api/health`, avec la version et le commit d
 Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
 Les Réglages montrent la version et le commit à côté du compte (« Version 0.1.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
 
+## Sauvegarder et restaurer
+
+Toute la progression tient dans `data/boarding-pass.db`.
+La base est en mode WAL : copier ce seul fichier pendant que le serveur tourne peut donner une base incomplète.
+
+### Sauvegarder
+
+Depuis le dossier du `docker-compose.yml`, serveur en marche :
+
+```bash
+docker compose exec -u boarding boarding-pass python scripts/backup_db.py
+```
+
+Le script écrit `data/backups/boarding-pass-<date UTC>.db.gz`, après un `PRAGMA integrity_check` de la copie.
+Il garde la dernière sauvegarde de chacun des 7 derniers jours et des 4 dernières semaines, et supprime les autres (`--keep-daily`, `--keep-weekly`).
+`--no-rotate` n'en supprime aucune : à prendre avant une mise à jour ou une restauration.
+En cas d'échec, il sort avec un code non nul et ne supprime rien.
+Les sauvegardes contiennent les empreintes des mots de passe : elles sont aussi sensibles que la base.
+
+**Le script ne planifie rien et n'envoie rien hors du serveur** : les deux sont à mettre en place sur l'hôte.
+
+### Restaurer
+
+1. Choisir la sauvegarde : `sudo ls data/backups`.
+2. Arrêter le serveur : `docker compose stop`.
+3. Mettre de côté la base actuelle, avec ses fichiers `-wal` et `-shm` :
+
+   ```bash
+   sudo mkdir -p data/avant-restauration
+   sudo sh -c 'mv data/boarding-pass.db* data/avant-restauration/'
+   ```
+
+4. Décompresser la sauvegarde à sa place (remplacer la date) :
+
+   ```bash
+   sudo sh -c 'gunzip -c data/backups/boarding-pass-20270101T030000Z.db.gz > data/boarding-pass.db'
+   ```
+
+5. Redémarrer : `docker compose up -d`.
+   Le conteneur rétablit les droits des fichiers et applique les migrations.
+6. Se connecter et vérifier que la progression est là, puis supprimer `data/avant-restauration`.
+
 ## Licence
 
 [MIT](LICENSE), sauf le dictionnaire.

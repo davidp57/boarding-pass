@@ -48,6 +48,23 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 - Aucun secret commité : clés et jetons passent par des variables d'environnement (`.env.example` documente les noms).
 - Les récompenses réelles sont des données de profil, jamais du contenu du dépôt.
 
+## Livraison
+
+### Dépendances
+
+`uv.lock` fige les versions Python et leurs empreintes.
+L'image et la CI installent depuis ce fichier, et la construction s'arrête s'il ne suit plus `pyproject.toml`.
+`npm ci` fait de même pour le front.
+La CI cherche les failles connues des dépendances de production (`pip-audit`, `npm audit --omit=dev`).
+L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio ».
+
+### Sauvegarde
+
+`scripts/backup_db.py` copie la base par l'API de sauvegarde de SQLite, cohérente pendant les écritures, puis vérifie, compresse, horodate et fait la rotation.
+Il est dans l'image et n'utilise que la bibliothèque standard.
+La planification et l'envoi hors du serveur ne sont pas dans le dépôt.
+La restauration est dans le [README](../README.md#sauvegarder-et-restaurer) ; la CI la rejoue sur l'image.
+
 ## Journal d'événements
 
 Chaque action de l'apprenant produit un événement :

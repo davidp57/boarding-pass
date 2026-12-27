@@ -268,11 +268,6 @@ jobs:
           docker exec bp sh -c 'grep "^Uid:" /proc/1/status'
           ! docker exec bp sh -c 'grep -P "^Uid:\t0\t" /proc/1/status'
 
-      - name: Sauvegarde de la base, dans l'image
-        run: |
-          docker exec -u boarding bp python scripts/backup_db.py
-          docker exec bp sh -c 'ls /app/data/backups/boarding-pass-*.db.gz'
-
       - name: Volume monté, dossier hôte créé par root
         run: |
           sudo mkdir /tmp/bp-data
@@ -286,6 +281,23 @@ jobs:
           done
           curl -fsS http://localhost:8001/api/health
           test -f /tmp/bp-data/boarding-pass.db
+
+      # Les commandes du README, jouées sur le conteneur au volume monté
+      - name: Sauvegarde dans l'image, puis restauration
+        run: |
+          docker exec -u boarding bp-vol python scripts/backup_db.py
+          docker stop bp-vol
+          sudo mkdir /tmp/bp-data/avant-restauration
+          sudo sh -c 'mv /tmp/bp-data/boarding-pass.db* /tmp/bp-data/avant-restauration/'
+          sudo sh -c 'gunzip -c /tmp/bp-data/backups/boarding-pass-*.db.gz > /tmp/bp-data/boarding-pass.db'
+          docker start bp-vol
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8001/api/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8001/api/health
+          # Le serveur a rouvert la base restaurée, sous son utilisateur
+          sudo test "$(sudo stat -c %u /tmp/bp-data/boarding-pass.db)" != 0
 
       - name: Journal des conteneurs (en cas d'échec)
         if: failure()
