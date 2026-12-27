@@ -46,6 +46,15 @@ describe('OfflineIndicator', () => {
     expect(wrapper.text()).toBe('')
   })
 
+  it('journal plein : dit qui prévenir, sans proposer de réessayer', async () => {
+    const { game, wrapper } = mountIndicator()
+    game.syncStatus = 'full'
+    game.pendingCount = 2
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toBe("Ton journal est plein, préviens la personne qui gère l'app.")
+    expect(wrapper.find('button').exists()).toBe(false)
+  })
+
   it('propose de réessayer quand la synchro bute', async () => {
     const { game, wrapper } = mountIndicator()
     const sync = vi.spyOn(game, 'sync').mockResolvedValue()

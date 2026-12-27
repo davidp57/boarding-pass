@@ -197,6 +197,111 @@ describe('EventQueue', () => {
     expect(queue.status).toBe('idle')
   })
 
+  it('un fautif dans un lot de 500 se trouve en une vingtaine d’envois', async () => {
+    const queue = await openQueue()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const events = await Promise.all(
+      Array.from({ length: 500 }, (_, i) => queue.record('word_said', word(`w${i}`))),
+    )
+    server.malformedIds.add(events[317]!.id)
+    await queue.sync()
+
+    expect(server.stored).toHaveLength(499)
+    expect(await queue.pendingCount()).toBe(0)
+    expect(server.posts).toBeLessThanOrEqual(20)
+  })
+
+  it('un 429 ne vide ni la file ni le journal, et attend Retry-After', async () => {
+    let clock = Date.parse('2026-12-27T10:00:00Z')
+    const queue = await openQueue({ now: () => new Date(clock), batchSize: 1 })
+    for (const id of ['a', 'b', 'c']) await queue.record('word_said', word(id))
+    server.allowance = 1
+    await queue.sync()
+
+    expect(queue.status).toBe('error')
+    expect(await queue.pendingCount()).toBe(2)
+    expect(await queue.events()).toHaveLength(3)
+    expect(server.posts).toBe(2)
+
+    // Avant l'échéance, une nouvelle action se range sans solliciter le serveur
+    server.allowance = Infinity
+    clock += 29_000
+    await queue.record('word_said', word('d'))
+    await queue.sync()
+    expect(server.posts).toBe(2)
+    expect(await queue.pendingCount()).toBe(3)
+
+    clock += 1_000
+    await queue.sync()
+    expect(queue.status).toBe('idle')
+    expect(await queue.pendingCount()).toBe(0)
+    expect(server.stored).toHaveLength(4)
+  })
+
+  it('après un 429, la reprise part toute seule au bout de Retry-After', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    })
+    const queue = await openQueue({ interval: 3_600_000 })
+    await queue.record('word_said', word('a'))
+    server.allowance = 0
+    queue.start()
+    await queue.whenIdle()
+    expect(queue.nextRetryAt!.getTime() - Date.now()).toBe(30_000)
+
+    server.allowance = Infinity
+    vi.advanceTimersByTime(29_000)
+    await queue.whenIdle()
+    expect(await queue.pendingCount()).toBe(1)
+    vi.advanceTimersByTime(1_000)
+    await queue.whenIdle()
+    expect(await queue.pendingCount()).toBe(0)
+    expect(queue.status).toBe('idle')
+  })
+
+  it('des semaines hors ligne passent malgré la limite de rythme, sans rien perdre', async () => {
+    let clock = Date.parse('2026-12-27T10:00:00Z')
+    const queue = await openQueue({ now: () => new Date(clock), batchSize: 10 })
+    for (let i = 0; i < 95; i += 1) await queue.record('word_said', word(`w${i}`))
+    for (let minute = 0; minute < 4; minute += 1) {
+      server.allowance = 3
+      await queue.sync()
+      expect(server.stored.length + (await queue.pendingCount())).toBe(95)
+      clock += 60_000
+    }
+    expect(server.stored).toHaveLength(95)
+    expect(queue.status).toBe('idle')
+  })
+
+  it('un journal plein (507) garde tout, continue à recevoir et reprend plus tard', async () => {
+    let clock = Date.parse('2026-12-27T10:00:00Z')
+    const queue = await openQueue({ now: () => new Date(clock) })
+    const other = { ...(await queue.record('word_said', word('a'))), id: 'autre-appareil' }
+    await queue.record('word_said', word('b'))
+    server.stored.push({ ...other, seq: 1 } as never)
+    server.full = true
+    await queue.sync()
+
+    expect(queue.status).toBe('full')
+    expect(await queue.pendingCount()).toBe(2)
+    // Les deux actions de l'appareil, et celle de l'autre appareil, bien récupérée
+    expect(await queue.events()).toHaveLength(3)
+
+    // L'envoi est arrêté : une action de plus n'appelle pas le serveur
+    await queue.record('word_said', word('c'))
+    await queue.sync()
+    expect(server.posts).toBe(1)
+    expect(queue.status).toBe('full')
+
+    // La limite est relevée : tout part à la reprise suivante
+    server.full = false
+    clock += 300_000
+    await queue.sync()
+    expect(queue.status).toBe('idle')
+    expect(await queue.pendingCount()).toBe(0)
+    expect(server.posts).toBe(2)
+  })
+
   it('prévient les abonnés quand le journal change', async () => {
     const queue = await openQueue()
     const listener = vi.fn()
