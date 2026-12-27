@@ -241,6 +241,9 @@ async def reset_password(body: ResetRequest, response: Response, db: DbSession) 
     )
     if consumed.rowcount != 1:  # type: ignore[attr-defined]
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=_INVALID_RESET)
+    # Relu maintenant que cette requête tient l'écriture : sinon, une fermeture des sessions
+    # arrivée depuis la première lecture porterait le même numéro que celle-ci
+    await db.refresh(user)
     user.password_hash = await hash_password(body.password)
     # Toutes les sessions ouvertes avec l'ancien mot de passe tombent
     user.session_version += 1

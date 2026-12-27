@@ -1,6 +1,7 @@
 """Mon compte : mot de passe, autres appareils, suppression ; règle des nouveaux mots de passe."""
 
 import asyncio
+import sqlite3
 from datetime import timedelta
 from typing import Any
 from uuid import uuid4
@@ -9,12 +10,14 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import func, select
 
+from backend.api import auth as auth_api
 from backend.config import get_settings
 from backend.database import Base, get_session, utcnow
 from backend.models.event import Event
 from backend.models.profile import Profile
 from backend.models.user import Invitation, ResetLink, User, UserRole
 from backend.services.accounts import create_user, delete_account, disable_account, renew_sessions
+from backend.services.auth import new_token
 from backend.services.passwords import _common, fingerprint
 from tests.conftest import PASSWORD, MakeClient, add_user, login
 
@@ -59,12 +62,16 @@ async def dump() -> dict[str, list[tuple[Any, ...]]]:
 
 def without(user: User, tables: dict[str, list[tuple[Any, ...]]]) -> dict[str, list[Any]]:
     """`dump` attendu après la suppression de `user` : ses lignes en moins, rien d'autre."""
+    # Les liens de mot de passe d'un apprenant : pour un admin, tous ceux en cours partent
+    assert user.role == UserRole.LEARNER
     owner = {"users": "id", "profiles": "user_id", "events": "user_id", "reset_links": "user_id"}
     expected: dict[str, list[Any]] = {}
     for table in Base.metadata.sorted_tables:
         names = [c.name for c in table.columns]
         rows = [dict(zip(names, row, strict=True)) for row in tables[table.name]]
         if table.name == "invitations":
+            # Celles qu'il a créées et qui pourraient encore servir partent avec lui
+            rows = [r for r in rows if r["created_by"] != user.id or r["used_at"] is not None]
             for row in rows:
                 for column in ("created_by", "used_by"):
                     row[column] = None if row[column] == user.id else row[column]
@@ -178,7 +185,7 @@ async def test_supprimer_mon_compte_n_efface_que_ses_lignes(api: AsyncClient) ->
     assert after == without(user, before)
     assert len(after["users"]) == len(after["profiles"]) == len(after["reset_links"]) == 2
     assert len(after["events"]) == 60
-    assert len(after["invitations"]) == 6
+    assert len(after["invitations"]) == 5
     assert (await api.get("/api/auth/me")).status_code == 401
     # L'identifiant redevient libre, et le numéro ne ressert pas
     again = await add_user("apprenant")
@@ -316,3 +323,107 @@ async def test_le_profil_et_le_journal_ont_bien_disparu() -> None:
         for model in (Profile, Event, ResetLink):
             count = select(func.count()).select_from(model).where(model.user_id == user.id)
             assert await db.scalar(count) == 0
+
+
+# --- Liens gardés de côté ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("remove", [disable_account, delete_account])
+async def test_un_admin_ecarte_ne_revient_pas_par_un_lien(remove: Any) -> None:
+    kept = await fill_account("chef", UserRole.ADMIN)
+    gone = await fill_account("ancien", UserRole.ADMIN)
+    async with get_session() as db:
+        used = Invitation(
+            token_hash="deja-servie",
+            role=UserRole.LEARNER,
+            created_by=gone.id,
+            used_at=utcnow(),
+            expires_at=utcnow(),
+        )
+        db.add(used)
+    async with get_session() as db:
+        assert await remove(db, gone.id)
+    async with get_session() as db:
+        hashes = set(await db.scalars(select(Invitation.token_hash)))
+        links = await db.scalar(select(func.count()).select_from(ResetLink))
+    assert "created_by-ancien" not in hashes
+    assert {"created_by-chef", "used_by-ancien", "deja-servie"} <= hashes
+    # Y compris celui d'un autre compte, qu'il a pu créer et garder
+    assert links == 0
+    assert kept.id != gone.id
+
+
+@pytest.mark.parametrize("remove", [disable_account, delete_account])
+async def test_le_dernier_admin_refuse_garde_ses_liens(remove: Any) -> None:
+    admin = await fill_account("chef", UserRole.ADMIN)
+    before = await dump()
+    async with get_session() as db:
+        assert not await remove(db, admin.id)
+    assert await dump() == before
+
+
+async def test_changer_de_mot_de_passe_retire_le_lien_en_cours(api: AsyncClient) -> None:
+    user = await fill_account("lou")
+    await fill_account("sam")
+    await login(api, "lou")
+    assert (await _change(api)).status_code == 200
+    async with get_session() as db:
+        assert list(await db.scalars(select(ResetLink.token_hash))) == ["r-sam"]
+    assert user.username == "lou"
+
+
+async def test_la_version_du_cookie_est_celle_de_sa_propre_requete(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Une autre fermeture juste après l'écriture ne donne pas sa version à ce cookie."""
+    user = await add_user("lou")
+    async with get_session() as db:
+        mine = await db.get(User, user.id)
+        assert mine is not None
+        commit = db.commit
+
+        async def commit_then_other() -> None:
+            await commit()
+            async with get_session() as other_db:
+                other = await other_db.get(User, user.id)
+                assert other is not None
+                assert await renew_sessions(other_db, other)
+
+        monkeypatch.setattr(db, "commit", commit_then_other)
+        assert await renew_sessions(db, mine)
+        monkeypatch.undo()
+        assert mine.session_version == user.session_version + 1
+    async with get_session() as db:
+        stored = await db.get(User, user.id)
+        assert stored is not None
+        assert stored.session_version == user.session_version + 2
+
+
+async def test_reinitialiser_pendant_une_fermeture_de_sessions(
+    api: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Les deux fermetures comptent : le cookie de l'autre ne vaut plus rien."""
+    user = await add_user("lou")
+    token, token_hash = new_token()
+    async with get_session() as db:
+        expires_at = utcnow() + timedelta(hours=1)
+        db.add(ResetLink(token_hash=token_hash, user_id=user.id, expires_at=expires_at))
+
+    # Appelée entre la lecture du compte et l'écriture : l'autre appareil passe à ce moment-là
+    check = auth_api._refuse_username
+    others: list[Any] = []
+
+    def close_meanwhile(password: str, username: str) -> None:
+        check(password, username)
+        with sqlite3.connect(get_settings().database_url.split("///")[1]) as other:
+            others.append(other.execute("UPDATE users SET session_version = session_version + 1"))
+
+    monkeypatch.setattr(auth_api, "_refuse_username", close_meanwhile)
+    response = await api.post("/api/auth/reset", json={"token": token, "password": NEW_PASSWORD})
+    assert response.status_code == 200
+    assert others
+    async with get_session() as db:
+        stored = await db.get(User, user.id)
+        assert stored is not None
+        assert stored.session_version == user.session_version + 2
+    assert (await api.get("/api/auth/me")).status_code == 200

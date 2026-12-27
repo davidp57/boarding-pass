@@ -12,7 +12,7 @@ from sqlalchemy.orm import aliased
 from backend.config import get_settings
 from backend.database import get_session, utcnow
 from backend.models.profile import Profile
-from backend.models.user import ResetLink, User, UserRole
+from backend.models.user import Invitation, ResetLink, User, UserRole
 from backend.schemas.auth import NewPassword, Username
 from backend.services.auth import hash_password
 from backend.services.passwords import USERNAME_REFUSED_MESSAGE, is_username
@@ -59,33 +59,64 @@ async def renew_sessions(db: AsyncSession, user: User, **values: Any) -> bool:
         .values(session_version=User.session_version + 1, **values)
         .execution_options(synchronize_session=False)
     )
-    await db.commit()
     if renewed.rowcount != 1:  # type: ignore[attr-defined]
+        await db.rollback()
         return False
+    if "password_hash" in values:
+        # Un lien envoyé avant le changement ouvrirait encore le compte
+        await _drop_reset_links(db, user.id)
+    # Relu avant le commit : après, ce serait peut-être la version d'une autre requête, et le
+    # cookie signé avec elle survivrait à la fermeture que celle-ci vient de demander
     await db.refresh(user)
+    await db.commit()
     return True
+
+
+async def _drop_reset_links(db: AsyncSession, user_id: int) -> None:
+    await db.execute(
+        delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
+    )
+
+
+async def _drop_issued_links(db: AsyncSession, user_id: int) -> None:
+    """Retire les liens qu'un compte écarté pourrait avoir gardés pour revenir.
+
+    Ce sont ses invitations pas encore utilisées et, pour un admin, tous les liens de mot de
+    passe en cours : rien ne dit qui les a créés, et un autre admin peut les refaire.
+    """
+    await db.execute(
+        delete(Invitation).where(Invitation.created_by == user_id, Invitation.used_at.is_(None))
+    )
+    is_admin = select(User.id).where(User.id == user_id, User.role == UserRole.ADMIN).exists()
+    await db.execute(delete(ResetLink).where(ResetLink.used_at.is_(None), is_admin))
 
 
 async def delete_account(db: AsyncSession, user_id: int) -> bool:
     """Supprime le compte ; faux si c'est le dernier admin actif.
 
     Profil, journal et liens de réinitialisation partent par `ON DELETE CASCADE` ; les
-    invitations qu'il a créées ou utilisées restent, sans lui (`SET NULL`).
+    invitations utilisées restent, sans lui (`SET NULL`). Les liens qu'il a créés et qui
+    pourraient encore servir partent avec lui.
     """
+    # Avant la suppression, qui efface `created_by` ; annulé si elle est refusée
+    await _drop_issued_links(db, user_id)
     deleted = await db.execute(
         delete(User)
         .where(User.id == user_id, _not_the_last_admin())
         .execution_options(synchronize_session=False)
     )
+    if deleted.rowcount != 1:  # type: ignore[attr-defined]
+        await db.rollback()
+        return False
     await db.commit()
-    return bool(deleted.rowcount == 1)  # type: ignore[attr-defined]
+    return True
 
 
 async def disable_account(db: AsyncSession, user_id: int) -> bool:
     """Désactive le compte et ferme ses sessions ; faux si c'est le dernier admin actif.
 
     Les sessions sont fermées pour de bon : réactiver le compte ne les rouvre pas. Ses liens de
-    réinitialisation partent aussi, ils ouvriraient une session.
+    réinitialisation partent aussi, ils ouvriraient une session, comme ceux qu'il a créés.
     """
     disabled = await db.execute(
         update(User)
@@ -99,9 +130,8 @@ async def disable_account(db: AsyncSession, user_id: int) -> bool:
     if disabled.rowcount != 1:  # type: ignore[attr-defined]
         await db.rollback()
         return False
-    await db.execute(
-        delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
-    )
+    await _drop_reset_links(db, user_id)
+    await _drop_issued_links(db, user_id)
     await db.commit()
     return True
 
