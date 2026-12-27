@@ -40,6 +40,7 @@ const phrase = computed(() => (card.value ? utterance(card.value).text : ''))
 <style scoped>
 .listen {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }

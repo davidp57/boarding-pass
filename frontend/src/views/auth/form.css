@@ -7,7 +7,8 @@
 }
 
 .form h1 {
-  font-size: var(--text-32);
+  /* « d'embarquement » tient sur la ligne à grand texte */
+  font-size: min(var(--text-32), 11vw);
 }
 
 .lead {

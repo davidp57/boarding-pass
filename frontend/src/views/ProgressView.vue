@@ -418,6 +418,7 @@ h2 {
 
 .lines li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -427,7 +428,7 @@ h2 {
 }
 
 .lines li > span {
-  flex: 1;
+  flex: 1 1 calc(60px + var(--text-grow) * 12);
 }
 
 .lines small {
@@ -441,6 +442,7 @@ h2 {
   font-family: var(--f-display);
   font-size: var(--text-20);
   color: var(--lagoon);
-  white-space: nowrap;
+  flex: none;
+  max-width: 100%;
 }
 </style>

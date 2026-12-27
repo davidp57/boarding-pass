@@ -114,6 +114,7 @@ function onToggle(row: DepartureRow): void {
 
 <style scoped>
 .board {
+  container-type: inline-size;
   background: var(--board);
   border-radius: var(--r-m);
   padding: 12px;
@@ -140,6 +141,21 @@ function onToggle(row: DepartureRow): void {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 8px;
+}
+
+/* Grand texte : le vol et son statut d'abord, la destination dessous sur toute la largeur */
+@container (max-width: 15em) {
+  .cols {
+    display: none;
+  }
+
+  .dep {
+    grid-template-columns: 1fr auto;
+  }
+
+  .dest {
+    grid-area: 2 / 1 / auto / -1;
+  }
 }
 
 .cols {

@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
             Aucune des deux : je redis
           </button>
         </div>
-        <div v-else-if="!touch" class="say thumb-foot">
+        <div v-else-if="!touch" class="say thumb-foot thumb-foot--tall">
           <MicButton
             :expected="wheelKey"
             :judge="judge"
@@ -311,7 +311,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-else-if="toSay" class="say thumb-foot">
+      <div v-else-if="toSay" class="say thumb-foot thumb-foot--tall">
         <p class="to-say" lang="en">{{ plain(toSay.en) }}</p>
         <MicButton :expected="plain(toSay.en)" @result="onLineResult" @said="commit()" />
       </div>

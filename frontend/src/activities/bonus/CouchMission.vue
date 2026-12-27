@@ -114,7 +114,7 @@ onBeforeUnmount(() => wake.release())
       </ol>
     </article>
 
-    <div v-if="phase === 'intro'" class="panel thumb-foot">
+    <div v-if="phase === 'intro'" class="panel thumb-foot thumb-foot--tall">
       <p>
         Pendant l'activité, place ces 5 phrases en anglais. À la fin, ton ou ta partenaire coche
         celles qu'il ou elle a entendues : chacune rapporte de l'XP.
@@ -125,7 +125,7 @@ onBeforeUnmount(() => wake.release())
       <BpButton @click="start">Réviser la carte</BpButton>
     </div>
 
-    <div v-else-if="phase === 'review' && current" class="panel say thumb-foot">
+    <div v-else-if="phase === 'review' && current" class="panel say thumb-foot thumb-foot--tall">
       <p v-if="!utterance(current).parts" class="step">Dis-la une fois, à voix haute.</p>
       <div v-else class="example">
         <p class="step">Dis-la une fois, dans un exemple :</p>

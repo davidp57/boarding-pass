@@ -101,6 +101,11 @@ ol {
   gap: 8px;
 }
 
+/* Grand texte : la prononciation passe sous le mot */
+.words {
+  container-type: inline-size;
+}
+
 .words li {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -121,6 +126,16 @@ ol {
   color: var(--muted);
 }
 
+@container (max-width: 15em) {
+  .words li {
+    grid-template-columns: 1fr;
+  }
+
+  .pron {
+    justify-self: start;
+  }
+}
+
 .questions {
   counter-reset: q;
 }
@@ -128,7 +143,7 @@ ol {
 .questions li {
   counter-increment: q;
   display: grid;
-  padding: 10px 12px 10px 44px;
+  padding: 10px 12px 10px calc(44px + var(--text-grow));
   border-radius: var(--r-s);
   background: var(--sunk);
   position: relative;

@@ -180,8 +180,8 @@ function confirm(): void {
 }
 
 .ok {
-  width: 28px;
-  height: 28px;
+  width: calc(28px + var(--text-grow));
+  height: calc(28px + var(--text-grow));
   border-radius: 50%;
   background: var(--ok);
   color: var(--on-state);

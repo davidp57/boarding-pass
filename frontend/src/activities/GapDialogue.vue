@@ -230,7 +230,7 @@ emit('progress', 1, 2)
         <em>{{ fr(readLine.fr) }}</em>
         <SpeakButton :text="plain(readLine.en)" variant="pill" label="Écouter" />
       </div>
-      <div class="say thumb-foot">
+      <div class="say thumb-foot thumb-foot--tall">
         <MicButton
           :expected="plain(readLine.en)"
           :next="
@@ -344,7 +344,7 @@ emit('progress', 1, 2)
 .gap {
   display: inline-block;
   min-width: 72px;
-  min-height: 32px;
+  min-height: calc(1em * 16 / 9);
   margin: 0 2px;
   padding: 0 8px;
   vertical-align: middle;
@@ -354,7 +354,8 @@ emit('progress', 1, 2)
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  line-height: 32px;
+  /* 32 px pour un texte de 18 px */
+  line-height: calc(16 / 9);
 }
 
 .gap.filled {
@@ -380,7 +381,8 @@ emit('progress', 1, 2)
 
 .dock {
   position: sticky;
-  bottom: 0;
+  /* Ne colle plus à grand texte, comme `.thumb-foot--tall` (base.css) */
+  bottom: min(0px, (22px - var(--text-unit)) * 1000);
   margin: auto calc(-1 * var(--gutter)) 0;
   padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
   background: var(--bg);

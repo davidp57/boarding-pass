@@ -23,6 +23,7 @@ const LABELS: Record<ProgressStatus, string> = {
 
 <style scoped>
 .progress {
+  margin-left: auto;
   flex: none;
   display: flex;
   flex-direction: column;

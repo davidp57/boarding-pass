@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
         </li>
       </ul>
 
-      <div v-if="toSay" class="say thumb-foot">
+      <div v-if="toSay" class="say thumb-foot thumb-foot--tall">
         <MicButton :expected="expected" @result="onResult" @said="success" />
       </div>
       <p v-else-if="phase === 'playing' && choices.length === 0" class="wait">

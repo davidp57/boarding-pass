@@ -115,3 +115,11 @@ p {
   padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) 18px);
 }
+
+/*
+ * Pied qui contient aussi du texte. Au-delà de 22 px de texte (environ 137 %), il couvrirait
+ * l'écran : `bottom` devient alors très négatif, le pied ne colle plus et défile avec la page.
+ */
+.thumb-foot--tall {
+  bottom: min(0px, (22px - var(--text-unit)) * 1000);
+}

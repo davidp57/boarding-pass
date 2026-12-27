@@ -70,8 +70,10 @@ withDefaults(
 
 .pass-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding: 12px 16px;
   border-bottom: 2px dashed var(--line);
   font-weight: 700;
@@ -80,6 +82,7 @@ withDefaults(
 }
 
 .pass-head b {
+  flex: none;
   color: var(--lagoon);
   font-family: var(--f-display);
   font-size: var(--text-20);
@@ -125,9 +128,10 @@ withDefaults(
 }
 
 .pass-grid {
-  display: grid;
-  /* Colonnes à la taille du contenu : un titre long (« Voyageuse ») tient sur 375 px */
-  grid-template-columns: repeat(3, auto);
+  /* Cases à la taille du contenu : un titre long (« Voyageuse ») tient sur 375 px, et une case
+     passe à la ligne quand le texte est grand */
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
   margin: 0;

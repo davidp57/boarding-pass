@@ -51,7 +51,7 @@ const tabs: { name: string; label: string; icon: IconName }[] = [
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: var(--text-13);
+  font-size: var(--text-tab);
   font-weight: 700;
   color: var(--muted);
   text-decoration: none;

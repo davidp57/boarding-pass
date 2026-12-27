@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
       </ol>
     </section>
 
-    <div v-if="pass === 'solo'" class="say thumb-foot">
+    <div v-if="pass === 'solo'" class="say thumb-foot thumb-foot--tall">
       <SentenceMic
         :word="word"
         idle-help="Dis la phrase tout seul, avec le même rythme."
@@ -218,12 +218,14 @@ onBeforeUnmount(() => {
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
 .tag {
+  flex: 1 1 calc(80px + var(--text-grow) * 12);
   font-weight: 700;
 }
 
@@ -232,7 +234,7 @@ onBeforeUnmount(() => {
 .skip {
   flex: none;
   min-height: 44px;
-  margin-block: -12px;
+  margin-block: min(0px, var(--text-grow) - 12px);
   font-size: var(--text-15);
 }
 

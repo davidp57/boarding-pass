@@ -237,9 +237,16 @@ async function claim(id: string): Promise<void> {
   color: var(--on-bright);
   padding: 18px var(--gutter) 70px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+}
+
+/* À grand texte, la série et les réglages passent sous le nom */
+.greet {
+  flex: 1 1 calc(130px + var(--text-grow) * 10);
+  min-width: 0;
 }
 
 .hello h1 {
@@ -289,8 +296,8 @@ async function claim(id: string): Promise<void> {
 
 .chip {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: calc(26px + var(--text-grow));
+  height: calc(26px + var(--text-grow));
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -384,7 +391,8 @@ h2 {
 
 .mine-link strong {
   font-family: var(--f-display);
-  font-size: var(--text-22);
+  /* « Dictionnaire » ne se coupe pas : 8vw le retient à grand texte */
+  font-size: min(var(--text-22), 8vw);
 }
 
 .mine-link small {

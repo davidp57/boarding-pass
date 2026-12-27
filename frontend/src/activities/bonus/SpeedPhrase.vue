@@ -196,7 +196,7 @@ onBeforeUnmount(stopTimer)
       <template v-else>Temps non compté : trop long ou trop court.</template>
     </p>
 
-    <div v-if="phase === 'running'" class="say thumb-foot">
+    <div v-if="phase === 'running'" class="say thumb-foot thumb-foot--tall">
       <BpButton variant="ghost" @click="skip">Passer cette phrase</BpButton>
       <MicButton
         :expected="saying.text"

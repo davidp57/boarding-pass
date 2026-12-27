@@ -21,7 +21,8 @@ withDefaults(defineProps<{ label?: string; shake?: boolean }>(), {
   padding: 16px;
   min-height: 200px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Deux tampons de front, un seul quand le texte est grand */
+  grid-template-columns: repeat(auto-fill, minmax(calc(130px + var(--text-grow) * 5), 1fr));
   gap: 12px;
   align-items: center;
   overflow: hidden;

@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
       </li>
     </ol>
 
-    <div v-if="step" class="reply thumb-foot">
+    <div v-if="step" class="reply thumb-foot thumb-foot--tall">
       <p v-if="showSample" class="sample">
         Tu peux dire : <b lang="en">{{ step.reply.sample.en }}</b>
         <small>{{ fr(step.reply.sample.fr) }}</small>

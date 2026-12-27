@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
         </ol>
       </section>
 
-      <div v-if="awaiting" class="reply thumb-foot">
+      <div v-if="awaiting" class="reply thumb-foot thumb-foot--tall">
         <p class="prompt">
           Réponds à <b>{{ nameOf(awaiting.message.player) }}</b
           >, par exemple :
@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
 
 .term {
   display: grid;
-  grid-template-columns: 62px 1fr;
+  grid-template-columns: calc(62px + var(--text-grow) * 2.5) 1fr;
   align-items: baseline;
   gap: 10px;
 }
@@ -342,7 +342,7 @@ onBeforeUnmount(() => {
    libre de l'écran et défile en elle-même, comme en jeu, au-dessus de la zone de réponse */
 .window {
   flex: 1 1 0;
-  min-height: 220px;
+  min-height: calc(220px + var(--text-grow) * 12);
   display: flex;
   flex-direction: column;
   background: var(--board);
@@ -354,6 +354,7 @@ onBeforeUnmount(() => {
 
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
@@ -363,6 +364,7 @@ onBeforeUnmount(() => {
 }
 
 .channel {
+  flex: none;
   color: var(--board-ink);
   font-family: var(--f-display);
   font-size: var(--text-18);
@@ -371,10 +373,12 @@ onBeforeUnmount(() => {
 
 .roster {
   list-style: none;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
+  flex: 1 1 calc(100px + var(--text-grow) * 8);
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px 10px;
 }
 

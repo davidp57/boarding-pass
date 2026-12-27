@@ -543,7 +543,7 @@ h1 {
 
 .plan li {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: calc(32px + var(--text-grow)) 1fr;
   align-items: center;
   column-gap: 12px;
   padding: 10px 14px;
@@ -563,8 +563,8 @@ h1 {
 
 .num {
   grid-row: span 2;
-  width: 32px;
-  height: 32px;
+  width: calc(32px + var(--text-grow));
+  height: calc(32px + var(--text-grow));
   border-radius: 50%;
   display: grid;
   place-items: center;

@@ -241,7 +241,7 @@ function optionState(option: string): string | undefined {
           </button>
         </li>
       </ul>
-      <div v-else class="say thumb-foot">
+      <div v-else class="say thumb-foot thumb-foot--tall">
         <SpeakButton
           v-if="answered"
           :text="saying.text"
@@ -275,7 +275,7 @@ function optionState(option: string): string | undefined {
     <template v-else>
       <p class="kicker">Pour finir · à toi de le dire</p>
       <SentenceCard :word="finalWord" :level="pronLevel(theme, finalWord.id)" />
-      <div class="say thumb-foot">
+      <div class="say thumb-foot thumb-foot--tall">
         <SentenceMic
           :word="finalWord"
           @result="(result) => result.ok && complete()"
@@ -337,7 +337,7 @@ function optionState(option: string): string | undefined {
 
 .prompt-play {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(calc(70px + var(--text-grow) * 5), 1fr));
   gap: 10px;
 }
 

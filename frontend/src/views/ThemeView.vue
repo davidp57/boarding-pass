@@ -402,6 +402,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 }
 
 .emoji {
+  flex: none;
   font-size: var(--text-40);
   line-height: 1;
 }
@@ -496,6 +497,7 @@ h3 {
 .act,
 .dialogue {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
@@ -518,12 +520,15 @@ h3 {
 .txt {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  /* À grand texte, l'avancement passe sous le titre */
+  flex: 1 1 calc(90px + var(--text-grow) * 7);
+  min-width: 0;
 }
 
 .txt strong {
   font-family: var(--f-display);
-  font-size: var(--text-22);
+  /* « conversation » ne se coupe pas : 8vw le retient à grand texte */
+  font-size: min(var(--text-22), 8vw);
   line-height: 1.1;
 }
 
@@ -533,13 +538,14 @@ h3 {
 }
 
 .dialogue {
-  flex-direction: column;
+  flex-flow: column;
   align-items: stretch;
   gap: 10px;
 }
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
 }

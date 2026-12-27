@@ -111,7 +111,7 @@ async function next(): Promise<void> {
         <slot name="card-action" :word="word" />
       </template>
     </SentenceCard>
-    <div class="say thumb-foot">
+    <div class="say thumb-foot thumb-foot--tall">
       <SentenceMic
         ref="mic"
         :word="word"

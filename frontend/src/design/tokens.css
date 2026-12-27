@@ -76,6 +76,8 @@
    * Au-dessus de 20 px, seule la part jusqu'à 20 px grandit : un titre n'a pas besoin de doubler.
    */
   --text-unit: clamp(16px, 1rem, 32px);
+  /* Ce que le réglage ajoute : 0 par défaut, 16 px à 200 %. Pour une boîte qui contient du texte. */
+  --text-grow: calc(var(--text-unit) - 16px);
   --text-12: calc(var(--text-unit) * 0.75);
   --text-13: calc(var(--text-unit) * 0.8125);
   --text-14: calc(var(--text-unit) * 0.875);
@@ -102,6 +104,8 @@
   --text-48: calc(var(--text-unit) * 1.25 + 28px);
   --text-76: calc(var(--text-unit) * 1.25 + 56px);
   --text-88: calc(var(--text-unit) * 1.25 + 68px);
+  /* Onglets du bas : plafonnés, comme ceux d'iOS, pour que les quatre libellés tiennent */
+  --text-tab: min(var(--text-13), 17px);
 
   /* Espacements et cibles */
   --gutter: 18px;

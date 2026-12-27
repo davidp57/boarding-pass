@@ -39,8 +39,8 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 .stamp {
   position: relative;
   justify-self: center;
-  width: 150px;
-  height: 150px;
+  width: calc(150px + var(--text-grow) * 4);
+  height: calc(150px + var(--text-grow) * 4);
   border-radius: 50%;
   border: 5px solid currentColor;
   display: grid;
@@ -86,8 +86,8 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 }
 
 .stamp--s {
-  width: 110px;
-  height: 110px;
+  width: calc(110px + var(--text-grow) * 4);
+  height: calc(110px + var(--text-grow) * 4);
   opacity: 0.75;
 }
 

@@ -34,7 +34,7 @@ const model = defineModel<T>({ required: true })
 
 .seg button {
   min-height: var(--tap);
-  padding: 0 14px;
+  padding: calc(var(--text-grow) * 0.3) 14px;
   border-radius: var(--r-pill);
   border: 2px solid var(--line);
   background: transparent;
