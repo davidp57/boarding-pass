@@ -7,20 +7,15 @@ from pydantic import AfterValidator, Field, StringConstraints
 
 from backend.models.user import UserRole
 from backend.schemas.base import ApiModel
-
-
-def _bcrypt_limit(password: str) -> str:
-    # bcrypt ne lit que 72 octets : au-delà, on refuse plutôt que de tronquer en silence
-    if len(password.encode()) > 72:
-        raise ValueError("mot de passe trop long (72 octets au plus)")
-    return password
-
+from backend.services.passwords import check_new_password
 
 Username = Annotated[
     str,
     StringConstraints(strip_whitespace=True, to_lower=True, pattern=r"^[A-Za-z0-9._-]{3,32}$"),
 ]
-NewPassword = Annotated[str, Field(min_length=8), AfterValidator(_bcrypt_limit)]
+NewPassword = Annotated[str, AfterValidator(check_new_password)]
+# Mot de passe déjà en place : aucune règle, un compte existant garde le sien
+CurrentPassword = Annotated[str, Field(max_length=256)]
 # Un jeton de `secrets.token_urlsafe(32)` fait 43 caractères
 Token = Annotated[str, Field(min_length=20, max_length=128)]
 
@@ -30,7 +25,7 @@ class LoginRequest(ApiModel):
     username: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True)] = Field(
         max_length=64
     )
-    password: str = Field(max_length=256)
+    password: CurrentPassword
 
 
 class RegisterRequest(ApiModel):
@@ -44,12 +39,42 @@ class ResetRequest(ApiModel):
     password: NewPassword
 
 
+class PasswordChange(ApiModel):
+    current_password: CurrentPassword
+    new_password: NewPassword
+
+
+class AccountDeletion(ApiModel):
+    password: CurrentPassword
+
+
+class AccountStatus(ApiModel):
+    exists: bool
+
+
 class UserRead(ApiModel):
     id: int
     public_id: str
     username: str
     role: UserRole
     created_at: datetime
+
+
+class AdminUserRead(UserRead):
+    """Compte vu par l'admin."""
+
+    disabled_at: datetime | None
+    # Arrivée du dernier événement du journal ; nul : le compte n'a encore rien envoyé
+    last_activity_at: datetime | None
+
+
+class InvitationRead(ApiModel):
+    """Invitation en cours. Son jeton n'est jamais relu : la base n'en garde que l'empreinte."""
+
+    id: int
+    role: UserRole
+    created_at: datetime
+    expires_at: datetime
 
 
 class InvitationCreate(ApiModel):

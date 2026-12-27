@@ -38,9 +38,11 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(32), unique=True)
     password_hash: Mapped[str] = mapped_column(String(128))
     role: Mapped[UserRole] = mapped_column(_role_type)
-    # Incrémenté à chaque réinitialisation : les sessions émises avant deviennent invalides
+    # Incrémenté pour fermer les sessions ouvertes : celles émises avant deviennent invalides
     session_version: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # Compte désactivé par un admin : ni connexion ni session, ses données restent
+    disabled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class Invitation(Base):

@@ -63,3 +63,17 @@ async def test_mot_de_passe_admin_invalide_sans_fuite(monkeypatch: pytest.Monkey
         await ensure_first_admin()
     assert "court" not in str(info.value)
     assert info.value.__cause__ is None
+
+
+@pytest.mark.parametrize("password", ["password123", "chef-du-serveur"])
+async def test_mot_de_passe_admin_trop_facile(
+    monkeypatch: pytest.MonkeyPatch, password: str
+) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "admin_username", "chef-du-serveur")
+    monkeypatch.setattr(settings, "admin_password", password)
+    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD") as info:
+        await ensure_first_admin()
+    assert password not in str(info.value)
+    async with get_session() as db:
+        assert list(await db.scalars(select(User))) == []

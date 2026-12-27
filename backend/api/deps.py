@@ -38,7 +38,7 @@ def clear_session_cookie(response: Response) -> None:
     )
 
 
-def _unauthorized() -> HTTPException:
+def unauthorized() -> HTTPException:
     return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="session invalide")
 
 
@@ -49,13 +49,13 @@ async def get_current_user(request: Request, response: Response, db: DbSession) 
     """
     token = request.cookies.get(SESSION_COOKIE)
     if not token:
-        raise _unauthorized()
+        raise unauthorized()
     claims = decode_session_token(token)
     if claims is None:
-        raise _unauthorized()
+        raise unauthorized()
     user = await db.get(User, claims.user_id)
-    if user is None or user.session_version != claims.version:
-        raise _unauthorized()
+    if user is None or user.session_version != claims.version or user.disabled_at is not None:
+        raise unauthorized()
     renew_below = timedelta(days=get_settings().session_renew_below_days)
     if claims.expires_at - utcnow() < renew_below:
         set_session_cookie(response, user)

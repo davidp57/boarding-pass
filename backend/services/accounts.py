@@ -1,20 +1,25 @@
-"""Création des comptes et du premier admin."""
+"""Création, désactivation et suppression des comptes ; premier admin."""
 
 import logging
+from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, delete, func, or_, select, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from backend.config import get_settings
-from backend.database import get_session
+from backend.database import get_session, utcnow
 from backend.models.profile import Profile
-from backend.models.user import User, UserRole
+from backend.models.user import ResetLink, User, UserRole
 from backend.schemas.auth import NewPassword, Username
 from backend.services.auth import hash_password
+from backend.services.passwords import USERNAME_REFUSED_MESSAGE, is_username
 
 logger = logging.getLogger(__name__)
+
+LAST_ADMIN = "dernier admin du serveur"
 
 
 async def create_user(db: AsyncSession, username: str, password: str, role: UserRole) -> User:
@@ -25,6 +30,80 @@ async def create_user(db: AsyncSession, username: str, password: str, role: User
     db.add(Profile(user_id=user.id))
     await db.flush()
     return user
+
+
+def _not_the_last_admin() -> ColumnElement[bool]:
+    """Vrai pour un compte qu'on peut retirer sans laisser le serveur sans admin actif.
+
+    Lue dans la requête qui écrit : SQLite n'exécute qu'une écriture à la fois, deux retraits
+    simultanés ne peuvent donc pas compter l'un sur l'autre.
+    """
+    admins = aliased(User)
+    active_admins = (
+        select(func.count(admins.id))
+        .where(admins.role == UserRole.ADMIN, admins.disabled_at.is_(None))
+        .scalar_subquery()
+    )
+    return or_(User.role != UserRole.ADMIN, User.disabled_at.is_not(None), active_admins > 1)
+
+
+async def renew_sessions(db: AsyncSession, user: User, **values: Any) -> bool:
+    """Ferme toutes les sessions du compte, et écrit `values` dans la même requête.
+
+    Renvoie faux si les sessions ont été fermées entre-temps par une autre requête : celle-ci
+    s'appuie alors sur une session qui ne vaut plus.
+    """
+    renewed = await db.execute(
+        update(User)
+        .where(User.id == user.id, User.session_version == user.session_version)
+        .values(session_version=User.session_version + 1, **values)
+        .execution_options(synchronize_session=False)
+    )
+    await db.commit()
+    if renewed.rowcount != 1:  # type: ignore[attr-defined]
+        return False
+    await db.refresh(user)
+    return True
+
+
+async def delete_account(db: AsyncSession, user_id: int) -> bool:
+    """Supprime le compte ; faux si c'est le dernier admin actif.
+
+    Profil, journal et liens de réinitialisation partent par `ON DELETE CASCADE` ; les
+    invitations qu'il a créées ou utilisées restent, sans lui (`SET NULL`).
+    """
+    deleted = await db.execute(
+        delete(User)
+        .where(User.id == user_id, _not_the_last_admin())
+        .execution_options(synchronize_session=False)
+    )
+    await db.commit()
+    return bool(deleted.rowcount == 1)  # type: ignore[attr-defined]
+
+
+async def disable_account(db: AsyncSession, user_id: int) -> bool:
+    """Désactive le compte et ferme ses sessions ; faux si c'est le dernier admin actif.
+
+    Les sessions sont fermées pour de bon : réactiver le compte ne les rouvre pas. Ses liens de
+    réinitialisation partent aussi, ils ouvriraient une session.
+    """
+    disabled = await db.execute(
+        update(User)
+        .where(User.id == user_id, _not_the_last_admin())
+        .values(
+            disabled_at=func.coalesce(User.disabled_at, utcnow()),
+            session_version=User.session_version + 1,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    if disabled.rowcount != 1:  # type: ignore[attr-defined]
+        await db.rollback()
+        return False
+    await db.execute(
+        delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
+    )
+    await db.commit()
+    return True
 
 
 async def ensure_first_admin() -> None:
@@ -50,6 +129,10 @@ async def ensure_first_admin() -> None:
                 raise RuntimeError(
                     f"ADMIN_USERNAME ou ADMIN_PASSWORD invalide : {reasons}"
                 ) from None
+            if is_username(password, username):
+                raise RuntimeError(
+                    f"ADMIN_USERNAME ou ADMIN_PASSWORD invalide : {USERNAME_REFUSED_MESSAGE}"
+                )
             await create_user(db, username, password, UserRole.ADMIN)
             logger.info("Premier admin créé : %s", username)
     except OperationalError as exc:

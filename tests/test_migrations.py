@@ -6,6 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from uuid import UUID
 
+import bcrypt
 import pytest
 
 from tests.conftest import run_alembic
@@ -161,3 +162,24 @@ def test_0006_interrompue_laisse_la_base_d_avant(filled: Path) -> None:
         db.execute("DROP VIEW gene")
     _migrate(filled, "upgrade", "0006")
     assert _dump(filled) == before
+
+
+def test_0007_garde_tout_dans_les_deux_sens(filled: Path) -> None:
+    before = _dump(filled)
+    _migrate(filled, "upgrade", "0007")
+    assert _dump(filled) == before
+    assert _foreign_keys(filled) == EXPECTED_KEYS
+    with closing(sqlite3.connect(filled)) as db, db:
+        assert db.execute("SELECT DISTINCT disabled_at FROM users").fetchall() == [(None,)]
+        db.execute("UPDATE users SET disabled_at = ? WHERE id = 3", (_AT,))
+    _migrate(filled, "downgrade", "0006")
+    after = _dump(filled)
+    assert _foreign_keys(filled) == EXPECTED_KEYS
+    assert {t: rows for t, rows in after.items() if t != "users"} == {
+        t: rows for t, rows in before.items() if t != "users"
+    }
+    # Le compte désactivé ne se rouvre pas sous l'ancienne version : son mot de passe est neutralisé
+    hashes = {row[0]: row[2] for row in after["users"]}
+    assert hashes[1] == hashes[4] == "hash"
+    assert not bcrypt.checkpw(b"hash", str(hashes[3]).encode())
+    _migrate(filled, "upgrade", "head")
