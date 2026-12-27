@@ -85,7 +85,10 @@ Le code est dans `backend/services/security.py`.
 
 Le préfixe `__Host-` du cookie fait refuser par le navigateur un cookie posé par un autre sous-domaine.
 Changer le nom du cookie ne déconnecte personne : une session d'avant, sous `bp_session`, est encore lue, et reçoit le nouveau nom à sa première requête.
-Son ancien cookie reste sur l'appareil jusqu'à la déconnexion, donc revenir à la version précédente du serveur ne déconnecte personne non plus.
+Son ancien cookie reste sur l'appareil jusqu'à la déconnexion : après un retour à la version précédente du serveur, elle tient encore.
+Une session ouverte depuis la mise à jour, elle, n'a que le nouveau cookie : après un retour arrière, il faut se reconnecter.
+L'ancienne version ne sait pas effacer le nouveau cookie.
+Sur un appareil partagé, si on y change de compte pendant un retour arrière, la mise à jour suivante rouvre le compte d'avant : se déconnecter, puis se reconnecter.
 Les nouvelles sessions portent une marque (`host`) qui les fait refuser sous l'ancien nom : un sous-domaine voisin ne peut pas y glisser la sienne.
 La dernière session sous l'ancien nom expire 90 jours après la mise à jour ; ce repli peut alors s'enlever du code.
 

@@ -167,7 +167,7 @@ Le serveur ne connaît que celle du reverse proxy ; il lit celle du visiteur dan
 Le sous-réseau et la passerelle se lisent ainsi (remplacer `proxy` par le nom du réseau, donné par `docker network ls`) :
 
 ```bash
-docker network inspect proxy --format '{{range .IPAM.Config}}{{.Subnet}} {{.Gateway}}{{end}}'
+docker network inspect proxy --format '{{range .IPAM.Config}}{{println .Subnet .Gateway}}{{end}}'
 ```
 
 Un réseau créé par `docker compose` peut changer d'adresses après un `docker compose down` : relire la valeur, ou fixer son sous-réseau (`ipam`) dans le compose.
@@ -180,10 +180,10 @@ Le journal le dit au démarrage, puis à la première requête du proxy (« Reve
 Pour vérifier, ouvrir l'app depuis un téléphone en 4G, puis lire les dernières lignes du journal :
 
 ```bash
-docker compose logs --tail 5 boarding-pass
+docker compose logs --tail 50 boarding-pass | grep -v 127.0.0.1
 ```
 
-Chaque ligne commence par l'adresse du téléphone, et non par celle de Caddy (souvent en `172.`).
+Après `INFO:`, chaque ligne montre l'adresse du téléphone, et non celle de Caddy (souvent en `172.`).
 
 ### Brider le conteneur
 

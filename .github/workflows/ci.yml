@@ -237,7 +237,8 @@ jobs:
       - name: Le serveur ne tourne pas en root, même sans les options du compose
         run: |
           docker exec bp grep -E '^(Uid|CapEff|NoNewPrivs):' /proc/1/status | tee status.txt
-          ! grep -P '^Uid:\t0\t' status.txt
+          # Pas de `! commande` ici : `bash -e` ignore son échec quand une autre ligne suit
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
           grep -P '^CapEff:\t0+$' status.txt
           grep -P '^NoNewPrivs:\t1$' status.txt
           docker rm -f bp
@@ -260,10 +261,11 @@ jobs:
           done
           curl -fsS http://localhost:8000/api/health
           test -f data/boarding-pass.db
-          docker exec boarding-pass grep -E '^(Uid|CapBnd|NoNewPrivs):' /proc/1/status
+          docker exec boarding-pass grep -E '^(Uid|CapBnd|NoNewPrivs):' /proc/1/status | tee status.txt
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
           # Rien ne s'écrit hors de ./data et de /tmp
           test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' boarding-pass)" = true
-          ! docker exec boarding-pass touch /app/interdit
+          if docker exec boarding-pass touch /app/interdit; then exit 1; fi
           docker exec -u boarding boarding-pass sh -c 'touch /tmp/ok data/ok && rm data/ok'
 
       - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée

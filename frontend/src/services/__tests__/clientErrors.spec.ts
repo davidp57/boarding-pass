@@ -120,6 +120,19 @@ describe('erreurs du front', () => {
     expect(new TextEncoder().encode(body).length).toBeLessThanOrEqual(MAX_REPORT_BYTES)
   })
 
+  it('un emoji coupé en deux ne reste pas dans le message ni dans la pile', () => {
+    for (const shift of ['', 'x']) {
+      const error = new Error(shift + '✈️🛫'.repeat(300))
+      error.stack = shift + '🛫'.repeat(4000)
+      reportError(error, 'home')
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    for (const { message, stack } of bodies()) {
+      expect(message + stack).toContain('🛫')
+      expect(message + stack).not.toMatch(/\p{Surrogate}/u)
+    }
+  })
+
   it('retire les adresses, les jetons et les textes cités', () => {
     expect(scrub('at f (https://boarding.example.org/assets/index-hXZx2vJW.js:1:234)')).toBe(
       'at f (/assets/index-hXZx2vJW.js:1:234)',

@@ -43,10 +43,13 @@ function describe(error: unknown): { message: string; stack: string } {
   const stack = error.stack ?? ''
   // Chrome répète le titre en tête de la pile, Safari non
   return {
-    message: scrub(title).slice(0, MAX_MESSAGE),
-    stack: scrub(stack.startsWith(title) ? stack.slice(title.length) : stack).trim(),
+    message: wellFormed(scrub(title).slice(0, MAX_MESSAGE)),
+    stack: wellFormed(scrub(stack.startsWith(title) ? stack.slice(title.length) : stack).trim()),
   }
 }
+
+/** Un emoji coupé en deux ferait refuser l'envoi entier par le serveur. */
+const wellFormed = (text: string) => text.replace(/\p{Surrogate}/gu, '')
 
 const size = (report: object) => new TextEncoder().encode(JSON.stringify(report)).length
 
@@ -71,7 +74,7 @@ export function reportError(error: unknown, route: string): void {
   sent += 1
   const report = { message, stack, route, version: APP_VERSION, commit: GIT_SHA }
   while (size(report) > MAX_REPORT_BYTES) {
-    report.stack = report.stack.slice(0, Math.floor(report.stack.length * 0.8))
+    report.stack = wellFormed(report.stack.slice(0, Math.floor(report.stack.length * 0.8)))
   }
   void clientErrorsApi.report(report).catch(() => undefined)
 }

@@ -88,7 +88,7 @@ async def get_current_user(request: Request, response: Response, db: DbSession) 
 
     Renouvelle le cookie quand il lui reste moins de `session_renew_below_days` jours. Une session
     ouverte sous l'ancien nom du cookie est renouvelée tout de suite, sous le nouveau. L'ancien
-    reste sur l'appareil : revenir à la version précédente du serveur ne déconnecte personne.
+    reste sur l'appareil : elle tient encore après un retour à la version précédente du serveur.
     """
     name = session_cookie_name()
     session = await _session_user(request, name, db)
