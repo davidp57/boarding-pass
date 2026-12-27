@@ -2,7 +2,8 @@
 // Parcours d'accueil d'un compte neuf (BIZ-045), en quatre étapes : le prénom et l'accord des
 // titres, le niveau, un à trois thèmes, puis l'essai du micro. « Embarquer » ouvre la première
 // séance. Le routeur y mène tant que le profil n'a jamais été modifié (`profile.untouched`).
-// Chaque étape remplit le profil par `save`, comme les réglages, sans attendre le réseau.
+// Chaque étape remplit le profil par `save`, comme les réglages, sans attendre le réseau ; seule la
+// première écriture relit d'abord le profil (`stillNew`).
 // L'étape vit dans l'adresse (`?etape=2`) : le bouton retour du téléphone revient d'une étape.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -93,6 +94,28 @@ function changes(): ProfileChanges {
   }
 }
 
+/** Attente maximale de la relecture du profil avant la première écriture. */
+const RECHECK_MS = 2000
+const checking = ref(false)
+
+/**
+ * Avant la première écriture, relit le profil : le parcours a pu rester ouvert pendant que le
+ * compte se réglait sur un autre appareil, et `save` enverrait un profil vide par-dessus. Hors
+ * ligne ou sans réponse, le parcours continue.
+ */
+async function stillNew(): Promise<boolean> {
+  if (!store.untouched) return true
+  checking.value = true
+  await Promise.race([
+    store.refresh().catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, RECHECK_MS)),
+  ])
+  checking.value = false
+  if (store.untouched) return true
+  await router.replace({ name: 'home' })
+  return false
+}
+
 /** Le profil change tout de suite sur l'appareil ; l'envoi au serveur suit de son côté. */
 function saveStep(): void {
   store.save(changes()).catch(() => {
@@ -104,15 +127,16 @@ function saveStep(): void {
 
 const ready = computed(() => step.value !== 3 || picked.value.length > 0)
 
-function next(): void {
-  if (!ready.value) return
+async function next(): Promise<void> {
+  if (!ready.value || checking.value || !(await stillNew())) return
   saveStep()
   if (step.value < STEPS) void router.push({ name: 'welcome', query: { etape: step.value + 1 } })
   else void router.replace({ name: 'session' })
 }
 
 /** « Plus tard » : garde l'étape en cours, et le parcours ne revient plus. */
-function later(): void {
+async function later(): Promise<void> {
+  if (checking.value || !(await stillNew())) return
   saveStep()
   void router.replace({ name: 'home' })
 }
@@ -187,7 +211,7 @@ watch(step, async () => {
     </template>
 
     <div class="thumb-foot">
-      <BpButton type="submit" :disabled="!ready">{{
+      <BpButton type="submit" :disabled="!ready" :loading="checking">{{
         step === STEPS ? 'Embarquer' : 'Continuer'
       }}</BpButton>
     </div>

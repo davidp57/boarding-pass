@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { EventType, GameEvent, PayloadByType } from '../events'
+import { computeState } from '../state'
 import {
   dueWords,
   nextActivity,
@@ -41,9 +42,7 @@ function ev<K extends EventType>(type: K, payload: PayloadByType[K]): GameEvent 
 
 /** Mots dits, à revoir plus tard sauf ceux donnés dans `due`. */
 function said(ids: string[], due: Record<string, string> = {}) {
-  return Object.fromEntries(
-    ids.map((id, i) => [`${T}/${id}`, { due: due[id] ?? '2026-12-30', lastSeen: `2026-12-1${i}` }]),
-  )
+  return Object.fromEntries(ids.map((id) => [`${T}/${id}`, { due: due[id] ?? '2026-12-30' }]))
 }
 
 const ALL = ['hello', 'please', 'room']
@@ -123,6 +122,18 @@ describe('themeProgress', () => {
     expect(themeProgress(theme, {}, events).quiz).toEqual({ status: 'new' })
   })
 
+  it('le quiz de 3 mots qui finit une séance ne fait pas passer le quiz pour fait', () => {
+    const long = { ...theme, words: ['hello', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id })) }
+    const [answered] = quiz('listening-reverse')
+    const short = ev('quiz_completed', {
+      themeId: T,
+      quizId: 'listening-reverse',
+      correct: 3,
+      total: 3,
+    })
+    expect(themeProgress(long, {}, [answered!, short]).quizReverse).toEqual({ status: 'started' })
+  })
+
   it('un quiz quitté en route est en cours', () => {
     expect(themeProgress(theme, {}, quiz('listening').slice(0, 1)).quiz.status).toBe('started')
   })
@@ -152,10 +163,25 @@ describe('themeProgress', () => {
 })
 
 describe('choix des mots', () => {
-  it('les jamais dits d’abord, puis les plus anciens', () => {
-    const words = said(['please', 'hello'])
-    expect(wordsToSay(theme, words, 2).map((w) => w.id)).toEqual(['room', 'please'])
-    expect(wordsToSay(theme, words).map((w) => w.id)).toEqual(['room', 'please', 'hello'])
+  it('les jamais dits d’abord, puis ceux dits il y a le plus longtemps, d’après le vrai journal', () => {
+    const trip = { ...theme, words: ['a', 'b', 'c', 'd'].map((id) => ({ id })) }
+    const catalog = [{ id: T, levels: { beginner: { words: trip.words, missions: [] } } }]
+    const profile = { id: 'p', timezone: 'Europe/Paris', activeThemes: [T], rewards: [] }
+    const events: GameEvent[] = []
+    /** Joue une manche de deux mots, et rend ceux qui ont été tirés. */
+    const round = () => {
+      const { words } = computeState(events, profile as never, catalog as never, TODAY)
+      const ids = wordsToSay(trip, words, events, 2).map((w) => w.id)
+      events.push(...ids.map((wordId) => ev('word_said', { themeId: T, wordId, ok: true })))
+      return ids
+    }
+    // Redire un mot connu le renvoie au bout de la file, le même jour aussi
+    expect([round(), round(), round(), round()]).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+      ['a', 'b'],
+      ['c', 'd'],
+    ])
   })
 
   it('les mots à revoir, les plus en retard d’abord', () => {

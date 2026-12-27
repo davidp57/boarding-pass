@@ -138,7 +138,7 @@ watch(
     deck.value =
       due.length > 0
         ? { words: due, review: true }
-        : { words: wordsToSay(theme.value, state.words), review: false }
+        : { words: wordsToSay(theme.value, state.words, game.events), review: false }
   },
   { immediate: true },
 )

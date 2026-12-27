@@ -118,6 +118,18 @@ describe('WelcomeView', () => {
     expect(profileStore.profile).toMatchObject({ displayName: 'you', level: 'advanced' })
   })
 
+  it('compte réglé entre-temps sur un autre appareil : le parcours s’efface sans rien écrire', async () => {
+    const { router, profileStore, save, button } = await open()
+    const untouched = vi.spyOn(profileStore, 'untouched', 'get').mockReturnValue(true)
+    vi.spyOn(profileStore, 'refresh').mockImplementation(async () => {
+      untouched.mockReturnValue(false)
+    })
+    await button('Plus tard').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('revenir en arrière garde la saisie', async () => {
     const { wrapper, next } = await open()
     await wrapper.get('input').setValue('you')

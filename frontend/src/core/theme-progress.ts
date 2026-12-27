@@ -5,7 +5,7 @@
 import type { GameEvent } from './events'
 import type { Theme } from './levels'
 import { hasGaps } from './scene'
-import { MAX_REVIEWS } from './session'
+import { MAX_QUIZ, MAX_REVIEWS } from './session'
 import type { WordProgress } from './state'
 
 /** Une activité : jamais faite, commencée, ou faite. */
@@ -48,7 +48,7 @@ export type ProgressTheme = Pick<Theme, 'id'> & {
   chains?: readonly { id: string }[]
 }
 
-type WordStates = Readonly<Record<string, Pick<WordProgress, 'due' | 'lastSeen'>>>
+type WordStates = Readonly<Record<string, Pick<WordProgress, 'due'>>>
 
 const once = (done: boolean): ActivityProgress => ({ status: done ? 'done' : 'new' })
 
@@ -61,6 +61,8 @@ function counted(done: number, total: number): ActivityProgress {
 /**
  * Avancement de chaque activité du thème. `events` est tout le journal, dans n'importe quel ordre.
  * `quiz_completed` ne dit pas son niveau : c'est celui des questions répondues juste avant.
+ * Une séance finit par un quiz inversé de 3 mots, sous le même nom : trop court, il ne fait pas
+ * passer le quiz du thème pour fait.
  */
 export function themeProgress(
   theme: ProgressTheme,
@@ -95,7 +97,7 @@ export function themeProgress(
       }
       case 'quiz_completed': {
         const { quizId, correct, total } = event.payload
-        if (!atLevel.get(quizId)) break
+        if (!atLevel.get(quizId) || total < Math.min(MAX_QUIZ, theme.words.length)) break
         const best = quizzes.get(quizId)?.count
         const better = !best || correct / total >= best.done / best.total
         quizzes.set(quizId, {
@@ -128,7 +130,7 @@ export function themeProgress(
         shadowing ||= event.payload.ok && wordIds.has(event.payload.wordId)
         break
       case 'couch_completed':
-        couch ||= event.payload.heard.some((id) => wordIds.has(id))
+        couch ||= (event.payload.heard ?? []).some((id) => wordIds.has(id))
         break
     }
   }
@@ -212,14 +214,27 @@ export function dueWords<W extends { id: string }>(
 }
 
 /**
- * Mots à jouer dans l'activité Mots : les jamais dits d'abord, dans l'ordre du thème, puis ceux vus
+ * Mots à jouer dans l'activité Mots : les jamais dits d'abord, dans l'ordre du thème, puis ceux dits
  * il y a le plus longtemps. Sans ce choix, l'activité reprendrait toujours les premiers du thème.
+ * La date vient du journal : `lastSeen` ne bouge pas quand on redit un mot connu, et elle est au
+ * jour près.
  */
 export function wordsToSay<W extends { id: string }>(
   theme: { id: string; words: readonly W[] },
   words: WordStates,
+  events: readonly GameEvent[],
   count = WORDS_PER_ROUND,
 ): W[] {
-  const seen = (word: W) => words[`${theme.id}/${word.id}`]?.lastSeen ?? ''
-  return [...theme.words].sort((a, b) => seen(a).localeCompare(seen(b))).slice(0, count)
+  const last = new Map<string, number>()
+  for (const event of events) {
+    if (event.type !== 'word_said' && event.type !== 'word_reviewed') continue
+    const { themeId, wordId } = event.payload
+    if (themeId !== theme.id) continue
+    last.set(wordId, Math.max(last.get(wordId) ?? 0, Date.parse(event.ts)))
+  }
+  const seen = (word: W) =>
+    `${theme.id}/${word.id}` in words ? (last.get(word.id) ?? 0) : Number.NEGATIVE_INFINITY
+  // Pas de soustraction : deux mots jamais dits donneraient NaN
+  const order = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1)
+  return [...theme.words].sort((a, b) => order(seen(a), seen(b))).slice(0, count)
 }

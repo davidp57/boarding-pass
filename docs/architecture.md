@@ -1108,12 +1108,13 @@ Tout se calcule dans `core/theme-progress.ts`, fonctions pures et testées ; `Th
 
 - `themeProgress(thème, mots, journal)` : « nouveau », « en cours » ou « fait » pour chaque activité du niveau affiché, avec un chiffre quand il existe (mots dits, meilleur score d'un quiz, fins d'une quête).
   Un événement de quiz ne porte pas son niveau : c'est celui de la dernière question répondue qui compte.
+  Un quiz de moins de 5 questions, comme la fin d'une séance, laisse le quiz « en cours ».
   Un dialogue est fait quand sa scène a été jouée, et en cours quand seuls ses trous sont remplis.
   Le Défi à deux n'a pas d'avancement : le journal n'en garde pas le niveau.
 - `nextActivity` : dans l'ordre, les mots jamais dits, le quiz, le quiz inversé, chaque dialogue (ses trous, puis sa scène), et enfin les révisions dues.
   Les bonus ne se conseillent pas.
   Quand il ne reste rien, la page dit « Tout est fait à ce niveau ».
-- L'activité Mots tire 5 mots par manche (`wordsToSay`) : les jamais dits d'abord, dans l'ordre du thème, puis ceux vus il y a le plus longtemps.
+- L'activité Mots tire 5 mots par manche (`wordsToSay`) : les jamais dits d'abord, dans l'ordre du thème, puis ceux dits il y a le plus longtemps, d'après le journal.
   `?review=1` prend à la place les mots à revoir de ce niveau (`dueWords`, 8 au plus) ; sans mot à revoir, la manche est ordinaire.
 
 ## Parcours d'accueil
@@ -1126,6 +1127,7 @@ Un compte neuf passe par `/bienvenue` (`WelcomeView`) avant son premier accueil 
   Au démarrage, l'accueil s'affiche avant l'arrivée du profil ; `leadNewcomers` le remplace alors par le parcours.
   Une autre adresse ouverte directement n'est pas détournée.
 - **Enregistrement** : chaque étape écrit dans le profil par `save`, sans attendre le réseau.
+  La toute première écriture relit d'abord le profil (2 secondes au plus) : s'il a été réglé entre-temps sur un autre appareil, le parcours s'efface au lieu de l'écraser.
   Le profil est donc modifié dès la première étape : fermer l'app en route, ou toucher « Plus tard », termine le parcours pour de bon.
 - **Étape** : elle est dans l'adresse (`?etape=2`), et le bouton retour du téléphone revient d'une étape.
 - **Micro** : la demande d'autorisation part d'un bouton, par le même `startRecording` que les exercices ; l'essai utilise `MicButton`.

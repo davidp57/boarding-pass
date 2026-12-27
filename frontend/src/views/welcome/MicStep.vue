@@ -89,8 +89,7 @@ onBeforeUnmount(() => void cancelRecording())
       dit&nbsp;».
     </p>
     <p v-if="phase === 'denied'">
-      Pour changer d'avis, autorise le micro dans les réglages de ton navigateur, puis recharge la
-      page.
+      Tu pourras changer d'avis plus tard, dans les réglages de ton navigateur.
     </p>
     <BpButton v-if="phase === 'missing'" variant="ghost" block :loading="asking" @click="ask">
       Réessayer
