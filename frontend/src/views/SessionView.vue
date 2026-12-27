@@ -212,7 +212,8 @@ function resume(): void {
   if (!session) return
   plan.value = session.plan
   callsign.value = session.callsign
-  silent.value = session.silent
+  // « Je ne peux pas parler » peut aussi se choisir sur l'écran du programme, juste avant de reprendre
+  silent.value = silent.value || session.silent
   index.value = session.done.length
   fraction.value = 0
   since = instant()

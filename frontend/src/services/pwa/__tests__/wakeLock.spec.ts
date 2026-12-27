@@ -83,6 +83,35 @@ describe('useScreenAwake', () => {
     expect(lock.held).toBe(0)
   })
 
+  it('page cachée puis revenue pendant la demande : le verrou est repris', async () => {
+    const lock = stubWakeLock()
+    const take = lock.request.getMockImplementation()!
+    // La demande échoue parce que la page est cachée, et ne le dit qu'après le retour
+    let refuse = () => {}
+    lock.request.mockImplementationOnce(
+      () => new Promise((_, reject) => (refuse = () => reject(new Error('page cachée')))),
+    )
+    const scope = effectScope()
+    scope.run(() => useScreenAwake(() => true))
+    await show('hidden')
+    await show('visible')
+    refuse()
+    await flushPromises()
+    expect(lock.held).toBe(1)
+    expect(lock.request).toHaveBeenCalledTimes(2)
+    scope.stop()
+    await flushPromises()
+
+    // Un refus durable, page restée visible, n'est pas redemandé en boucle
+    lock.request.mockClear().mockRejectedValue(new Error('non'))
+    const refused = effectScope()
+    refused.run(() => useScreenAwake(() => true))
+    await flushPromises()
+    expect(lock.request).toHaveBeenCalledTimes(1)
+    refused.stop()
+    lock.request.mockImplementation(take)
+  })
+
   it('sans l’API, ou refusé, ne lève rien', async () => {
     vi.stubGlobal('navigator', {})
     const scope = effectScope()

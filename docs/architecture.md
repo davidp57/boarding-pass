@@ -1099,6 +1099,7 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 - Elle vit dans `localStorage`, sous une clé par compte (`services/savedSession.ts`) : l'écriture y est immédiate, donc sûre quand la page se ferme.
   Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
 - L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
+  Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
 - La reprise repart du début de l'étape atteinte.
   Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).
 - `resumeSession` décide ce qui peut reprendre :
@@ -1111,6 +1112,7 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 ### Séance sans micro
 
 - « Je ne peux pas parler », sur l'écran du programme, vaut pour cette séance seulement, pause comprise ; ce n'est pas un réglage du profil.
+  Il peut aussi se choisir sur cet écran juste avant de reprendre une séance commencée au micro.
 - L'écran l'annonce avec `provideSilentMode`, et chaque `MicButton` en dessous le lit : il fait écouter la phrase, puis « Je l'ai dit » prend la place du micro.
   Rien n'appelle `getUserMedia` ni la reconnaissance du navigateur.
-- Les points suivent la règle de « Je l'ai dit » : même XP, et l'événement porte `selfAssessed`.
+- Les points suivent la règle de « Je l'ai dit » : même XP, et les mots dits ou révisés portent `selfAssessed`.

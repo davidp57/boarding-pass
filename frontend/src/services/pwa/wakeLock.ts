@@ -26,11 +26,18 @@ export function useWakeLock() {
   let wanted = false
   // Une demande à la fois : deux demandes qui se croisent laisseraient un verrou hors de toute prise
   let requesting = false
+  // Demandé encore pendant cette demande (page revenue au premier plan) : à refaire si elle échoue
+  let again = false
 
   async function request(): Promise<void> {
     const wakeLock = api()
-    if (!wakeLock || sentinel || requesting) return
+    if (!wakeLock || sentinel) return
+    if (requesting) {
+      again = true
+      return
+    }
     requesting = true
+    again = false
     try {
       const lock = await wakeLock.request('screen')
       if (!wanted || document.visibilityState === 'hidden') {
@@ -50,6 +57,7 @@ export function useWakeLock() {
     } finally {
       requesting = false
     }
+    if (again && wanted && !sentinel && document.visibilityState === 'visible') await request()
   }
 
   function drop(): void {

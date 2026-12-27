@@ -6,6 +6,7 @@ import { reactive } from 'vue'
 import { GapDialogue, ListeningQuiz, PlayScene, WordCards } from '@/activities'
 import { MicButton } from '@/components/voice'
 import type { EventType, GameEvent, PayloadByType } from '@/core/events'
+import * as recorder from '@/services/voice/recorder'
 
 import SessionView from '../SessionView.vue'
 import { memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
@@ -31,6 +32,7 @@ beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()))
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   push.mockReset()
   route.query = {}
   document.body.innerHTML = ''
@@ -285,6 +287,7 @@ describe('SessionView', () => {
   })
 
   it('« Je ne peux pas parler » : ni micro, ni flux retenu, « Je l’ai dit » d’emblée', async () => {
+    const retain = vi.spyOn(recorder, 'retainMic')
     const { wrapper, game } = setup()
     await wrapper.get('[role="switch"]').trigger('click')
     await embark(wrapper)
@@ -299,5 +302,22 @@ describe('SessionView', () => {
     // Le choix suit la séance dans sa pause
     const saved = JSON.parse(localStorage.getItem('boarding-pass-session-7')!) as object
     expect(saved).toMatchObject({ silent: true, done: [] })
+    expect(retain).not.toHaveBeenCalled()
+  })
+
+  it('« Je ne peux pas parler » choisi au moment de reprendre une séance au micro', async () => {
+    const first = setup()
+    await embark(first.wrapper)
+    await finishStep(first.wrapper, 'Fait')
+    first.wrapper.unmount()
+    const key = 'boarding-pass-session-7'
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ silent: false })
+
+    const { wrapper } = setup()
+    await wrapper.get('[role="switch"]').trigger('click')
+    route.query = { reprise: '1' }
+    await flushPromises()
+    wrapper.unmount()
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ silent: true })
   })
 })
