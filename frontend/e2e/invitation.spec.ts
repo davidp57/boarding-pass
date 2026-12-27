@@ -1,7 +1,7 @@
 // Du lien d'invitation à la première séance : l'admin crée une invitation par l'API, la personne
 // invitée s'inscrit, passe les quatre étapes du parcours d'accueil et arrive sur le départ de sa
 // séance. Puis les chemins de côté : « Plus tard », micro refusé, compte déjà réglé.
-// Aucun son : Chromium muet, synthèse vocale retirée.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée.
 
 import type { Page } from '@playwright/test'
 
@@ -9,8 +9,6 @@ import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 import { playUntil } from './support'
-
-test.use({ launchOptions: { args: ['--mute-audio'] } })
 
 let invite: () => Promise<string>
 
@@ -32,6 +30,18 @@ test.beforeEach(async ({ page, playwright, baseURL }) => {
     return token
   }
 })
+
+/**
+ * Ce navigateur sait capter la voix. Le WebKit de Playwright ne le sait pas sur toutes les machines
+ * (ni `MediaRecorder` ni reconnaissance sous Windows) : l'app y propose « Je l'ai dit ».
+ */
+const canListen = (page: Page) =>
+  page.evaluate(
+    () =>
+      typeof MediaRecorder !== 'undefined' ||
+      'SpeechRecognition' in window ||
+      'webkitSpeechRecognition' in window,
+  )
 
 /** S'inscrit avec un lien neuf, et arrive sur le parcours d'accueil. */
 async function register(page: Page, username: string): Promise<string> {
@@ -84,8 +94,10 @@ test('invitation, inscription, parcours d’accueil, départ de la première sé
   await proceed(page)
 
   await expect(title(page)).toHaveText('Ton micro')
-  await page.getByRole('button', { name: 'Autoriser le micro' }).click()
-  await expect(page.getByRole('button', { name: 'Parler dans le micro' })).toBeVisible()
+  if (await canListen(page)) {
+    await page.getByRole('button', { name: 'Autoriser le micro' }).click()
+    await expect(page.getByRole('button', { name: 'Parler dans le micro' })).toBeVisible()
+  } else await expect(page.getByText('Ce navigateur ne sait pas écouter.')).toBeVisible()
   await page.getByRole('button', { name: 'Embarquer' }).click()
 
   // Le départ de la séance, avec un programme
@@ -157,6 +169,10 @@ test('micro refusé : l’étape 4 l’explique, et la première séance se fait
     await route.fulfill({ response, json: { ...profile, soundsEnabled: false } })
   })
   await register(page, 'no-mic')
+  test.skip(
+    !(await canListen(page)),
+    'Ce WebKit ne sait pas capter la voix (ni MediaRecorder ni reconnaissance) : rien à refuser',
+  )
   await proceed(page)
   await proceed(page)
   await page.getByRole('button', { name: /Voyage/ }).click()

@@ -15,7 +15,7 @@ const VOICE = (
   ) as { voices: Record<string, Record<string, string>> }
 ).voices['en-US']!
 
-test.use({ launchOptions: { args: ['--mute-audio'] }, serviceWorkers: 'allow' })
+test.use({ serviceWorkers: 'allow' })
 
 /** MP3 silencieux d'environ une demi-seconde : trames MPEG-2, 24 kHz, 48 kbit/s, mono, vides. */
 function silence(): Buffer {
@@ -29,7 +29,14 @@ test('thème téléchargé, réseau coupé : l’audio de l’activité Mots vie
   context,
   playwright,
   baseURL,
+  browserName,
 }) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Playwright n’intercepte les requêtes d’un service worker que sous Chromium : le faux MP3 ' +
+      'servi à la place des fichiers audio n’arriverait jamais. Le hors-ligne sous WebKit est ' +
+      'couvert par `offline-play.spec.ts`',
+  )
   test.setTimeout(120_000)
   let online = true
   let served = 0

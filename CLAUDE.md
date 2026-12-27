@@ -25,6 +25,7 @@ uv lock                        # après un changement de dépendance ou de versi
 uv lock --upgrade-package nom  # monter une dépendance
 .venv\Scripts\uvicorn backend.main:app --reload   # API sur :8000
 .venv\Scripts\pytest -q
+.venv\Scripts\pytest -q --cov   # avec la couverture ; échoue sous le seuil de pyproject.toml
 .venv\Scripts\pytest -q -m slow   # tests lents : vrai modèle Whisper, téléchargé au premier lancement
 .venv\Scripts\ruff check backend tests; .venv\Scripts\ruff format backend tests
 .venv\Scripts\mypy backend tests
@@ -41,12 +42,21 @@ Frontend, depuis `frontend/` :
 npm ci
 npm run dev           # Vite sur :5173, /api est relayé vers :8000
 npm run test:unit
+npm run test:coverage                     # tests unitaires avec la couverture ; seuils dans vitest.config.ts
+npx playwright install chromium webkit    # une fois, pour les parcours de bout en bout
+npm run test:e2e                          # construit le front, puis joue les parcours sous Chromium et WebKit
+npm run test:e2e -- --project=webkit offline   # un moteur, les parcours dont le nom contient « offline »
 npm run lint          # oxlint + eslint (corrige)
 npm run format        # prettier
 npm run type-check
 npm run build         # finit par `npm run size` : fichier d'entrée sous 300 Ko
 node scripts/bench-state.mjs   # coût de computeState, processeur bridé
 ```
+
+Les parcours démarrent un serveur et une base neuve par moteur, sur les ports 8123 et 8124 ; `E2E_PORT` les déplace quand une autre session s'en sert.
+Un parcours importe `test` de `e2e/fixtures.ts`, qui coupe tout son dans la page.
+Le contrôle d'accessibilité (`e2e/a11y.spec.ts`) échoue sur une violation sérieuse ou critique : elle se corrige dans l'app, pas en désactivant la règle.
+Sous Windows, le WebKit de Playwright n'a ni micro ni enregistreur, et écrit lentement dans IndexedDB.
 
 Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajouter `ports: ["8000:8000"]` en local, le compose n'en publie pas).
 

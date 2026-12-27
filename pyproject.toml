@@ -74,4 +74,12 @@ addopts = "-m 'not slow'"
 markers = ["slow: charge un vrai modèle (lent, demande le réseau au premier lancement)"]
 
 [tool.coverage.run]
-omit = ["tests/*", "backend/alembic/*"]
+source = ["backend"]
+omit = ["backend/alembic/*"]
+# SQLAlchemy async passe par greenlet : sans lui, le code qui suit un `await` de la base compte
+# comme jamais joué
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+# Mesuré le 2026-12-27 : 97,6 % ; le seuil est l'entier juste en dessous (`pytest --cov`)
+fail_under = 97
