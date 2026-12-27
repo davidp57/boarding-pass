@@ -39,6 +39,8 @@ const props = withDefaults(
   },
 )
 
+/** Bouton posé sur la carte du mot en cours (étoile du carnet). */
+defineSlots<{ 'card-action'?(props: { word: DeckWord }): unknown }>()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
 const { record, cheer, finale } = useActivity()
@@ -104,7 +106,11 @@ async function next(): Promise<void> {
 <template>
   <div class="words">
     <p class="kicker">{{ kicker }}</p>
-    <SentenceCard :key="word.id" :word="word" :level="level" :badge="badge" />
+    <SentenceCard :key="word.id" :word="word" :level="level" :badge="badge">
+      <template v-if="$slots['card-action']" #action>
+        <slot name="card-action" :word="word" />
+      </template>
+    </SentenceCard>
     <div class="say thumb-foot">
       <SentenceMic
         ref="mic"

@@ -110,8 +110,10 @@ Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serve
 | `chain_completed` | `themeId`, `chainId`, `selfAssessed?` |
 | `chat_completed` | `themeId`, `chatId`, `selfAssessed?` |
 | `quest_completed` | `themeId`, `dialogueId`, `endingId` (ligne de fin atteinte) |
+| `notebook_added` | `themeId`, `wordId` (mot mis dans le [carnet](#carnet)) |
+| `notebook_removed` | `themeId`, `wordId` (mot retiré du carnet) |
 
-Les sept derniers viennent des activités bonus (lot BONUS).
+Les sept types de `sprint_said` à `quest_completed` viennent des activités bonus (lot BONUS).
 
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
@@ -120,6 +122,15 @@ Le serveur limite le journal de chaque compte : 60 envois par minute, 200 000 é
 La plus grosse charge légitime relevée fait 308 octets : une mission canapé qui citerait les 26 mots du thème le plus long, alors qu'une vraie carte en tire 5.
 Le client efface un événement refusé : le serveur ne refuse donc que ce qui ne servira jamais, soit un type inconnu, un contenu trop gros ou un champ connu du mauvais type.
 Une date étrange, un champ inconnu ou un champ absent passent : ils viennent d'une horloge déréglée ou d'une autre version de l'app.
+
+Un nouveau type, quand l'app et le serveur n'ont pas la même version :
+
+- **Serveur à jour, app ancienne** : c'est le cas courant, juste après une mise à jour.
+  L'app ne produit pas ce type ; elle range celui qui vient d'un autre appareil sans en tenir compte.
+  Une fois à jour, elle le compte sans rien redemander au serveur.
+- **App à jour, serveur ancien** : le serveur donne l'app, donc cela n'arrive qu'après un retour arrière du serveur.
+  Il refuse le type, et l'app efface l'événement : l'action se voit, puis disparaît à la synchro suivante, et elle est perdue.
+  Les événements déjà acceptés avant le retour arrière restent sur le serveur, qui continue de les donner.
 
 ### Côté client
 
@@ -517,7 +528,7 @@ La prononciation figurée y est toujours visible, quel que soit le niveau du pro
 Un mot du dictionnaire produit les événements des thèmes : `word_said` pour un mot nouveau, `word_reviewed` pour une révision due.
 Leur `themeId` vaut `dictionary`.
 Dire la phrase au lieu du mot n'y change rien : mêmes identifiants, mêmes types, mêmes révisions.
-Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement existant ne change de sens.
+L'exercice n'a donc pas de type d'événement à lui ; seul le [carnet](#carnet) en a deux.
 
 | Ce qui compte | Ce qui ne bouge pas |
 |---|---|
@@ -526,6 +537,37 @@ Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement 
 | Boîtes Leitner, dans le filtre « Dictionnaire » des Progrès | Maîtrise des niveaux et tampon « thème complet » |
 
 L'accueil et l'écran de choix annoncent les mots à revoir du dictionnaire, puisque la séance ne les propose pas.
+
+L'avancement (« 132 mots dits sur 1 000 ») compte les mots de la liste qui ont une boîte Leitner (`countSaid`).
+Chaque palier, et « Familier », donne le sien ; avec le filtre « Prononciation difficile », il porte sur les mots filtrés.
+
+### Recherche
+
+`searchIndex` prépare la liste une fois, et `searchWords` la parcourt à chaque lettre.
+
+- Chaque mot cherché doit être le début d'un mot, dans l'anglais ou dans la traduction : « mist » trouve « mistletoe », « toe » non.
+- La casse, les accents et les ligatures ne comptent pas (« oeil » trouve « œil »).
+- Une apostrophe, droite ou courbe, et un trait d'union séparent deux mots, ou s'oublient : « heads-up », « heads up » et « headsup » donnent le même résultat.
+- Un article ou un « to » en tête ne bloque rien : « la maison » trouve « maison », « to steal » trouve « steal ».
+- Toutes les formes accordées d'une traduction se cherchent, quel que soit le genre du profil.
+- Ordre : le mot anglais exact, le sens exact, l'anglais qui commence ainsi, le sens qui commence ainsi, puis le reste ; à égalité, l'ordre du fichier.
+- L'écran montre 50 résultats au plus, et donne le nombre total.
+
+Mesuré le 2026-12-27 sur les 1 000 mots, dans Chromium sur un PC, de la frappe à l'affichage : 17 ms en médiane et 27 ms au plus par lettre, sur 55 frappes, soit une ou deux images.
+
+### Carnet
+
+L'étoile d'une carte du dictionnaire met le mot de côté, dans l'exercice comme sur la carte ouverte par la recherche.
+Les mots des thèmes n'ont pas d'étoile ; `themeId` est dans l'événement pour qu'ils puissent en avoir une sans nouveau type.
+
+- Le carnet passe par le journal, pas par le profil : deux appareils qui ajoutent chacun un mot hors ligne gardent les deux.
+- `GameState.notebook` donne les clés `themeId/wordId`, du dernier ajouté au plus ancien.
+  Pour un même mot, le dernier événement l'emporte, dans l'ordre du journal (instant, puis `id`) : l'ordre d'arrivée ne compte pas.
+  Un appareil dont l'horloge avance peut donc l'emporter à tort, comme pour tout le journal.
+- Ranger un mot n'est pas un exercice : ni XP, ni série, ni mission, ni tampon.
+- `notebookWords` passe une clé qu'elle ne trouve pas dans le dictionnaire.
+- L'exercice se joue sur le carnet seul, avec les mêmes règles de tirage, d'événements et d'XP.
+  Le filtre « Prononciation difficile » n'y sert pas.
 
 ### Chargement
 
@@ -620,7 +662,7 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   Ce même réglage accorde les traductions des thèmes (voir [Schéma d'un thème](#schéma-dun-thème)).
 - Série : jours consécutifs avec au moins une activité terminée ; un joker par semaine ISO, consommé automatiquement sur un jour manqué.
   `GameState.streak` donne aussi les jours joués (`activeDays`, séries cassées comprises) et les jours sauvés (`jokerDays`) : le calendrier de série les affiche tels quels.
-  Tout événement du journal compte comme activité, sauf `reward_claimed` : l'activité Mots ne produit que des `word_said`.
+  Tout événement du journal compte comme activité, sauf `reward_claimed`, `notebook_added` et `notebook_removed` : l'activité Mots ne produit que des `word_said`.
   Un jour sauvé par un joker garde la série sans l'allonger.
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
@@ -1056,6 +1098,7 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
   Un paquet peut aussi mêler les deux : `reviewIds` désigne alors les mots en révision (exercice [Dictionnaire](#tirage)).
+  Le slot `card-action` pose un bouton sur la carte : l'étoile du [carnet](#carnet), dans cet exercice seulement.
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.

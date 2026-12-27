@@ -46,11 +46,17 @@ const parts = computed(() => utterance(props.word).parts)
         <SpeakButton :text="word.en" speed="slow" variant="icon" label="Écouter le mot lentement" />
       </div>
     </div>
-    <div class="notes">
-      <PronText :text="word.pron" :level="level" />
-      <span v-if="badge" class="badge">{{ badge }}</span>
+    <div class="meaning">
+      <div>
+        <div class="notes">
+          <PronText :text="word.pron" :level="level" />
+          <span v-if="badge" class="badge">{{ badge }}</span>
+        </div>
+        <p class="card-fr">{{ fr(word.fr) }}</p>
+      </div>
+      <!-- Bouton de la carte (étoile du carnet), à côté du sens : la carte ne grandit pas -->
+      <slot name="action" />
     </div>
-    <p class="card-fr">{{ fr(word.fr) }}</p>
     <div v-if="parts" class="sentence" :class="{ long: word.example.en.length > 45 }">
       <SentenceText class="sentence-en" :word="word" />
       <p class="sentence-fr">{{ fr(word.example.fr) }}</p>
@@ -67,6 +73,17 @@ const parts = computed(() => utterance(props.word).parts)
   background: var(--surface);
   box-shadow: var(--shadow-ticket);
   outline: none;
+}
+
+.meaning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meaning > div {
+  flex: 1;
 }
 
 .notes {

@@ -1,30 +1,43 @@
 <script setup lang="ts">
 // Exercice « Dictionnaire » (BIZ-036) : l'apprenant choisit un palier de rareté ou le langage
 // familier, avec un filtre sur la prononciation, puis joue un tirage de 10 mots au plus dans
-// l'activité Mots. Le dictionnaire se charge à l'ouverture de l'écran, pas au démarrage de l'app.
-// Les règles du tirage sont dans `core/dictionary.ts`.
-import { computed, onMounted, ref, shallowRef } from 'vue'
+// l'activité Mots. Le tirage se fait aussi sur son carnet, les mots qu'il a mis de côté. En tête, une
+// recherche dans tout le dictionnaire (BIZ-055). Le dictionnaire se charge à l'ouverture de l'écran,
+// pas au démarrage de l'app.
+// Les règles (tirage, recherche, avancement) sont dans `core/dictionary.ts`.
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { WordCards, type ActivityResult } from '@/activities'
 import { freshSeed } from '@/activities/text'
+import NotebookStar from '@/components/dictionary/NotebookStar.vue'
+import WordList from '@/components/dictionary/WordList.vue'
+import WordSheet from '@/components/dictionary/WordSheet.vue'
 import { plural } from '@/components/progress/labels'
 import BpButton from '@/components/ui/BpButton.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
+import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
+import TextField from '@/components/ui/TextField.vue'
+import XpBar from '@/components/ui/XpBar.vue'
 import { useMicHold } from '@/components/voice'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import {
   countDue,
+  countSaid,
   DICTIONARY_CHOICES,
   DICTIONARY_TITLE,
   dictionaryDeck,
   DRAW_SIZE,
   drawDictionary,
+  notebookWords,
   REGISTER_LABELS,
+  searchIndex,
+  searchWords,
   selectWords,
   type DictionaryChoice,
+  type VocabularyWord,
 } from '@/core/dictionary'
 import { loadVocabularyAudioIndex } from '@/services/voice/audio'
 import { useGameStore } from '@/stores/game'
@@ -41,6 +54,9 @@ const CHOICES: Record<DictionaryChoice, { title: string; hint: string }> = {
   slang: { title: 'Familier', hint: 'Langage de tous les jours, UK et US' },
 }
 
+/** Résultats affichés, au plus : une ou deux lettres en donnent des centaines. */
+const MAX_RESULTS = 50
+
 const game = useGameStore()
 
 const failed = ref(false)
@@ -55,7 +71,63 @@ async function load(): Promise<void> {
 }
 onMounted(load)
 
+const words = computed(() => dictionaryWords.value ?? [])
+
+// La recherche
+
+const query = ref('')
+const index = computed(() => searchIndex(words.value))
+/** `null` sans recherche en cours. */
+const found = computed(() => searchWords(index.value, query.value))
+const foundText = computed(() => {
+  const count = found.value?.length ?? 0
+  if (count === 0) return 'Aucun mot trouvé. Essaie un autre mot, en anglais ou en français.'
+  const total = plural(count, 'mot trouvé', 'mots trouvés')
+  return count > MAX_RESULTS ? `${total}. Voici les ${MAX_RESULTS} premiers.` : total
+})
+
+/** Range le clavier du téléphone : les résultats sont déjà là. */
+function hideKeyboard(): void {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}
+
+const opened = shallowRef<VocabularyWord | null>(null)
+const sheetOpen = ref(false)
+function openCard(word: VocabularyWord): void {
+  opened.value = word
+  sheetOpen.value = true
+}
+
+/** Le mot retiré du carnet a quitté la liste, son bouton aussi : le focus revient au carnet. */
+function restoreFocus(): void {
+  // Après la fermeture, qui rend elle-même le focus quand le bouton existe encore
+  setTimeout(() => {
+    // Resté sur « Fermer », déjà caché, ou retombé sur la page : dans les deux cas, il est perdu
+    const active = document.activeElement
+    if (active && active !== document.body && !active.closest('dialog')) return
+    root.value?.querySelector<HTMLElement>('.seg [aria-pressed="true"]')?.focus()
+  })
+}
+const root = ref<HTMLElement | null>(null)
+watch(sheetOpen, (value) => !value && restoreFocus())
+
+// L'avancement
+
+const said = computed(() => (game.state ? countSaid(words.value, game.state.words) : 0))
+const saidText = computed(
+  () =>
+    `${plural(said.value, 'mot dit', 'mots dits')} sur ${words.value.length.toLocaleString('fr-FR')}`,
+)
+
 // Le choix
+
+type Source = 'all' | 'notebook'
+const source = ref<Source>('all')
+const notebook = computed(() => notebookWords(words.value, game.state?.notebook ?? []))
+const sources = computed<{ value: Source; label: string }[]>(() => [
+  { value: 'all', label: 'Tous les mots' },
+  { value: 'notebook', label: `Mon carnet (${notebook.value.length})` },
+])
 
 const choice = ref<DictionaryChoice>(1)
 const hardOnly = ref(false)
@@ -63,14 +135,17 @@ const ready = computed(() => dictionaryWords.value !== null && game.state !== nu
 
 const rows = computed(() =>
   DICTIONARY_CHOICES.map((value) => {
-    const words = selectWords(dictionaryWords.value ?? [], value, hardOnly.value)
-    const due = game.state ? countDue(words, game.state.words, game.state.today) : 0
-    return { value, words, due, ...CHOICES[value] }
+    const chosen = selectWords(words.value, value, hardOnly.value)
+    const due = game.state ? countDue(chosen, game.state.words, game.state.today) : 0
+    const done = game.state ? countSaid(chosen, game.state.words) : 0
+    return { value, words: chosen, due, done, ...CHOICES[value] }
   }),
 )
 const selected = computed(() => rows.value.find((row) => row.value === choice.value)!)
+/** Mots où le tirage se fait. */
+const pool = computed(() => (source.value === 'notebook' ? notebook.value : selected.value.words))
 const startLabel = computed(() => {
-  const count = Math.min(DRAW_SIZE, selected.value.words.length)
+  const count = Math.min(DRAW_SIZE, pool.value.length)
   return count > 0 ? `Tirer ${plural(count, 'mot')}` : 'Aucun mot à tirer'
 })
 
@@ -91,15 +166,17 @@ useMicHold(() => deck.value !== null && !result.value)
 
 function draw(): void {
   const state = game.state
-  if (!state || selected.value.words.length === 0) return
-  const { words, reviewIds } = drawDictionary(
-    selected.value.words,
+  if (!state) return
+  // Un carnet vidé pendant l'exercice ne se rejoue pas : retour au choix
+  if (pool.value.length === 0) return chooseAgain()
+  const { words: drawn, reviewIds } = drawDictionary(
+    pool.value,
     state.words,
     state.today,
     freshSeed(),
   )
   const badges = Object.fromEntries(
-    words.flatMap((word) => {
+    drawn.flatMap((word) => {
       const label = REGISTER_LABELS[word.register]
       return label ? [[word.id, label]] : []
     }),
@@ -107,7 +184,7 @@ function draw(): void {
   result.value = null
   round.value += 1
   xp.start()
-  deck.value = { ...dictionaryDeck(words), reviewIds, badges }
+  deck.value = { ...dictionaryDeck(drawn), reviewIds, badges }
 }
 
 function onDone(summary: ActivityResult): void {
@@ -122,7 +199,7 @@ function chooseAgain(): void {
 </script>
 
 <template>
-  <div class="dictionary">
+  <div ref="root" class="dictionary">
     <template v-if="!deck">
       <ScreenHeader
         :title="DICTIONARY_TITLE"
@@ -138,40 +215,77 @@ function chooseAgain(): void {
         </template>
         <p v-else-if="!ready" class="lead">Le dictionnaire se charge…</p>
         <template v-else>
-          <p class="lead">
-            Des mots tirés au hasard, nouveaux et à revoir. Choisis où les prendre.
-          </p>
-          <ul class="choices" aria-label="Mots à travailler">
-            <li v-for="row in rows" :key="row.value">
-              <button
-                type="button"
-                :aria-pressed="choice === row.value"
-                @click="choice = row.value"
-              >
-                <span class="txt">
-                  <strong>{{ row.title }}</strong>
-                  <small>{{ row.hint }}</small>
-                </span>
-                <span class="count">
-                  <b>{{ plural(row.words.length, 'mot') }}</b>
-                  <small v-if="row.due">{{ row.due }} à revoir</small>
-                </span>
-              </button>
-            </li>
-          </ul>
-          <SwitchToggle
-            v-model="hardOnly"
-            label="Prononciation difficile"
-            hint="Seulement les mots piégeux à dire"
-          />
-          <div class="thumb-foot">
-            <p v-if="selected.words.length === 0" class="empty" role="status">
-              Aucun mot ici avec ce filtre. Change de choix ou retire le filtre.
+          <form role="search" @submit.prevent="hideKeyboard">
+            <TextField v-model="query" type="search" label="Chercher un mot" />
+          </form>
+          <!-- Toujours là : un lecteur d'écran n'annonce que ce qui change dans une zone déjà posée -->
+          <p :class="found ? 'lead' : 'sr-only'" role="status">{{ found ? foundText : '' }}</p>
+          <template v-if="found">
+            <WordList
+              v-if="found.length > 0"
+              :words="found.slice(0, MAX_RESULTS)"
+              label="Mots trouvés"
+              @open="openCard"
+            />
+          </template>
+          <template v-else>
+            <div class="said">
+              <p>{{ saidText }}</p>
+              <XpBar
+                :value="said"
+                :max="words.length"
+                size="s"
+                label="Avancement du dictionnaire"
+                :value-text="saidText"
+              />
+            </div>
+            <SegmentedControl v-model="source" label="Où prendre les mots" :options="sources" />
+            <template v-if="source === 'all'">
+              <p class="lead">
+                Des mots tirés au hasard, nouveaux et à revoir. Choisis où les prendre.
+              </p>
+              <ul class="choices" aria-label="Mots à travailler">
+                <li v-for="row in rows" :key="row.value">
+                  <button
+                    type="button"
+                    :aria-pressed="choice === row.value"
+                    @click="choice = row.value"
+                  >
+                    <span class="txt">
+                      <strong>{{ row.title }}</strong>
+                      <small>{{ row.hint }}</small>
+                    </span>
+                    <span class="count">
+                      <b>{{ plural(row.words.length, 'mot') }}</b>
+                      <small>
+                        {{ plural(row.done, 'dit')
+                        }}<span v-if="row.due" class="due"> · {{ row.due }} à revoir</span>
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+              <SwitchToggle
+                v-model="hardOnly"
+                label="Prononciation difficile"
+                hint="Seulement les mots piégeux à dire"
+              />
+            </template>
+            <p v-else-if="notebook.length === 0" class="lead">
+              Ton carnet est vide. Cherche un mot, ouvre sa carte, puis touche l’étoile pour le
+              retrouver ici.
             </p>
-            <BpButton :disabled="selected.words.length === 0" @click="draw">
-              {{ startLabel }}
-            </BpButton>
-          </div>
+            <WordList v-else :words="notebook" label="Mots du carnet" @open="openCard" />
+            <div v-if="source === 'all' || notebook.length > 0" class="thumb-foot">
+              <p v-if="pool.length === 0" class="empty" role="status">
+                Aucun mot ici avec ce filtre. Change de choix ou retire le filtre.
+              </p>
+              <BpButton :disabled="pool.length === 0" @click="draw">
+                {{ startLabel }}
+              </BpButton>
+            </div>
+          </template>
+          <WordSheet v-model:open="sheetOpen" :word="opened" />
         </template>
       </div>
     </template>
@@ -200,7 +314,9 @@ function chooseAgain(): void {
           :badges="deck.badges"
           @progress="(current, total) => (step = { current, total })"
           @done="onDone"
-        />
+        >
+          <template #card-action="{ word }"><NotebookStar :word-id="word.id" /></template>
+        </WordCards>
       </div>
     </template>
   </div>
@@ -286,7 +402,14 @@ function chooseAgain(): void {
   text-align: right;
 }
 
-.count small {
+.said {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.count .due {
   color: var(--tangerine-ink);
   font-weight: 700;
 }

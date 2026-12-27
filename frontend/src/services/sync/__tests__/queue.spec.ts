@@ -2,12 +2,21 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { computeState } from '@/core/state'
 import { EventQueue, accountDbName, type EventQueueOptions } from '@/services/sync'
 
 import { FakeServer } from './fakeServer'
 
 const DB_NAME = accountDbName('7d9f2c1e-0000-4000-8000-000000000007')
 const word = (wordId: string) => ({ themeId: 'travel', wordId, ok: true })
+
+const PROFILE = {
+  id: '7',
+  timezone: 'Europe/Paris',
+  genre: 'neutre' as const,
+  activeThemes: [],
+  rewards: [],
+}
 
 /** Un appareil neuf : sa propre base IndexedDB, comme un autre téléphone. */
 function newDevice(): void {
@@ -321,6 +330,25 @@ describe('EventQueue', () => {
     expect(queue.status).toBe('idle')
     expect(await queue.pendingCount()).toBe(0)
     expect(server.posts).toBe(2)
+  })
+
+  it('un mot mis au carnet sur un appareil est dans celui de l’autre, retrait compris', async () => {
+    const star = { themeId: 'dictionary', wordId: 'dico-house' }
+    const phone = await openQueue()
+    await phone.record('notebook_added', star)
+    await phone.sync()
+
+    newDevice()
+    const tablet = await openQueue()
+    await tablet.sync()
+    const notebook = async (queue: EventQueue) =>
+      computeState(await queue.events(), PROFILE, [], '2026-12-27').notebook
+    expect(await notebook(tablet)).toEqual(['dictionary/dico-house'])
+
+    await tablet.record('notebook_removed', star)
+    await tablet.sync()
+    await phone.sync()
+    expect(await notebook(phone)).toEqual([])
   })
 
   it('prévient les abonnés quand le journal change', async () => {
