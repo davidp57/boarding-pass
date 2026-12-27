@@ -113,6 +113,7 @@ Après une mise à jour du serveur, une app restée ouverte peut donc demander u
   Si le second essai échoue alors que le serveur répond, la page se recharge et prend les nouveaux noms.
 - **Écran** (`src/services/pwa/chunks.ts`) : la page s'ouvre à neuf sur l'écran demandé, une fois par minute au plus.
   Si le serveur ne répond pas, l'app reste sur l'écran affiché et un message le dit ; au lancement, un écran propose de réessayer.
+- **Journal du serveur** : cette erreur n'y part pas (`isChunkError`), sinon chaque app ouverte pendant une mise à jour en enverrait une.
 
 ### Coût de `computeState`
 

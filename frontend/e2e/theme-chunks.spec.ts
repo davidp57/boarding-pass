@@ -51,6 +51,16 @@ test.describe('hors ligne', () => {
 })
 
 test.describe('app ouverte pendant une mise à jour du serveur', () => {
+  // Chaque app ouverte pendant une mise à jour en enverrait : le journal du serveur n'en veut pas
+  const reports: string[] = []
+  test.beforeEach(({ page }) => {
+    reports.length = 0
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/client-errors')) reports.push(request.postData() ?? '')
+    })
+  })
+  test.afterEach(() => expect(reports, 'erreurs envoyées au serveur').toEqual([]))
+
   /** Le serveur n'a plus ce morceau : il répond la page de l'app, comme `backend/main.py`. */
   async function lose(page: Page, chunk: string): Promise<() => Promise<void>> {
     const url = new RegExp(`/assets/${chunk}-[^/]+\\.js$`)

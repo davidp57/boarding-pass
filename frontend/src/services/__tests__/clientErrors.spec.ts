@@ -12,6 +12,7 @@ import {
   resetClientErrors,
   scrub,
 } from '@/services/clientErrors'
+import { recoverLostScreens } from '@/services/pwa/chunks'
 
 const TOKEN = 'Zm9vYmFyLWJhel9xdXV4LTEyMzQ1Njc4OTAxMjM0NTY3'
 
@@ -44,6 +45,18 @@ function makeRouter() {
 }
 
 describe('erreurs du front', () => {
+  it('un morceau introuvable après une mise à jour du serveur ne part pas, le reste si', () => {
+    const router = makeRouter()
+    recoverLostScreens(router, () => undefined)
+    const lost = new TypeError('Failed to fetch dynamically imported module: /assets/x.js')
+    window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: lost }))
+    reportError(lost, 'home')
+    expect(bodies()).toEqual([])
+    // Même message, sans l'annonce de Vite : une vraie erreur
+    reportError(new TypeError(lost.message), 'home')
+    expect(bodies()).toHaveLength(1)
+  })
+
   it("une erreur levée dans un composant part une seule fois, sans l'adresse de la page", async () => {
     const router = makeRouter()
     await router.push(`/invitation/${TOKEN}`)

@@ -49,6 +49,13 @@ function reloadedLately(): boolean {
   }
 }
 
+const chunkErrors = new WeakSet<object>()
+
+/** Un `import()` qui n'a pas abouti : l'app s'en remet seule, ce n'est pas un défaut à signaler. */
+export function isChunkError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && chunkErrors.has(error)
+}
+
 /**
  * Un écran dont le morceau manque : la page s'ouvre à neuf sur l'écran demandé si le serveur
  * répond, sinon `onFailure`. Sans cela, le routeur abandonne sans rien dire : un bouton mort, ou une
@@ -56,10 +63,9 @@ function reloadedLately(): boolean {
  */
 export function recoverLostScreens(router: Router, onFailure: () => void): void {
   // Vite signale ici, et ici seulement, un `import()` qui n'a pas abouti
-  const chunkErrors = new WeakSet<Error>()
   window.addEventListener('vite:preloadError', (event) => chunkErrors.add(event.payload))
   router.onError(async (error, to) => {
-    if (!(error instanceof Error) || !chunkErrors.has(error)) return
+    if (!isChunkError(error)) return
     if ((await serverReachable()) && !reloadedLately()) return page.open(to.fullPath)
     if (router.currentRoute.value.matched.length === 0) screenLost.value = true
     else onFailure()
