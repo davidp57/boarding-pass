@@ -1,7 +1,7 @@
 // Mise à jour d'un appareil déjà en service (TEC-019), dans un vrai navigateur : l'ancienne base
 // locale, nommée d'après le numéro du compte, est reprise dans celle nommée d'après `publicId`.
 // L'IndexedDB des tests unitaires est simulée : ici, les verrous entre onglets sont les vrais.
-// Aucun son : Chromium muet, et le parcours ne lance aucune activité.
+// Aucun son : voir `fixtures.ts`, et le parcours ne lance aucune activité.
 
 import type { Page } from '@playwright/test'
 
@@ -9,16 +9,17 @@ import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-
 interface Account {
   id: number
   publicId?: string
   createdAt: string
 }
 
-/** Page du même site sans l'app : personne n'y tient de base ouverte. */
-const BLANK = '/api/health'
+/**
+ * Page du même site sans l'app : personne n'y tient de base ouverte. Le test la sert lui-même :
+ * sur une réponse JSON du serveur, WebKit sous Linux ajoute une feuille de style que la CSP refuse.
+ */
+const BLANK = '/e2e-blank'
 
 const databases = (page: Page) =>
   page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name!).sort())
@@ -103,6 +104,13 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
   page,
   context,
 }) => {
+  // Le WebKit de Playwright sous Windows met environ 16 ms par écriture IndexedDB (mesuré hors de
+  // l'app le 2026-12-27) : recopier les 700 actions y prend plus de 20 s
+  test.setTimeout(180_000)
+  const slow = { timeout: 60_000 }
+  await context.route(`**${BLANK}`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>vide</title>' }),
+  )
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const login = await page.request.post('/api/auth/login', { data: E2E_ADMIN })
@@ -132,19 +140,19 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
 
   // La mise à jour : tout part au serveur, l'ancienne base attend l'autre onglet
   await page.goto('/')
-  await expect.poll(async () => (await storedIds(page)).length).toBe(701)
+  await expect.poll(async () => (await storedIds(page)).length, slow).toBe(701)
   expect(await databases(page)).toEqual([current, legacy])
 
   // L'autre onglet écrit encore, puis se ferme : son action n'est pas perdue
   await addPending(oldTab, legacy, 'cccccccc', 1)
   await oldTab.close()
   await page.goto('/')
-  await expect.poll(async () => (await storedIds(page)).length).toBe(702)
-  await expect.poll(() => databases(page)).toEqual([current])
+  await expect.poll(async () => (await storedIds(page)).length, slow).toBe(702)
+  await expect.poll(() => databases(page), slow).toEqual([current])
 
   // Relancer ne recrée rien
   await page.goto('/')
-  await expect(page.getByRole('navigation').first()).toBeVisible()
+  await expect(page.getByRole('navigation').first()).toBeVisible(slow)
   expect(await databases(page)).toEqual([current])
   expect(new Set(await storedIds(page)).size).toBe(702)
   expect(visited).not.toContain('/bienvenue')

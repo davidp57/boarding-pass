@@ -1,5 +1,6 @@
 // Contenu découpé par thème (TEC-024) : hors ligne, chaque thème s'ouvre, même jamais ouvert ; et un
 // morceau que le serveur n'a plus, après une mise à jour, ne laisse ni écran vide ni bouton mort.
+// Aucun son : voir `fixtures.ts`.
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -16,13 +17,6 @@ const themes = readdirSync(THEMES).map(
       title: string
       levels: { beginner: { dialogues: { title: string }[] } }
     },
-)
-
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-test.beforeEach(({ page }) =>
-  page.addInitScript(() => {
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
-  }),
 )
 
 test.describe('hors ligne', () => {

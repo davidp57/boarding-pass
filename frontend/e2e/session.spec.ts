@@ -4,15 +4,13 @@
 //   comparateur y trouve celle qui est attendue, et chaque étape se valide au micro ;
 // - sur un navigateur qui ne sait pas écouter, avec le repli « Je l'ai dit ».
 // Le dialogue de la séance est tiré au sort (trous ou scène) : le parcours sait faire les deux.
-// Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
 
 import { createInvitation, embark, PHRASES, playUntil, register, type Mode } from './support'
-
-test.use({ launchOptions: { args: ['--mute-audio'] } })
 
 /** Joue toute la séance, du programme au bilan. */
 async function fly(page: Page, mode: Mode): Promise<void> {

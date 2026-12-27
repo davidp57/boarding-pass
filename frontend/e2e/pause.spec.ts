@@ -1,12 +1,10 @@
 // Séance mise en pause, coupée par un rechargement, puis reprise ; séance sans micro.
-// Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
+// Aucun son : voir `fixtures.ts`, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
 import { createInvitation, embark, playUntil, register } from './support'
-
-test.use({ launchOptions: { args: ['--mute-audio'] } })
 
 /** Chaque accès au micro se compte ; il réussirait si l'app le demandait. */
 async function watchMic(page: Page): Promise<() => Promise<number>> {
