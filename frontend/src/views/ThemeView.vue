@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
 import CallsignCard from '@/components/themes/CallsignCard.vue'
+import OfflineAudio from '@/components/themes/OfflineAudio.vue'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
@@ -227,6 +228,8 @@ const voiceBonus = computed<ActivityLink[]>(() => {
     <CallsignCard v-if="usesCallsign(theme.id)" />
 
     <LevelUpCard v-if="offer" :offer="offer" />
+
+    <OfflineAudio :theme-id="theme.id" />
 
     <section aria-labelledby="h-basics">
       <h2 id="h-basics">Activités</h2>
