@@ -1,3 +1,5 @@
+# Dependabot lit ce fichier sur la branche par défaut (main) : un changement ne prend effet
+# qu'après la fusion de develop dans main. Les mises à jour de sécurité visent main.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -5,3 +7,38 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+
+  # Python : uv.lock
+  - package-ecosystem: uv
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      mineures:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      mineures:
+        update-types: [minor, patch]
+
+  # Images de base du Dockerfile. Changer de version de Python ou de Node se décide à la main :
+  # la CI, pyproject.toml et le générateur audio doivent suivre.
+  - package-ecosystem: docker
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      mineures:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]

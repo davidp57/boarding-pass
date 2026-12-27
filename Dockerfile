@@ -61,6 +61,10 @@ RUN --mount=type=cache,target=/cache/audio \
     && mkdir -p /audio && cp /cache/audio/*.mp3 /audio/
 
 
+# ── uv, pour lire le fichier de verrouillage (rien de lui ne reste dans l'image finale) ──────
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+
+
 # ── Étape 3 : runtime Python ─────────────────────────────────────────────────
 FROM python:3.13-slim AS runtime
 
@@ -72,11 +76,16 @@ RUN addgroup --system boarding && adduser --system --ingroup boarding boarding
 
 WORKDIR /app
 
-# Dépendances d'abord : cette couche ne change pas quand seul le code bouge
-COPY pyproject.toml ./
-RUN mkdir -p backend && touch backend/__init__.py \
-    && pip install --no-cache-dir . \
-    && rm -rf backend
+# Dépendances d'abord : cette couche ne change pas quand seul le code bouge.
+# Versions et empreintes viennent de uv.lock ; `--locked` arrête la construction si le fichier
+# ne suit plus pyproject.toml.
+COPY pyproject.toml uv.lock ./
+RUN --mount=from=uv,source=/uv,target=/bin/uv \
+    uv export --locked --no-dev --no-emit-project --no-cache -o /tmp/requirements.txt \
+    && pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt \
+    && mkdir -p backend && touch backend/__init__.py \
+    && pip install --no-cache-dir --no-deps . \
+    && rm -rf backend /tmp/requirements.txt
 
 # Modèle Whisper de la reconnaissance vocale, téléchargé ici et jamais en production
 # (licence vérifiée par le script, fiche gardée à côté des poids). Avant le code : la couche
@@ -92,6 +101,8 @@ ENV ASR_MODEL=/app/models/whisper \
 COPY --from=audio /audio ./frontend/dist/audio
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
+# Sauvegarde de la base, lancée par `docker compose exec` (README)
+COPY scripts/backup_db.py ./scripts/
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 # Le même commit, rendu par /api/health. En dernier : il change à chaque construction
