@@ -11,14 +11,19 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.api import admin as admin_api
 from backend.api import auth as auth_api
 from backend.config import get_settings
 from backend.database import Base, get_session, utcnow
 from backend.models.event import Event
 from backend.models.profile import Profile
 from backend.models.user import Invitation, ResetLink, User, UserRole
-from backend.services.accounts import create_user, delete_account, disable_account, renew_sessions
+from backend.services.accounts import (
+    create_user,
+    delete_account,
+    disable_account,
+    hold_admin,
+    renew_sessions,
+)
 from backend.services.auth import new_token
 from backend.services.passwords import _common, fingerprint
 from tests.conftest import PASSWORD, MakeClient, add_user, login
@@ -364,15 +369,14 @@ async def test_un_admin_ecarte_pendant_sa_requete_ne_cree_rien(
     gone = await add_user("ancien", UserRole.ADMIN)
     learner = await add_user("lou")
     await login(api, "ancien")
-    hold = admin_api.hold_admin
 
     async def removed_first(db: AsyncSession, admin: User) -> bool:
         # Sa session a été vérifiée : il est écarté juste avant d'écrire
         async with get_session() as other:
             assert await remove(other, gone.id)
-        return await hold(db, admin)
+        return await hold_admin(db, admin)
 
-    monkeypatch.setattr(admin_api, "hold_admin", removed_first)
+    monkeypatch.setattr("backend.api.admin.hold_admin", removed_first)
     response = await api.post(f"/api/admin/{target.format(id=learner.id)}")
     assert response.status_code == 401
     after = await dump()
