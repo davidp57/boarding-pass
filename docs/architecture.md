@@ -23,7 +23,7 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 
 | Sujet | Décision | Raison |
 |---|---|---|
-| Stack | FastAPI, SQLAlchemy async, aiosqlite, Alembic, pydantic-settings ; Vue 3, Pinia, vue-router, vue-i18n, Vitest, Playwright | Même stack que les autres projets du mainteneur : un seul outillage à maintenir |
+| Stack | FastAPI, SQLAlchemy async, aiosqlite, Alembic, pydantic-settings ; Vue 3, Pinia, vue-router, Vitest, Playwright | Même stack que les autres projets du mainteneur : un seul outillage à maintenir |
 | Composants UI | Composants maison, sans PrimeVue ni bibliothèque de composants | Le rendu doit faire jeu vidéo, pas back-office |
 | Animations | `<Transition>` de Vue, CSS, une lib de confettis ; sons courts désactivables | Retour immédiat et joyeux, sans dépendance lourde |
 | HTTPS | Obligatoire, fourni par le reverse proxy | Le micro et le service worker ne marchent qu'en contexte sécurisé |
@@ -32,14 +32,14 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 | Mot de passe oublié | L'admin génère un lien de réinitialisation à usage unique | Toujours sans e-mail |
 | Nouveau mot de passe | 10 caractères au moins, hors des 10 000 plus courants de cette longueur | La limite d'essais freine une attaque, elle ne l'empêche pas |
 | Synchro | Journal d'événements, voir plus bas | Hors ligne sans conflit, plusieurs appareils |
-| Thèmes | Fichiers JSON dans le dépôt, embarqués dans le front au build | Un thème invalide n'atteint jamais un téléphone, tout est disponible hors ligne |
+| Thèmes | Fichiers JSON dans le dépôt, découpés à la construction du front en un morceau par thème ([Poids du front](#poids-du-front)) | Un thème invalide n'atteint jamais un téléphone, l'app s'ouvre sans charger ce qui ne sert pas, tout est disponible hors ligne |
 | Schéma des thèmes | Modèle Pydantic, source unique ; JSON Schema exporté, puis types TypeScript générés | Pas de double définition Python/TypeScript |
 | Thèmes par utilisateur | Chaque profil active des thèmes du catalogue et choisit son niveau | Le catalogue sert à tous |
 | Voix | en-US ou en-GB au choix dans les réglages ; reconnaissance en `en-US` | La reconnaissance en-US accepte bien l'accent britannique |
 | Reconnaissance vocale | Celle du navigateur sur Chrome ; sur WebKit (iPhone, Safari) et sans reconnaissance du navigateur, Whisper sur notre serveur | Sur iPhone, la reconnaissance du navigateur n'écoute qu'une fois par page ; Whisper tourne en local, aucune voix ne part chez un tiers |
 | Lecture à voix haute | Fichiers MP3 générés à l'avance par Kokoro, en local ; synthèse du navigateur en secours | Les voix des navigateurs prononcent certains mots de façon risible ; un modèle d'accent doit sonner juste |
 | Prononciation approchée | Écrite pour l'accent américain, une seule version | Doubler les transcriptions doublerait le travail de contenu |
-| Interface | Français seulement ; vue-i18n en place pour la suite | Public visé francophone |
+| Interface | Français seulement, écrit dans les composants ; pas de bibliothèque de traduction | Public visé francophone |
 | Dépôt | Public, licence MIT | Aucune donnée personnelle dans le dépôt |
 
 ## Règles du dépôt public
@@ -77,6 +77,64 @@ Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni s
 
 Le dépôt n'embarque ni script ni planification de sauvegarde : elle revient à l'hébergeur, qui a ses outils.
 Le [README](../README.md#sauvegarder-et-restaurer) donne la copie par l'API de SQLite, cohérente pendant les écritures, et la restauration ; la CI les rejoue sur l'image.
+
+## Poids du front
+
+Le fichier d'entrée ne porte que l'app et le sommaire des thèmes.
+`frontend/vite/content.ts` découpe le reste à la construction :
+
+| Module | Contenu | Chargé |
+|---|---|---|
+| `virtual:themes` | Le sommaire de chaque thème | Avec l'app |
+| `virtual:audio-app` | L'index audio des phrases de l'interface | Avec l'app |
+| `virtual:theme/<id>` | Un thème entier et l'index de ses fichiers audio | À l'ouverture d'un écran qui s'en sert |
+| `virtual:audio-vocabulary` | L'index audio du dictionnaire | Avec le dictionnaire |
+
+- **Sommaire** (`src/content/summary.ts`) : identité du thème, indicatif, et pour chaque niveau les identifiants des mots et des dialogues, les missions et le nombre de questions.
+  C'est tout ce que lisent `computeState`, l'accueil et le tableau des départs : l'état ne dépend pas des thèmes chargés.
+  Un test le vérifie sur un journal de référence, avec aucun thème chargé, un seul, puis tous.
+- **Attente** : `useThemeContent` charge les thèmes d'un écran, et `LoadState` affiche « Chargement… », puis « Réessayer » en cas d'échec.
+- **Budget** : `npm run size` refuse un fichier d'entrée de plus de 300 Ko avant compression.
+  `npm run build` et la CI le lancent.
+
+| Mesuré le 2026-12-27 | Avant | Après |
+|---|---|---|
+| Fichier d'entrée | 683 Ko (221 Ko compressé) | 225 Ko (80 Ko compressé) |
+| Index audio des thèmes, chargé au démarrage | 556 Ko (217 Ko) | réparti dans les thèmes |
+| Un thème et son index audio | dans les deux lignes du dessus | 54 à 76 Ko ; 217 Ko pour « Pilote de chasse », avec ses neuf indicatifs |
+| Précache du service worker | 2 139 Kio | 2 123 Kio |
+
+### Morceau introuvable
+
+Le nom d'un morceau suit son contenu.
+Après une mise à jour du serveur, une app restée ouverte peut donc demander un fichier qui n'existe plus, si le service worker ne l'a pas rangé.
+
+- **Contenu d'un thème** : l'écran le dit et propose « Réessayer ».
+  Si le second essai échoue alors que le serveur répond, la page se recharge et prend les nouveaux noms.
+- **Écran** (`src/services/pwa/chunks.ts`) : la page s'ouvre à neuf sur l'écran demandé, une fois par minute au plus.
+  Si le serveur ne répond pas, l'app reste sur l'écran affiché et un message le dit ; au lancement, un écran propose de réessayer.
+- **Journal du serveur** : cette erreur n'y part pas (`isChunkError`), sinon chaque app ouverte pendant une mise à jour en enverrait une.
+  Si le même échec revient juste après le rechargement, c'est un défaut de l'app, et il part.
+- Un écran quitté pendant l'attente ne recharge rien : l'activité commencée entre-temps continue.
+
+### Coût de `computeState`
+
+`node scripts/bench-state.mjs`, depuis `frontend/`, mesure le calcul dans Chromium.
+Il bride le processeur avec `Emulation.setCPUThrottlingRate` : ÷4 et ÷6 sont les réglages des outils de Chrome pour un téléphone de milieu et d'entrée de gamme.
+Le journal est synthétique et mélangé, comme le rend IndexedDB, qui le range par identifiant.
+Médiane de 15 calculs, sur un poste de bureau (Ryzen 7 7800X3D) qui faisait aussi autre chose : les chiffres bougent de 20 % d'un passage à l'autre.
+
+| Événements | Avant, ÷4 | Après, ÷4 | Avant, ÷6 | Après, ÷6 |
+|---|---|---|---|---|
+| 1 000 | 22 ms | 4 à 6 ms | 35 ms | 10 à 11 ms |
+| 10 000 | 103 ms | 39 à 45 ms | 165 ms | 67 à 77 ms |
+| 50 000 | 470 ms | 195 à 244 ms | 735 ms | 364 à 404 ms |
+
+- Quatre causes ont été corrigées : les décalages du fuseau relus à chaque calcul, les mots du thème reparcourus à chaque mot dit, le tri par fonction de comparaison, et `Date.parse`.
+- **Pas de point de reprise** : 10 000 événements restent sous les 50 ms fixés pour un téléphone de milieu de gamme.
+  Un état gardé dans IndexedDB devrait être refait à chaque événement plus ancien venu d'un autre appareil, à chaque changement de fuseau ou de récompense.
+- Le banc ne compte pas la relecture du journal dans IndexedDB, que le store `game` refait à chaque action.
+  Un relevé isolé donne 250 à 370 ms pour 10 000 événements : c'est là que se trouve le prochain gain.
 
 ## Durcissement du serveur
 
@@ -188,7 +246,7 @@ La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/
 - Un 429 suspend les envois pendant `Retry-After` ; un journal plein (507) les suspend 5 min, et le bandeau dit de prévenir la personne qui gère l'app.
   Dans les deux cas, rien ne quitte l'appareil, et les événements des autres appareils arrivent toujours.
 
-Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState`.
+Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState` ([coût mesuré](#coût-de-computestate)).
 Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
 Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
 
@@ -239,7 +297,9 @@ Un compte supprimé par l'admin, ou depuis un autre appareil, ferme la session i
 
 #### Mode avion et mises à jour
 
-Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
+Le service worker (`vite-plugin-pwa`) précache l'app entière, y compris le morceau de chaque thème, même jamais ouvert.
+Une nouvelle version ne prend la main qu'une fois tous ses fichiers rangés : l'app mise à jour s'ouvre donc en entier en mode avion.
+Tant qu'elle attend, l'ancienne version garde ses propres morceaux.
 Les routes `/api/` ne passent jamais par son cache.
 Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
 Les réglages (« Mon compte et l'app ») proposent « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
@@ -433,7 +493,9 @@ Ces champs d'un niveau sont facultatifs : un niveau sans activité bonus les ome
   Un test échoue tant que ces fichiers ne suivent pas les modèles : le relancer après toute modification du schéma.
 - `npm run gen:types` génère `theme.ts`, `vocabulary.ts` et `flights.ts` dans `frontend/src/types/generated/` (non commités) depuis ces JSON Schema, avec `json-schema-to-typescript`.
   Il tourne avant `dev`, `type-check` et `build-only` ; l'étape Node de l'image n'a donc pas besoin de Python.
-- `frontend/src/content/themes.ts` charge `content/themes/*.json` par `import.meta.glob` : un fichier ajouté entre dans le catalogue sans code.
+- `frontend/vite/content.ts` lit `content/themes/*.json` à la construction : un fichier ajouté entre dans le catalogue sans code.
+  `frontend/src/content/themes.ts` en fait le catalogue : `themes` et `getSummary(id)` donnent les sommaires, toujours là ; `loadTheme(id)` charge le contenu d'un thème.
+  Les fonctions qui suivent ne rendent rien tant que ce contenu n'est pas chargé, et un écran qui les lit se met à jour à son arrivée.
   `getTheme(id, profil)` rend le thème au niveau joué, `getAllLevels(id, profil)` tous ses niveaux mis bout à bout (pour retrouver un mot cité par le journal), `getThemeFile(id, profil)` le fichier entier ; tous sous l'indicatif du profil.
   Les activités reçoivent un `Theme` de `core/levels.ts` : un niveau à plat, avec l'identité du thème et son `level`.
 
@@ -633,10 +695,12 @@ Les mots des thèmes n'ont pas d'étoile ; `themeId` est dans l'événement pour
 
 ### Chargement
 
-Le fichier de mots et son index audio sont deux morceaux du bundle, chargés à l'ouverture de l'exercice.
+Le fichier de mots et son index audio sont deux morceaux de l'app, chargés à l'ouverture de l'exercice.
 Progrès charge les mots seulement si le journal contient un mot du dictionnaire, et `/ecoute` charge les deux.
 Le service worker les précache : l'exercice marche hors ligne.
 L'accueil compte les mots à revoir d'après le journal seul, sans charger la liste.
+
+Ces mesures datent d'avant le découpage par thème ; les tailles actuelles sont dans [Poids du front](#poids-du-front).
 
 | Bundle de démarrage | Brut | Compressé (gzip) |
 |---|---|---|
@@ -845,8 +909,10 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Un texte inchangé garde son fichier ; un texte modifié en reçoit un nouveau, et l'ancien est supprimé.
   Changer `GENERATOR_VERSION` refait tout.
 - **Index** : `content/audio-index.json` relie, pour chaque accent, la clé d'un texte à son fichier.
-  Le front l'importe en différé : il part dans un morceau du bundle, précaché, donc lisible hors ligne et sans attente au moment de jouer.
+  La construction du front le découpe : la part d'un thème part dans le morceau de ce thème, et celle des quelques phrases de l'interface (`APP_PHRASES`, `core/speech.ts`) dans le fichier d'entrée.
+  Le générateur n'en sait rien : il écrit toujours un seul fichier.
 - **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
+  La construction y ajoute les mots du dictionnaire que seul l'index des thèmes connaît.
   La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
   Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
 - **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 248 fichiers et environ 155 Mo : 8 264 pour les thèmes, dont 1 926 avec un indicatif, et 3 984 pour le dictionnaire).

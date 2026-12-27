@@ -24,6 +24,7 @@ import {
   BpButton,
   BpIcon,
   IconButton,
+  LoadState,
   ScreenHeader,
   SegmentedControl,
   toast,
@@ -41,7 +42,8 @@ import { useGameStore } from '@/stores/game'
 const route = useRoute()
 const router = useRouter()
 const game = useGameStore()
-const { file, level, defaultLevel, theme, levelQuery } = useRouteTheme()
+const { content, title, file, level, defaultLevel, theme, levelQuery } = useRouteTheme()
+const { status: contentStatus, retry: retryContent } = content
 const { offerFor } = useLevelUps()
 
 const themeId = computed(() => String(route.params.themeId ?? ''))
@@ -260,7 +262,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 
 <template>
   <ScreenHeader
-    :title="theme ? destination(theme.title) : 'Thème introuvable'"
+    :title="title ? destination(title) : 'Thème introuvable'"
     :back="{ name: 'themes' }"
     back-label="Retour aux thèmes"
   >
@@ -375,6 +377,10 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
         </li>
       </ul>
     </section>
+  </div>
+
+  <div v-else-if="contentStatus !== 'ready'" class="body">
+    <LoadState :failed="contentStatus === 'failed'" :retry="retryContent" />
   </div>
 
   <div v-else class="body">

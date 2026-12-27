@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { dayOf, epochDayResolver, fromEpochDay, isoWeekIndex, toEpochDay } from '../day'
+import {
+  dayOf,
+  epochDayResolver,
+  fromEpochDay,
+  isoWeekIndex,
+  parseInstant,
+  toEpochDay,
+} from '../day'
 
 describe('jours dans le fuseau du profil', () => {
   it('un événement à 23 h 30 compte pour le jour local', () => {
@@ -68,4 +75,50 @@ describe('jours dans le fuseau du profil', () => {
     expect(fromEpochDay(toEpochDay('2026-02-28') + 1)).toBe('2026-03-01')
     expect(toEpochDay('1970-01-01')).toBe(0)
   })
+})
+
+describe('parseInstant', () => {
+  it.each([
+    // Formes écrites par l'app, et lues par le chemin rapide
+    '2026-12-27T18:30:05.123+01:00',
+    '2026-02-28T23:59:59.999Z',
+    '2026-01-01T00:00:00.000+14:00',
+    '2026-07-04T00:15:00.007-09:30',
+    // Jours qui n'existent pas dans tous les mois
+    '2026-12-31T23:59:59.999-05:00',
+    '2024-02-29T12:00:00.000+00:00',
+    // Autres formes : `Date.parse` décide
+    '2026-12-27T18:30:05Z',
+    '2026-12-27T18:30:05.123456+01:00',
+    '2026-12-27T24:00:00.000Z',
+    '2026-12-27T18:30:05.1234567Z',
+    '0999-12-27T18:30:05.123Z',
+  ])('%s : comme Date.parse', (ts) => {
+    expect(Date.parse(ts)).not.toBeNaN()
+    expect(parseInstant(ts)).toBe(Date.parse(ts))
+  })
+
+  it.each([
+    '',
+    'hier',
+    '2026-13-27T18:30:05.123Z',
+    '2026-12-00T18:30:05.123Z',
+    '2026-12-27T18:60:05.123Z',
+    '2026-12-27T18:30:05.12:Z',
+    '2026-12-27T18:30:05.123+0a:00',
+    '2026-12-27T18:30:05.123*01:00',
+    '2026-12-27T18:30:05.123+25:00',
+  ])('%s : illisible, comme pour Date.parse', (ts) => {
+    expect(Date.parse(ts)).toBeNaN()
+    expect(parseInstant(ts)).toBeNaN()
+  })
+})
+
+it('fromEpochDay rend le même jour à chaque appel', () => {
+  const day = toEpochDay('2026-12-27')
+  expect([fromEpochDay(day), fromEpochDay(day), fromEpochDay(day + 5)]).toEqual([
+    '2026-12-27',
+    '2026-12-27',
+    '2027-01-01',
+  ])
 })

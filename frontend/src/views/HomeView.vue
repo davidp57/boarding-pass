@@ -25,7 +25,7 @@ import {
   toast,
   type PassCity,
 } from '@/components/ui'
-import { getThemeFile } from '@/content/themes'
+import { getSummary, type ThemeSummary } from '@/content/themes'
 import { DICTIONARY_TITLE, dueInJournal } from '@/core/dictionary'
 import { LEVEL_CODES, playLevel } from '@/core/levels'
 import { accorder, levelTitle } from '@/core/state'
@@ -50,9 +50,7 @@ const ready = computed(() =>
 
 /** Thèmes à bord encore au catalogue, dans l'ordre du profil. */
 const myThemes = computed(() =>
-  (profile.value?.activeThemes ?? [])
-    .map((id) => getThemeFile(id, profile.value ?? {}))
-    .filter((theme) => theme !== undefined),
+  (profile.value?.activeThemes ?? []).map(getSummary).filter((theme) => theme !== undefined),
 )
 
 /** Mots du dictionnaire à revoir : la séance ne les propose pas, l'accueil les signale. */
@@ -68,7 +66,7 @@ const { activeOffers } = useLevelUps()
 const offer = computed(() => activeOffers.value[0] ?? null)
 
 /** Niveau joué d'un thème à bord, en code européen (A1, A2, B1). */
-function levelCode(theme: NonNullable<ReturnType<typeof getThemeFile>>): string {
+function levelCode(theme: ThemeSummary): string {
   const level = playLevel(theme, profile.value ?? {})
   return level ? LEVEL_CODES[level] : ''
 }

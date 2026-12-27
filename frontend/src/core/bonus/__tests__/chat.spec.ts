@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import type { ChatScenario } from '@/types/generated/theme'
 

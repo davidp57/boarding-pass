@@ -4,7 +4,7 @@
 import { computed, type ComputedRef } from 'vue'
 
 import { toast } from '@/components/ui/toasts'
-import { getThemeFile, themes } from '@/content/themes'
+import { getSummary, themes } from '@/content/themes'
 import { LEVEL_LABELS } from '@/core/levels'
 import { dialoguesDone, levelUpKey, levelUpOffer, type LevelUpOffer } from '@/core/mastery'
 import { useGameStore } from '@/stores/game'
@@ -19,7 +19,7 @@ export function useLevelUps() {
   /** Proposition pour le thème `themeId`, ou `null`. */
   function offerFor(themeId: string): LevelUpOffer | null {
     const profile = profileStore.profile
-    const file = getThemeFile(themeId, profile ?? {})
+    const file = getSummary(themeId)
     const words = game.state?.words
     if (!profile || !file || !words) return null
     return levelUpOffer(file, profile, words, done.value)
@@ -38,7 +38,7 @@ export function useLevelUps() {
   async function acceptTheme(offer: LevelUpOffer): Promise<void> {
     const current = profileStore.profile?.themeLevels ?? {}
     await profileStore.save({ themeLevels: { ...current, [offer.themeId]: offer.to } })
-    const title = getThemeFile(offer.themeId, {})?.title ?? offer.themeId
+    const title = getSummary(offer.themeId)?.title ?? offer.themeId
     toast(`${title} passe en ${LEVEL_LABELS[offer.to].toLowerCase()}.`, { tone: 'ok' })
   }
 

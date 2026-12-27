@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import { destination } from '@/components/themes/departures'
-import { getThemeFile } from '@/content/themes'
+import { getSummary } from '@/content/themes'
 import { LEVEL_CODES, LEVEL_LABELS } from '@/core/levels'
 import type { LevelUpOffer } from '@/core/mastery'
 
@@ -19,7 +19,7 @@ const { acceptTheme, acceptProfile, dismiss } = useLevelUps()
 const busy = ref(false)
 
 const place = computed(() => {
-  const title = getThemeFile(props.offer.themeId, {})?.title
+  const title = getSummary(props.offer.themeId)?.title
   return title ? destination(title) : props.offer.themeId
 })
 const from = computed(() => LEVEL_LABELS[props.offer.from].toLowerCase())

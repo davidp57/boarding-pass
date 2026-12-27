@@ -6,6 +6,7 @@ import { computed } from 'vue'
 
 import { shareLink } from '@/components/sheet/share'
 import BpButton from '@/components/ui/BpButton.vue'
+import LoadState from '@/components/ui/LoadState.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import { toast } from '@/components/ui/toasts'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
@@ -15,7 +16,8 @@ import { useProfileStore } from '@/stores/profile'
 
 const profile = useProfileStore()
 
-const { theme } = useRouteTheme()
+const { content, theme } = useRouteTheme()
+const { status: contentStatus, retry: retryContent } = content
 // Fiche imprimée : pas de geste pour révéler, la prononciation y figure jusqu'en intermédiaire
 const withPron = computed(() => !!theme.value && pronDisplay(theme.value.level) !== 'none')
 const genre = computed(() => profile.profile?.genre ?? 'neutre')
@@ -35,7 +37,11 @@ async function share(): Promise<void> {
 <template>
   <ScreenHeader class="no-print" :back="{ name: 'themes' }" title="Fiche conversation" />
 
-  <div v-if="!theme" class="body">
+  <div v-if="contentStatus !== 'ready'" class="body">
+    <LoadState :failed="contentStatus === 'failed'" :retry="retryContent" />
+  </div>
+
+  <div v-else-if="!theme" class="body">
     <p>Ce thème n'existe pas (ou plus).</p>
     <BpButton :to="{ name: 'themes' }">Voir les thèmes</BpButton>
   </div>

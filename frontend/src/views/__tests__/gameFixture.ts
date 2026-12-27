@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
 import type { Component } from 'vue'
 
+import '@/content/__tests__/loaded'
 import type { EventType, GameEvent, PayloadByType } from '@/core/events'
 import type { Profile } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'

@@ -8,12 +8,14 @@ import { useRoute } from 'vue-router'
 import LeitnerBoxes from '@/components/progress/LeitnerBoxes.vue'
 import RewardList from '@/components/progress/RewardList.vue'
 import StreakCalendar from '@/components/progress/StreakCalendar.vue'
+import { useThemeContent } from '@/components/themes/useThemeContent'
 import { BADGE_LABELS, plural, shortDate } from '@/components/progress/labels'
 import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { exportProgress } from '@/components/settings/exportProgress'
 import {
   BpButton,
   IconButton,
+  LoadState,
   PassportPage,
   PassportStamp,
   ScreenHeader,
@@ -42,6 +44,15 @@ onMounted(async () => {
   await nextTick()
   document.getElementById(route.hash.slice(1))?.scrollIntoView()
 })
+
+// Un mot, un record ou une quête s'affichent en clair : il faut le contenu de leurs thèmes
+const citedThemes = computed(() => {
+  const words = Object.values(state.value?.words ?? {}).map((word) => word.themeId)
+  const { sprintRecords = {}, questEndings = {} } = state.value?.bonus ?? {}
+  const keys = [...Object.keys(sprintRecords), ...Object.keys(questEndings)]
+  return [...words, ...keys.map((key) => key.split('/')[0]!)]
+})
+const { status: contentStatus, retry: retryContent } = useThemeContent(() => citedThemes.value)
 
 const TONES = ['bad', 'lagoon', 'visa'] as const
 const TILTS = [-14, 9, -6, 12]
@@ -247,7 +258,13 @@ const quests = computed(() =>
         label="Niveau des mots"
         :options="WORDS_FILTERS"
       />
+      <LoadState
+        v-if="contentStatus !== 'ready'"
+        :failed="contentStatus === 'failed'"
+        :retry="retryContent"
+      />
       <LeitnerBoxes
+        v-else
         :words="state?.words ?? {}"
         :today="state?.today ?? ''"
         :level="wordsFilter === 'all' ? undefined : wordsFilter"
@@ -291,7 +308,10 @@ const quests = computed(() =>
       <StreakCalendar :streak="state.streak" :today="state.today" />
     </section>
 
-    <section v-if="sprints.length || quests.length" aria-labelledby="h-bonus">
+    <section
+      v-if="contentStatus === 'ready' && (sprints.length || quests.length)"
+      aria-labelledby="h-bonus"
+    >
       <h2 id="h-bonus">Records et quêtes</h2>
       <ul class="lines">
         <li v-for="sprint in sprints" :key="sprint.key">

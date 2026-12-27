@@ -7,15 +7,19 @@ import { RouterLink } from 'vue-router'
 import BpButton from '@/components/ui/BpButton.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
-import { getTheme, type Theme } from '@/content/themes'
+import { getSummary } from '@/content/themes'
+import { playLevel } from '@/core/levels'
 import { useProfileStore } from '@/stores/profile'
 
 const profile = useProfileStore()
 
 const activeThemes = computed(() =>
-  (profile.profile?.activeThemes ?? [])
-    .map((id) => getTheme(id, profile.profile ?? {}))
-    .filter((theme): theme is Theme => theme !== undefined && theme.challenge.length > 0),
+  (profile.profile?.activeThemes ?? []).flatMap((id) => {
+    const theme = getSummary(id)
+    const level = theme && playLevel(theme, profile.profile ?? {})
+    const questions = (level && theme.levels[level]?.questions) || 0
+    return theme && questions > 0 ? [{ ...theme, questions }] : []
+  }),
 )
 </script>
 
@@ -40,7 +44,7 @@ const activeThemes = computed(() =>
           <span class="emoji" aria-hidden="true">{{ theme.emoji }}</span>
           <span class="label">
             <strong>{{ theme.title }}</strong>
-            <small>{{ theme.challenge.length }} questions</small>
+            <small>{{ theme.questions }} questions</small>
           </span>
         </RouterLink>
       </li>

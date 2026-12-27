@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import type { Profile } from '@/services/api'
 import { useGameStore } from '@/stores/game'

@@ -3,12 +3,13 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router, { leadNewcomers } from './router'
-import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
-import { installErrorReporting } from './services/clientErrors'
+import { installErrorReporting, reportError } from './services/clientErrors'
+import { recoverLostScreens } from './services/pwa/chunks'
 import { listenForInstallPrompt } from './services/pwa/install'
 import { registerServiceWorker } from './services/pwa/register'
-import { loadAudioIndex } from './services/voice/audio'
+import { toast } from './components/ui/toasts'
+import { hasAudioIndex } from './services/voice/audio'
 import { setAudioFiles } from './services/voice/state'
 import { useAuthStore } from './stores/auth'
 import './design'
@@ -17,10 +18,15 @@ import './design'
 listenForInstallPrompt()
 
 const pinia = createPinia()
+recoverLostScreens(
+  router,
+  () => toast('Cet écran n’a pas pu se charger. Vérifie ta connexion.', { tone: 'bad' }),
+  (error) => reportError(error, ''),
+)
 const app = createApp(App)
 // Avant les greffons : une erreur de leur installation part aussi
 installErrorReporting(app, router)
-app.use(pinia).use(router).use(i18n).mount('#app')
+app.use(pinia).use(router).mount('#app')
 
 const auth = useAuthStore(pinia)
 
@@ -41,6 +47,5 @@ window.addEventListener('online', () => {
 
 leadNewcomers()
 void auth.init()
-// Index des fichiers audio : un morceau à part du bundle, chargé sans retarder l'affichage
-void loadAudioIndex().then(setAudioFiles)
+setAudioFiles(hasAudioIndex())
 registerServiceWorker()

@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { files } from '@/content/__tests__/files'
+import { fillCallsign, FLIGHTS } from '@/core/callsign'
+import { APP_PHRASES } from '@/core/speech'
+
 import {
+  addAudioIndex,
   type AudioIndex,
   AudioPlaybackError,
   audioUrl,
   hasAudioIndex,
-  loadAudioIndex,
   loadVocabularyAudioIndex,
   playAudio,
   resetAudioPlayer,
@@ -19,8 +23,6 @@ import {
 import { FakeAudio } from './fakes'
 
 const INDEX = {
-  version: 1,
-  generator: 'test',
   voices: {
     'en-US': { "I'd like a room.": 'us-room.mp3' },
     'en-GB': { "I'd like a room.": 'gb-room.mp3' },
@@ -60,15 +62,17 @@ describe('speechKey et audioUrl', () => {
   })
 })
 
-describe('loadAudioIndex', () => {
-  it("charge l'index fourni", async () => {
-    setAudioIndex(null)
-    expect(await loadAudioIndex(async () => INDEX)).toBe(true)
-    expect(hasAudioIndex()).toBe(true)
+describe('addAudioIndex', () => {
+  it('ajoute les textes d’un thème à ceux déjà là', () => {
+    addAudioIndex({ voices: { 'en-US': { Hello: 'us-hello.mp3' } } })
+    expect(audioUrl('Hello', 'en-US')).toBe('/audio/us-hello.mp3')
+    expect(audioUrl("I'd like a room.", 'en-US')).toBe('/audio/us-room.mp3')
+    expect(audioUrl("I'd like a room.", 'en-GB')).toBe('/audio/gb-room.mp3')
   })
 
-  it('reste sans index si le chargement échoue', async () => {
-    expect(await loadAudioIndex(() => Promise.reject(new Error('hors ligne')))).toBe(false)
+  it('sans index à la construction, l’app garde la voix du navigateur', () => {
+    setAudioIndex(null)
+    addAudioIndex(null)
     expect(hasAudioIndex()).toBe(false)
   })
 })
@@ -198,20 +202,49 @@ describe('themeSpeechKeys', () => {
   })
 })
 
-describe('index réel des fichiers audio', () => {
-  it('chaque texte lu des thèmes et du dictionnaire a son fichier, pour les deux accents', async () => {
-    const { themes } = await import('@/content/themes')
-    const real = Object.values(
-      import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default', eager: true }),
-    )[0]!
-    setAudioIndex(real)
+describe('index découpé à la construction', () => {
+  const missing = (texts: readonly string[]) =>
+    texts.flatMap((text) =>
+      ['en-US', 'en-GB'].filter((a) => !audioUrl(text, a)).map((a) => `${a} ${text}`),
+    )
+
+  it('chaque thème porte les fichiers de tous ses textes, sans l’aide d’un autre', async () => {
+    const { loaders } = await import('virtual:themes')
+    expect(Object.keys(loaders).sort()).toEqual(files.map((file) => file.id))
+    for (const { id } of files) {
+      const { file, audio } = await loaders[id]!()
+      setAudioIndex(audio)
+      const texts = FLIGHTS.flatMap((flight) => themeSpeechKeys(fillCallsign(file, flight)))
+      expect({ id, missing: missing(texts) }).toEqual({ id, missing: [] })
+    }
+  })
+
+  it('le dictionnaire a tous les siens, mots communs avec un thème compris', async () => {
+    setAudioIndex(null)
     await loadVocabularyAudioIndex()
     const { loadDictionary } = await import('@/content/dictionary')
-    const missing = [...themes, await loadDictionary()]
-      .flatMap((content) => themeSpeechKeys(content))
-      .flatMap((text) =>
-        ['en-US', 'en-GB'].filter((a) => !audioUrl(text, a)).map((a) => `${a} ${text}`),
-      )
-    expect(missing).toEqual([])
+    expect(missing(themeSpeechKeys(await loadDictionary()))).toEqual([])
+  })
+
+  it('les phrases de l’interface se lisent avant d’ouvrir un thème', async () => {
+    const { default: app } = await import('virtual:audio-app')
+    setAudioIndex(app)
+    expect(missing(APP_PHRASES)).toEqual([])
+    // Une phrase écrite en dur dans un écran, et qui a son fichier dans l'index du générateur, doit
+    // être dans `APP_PHRASES` : sinon elle passerait à la voix du navigateur
+    const all = Object.values(
+      import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default', eager: true }),
+    )[0]!
+    const sources = Object.values(
+      import.meta.glob<string>('/src/**/*.vue', { query: '?raw', import: 'default', eager: true }),
+    )
+    const written = sources.flatMap((source) =>
+      [
+        ...source.matchAll(/<SpeakButton[^>]*?\stext="([^"]+)"/g),
+        ...source.matchAll(/const PHRASE = '([^']+)'/g),
+      ].map((match) => match[1]!),
+    )
+    expect(written).toEqual(expect.arrayContaining([...APP_PHRASES]))
+    expect(written.filter((t) => all.voices['en-US']![t] && !APP_PHRASES.includes(t))).toEqual([])
   })
 })

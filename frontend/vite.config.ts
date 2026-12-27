@@ -5,13 +5,15 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 
+import { splitContent } from './vite/content'
+
 // La version vient de pyproject.toml : une seule source
 const pyproject = readFileSync(new URL('../pyproject.toml', import.meta.url), 'utf-8')
 const appVersion = pyproject.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? '0.0.0'
 // Commit de l'image, passé par l'argument Docker `GIT_SHA` ; `dev` en local
 const gitSha = (process.env.GIT_SHA || 'dev').slice(0, 7)
 
-// Thèmes JSON, à la racine du dépôt : embarqués dans le bundle au build
+// Contenu JSON, à la racine du dépôt : `splitContent` en fait un morceau par thème
 const contentDir = fileURLToPath(new URL('../content', import.meta.url))
 
 // Fichiers audio de tout le contenu, toutes voix et tous indicatifs confondus. Le cache audio du
@@ -29,6 +31,7 @@ const audioCacheEntries = new Set(audioFiles).size + 2000
 export default defineConfig({
   plugins: [
     vue(),
+    splitContent(contentDir),
     VitePWA({
       // Mise à jour sans couper l'apprenant : voir src/services/pwa/register.ts
       registerType: 'prompt',
@@ -55,7 +58,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // L'app et les thèmes : les thèmes sont dans le bundle JS (import.meta.glob), donc précachés
+        // L'app et tous ses morceaux, donc chaque thème : une app mise à jour s'ouvre en entier sans
+        // réseau, même un thème jamais ouvert
         // Le manifest est ajouté à part par le plugin
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         // Toute navigation hors ligne sert l'app ; jamais les routes de l'API

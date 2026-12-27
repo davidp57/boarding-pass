@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { everyLevel, themes } from '@/content/themes'
+import { everyLevel } from '@/content/__tests__/files'
+import { themes } from '@/content/themes'
 import type { Dialogue } from '@/types/generated/theme'
 
 import {

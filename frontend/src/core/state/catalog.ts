@@ -2,7 +2,7 @@
 // Les types de thème viennent du schéma (`@/types/generated/theme`, générés depuis le modèle
 // Pydantic) ; `computeState` n'en exige que les champs qu'il lit, pour garder des tests courts.
 // Le catalogue réel se passe tel quel : `computeState(events, profile, themes, today)`, avec
-// `themes` de `@/content/themes` (les fichiers, tous niveaux).
+// `themes` de `@/content/themes` (les sommaires, tous niveaux).
 
 import type { Mission, Word } from '@/types/generated/theme'
 import type { LevelChoice, Leveled } from '@/core/levels'

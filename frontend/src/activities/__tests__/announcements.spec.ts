@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ANNOUNCE_DELAY_MS, announcement } from '@/components/ui/announcer'
 import LiveAnnouncer from '@/components/ui/LiveAnnouncer.vue'
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import { utterance } from '@/core/sentence'
 import {
