@@ -3,7 +3,9 @@
 // L'IndexedDB des tests unitaires est simulée : ici, les verrous entre onglets sont les vrais.
 // Aucun son : Chromium muet, et le parcours ne lance aucune activité.
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 

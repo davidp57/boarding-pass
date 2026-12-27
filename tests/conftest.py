@@ -34,7 +34,12 @@ from backend.database import Base, get_session  # noqa: E402
 from backend.main import create_app  # noqa: E402
 from backend.models.user import User, UserRole  # noqa: E402
 from backend.services.accounts import create_user  # noqa: E402
-from backend.services.rate_limit import events_limiter, login_limiter  # noqa: E402
+from backend.services.rate_limit import (  # noqa: E402
+    client_errors_limiter,
+    events_limiter,
+    login_limiter,
+)
+from backend.services.security import reset_reported_proxies  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 PASSWORD = "correct-horse-battery"
@@ -65,6 +70,8 @@ def migrated_db() -> None:
 async def clean_db() -> AsyncGenerator[None]:
     login_limiter.reset()
     events_limiter.reset()
+    client_errors_limiter.reset()
+    reset_reported_proxies()
     yield
     async with get_session() as db:
         for table in reversed(Base.metadata.sorted_tables):

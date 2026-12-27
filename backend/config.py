@@ -62,13 +62,21 @@ class Settings(BaseSettings):
     # Mettre à false pour tester en HTTP simple, sans reverse proxy HTTPS
     cookie_secure: bool = True
 
-    # Origines CORS autorisées, séparées par des virgules dans l'environnement
+    # Origines autorisées à appeler l'API depuis un autre site, au format JSON dans l'environnement
     cors_allowed_origins: list[str] = []
+
+    # Reverse proxy cru quand il annonce l'adresse du visiteur (`X-Forwarded-For`) : adresses ou
+    # réseaux, séparés par des virgules. uvicorn lit lui-même cette variable d'environnement ;
+    # l'app ne s'en sert que pour avertir. Vide, uvicorn ne croit que la machine elle-même.
+    forwarded_allow_ips: str = ""
 
     # Journal d'événements : envois par compte et par minute, puis nombre d'événements gardés
     # par compte (une séance en écrit quelques dizaines : le total couvre plusieurs années)
     events_per_minute: int = Field(default=60, ge=1)
     events_max_per_user: int = Field(default=200_000, ge=1)
+
+    # Erreurs du front écrites au journal, par compte et par minute
+    client_errors_per_minute: int = Field(default=10, ge=1)
 
     # Reconnaissance vocale sur le serveur (faster-whisper). `asr_model` est un nom de modèle
     # (téléchargé au premier appel) ou un dossier ; l'image Docker l'embarque dans un dossier.

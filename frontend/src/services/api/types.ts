@@ -98,3 +98,13 @@ export interface EventsPage {
 export interface AsrResult {
   alternatives: string[]
 }
+
+/** Erreur de l'app, écrite au journal du serveur (`POST /client-errors`). */
+export interface ClientErrorReport {
+  message: string
+  stack: string
+  /** Nom de la route, jamais son adresse : elle peut porter un jeton. */
+  route: string
+  version: string
+  commit: string
+}

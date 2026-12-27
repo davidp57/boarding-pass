@@ -59,6 +59,11 @@ L'image et la CI installent depuis ce fichier, et la construction s'arrête s'il
 La CI cherche les failles connues des dépendances de production (`pip-audit`, `npm audit --omit=dev`).
 L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio ».
 
+Les images de base qui comptent en production, `python` pour l'exécution et `uv`, sont désignées par leur empreinte ; Dependabot la monte.
+L'étape audio garde une étiquette : une empreinte invaliderait ses couches, et les fichiers audio pourraient se régénérer pendant des heures.
+L'étape du front aussi, pour ne rien toucher au-dessus d'elle ; il n'en sort que des fichiers statiques.
+La CI analyse l'image avec Trivy, et bloque sur une faille critique qui a un correctif.
+
 ### Versions et images
 
 `docker.yml` construit l'image à chaque fusion dans `develop`, sous les étiquettes `develop` et `sha-…`.
@@ -72,6 +77,42 @@ Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni s
 
 Le dépôt n'embarque ni script ni planification de sauvegarde : elle revient à l'hébergeur, qui a ses outils.
 Le [README](../README.md#sauvegarder-et-restaurer) donne la copie par l'API de SQLite, cohérente pendant les écritures, et la restauration ; la CI les rejoue sur l'image.
+
+## Durcissement du serveur
+
+Le code est dans `backend/services/security.py`.
+
+### Session
+
+Le préfixe `__Host-` du cookie fait refuser par le navigateur un cookie posé par un autre sous-domaine.
+Changer le nom du cookie ne déconnecte personne : une session d'avant, sous `bp_session`, est encore lue, et reçoit le nouveau nom à sa première requête.
+Son ancien cookie reste sur l'appareil jusqu'à la déconnexion : après un retour à la version précédente du serveur, elle tient encore.
+Une session ouverte depuis la mise à jour, elle, n'a que le nouveau cookie : après un retour arrière, il faut se reconnecter.
+L'ancienne version ne sait pas effacer le nouveau cookie.
+Sur un appareil partagé, si on y change de compte pendant un retour arrière, la mise à jour suivante rouvre le compte d'avant : se déconnecter, puis se reconnecter.
+Les nouvelles sessions portent une marque (`host`) qui les fait refuser sous l'ancien nom : un sous-domaine voisin ne peut pas y glisser la sienne.
+La dernière session sous l'ancien nom expire 90 jours après la mise à jour ; ce repli peut alors s'enlever du code.
+
+### CSP et autres en-têtes
+
+La liste des ressources vient d'un relevé dans le navigateur, écran par écran.
+Tout vient du site, sans script ni style en ligne, avec deux exceptions en `blob:` : la réécoute de l'apprenant (`media-src`) et le worker des confettis (`worker-src`).
+Les parcours Playwright échouent au premier refus : une ressource nouvelle demande d'abord sa place dans la liste.
+Le service worker garde `index.html` avec ses en-têtes : une CSP corrigée arrive donc sur un téléphone avec la version suivante de l'app, pas avant.
+`Permissions-Policy` ferme ce dont l'app ne se sert pas et laisse au site le micro et le verrou d'écran.
+HSTS part quand `COOKIE_SECURE` est vrai, sans `includeSubDomains` : les autres sites du domaine ne sont pas concernés.
+
+### Origine des envois
+
+`SameSite=Lax` laisse passer le cookie sur une requête venue d'un autre sous-domaine : le serveur compare donc `Origin` à l'hôte de la requête.
+L'hôte vient de l'en-tête `Host`, que Caddy transmet sans le changer.
+Le schéma n'entre pas dans la comparaison : le serveur ne connaît celui du navigateur que si `FORWARDED_ALLOW_IPS` est réglé, et un oubli bloquerait tout le monde.
+
+### Journaux
+
+L'adresse des pages et des routes d'invitation et de réinitialisation porte un jeton : le journal d'accès l'écrit `***`.
+Une erreur de l'app part au serveur sans adresse, sans texte cité et sans longue suite de caractères ; le serveur échappe les retours à la ligne avant de l'écrire.
+Hors ligne, elle est perdue ; il en part cinq au plus par ouverture de l'app.
 
 ## Journal d'événements
 

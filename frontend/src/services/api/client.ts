@@ -1,5 +1,5 @@
 // Client HTTP de l'API (voir docs/api.md).
-// Toutes les requêtes portent le cookie de session `bp_session` ; une erreur sort toujours typée :
+// Toutes les requêtes portent le cookie de session ; une erreur sort toujours typée :
 // `ApiError` quand le serveur a répondu, `NetworkError` quand il n'a pas pu être joint.
 
 /** Le serveur a répondu avec un statut d'erreur. */

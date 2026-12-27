@@ -5,6 +5,7 @@ import App from './App.vue'
 import router, { leadNewcomers } from './router'
 import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
+import { installErrorReporting } from './services/clientErrors'
 import { listenForInstallPrompt } from './services/pwa/install'
 import { registerServiceWorker } from './services/pwa/register'
 import { loadAudioIndex } from './services/voice/audio'
@@ -16,7 +17,10 @@ import './design'
 listenForInstallPrompt()
 
 const pinia = createPinia()
-createApp(App).use(pinia).use(router).use(i18n).mount('#app')
+const app = createApp(App)
+// Avant les greffons : une erreur de leur installation part aussi
+installErrorReporting(app, router)
+app.use(pinia).use(router).use(i18n).mount('#app')
 
 const auth = useAuthStore(pinia)
 

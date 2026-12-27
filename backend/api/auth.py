@@ -9,7 +9,7 @@ from backend.api.deps import (
     CurrentUser,
     DbSession,
     clear_session_cookie,
-    set_session_cookie,
+    open_session,
     unauthorized,
 )
 from backend.database import utcnow
@@ -58,7 +58,7 @@ async def _usable_link[L: (Invitation, ResetLink)](
 
 
 def _client_ip(request: Request) -> str:
-    # uvicorn tourne avec --proxy-headers : l'adresse vient de X-Forwarded-For posé par Caddy
+    # uvicorn y met l'adresse de X-Forwarded-For quand le proxy est dans FORWARDED_ALLOW_IPS
     return request.client.host if request.client else "inconnue"
 
 
@@ -110,7 +110,7 @@ async def login(
             detail="identifiant ou mot de passe incorrect",
         )
     login_limiter.release_success(ip, body.username)
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -135,7 +135,7 @@ async def change_password(
     password_hash = await hash_password(body.new_password)
     if not await renew_sessions(db, user, password_hash=password_hash):
         raise unauthorized()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -144,7 +144,7 @@ async def logout_others(response: Response, user: CurrentUser, db: DbSession) ->
     """Ferme les sessions des autres appareils ; celui-ci reçoit un cookie neuf."""
     if not await renew_sessions(db, user):
         raise unauthorized()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -219,7 +219,7 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
         update(Invitation).where(Invitation.id == invitation.id).values(used_by=user.id)
     )
     await db.commit()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -248,5 +248,5 @@ async def reset_password(body: ResetRequest, response: Response, db: DbSession) 
     # Toutes les sessions ouvertes avec l'ancien mot de passe tombent
     user.session_version += 1
     await db.commit()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)

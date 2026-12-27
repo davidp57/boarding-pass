@@ -7,6 +7,7 @@ import type {
   Account,
   AdminAccount,
   AsrResult,
+  ClientErrorReport,
   EventsPage,
   Invitation,
   PendingInvitation,
@@ -147,4 +148,10 @@ export const asrApi = {
   /** Transcrit un enregistrement (WebM, MP4…) ; `alternatives` est vide sans parole reconnue. */
   recognize: (recording: Blob) =>
     request<AsrResult>('/asr', { method: 'POST', body: recording, timeoutMs: ASR_TIMEOUT_MS }),
+}
+
+export const clientErrorsApi = {
+  /** Sans session, le 401 est attendu : une erreur ne doit pas renvoyer vers la connexion. */
+  report: (report: ClientErrorReport) =>
+    request<null>('/client-errors', { method: 'POST', body: report, allowUnauthorized: true }),
 }

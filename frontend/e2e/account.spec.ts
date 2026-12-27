@@ -1,9 +1,10 @@
 // Réglages, apparence, « Mon compte » et écran « Comptes », contre le vrai serveur : cookies des
 // autres appareils, base locale effacée, réponse perdue.
 // Aucun son : Chromium muet, synthèse vocale retirée.
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test'
+import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { E2E_ADMIN } from '../playwright.config'
+import { expect, test } from './fixtures'
 
 const PASSWORD = 'long-enough-password'
 
