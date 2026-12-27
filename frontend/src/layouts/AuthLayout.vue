@@ -43,7 +43,7 @@ import BpIcon from '@/components/ui/BpIcon.vue'
 .brand {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 44px;
+  font-size: var(--text-44);
   line-height: 1;
   margin-top: 8px;
 }

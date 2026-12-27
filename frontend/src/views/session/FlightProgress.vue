@@ -71,7 +71,7 @@ const text = computed(
   justify-content: space-between;
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -148,7 +148,7 @@ const text = computed(
 
 .now-label {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
   color: var(--muted);
 }

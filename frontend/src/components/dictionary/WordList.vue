@@ -71,13 +71,13 @@ const fr = (text: string) => accorder(text, profile.profile?.genre ?? 'neutre')
 
 .txt strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
 .txt small {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .tag {
@@ -87,7 +87,7 @@ const fr = (text: string) => accorder(text, profile.profile?.genre ?? 'neutre')
   background: var(--sun);
   color: var(--on-bright);
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .kept {

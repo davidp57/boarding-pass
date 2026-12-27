@@ -260,14 +260,14 @@ async function copyJournal(): Promise<void> {
   flex-direction: column;
   gap: 6px;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-16);
 }
 
 .tracks,
 .note,
 .detail {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .tracks {
@@ -275,12 +275,12 @@ async function copyJournal(): Promise<void> {
 }
 
 .essay h2 {
-  font-size: 20px;
+  font-size: var(--text-20);
   line-height: 1.2;
 }
 
 .part {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .extra {
@@ -290,7 +290,7 @@ async function copyJournal(): Promise<void> {
   border-radius: var(--r-pill);
   background: var(--sunk);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
   vertical-align: middle;
 }
@@ -298,7 +298,7 @@ async function copyJournal(): Promise<void> {
 .hint {
   margin-top: 6px;
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 800;
 }
 
@@ -311,13 +311,14 @@ async function copyJournal(): Promise<void> {
 
 .journal-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .journal-head h2 {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .journal {
@@ -325,7 +326,7 @@ async function copyJournal(): Promise<void> {
   padding: 12px;
   border-radius: var(--r-m);
   background: var(--sunk);
-  font-size: 12px;
+  font-size: var(--text-12);
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;

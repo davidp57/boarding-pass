@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 .speak--tile {
   min-height: 72px;
   border-radius: var(--r-m);
-  font-size: 15px;
+  font-size: var(--text-15);
   flex-direction: column;
   gap: 4px;
 }
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: var(--r-pill);
   padding: 0 14px;
-  font-size: 14px;
+  font-size: var(--text-14);
   gap: 6px;
 }
 

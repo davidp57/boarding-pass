@@ -155,7 +155,7 @@ function reward(): void {
 }
 
 .body h2 {
-  font-size: 26px;
+  font-size: var(--text-26);
   margin-top: 8px;
 }
 
@@ -169,7 +169,7 @@ function reward(): void {
 }
 
 .hello h2 {
-  font-size: 40px;
+  font-size: var(--text-40);
 }
 
 .hello p {
@@ -181,7 +181,7 @@ function reward(): void {
   display: flex;
   justify-content: space-between;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   margin-bottom: 6px;
 }
 
@@ -203,12 +203,12 @@ function reward(): void {
 
 .who {
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--visa);
 }
 
 .line {
-  font-size: 19px;
+  font-size: var(--text-19);
   font-weight: 700;
   line-height: 1.35;
   margin-bottom: 8px;
@@ -224,12 +224,12 @@ function reward(): void {
 .stats strong {
   display: block;
   font-family: var(--f-display);
-  font-size: 34px;
+  font-size: var(--text-34);
   line-height: 1;
 }
 
 .stats span {
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
   font-weight: 600;
 }

@@ -228,7 +228,7 @@ watch(step, async () => {
 }
 
 h1 {
-  font-size: 34px;
+  font-size: var(--text-34);
 }
 
 /* Focus posé par le parcours, pas par l'apprenant : rien à entourer */
@@ -248,7 +248,7 @@ h1:focus {
 
 .label {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .levels {
@@ -275,7 +275,7 @@ h1:focus {
 
 .level strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
@@ -285,6 +285,6 @@ h1:focus {
 
 .level small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 </style>

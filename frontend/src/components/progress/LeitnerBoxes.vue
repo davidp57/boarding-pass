@@ -117,7 +117,7 @@ details {
 
 summary {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(min-content, 1.2fr) minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   min-height: var(--tap-main);
@@ -137,13 +137,13 @@ summary::-webkit-details-marker {
 
 .name strong {
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
   line-height: 1.1;
 }
 
 .name small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .meter {
@@ -167,7 +167,7 @@ summary::-webkit-details-marker {
 .n {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-18);
   color: var(--lagoon);
   white-space: nowrap;
 }
@@ -186,7 +186,7 @@ summary::-webkit-details-marker {
   border-radius: var(--r-pill);
   background: var(--surface);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .words li.due {
@@ -201,6 +201,6 @@ summary::-webkit-details-marker {
 
 .none {
   padding: 0 14px 12px;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 </style>

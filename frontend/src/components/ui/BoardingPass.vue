@@ -58,6 +58,7 @@ withDefaults(
 
 <style scoped>
 .pass {
+  container-type: inline-size;
   position: relative;
   background: var(--surface);
   border-radius: var(--r-m);
@@ -70,19 +71,22 @@ withDefaults(
 
 .pass-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   padding: 12px 16px;
   border-bottom: 2px dashed var(--line);
   font-weight: 700;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .pass-head b {
+  flex: none;
   color: var(--lagoon);
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
 }
 
 .route {
@@ -99,13 +103,13 @@ withDefaults(
 .city {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 44px;
+  font-size: var(--text-44);
   line-height: 1;
 }
 
 .route small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .path {
@@ -134,9 +138,17 @@ withDefaults(
   padding: 14px 16px;
 }
 
+/* Grand texte : une case passe à la ligne */
+@container (max-width: 18em) {
+  .pass-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
 .field dt {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 600;
 }
 
@@ -144,7 +156,7 @@ withDefaults(
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }

@@ -94,7 +94,7 @@ describe.each([
   it('attend, dit l’échec, puis s’ouvre au nouvel essai', async () => {
     const { pinia } = setupGame(aboard, [said(TODAY, 'passport')])
     const wrapper = mountScreen(screen, pinia)
-    expect(wrapper.get('[role="status"]').text()).toBe('Chargement…')
+    expect(wrapper.get('.load-state').text()).toBe('Chargement…')
     expect(wrapper.text()).not.toContain(landmark)
     // Un thème en route n'est pas un thème disparu
     expect(wrapper.text()).not.toMatch(/introuvable|n’est plus|n'existe pas/)

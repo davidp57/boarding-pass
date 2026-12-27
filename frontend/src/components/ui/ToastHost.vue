@@ -70,7 +70,7 @@ import { dismissToast, toastLayer, toasts } from './toasts'
   background: var(--sun);
   color: var(--on-bright);
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
 }
 

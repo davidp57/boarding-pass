@@ -10,6 +10,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
@@ -108,6 +109,8 @@ function choose(option: string): void {
   picked.value = option
   const ok = option === question.value.answer
   sounds.play(ok ? 'ok' : 'retry')
+  const right = `« ${question.value.answer} »`
+  announce(ok ? `Juste : ${right}.` : `Faux. La bonne réponse : ${right}.`)
   void answer(ok)
 }
 
@@ -118,7 +121,9 @@ function onResult(result: MatchResult): void {
 }
 
 function onSaid(): void {
-  if (!answered.value) void answer(spokenAnswerOk(failures))
+  if (answered.value) return
+  announce(["C'est noté. La bonne réponse :", { en: saying.value.text }])
+  void answer(spokenAnswerOk(failures))
 }
 
 async function complete(): Promise<void> {
@@ -236,7 +241,7 @@ function optionState(option: string): string | undefined {
           </button>
         </li>
       </ul>
-      <div v-else class="say thumb-foot">
+      <div v-else class="say thumb-foot thumb-foot--tall">
         <SpeakButton
           v-if="answered"
           :text="saying.text"
@@ -270,7 +275,7 @@ function optionState(option: string): string | undefined {
     <template v-else>
       <p class="kicker">Pour finir · à toi de le dire</p>
       <SentenceCard :word="finalWord" :level="pronLevel(theme, finalWord.id)" />
-      <div class="say thumb-foot">
+      <div class="say thumb-foot thumb-foot--tall">
         <SentenceMic
           :word="finalWord"
           @result="(result) => result.ok && complete()"
@@ -293,7 +298,7 @@ function optionState(option: string): string | undefined {
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -326,31 +331,31 @@ function optionState(option: string): string | undefined {
 
 .prompt-tag {
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   opacity: 0.9;
 }
 
 .prompt-play {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(calc(70px + var(--text-grow) * 5), 1fr));
   gap: 10px;
 }
 
 .prompt-fr {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: clamp(32px, 11vw, 48px);
+  font-size: clamp(var(--text-32), 11vw, var(--text-48));
   line-height: 1.05;
 }
 
 /* Une définition (« des avions proches les uns des autres… ») laisse sa place à la phrase */
 .prompt-fr.long {
-  font-size: clamp(22px, 7vw, 28px);
+  font-size: clamp(var(--text-22), 7vw, var(--text-28));
   line-height: 1.15;
 }
 
 .prompt-sentence {
-  font-size: 19px;
+  font-size: var(--text-19);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -381,7 +386,7 @@ function optionState(option: string): string | undefined {
 .reveal {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1.1;
   animation: pop var(--t-mid) var(--ease-bounce);
 }
@@ -389,7 +394,7 @@ function optionState(option: string): string | undefined {
 .reveal small {
   font-family: var(--f-body);
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--text-16);
   opacity: 0.9;
 }
 
@@ -409,7 +414,7 @@ function optionState(option: string): string | undefined {
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--text-18);
   padding: 10px 16px;
   display: flex;
   align-items: center;

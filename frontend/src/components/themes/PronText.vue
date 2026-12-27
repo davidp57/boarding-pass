@@ -43,7 +43,7 @@ watch(
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-14);
   font-weight: 700;
 }
 </style>

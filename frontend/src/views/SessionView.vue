@@ -530,7 +530,7 @@ async function leave(): Promise<void> {
 }
 
 h1 {
-  font-size: 38px;
+  font-size: var(--text-38);
 }
 
 .kicker {
@@ -555,7 +555,7 @@ h1 {
 
 .plan li {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: calc(32px + var(--text-grow)) 1fr;
   align-items: center;
   column-gap: 12px;
   padding: 10px 14px;
@@ -575,14 +575,14 @@ h1 {
 
 .num {
   grid-row: span 2;
-  width: 32px;
-  height: 32px;
+  width: calc(32px + var(--text-grow));
+  height: calc(32px + var(--text-grow));
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-18);
   border: 2px solid var(--line);
 }
 

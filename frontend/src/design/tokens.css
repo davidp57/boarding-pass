@@ -67,6 +67,46 @@
   --f-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   --f-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /*
+   * Échelle de texte. Le nom dit la taille en px au réglage par défaut du téléphone ; un
+   * `font-size` prend une de ces variables, jamais des px (`text-scale.spec.ts` le vérifie).
+   * `--text-unit` vaut 16 px par défaut et suit la taille de texte choisie, jusqu'à 200 % : au-delà,
+   * le micro et les boutons ne tiendraient plus sur un petit écran. Il ne descend pas sous 16 px :
+   * rien n'est plus petit que sur la maquette, et Safari agrandit la page quand un champ y passe.
+   * Au-dessus de 20 px, seule la part jusqu'à 20 px grandit : un titre n'a pas besoin de doubler.
+   */
+  --text-unit: clamp(16px, 1rem, 32px);
+  /* Ce que le réglage ajoute : 0 par défaut, 16 px à 200 %. Pour une boîte qui contient du texte. */
+  --text-grow: calc(var(--text-unit) - 16px);
+  --text-12: calc(var(--text-unit) * 0.75);
+  --text-13: calc(var(--text-unit) * 0.8125);
+  --text-14: calc(var(--text-unit) * 0.875);
+  --text-15: calc(var(--text-unit) * 0.9375);
+  --text-16: calc(var(--text-unit) * 1);
+  --text-17: calc(var(--text-unit) * 1.0625);
+  --text-18: calc(var(--text-unit) * 1.125);
+  --text-19: calc(var(--text-unit) * 1.1875);
+  --text-20: calc(var(--text-unit) * 1.25);
+  --text-21: calc(var(--text-unit) * 1.25 + 1px);
+  --text-22: calc(var(--text-unit) * 1.25 + 2px);
+  --text-23: calc(var(--text-unit) * 1.25 + 3px);
+  --text-24: calc(var(--text-unit) * 1.25 + 4px);
+  --text-25: calc(var(--text-unit) * 1.25 + 5px);
+  --text-26: calc(var(--text-unit) * 1.25 + 6px);
+  --text-28: calc(var(--text-unit) * 1.25 + 8px);
+  --text-30: calc(var(--text-unit) * 1.25 + 10px);
+  --text-32: calc(var(--text-unit) * 1.25 + 12px);
+  --text-34: calc(var(--text-unit) * 1.25 + 14px);
+  --text-38: calc(var(--text-unit) * 1.25 + 18px);
+  --text-40: calc(var(--text-unit) * 1.25 + 20px);
+  --text-42: calc(var(--text-unit) * 1.25 + 22px);
+  --text-44: calc(var(--text-unit) * 1.25 + 24px);
+  --text-48: calc(var(--text-unit) * 1.25 + 28px);
+  --text-76: calc(var(--text-unit) * 1.25 + 56px);
+  --text-88: calc(var(--text-unit) * 1.25 + 68px);
+  /* Onglets du bas : plafonnés, comme ceux d'iOS, pour que les quatre libellés tiennent */
+  --text-tab: min(var(--text-13), 17px);
+
   /* Espacements et cibles */
   --gutter: 18px;
   --gap: 18px;
@@ -83,4 +123,16 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+/*
+ * iPhone et iPad : le réglage « Taille du texte » d'iOS ne change pas la taille racine d'une page
+ * web. La police système `-apple-system-body`, elle, le suit : la racine la prend (base.css), et 17 px,
+ * sa taille par défaut, redeviennent 16 px. `-webkit-touch-callout` n'existe que sur iOS : le Mac
+ * connaît aussi cette police, à 13 px et sans réglage.
+ */
+@supports (-webkit-touch-callout: none) and (font: -apple-system-body) {
+  :root {
+    --text-unit: clamp(16px, 1rem * 16 / 17, 32px);
+  }
 }

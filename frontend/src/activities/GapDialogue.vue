@@ -7,6 +7,7 @@
 // voix haute, une par une, et l'activité se termine.
 import { computed, nextTick, reactive, ref } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
@@ -117,9 +118,16 @@ async function check(): Promise<void> {
   }
   if (!allOk) {
     sounds.play('retry')
+    const wrong = gaps.flatMap((gap, n) => (verdict.get(gap.key) === 'bad' ? [n + 1] : []))
+    announce(
+      `${wrong.length} ${wrong.length > 1 ? 'trous faux' : 'trou faux'} sur ${gaps.length} : ${wrong.join(', ')}. Touche un trou faux pour le vider.`,
+    )
     return
   }
   sounds.play('ok')
+  announce(
+    `Tout est juste ! Relis tes répliques ${silent.value ? 'dans ta tête' : 'à voix haute'}.`,
+  )
   cheer()
   // Phase changée avant l'écriture : un second appui sur « Vérifier » n'enregistre rien
   phase.value = 'read'
@@ -222,7 +230,7 @@ emit('progress', 1, 2)
         <em>{{ fr(readLine.fr) }}</em>
         <SpeakButton :text="plain(readLine.en)" variant="pill" label="Écouter" />
       </div>
-      <div class="say thumb-foot">
+      <div class="say thumb-foot thumb-foot--tall">
         <MicButton
           :expected="plain(readLine.en)"
           :next="
@@ -252,7 +260,7 @@ emit('progress', 1, 2)
 .set {
   color: var(--muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .set b,
@@ -262,7 +270,7 @@ emit('progress', 1, 2)
 
 .kicker {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .thread {
@@ -283,12 +291,12 @@ emit('progress', 1, 2)
 .bubble small {
   display: block;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   margin-bottom: 2px;
 }
 
 .bubble p {
-  font-size: 18px;
+  font-size: var(--text-18);
   font-weight: 700;
   line-height: 1.6;
 }
@@ -297,7 +305,7 @@ emit('progress', 1, 2)
   display: block;
   font-style: normal;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 4px;
 }
 
@@ -326,7 +334,7 @@ emit('progress', 1, 2)
   background: none;
   padding: 0;
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
   color: var(--muted);
   text-decoration: underline;
@@ -336,7 +344,7 @@ emit('progress', 1, 2)
 .gap {
   display: inline-block;
   min-width: 72px;
-  min-height: 32px;
+  min-height: calc(1em * 16 / 9);
   margin: 0 2px;
   padding: 0 8px;
   vertical-align: middle;
@@ -346,7 +354,8 @@ emit('progress', 1, 2)
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  line-height: 32px;
+  /* 32 px pour un texte de 18 px */
+  line-height: calc(16 / 9);
 }
 
 .gap.filled {
@@ -372,7 +381,8 @@ emit('progress', 1, 2)
 
 .dock {
   position: sticky;
-  bottom: 0;
+  /* Ne colle plus à grand texte, comme `.thumb-foot--tall` (base.css) */
+  bottom: min(0px, (22px - var(--text-unit)) * 1000);
   margin: auto calc(-1 * var(--gutter)) 0;
   padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
   background: var(--bg);
@@ -399,7 +409,7 @@ emit('progress', 1, 2)
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-16);
   box-shadow: 0 3px 0 var(--line);
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -413,7 +423,7 @@ emit('progress', 1, 2)
 
 .count {
   margin-inline-start: 4px;
-  font-size: 13px;
+  font-size: var(--text-13);
   color: var(--muted);
 }
 

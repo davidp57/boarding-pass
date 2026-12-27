@@ -408,7 +408,8 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 }
 
 .emoji {
-  font-size: 40px;
+  flex: none;
+  font-size: var(--text-40);
   line-height: 1;
 }
 
@@ -416,7 +417,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
   margin: 0;
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--text-18);
   color: var(--board-ink);
   letter-spacing: 0.04em;
 }
@@ -439,12 +440,12 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
   margin-bottom: 8px;
 }
 
 h3 {
-  font-size: 20px;
+  font-size: var(--text-20);
   margin-bottom: 8px;
 }
 
@@ -458,7 +459,7 @@ h3 {
   background: var(--sunk);
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   cursor: pointer;
   list-style: none;
 }
@@ -477,7 +478,7 @@ h3 {
   content: '›';
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1;
   transform: rotate(90deg);
 }
@@ -502,6 +503,7 @@ h3 {
 .act,
 .dialogue {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
@@ -524,28 +526,32 @@ h3 {
 .txt {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  /* À grand texte, l'avancement passe sous le titre */
+  flex: 1 1 calc(60px + var(--text-grow) * 9);
+  min-width: 0;
 }
 
 .txt strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  /* « conversation » ne se coupe pas : 8vw le retient à grand texte */
+  font-size: min(var(--text-22), 8vw);
   line-height: 1.1;
 }
 
 .txt small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .dialogue {
-  flex-direction: column;
+  flex-flow: column;
   align-items: stretch;
   gap: 10px;
 }
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
 }
@@ -563,7 +569,7 @@ h3 {
   border-radius: var(--r-pill);
   border: 2px solid var(--line);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: inherit;
   text-decoration: none;
   text-align: center;

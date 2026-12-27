@@ -23,12 +23,13 @@ const LABELS: Record<ProgressStatus, string> = {
 
 <style scoped>
 .progress {
+  margin-left: auto;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   line-height: 1.25;
   color: var(--muted);
   white-space: nowrap;
@@ -43,7 +44,7 @@ const LABELS: Record<ProgressStatus, string> = {
 }
 
 small {
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--muted);
 }

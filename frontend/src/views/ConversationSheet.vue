@@ -89,11 +89,11 @@ async function share(): Promise<void> {
 }
 
 h2 {
-  font-size: 30px;
+  font-size: var(--text-30);
 }
 
 h3 {
-  font-size: 22px;
+  font-size: var(--text-22);
   margin-bottom: 8px;
   color: var(--tangerine-ink);
 }
@@ -105,6 +105,11 @@ ol {
   padding: 0;
   display: grid;
   gap: 8px;
+}
+
+/* Grand texte : la prononciation passe sous le mot */
+.words {
+  container-type: inline-size;
 }
 
 .words li {
@@ -127,6 +132,16 @@ ol {
   color: var(--muted);
 }
 
+@container (max-width: 15em) {
+  .words li {
+    grid-template-columns: 1fr;
+  }
+
+  .pron {
+    justify-self: start;
+  }
+}
+
 .questions {
   counter-reset: q;
 }
@@ -134,7 +149,7 @@ ol {
 .questions li {
   counter-increment: q;
   display: grid;
-  padding: 10px 12px 10px 44px;
+  padding: 10px 12px 10px calc(44px + var(--text-grow));
   border-radius: var(--r-s);
   background: var(--sunk);
   position: relative;
@@ -147,7 +162,7 @@ ol {
   top: 10px;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
 }
 

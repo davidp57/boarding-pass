@@ -89,7 +89,8 @@ const activeThemes = computed(() =>
 }
 
 .emoji {
-  font-size: 30px;
+  flex: none;
+  font-size: var(--text-30);
 }
 
 .label {

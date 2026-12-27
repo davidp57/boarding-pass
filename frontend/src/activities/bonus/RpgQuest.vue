@@ -7,6 +7,7 @@
 // Fin : `quest_completed` avec la ligne de fin atteinte.
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, usePronunciation } from '@/components/voice'
 import { pickChoice } from '@/core/bonus'
@@ -100,6 +101,7 @@ async function play(mine: number): Promise<void> {
     if (!line) return
     if (line.role === learner) {
       toSay.value = line
+      announce(['À toi :', { en: plain(line.en) }, fr(line.fr)])
       return
     }
     npc.value = line
@@ -113,6 +115,7 @@ async function play(mine: number): Promise<void> {
       committed.value = false
       touch.value = false
       doubt.value = null
+      announce('À toi : dis une des répliques proposées.')
       return
     }
     const next = advance(props.dialogue, scene.value)
@@ -157,7 +160,21 @@ function onWheelResult(result: MatchResult): void {
   const pick = pendingPick
   if (!result.ok || !pick) return
   if (pick.kind === 'picked') void commit(pick.index)
-  else doubt.value = pick.candidates
+  else {
+    doubt.value = pick.candidates
+    announce('Tu as dit laquelle ? Touche ta réplique.')
+  }
+}
+
+/** Sans micro, « Je l'ai dit » ne suffit pas : il faut savoir quelle réplique a été dite. */
+function chooseByTouch(): void {
+  touch.value = true
+  announce('Touche la réplique que tu as dite.')
+}
+
+function touchSpoke(index: number): void {
+  announce("C'est noté.")
+  void commit(index)
 }
 
 function onLineResult(result: MatchResult): void {
@@ -169,6 +186,7 @@ async function finish(line: Line): Promise<void> {
   const isNew = !found.value.includes(line.id)
   ending.value = { line, isNew }
   phase.value = 'ending'
+  announce(`${isNew ? 'Nouvelle fin découverte' : 'Fin déjà connue'} : ${line.ending ?? ''}`)
   await record('quest_completed', {
     themeId: props.theme.id,
     dialogueId: props.dialogue.id,
@@ -249,7 +267,7 @@ onBeforeUnmount(() => {
         <b>Toi :</b> <span lang="en">{{ lastSaid }}</span>
       </p>
 
-      <section v-if="npc" class="box" aria-live="polite">
+      <section v-if="npc" class="box">
         <span class="sigil" aria-hidden="true"
           ><span>{{ sigil }}</span></span
         >
@@ -276,7 +294,7 @@ onBeforeUnmount(() => {
               type="button"
               class="spoke"
               :disabled="committed"
-              @click="commit(n)"
+              @click="touchSpoke(n)"
             >
               <b lang="en">{{ plain(choice.en) }}</b>
               <span>{{ fr(choice.fr) }}</span>
@@ -292,19 +310,19 @@ onBeforeUnmount(() => {
             Aucune des deux : je redis
           </button>
         </div>
-        <div v-else-if="!touch" class="say thumb-foot">
+        <div v-else-if="!touch" class="say thumb-foot thumb-foot--tall">
           <MicButton
             :expected="wheelKey"
             :judge="judge"
             idle-help="Garde le doigt sur le micro et dis la réplique que tu choisis."
             success-help="Réplique choisie."
             @result="onWheelResult"
-            @said="touch = true"
+            @said="chooseByTouch"
           />
         </div>
       </div>
 
-      <div v-else-if="toSay" class="say thumb-foot">
+      <div v-else-if="toSay" class="say thumb-foot thumb-foot--tall">
         <p class="to-say" lang="en">{{ plain(toSay.en) }}</p>
         <MicButton :expected="plain(toSay.en)" @result="onLineResult" @said="commit()" />
       </div>
@@ -324,7 +342,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 17px;
+  font-size: var(--text-17);
   flex: 1;
 }
 
@@ -335,12 +353,12 @@ onBeforeUnmount(() => {
 .kicker {
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--visa);
 }
 
 .title {
-  font-size: 44px;
+  font-size: var(--text-44);
   line-height: 0.95;
 }
 
@@ -357,7 +375,7 @@ onBeforeUnmount(() => {
 
 .tally b {
   font-family: var(--f-display);
-  font-size: 26px;
+  font-size: var(--text-26);
   color: var(--visa);
 }
 
@@ -365,7 +383,7 @@ onBeforeUnmount(() => {
   margin: 6px 0 0;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .echo {
@@ -412,7 +430,7 @@ onBeforeUnmount(() => {
   transform: rotate(45deg);
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--text-30);
 }
 
 .sigil > span {
@@ -422,14 +440,14 @@ onBeforeUnmount(() => {
 .who {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--sun);
   margin-left: 64px;
   margin-top: -26px;
 }
 
 .npc-line {
-  font-size: 21px;
+  font-size: var(--text-21);
   font-weight: 700;
   line-height: 1.35;
   margin-top: 14px;
@@ -437,7 +455,7 @@ onBeforeUnmount(() => {
 
 .box .fr {
   color: var(--board-muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 6px;
 }
 
@@ -537,12 +555,12 @@ button.spoke:active:not(:disabled) {
 }
 
 .spoke b {
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .spoke span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .doubt-actions {
@@ -570,7 +588,7 @@ button.spoke:active:not(:disabled) {
 }
 
 .to-say {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
   text-align: center;
   padding-top: 14px;
@@ -594,7 +612,7 @@ button.spoke:active:not(:disabled) {
 }
 
 .ending-name {
-  font-size: 42px;
+  font-size: var(--text-42);
   line-height: 1;
   color: var(--board-text);
   text-wrap: balance;
@@ -604,20 +622,20 @@ button.spoke:active:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 17px;
+  font-size: var(--text-17);
   font-weight: 700;
 }
 
 .ending-line b {
   color: var(--sun);
   font-family: var(--f-display);
-  font-size: 20px;
+  font-size: var(--text-20);
 }
 
 .ending-line small {
   color: var(--board-muted);
   font-weight: 500;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .pips {

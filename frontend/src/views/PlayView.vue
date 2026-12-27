@@ -307,6 +307,6 @@ function replay(): void {
 }
 
 .problem h1 {
-  font-size: 40px;
+  font-size: var(--text-40);
 }
 </style>

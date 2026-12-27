@@ -41,14 +41,14 @@ defineProps<{ title: string; value: string; to: RouteLocationRaw }>()
 
 .title {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   font-weight: 800;
   line-height: 1.15;
 }
 
 small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
   font-weight: 400;
   overflow-wrap: anywhere;
 }

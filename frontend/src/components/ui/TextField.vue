@@ -107,7 +107,7 @@ function onInput(event: Event): void {
 
 label {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .box {
@@ -142,7 +142,7 @@ input {
   border-radius: var(--r-m);
   border: 2px solid var(--line);
   background: var(--surface);
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 input:focus-visible {
@@ -157,12 +157,12 @@ input:focus-visible {
 
 .hint {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .err {
   color: var(--bad);
-  font-size: 14px;
+  font-size: var(--text-14);
   font-weight: 700;
 }
 </style>

@@ -200,7 +200,7 @@ const percent = computed(() =>
 }
 
 h2 {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 p {

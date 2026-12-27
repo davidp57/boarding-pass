@@ -27,7 +27,7 @@ const text = computed(() => `${props.days} jour${props.days > 1 ? 's' : ''}`)
   color: var(--sun);
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.2;
 }
 </style>

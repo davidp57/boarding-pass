@@ -24,8 +24,9 @@
 // « Modèle » : une rangée de moins, pour que la phrase à dire reste visible sur un petit écran.
 // Événements : `result` (MatchResult, réussi ou non), `said` (« Je l'ai dit », sans
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, useId, watch } from 'vue'
 
+import { announce, type AnnouncementPart } from '@/components/ui/announcer'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
@@ -246,6 +247,18 @@ const help = computed(() => {
   }
 })
 
+/**
+ * Dit le résultat de la tentative, une fois. Le texte affiché, lui, n'est pas une zone annoncée : il
+ * change à chaque état et à chaque mot reconnu, et le lecteur d'écran parlerait dans le micro.
+ */
+function announceOutcome(): void {
+  const parts: AnnouncementPart[] = [title.value]
+  if (status.value !== 'ok' || imperfect.value || props.successHelp) parts.push(help.value)
+  if (showHeard.value)
+    parts.push("J'ai entendu :", { en: heard.value.map((word) => word.text).join(' ') })
+  announce(parts)
+}
+
 const micLabel = computed(() => {
   if (busy.value) return recordOnly.value ? "Arrêter l'enregistrement" : "Arrêter l'écoute"
   if (hasNext.value) return 'Redire la phrase'
@@ -457,6 +470,7 @@ async function startAttempt(): Promise<void> {
     if (!started && turn === attempt) {
       errorMessage.value = "Je n'arrive pas à enregistrer ta voix. Touche « Je l'ai dit »."
       status.value = 'error'
+      announceOutcome()
     }
     return
   }
@@ -504,6 +518,8 @@ async function startAttempt(): Promise<void> {
     missing.value = result.missing
     lacking.value = result.lacking
     status.value = result.ok ? 'ok' : 'retry'
+    // Avant l'événement : l'activité qui en sait plus remplace cette annonce par la sienne
+    announceOutcome()
     sounds.play(result.ok ? 'ok' : 'retry')
     emit('result', result)
   } catch (error) {
@@ -520,6 +536,7 @@ async function startAttempt(): Promise<void> {
     }
     errorMessage.value = error instanceof Error ? error.message : ASR_MESSAGES.other
     status.value = 'error'
+    announceOutcome()
   }
 }
 
@@ -539,11 +556,14 @@ async function keepRecording(turn: number): Promise<void> {
   if (turn === attempt) mine.value = recording?.url ?? null
 }
 
-async function finishRecording(turn: number): Promise<void> {
+/** `quiet` : l'apprenant a déjà touché « Je l'ai dit », il n'y a plus rien à lui demander. */
+async function finishRecording(turn: number, quiet = false): Promise<void> {
   // La garde de durée a pu arrêter l'enregistrement avant l'apprenant
   const recording = (await stopRecording()) ?? lastRecording()
   if (turn === attempt) mine.value = recording?.url ?? null
-  if (turn === attempt) status.value = mine.value ? 'recorded' : 'idle'
+  if (turn !== attempt) return
+  status.value = mine.value ? 'recorded' : 'idle'
+  if (!quiet) announceOutcome()
 }
 
 async function playMine(): Promise<void> {
@@ -575,9 +595,10 @@ async function playModel(): Promise<void> {
 
 function onSaid(): void {
   if (busy.value) {
-    if (recordOnly.value) void finishRecording(attempt)
+    if (recordOnly.value) void finishRecording(attempt, true)
     else stopListening()
   }
+  announce("C'est noté.")
   emit('said')
 }
 
@@ -605,6 +626,11 @@ function reset(forgetFailures = false): void {
   if (forgetFailures) resetFailures()
 }
 
+// Le signal de départ : sans lui, qui n'a pas l'écran parle dans un micro encore fermé
+watch(capturing, (value) => {
+  if (value && status.value === 'listen') announce('Parle !')
+})
+
 // La jauge ne suit la voix que pendant la capture
 watch(status, (value) => {
   if (value !== 'listen') meterOff()
@@ -628,6 +654,9 @@ onBeforeUnmount(() => {
   else if (comparing.value) stopSpeaking()
 })
 
+// Un lecteur d'écran clique, il ne maintient pas : la consigne se lit avec le bouton, avant l'écoute
+const tapHelpId = useId()
+
 defineExpose({ reset, status })
 </script>
 
@@ -640,7 +669,7 @@ defineExpose({ reset, status })
     :data-capture="status === 'listen' && capturing ? 'on' : undefined"
     :style="{ '--level': level.toFixed(2) }"
   >
-    <div aria-live="polite" class="mic-text">
+    <div class="mic-text">
       <p class="mic-state">{{ title }}</p>
       <p class="mic-help">{{ help }}</p>
       <p v-if="showHeard" class="mic-heard">
@@ -690,6 +719,7 @@ defineExpose({ reset, status })
         :class="{ 'mic--held': held, 'mic--outside': outside }"
         :aria-label="micLabel"
         :aria-pressed="busy"
+        :aria-describedby="busy ? undefined : tapHelpId"
         :disabled="!micEnabled"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
@@ -705,6 +735,9 @@ defineExpose({ reset, status })
         <BpIcon v-else-if="status === 'retry'" name="retry" :size="44" />
         <BpIcon v-else name="mic" :size="44" />
       </button>
+      <span v-if="!silent" :id="tapHelpId" class="sr-only" aria-hidden="true"
+        >Un appui pour parler, un second pour envoyer.</span
+      >
       <Transition name="swap">
         <button v-if="hasNext" type="button" class="next" @click="onNext">{{ next }}</button>
       </Transition>
@@ -876,7 +909,7 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   font-family: var(--f-display);
-  font-size: 24px;
+  font-size: var(--text-24);
   font-weight: 800;
   letter-spacing: 0.02em;
   transition:
@@ -906,6 +939,8 @@ defineExpose({ reset, status })
   top: 50%;
   right: 0;
   translate: 0 -50%;
+  /* La place libre à droite du micro (104 px) : à grand texte, passe sur deux lignes, jamais dessus */
+  max-width: calc(50% - 60px);
   border: 0;
   background: none;
   min-height: var(--tap);
@@ -926,13 +961,14 @@ defineExpose({ reset, status })
   left: 50%;
   translate: -50% -50%;
   width: min(220px, 100%);
+  max-width: none;
   min-height: 72px;
   border-radius: var(--r-pill);
   background: var(--tangerine);
   color: var(--on-bright);
   box-shadow: var(--shadow-press);
   font-family: var(--f-display);
-  font-size: 24px;
+  font-size: var(--text-24);
   font-weight: 800;
   text-decoration: none;
 }
@@ -948,20 +984,20 @@ defineExpose({ reset, status })
 .mic-state {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.1;
 }
 
 .mic-help {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   max-width: 32ch;
 }
 
 /* Ce que l'app a entendu : un retour sur l'accent, sans jugement */
 .mic-heard {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   max-width: 32ch;
 }
 
@@ -993,7 +1029,7 @@ defineExpose({ reset, status })
 .compare:has(:deep(.speak)) .cmp {
   min-width: 0;
   padding: 0 12px;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .cmp {

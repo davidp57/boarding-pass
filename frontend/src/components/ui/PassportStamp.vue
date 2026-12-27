@@ -39,8 +39,8 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 .stamp {
   position: relative;
   justify-self: center;
-  width: 150px;
-  height: 150px;
+  width: calc(150px + var(--text-grow) * 4);
+  height: calc(150px + var(--text-grow) * 4);
   border-radius: 50%;
   border: 5px solid currentColor;
   display: grid;
@@ -63,13 +63,13 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 
 .stamp b {
   display: block;
-  font-size: 25px;
+  font-size: var(--text-25);
   padding: 0 12px;
 }
 
 .stamp small {
   display: block;
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 2px;
 }
 
@@ -86,17 +86,17 @@ const label = computed(() => [props.title, ...props.lines].join(', '))
 }
 
 .stamp--s {
-  width: 110px;
-  height: 110px;
+  width: calc(110px + var(--text-grow) * 4);
+  height: calc(110px + var(--text-grow) * 4);
   opacity: 0.75;
 }
 
 .stamp--s b {
-  font-size: 22px;
+  font-size: var(--text-22);
 }
 
 .stamp--s small {
-  font-size: 13px;
+  font-size: var(--text-13);
 }
 
 .stamp--slam {

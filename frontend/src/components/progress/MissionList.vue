@@ -39,8 +39,8 @@ li {
 }
 
 .chk {
-  width: 28px;
-  height: 28px;
+  width: calc(28px + var(--text-grow));
+  height: calc(28px + var(--text-grow));
   border-radius: 50%;
   border: 3px solid var(--line);
   flex: none;
@@ -69,7 +69,7 @@ li {
 .prog {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: var(--text-20);
   color: var(--lagoon);
 }
 </style>

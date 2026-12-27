@@ -10,6 +10,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
 import { beatsRecord, drawSprint, sprintKey, sprintTime } from '@/core/bonus'
@@ -89,6 +90,7 @@ async function onResult(result: MatchResult): Promise<void> {
   if (ms === null) {
     elapsed.value = Date.now() - startedAt
     outcome.value = { ms, kind: 'invalid' }
+    announce('Temps non compté : trop long ou trop court.')
     return
   }
   elapsed.value = ms
@@ -96,6 +98,13 @@ async function onResult(result: MatchResult): Promise<void> {
   const beaten = beatsRecord(before, ms)
   const kind = beaten ? 'record' : before === undefined ? 'first' : 'slower'
   outcome.value = { ms, kind }
+  announce(
+    kind === 'record'
+      ? `Nouveau record ! ${formatSeconds(ms)}. Avant : ${formatSeconds(before!)}.`
+      : kind === 'first'
+        ? `Premier temps établi : ${formatSeconds(ms)}.`
+        : `${formatSeconds(ms)}. Ton record reste à ${formatSeconds(before!)}.`,
+  )
   if (beaten) {
     records.value += 1
     cheer()
@@ -176,7 +185,7 @@ onBeforeUnmount(stopTimer)
       </template>
     </section>
 
-    <p v-if="phase === 'done' && outcome" class="verdict" :data-kind="outcome.kind" role="status">
+    <p v-if="phase === 'done' && outcome" class="verdict" :data-kind="outcome.kind">
       <template v-if="outcome.kind === 'record'">
         Nouveau record ! <small>Avant : {{ formatSeconds(before!) }}</small>
       </template>
@@ -187,7 +196,7 @@ onBeforeUnmount(stopTimer)
       <template v-else>Temps non compté : trop long ou trop court.</template>
     </p>
 
-    <div v-if="phase === 'running'" class="say thumb-foot">
+    <div v-if="phase === 'running'" class="say thumb-foot thumb-foot--tall">
       <BpButton variant="ghost" @click="skip">Passer cette phrase</BpButton>
       <MicButton
         :expected="saying.text"
@@ -218,7 +227,7 @@ onBeforeUnmount(stopTimer)
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .card {
@@ -250,25 +259,25 @@ onBeforeUnmount(stopTimer)
 
 .tag {
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   opacity: 0.9;
 }
 
 .big {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: clamp(32px, 11vw, 48px);
+  font-size: clamp(var(--text-32), 11vw, var(--text-48));
   line-height: 1.05;
 }
 
 /* Une phrase d'exemple entière : le chrono et le micro restent à l'écran */
 .big.long {
-  font-size: 30px;
+  font-size: var(--text-30);
   line-height: 1.15;
 }
 
 .big.longest {
-  font-size: 26px;
+  font-size: var(--text-26);
 }
 
 .mask {
@@ -291,7 +300,7 @@ onBeforeUnmount(stopTimer)
 .chrono {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 40px;
+  font-size: var(--text-40);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--sun);
@@ -300,7 +309,7 @@ onBeforeUnmount(stopTimer)
 .verdict {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 26px;
+  font-size: var(--text-26);
   line-height: 1.15;
   text-align: center;
 }
@@ -309,7 +318,7 @@ onBeforeUnmount(stopTimer)
   display: block;
   font-family: var(--f-body);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-15);
   color: var(--muted);
 }
 
@@ -320,7 +329,7 @@ onBeforeUnmount(stopTimer)
 
 .verdict[data-kind='invalid'] {
   color: var(--muted);
-  font-size: 18px;
+  font-size: var(--text-18);
 }
 
 .say {

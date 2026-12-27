@@ -6,6 +6,7 @@
 // Fin : `chain_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton, usePronunciation } from '@/components/voice'
@@ -74,7 +75,8 @@ async function ask(): Promise<void> {
       speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
     })
   } catch {
-    // Le bouton « Écouter » reste là
+    // Le bouton « Écouter » reste là, et le lecteur d'écran dit la question
+    announce({ en: current.en })
   }
 }
 
@@ -116,6 +118,12 @@ async function advanceTo(next: ChainState): Promise<void> {
 }
 
 function onResult(result: MatchResult): void {
+  if (!result.ok && step.value)
+    announce([
+      'Presque ! Tu peux dire :',
+      { en: step.value.reply.sample.en },
+      fr(step.value.reply.sample.fr),
+    ])
   if (result.ok && pending && !accepted.value) void advanceTo(pending)
 }
 
@@ -156,7 +164,7 @@ onBeforeUnmount(() => {
       >
     </p>
 
-    <ol class="thread" aria-live="polite">
+    <ol class="thread">
       <template v-for="line in history" :key="line.id">
         <li class="bubble them">
           <small>{{ line.speaker }}</small>
@@ -175,7 +183,7 @@ onBeforeUnmount(() => {
       </li>
     </ol>
 
-    <div v-if="step" class="reply thumb-foot">
+    <div v-if="step" class="reply thumb-foot thumb-foot--tall">
       <p v-if="showSample" class="sample">
         Tu peux dire : <b lang="en">{{ step.reply.sample.en }}</b>
         <small>{{ fr(step.reply.sample.fr) }}</small>
@@ -207,7 +215,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .set :deep(svg) {
@@ -235,12 +243,12 @@ onBeforeUnmount(() => {
 .bubble small {
   display: block;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   margin-bottom: 2px;
 }
 
 .bubble p {
-  font-size: 18px;
+  font-size: var(--text-18);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -249,7 +257,7 @@ onBeforeUnmount(() => {
   display: block;
   font-style: normal;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin: 4px 0 8px;
 }
 
@@ -280,7 +288,7 @@ onBeforeUnmount(() => {
 .sample {
   text-align: center;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .sample small {

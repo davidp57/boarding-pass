@@ -111,7 +111,7 @@ async function next(): Promise<void> {
         <slot name="card-action" :word="word" />
       </template>
     </SentenceCard>
-    <div class="say thumb-foot">
+    <div class="say thumb-foot thumb-foot--tall">
       <SentenceMic
         ref="mic"
         :word="word"
@@ -136,7 +136,7 @@ async function next(): Promise<void> {
 .kicker {
   color: var(--muted);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-14);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

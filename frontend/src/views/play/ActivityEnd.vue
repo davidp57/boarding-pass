@@ -66,7 +66,7 @@ const stampLines = computed(() => {
 }
 
 .end-head h1 {
-  font-size: 44px;
+  font-size: var(--text-44);
 }
 
 .end-head p {
@@ -77,7 +77,7 @@ const stampLines = computed(() => {
 .gain {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 76px;
+  font-size: var(--text-76);
   line-height: 1;
   color: var(--sun);
   margin-top: 10px;
@@ -89,7 +89,7 @@ const stampLines = computed(() => {
 
 .note {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .end-actions {

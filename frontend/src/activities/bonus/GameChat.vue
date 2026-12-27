@@ -7,6 +7,7 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, usePronunciation } from '@/components/voice'
 import {
@@ -96,6 +97,11 @@ async function play(mine: number): Promise<void> {
     if (step.kind === 'reply') {
       awaiting.value = { message: step.message, reply: step.reply }
       answered.value = false
+      announce([
+        `Réponds à ${nameOf(step.message.player)}, par exemple :`,
+        { en: step.reply.sample.en },
+        fr(step.reply.sample.fr),
+      ])
       await scrollDown()
       return
     }
@@ -207,7 +213,7 @@ onBeforeUnmount(() => {
             <li class="me">Toi</li>
           </ul>
         </header>
-        <ol ref="log" class="log" aria-live="polite">
+        <ol ref="log" class="log">
           <li
             v-for="(line, n) in state.transcript"
             :key="n"
@@ -236,7 +242,7 @@ onBeforeUnmount(() => {
         </ol>
       </section>
 
-      <div v-if="awaiting" class="reply thumb-foot">
+      <div v-if="awaiting" class="reply thumb-foot thumb-foot--tall">
         <p class="prompt">
           Réponds à <b>{{ nameOf(awaiting.message.player) }}</b
           >, par exemple :
@@ -268,11 +274,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .title {
-  font-size: 40px;
+  font-size: var(--text-40);
   line-height: 1;
 }
 
@@ -290,7 +296,7 @@ onBeforeUnmount(() => {
 }
 
 .lexicon h3 {
-  font-size: 22px;
+  font-size: var(--text-22);
   color: var(--board-ink);
   margin-bottom: 8px;
 }
@@ -303,7 +309,7 @@ onBeforeUnmount(() => {
 
 .term {
   display: grid;
-  grid-template-columns: 62px 1fr;
+  grid-template-columns: calc(62px + var(--text-grow) * 2.5) 1fr;
   align-items: baseline;
   gap: 10px;
 }
@@ -311,7 +317,7 @@ onBeforeUnmount(() => {
 .term dt {
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 28px;
+  font-size: var(--text-28);
   line-height: 1;
   color: var(--board-ink);
 }
@@ -326,7 +332,7 @@ onBeforeUnmount(() => {
 .term small {
   color: var(--board-muted);
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .intro > :last-child {
@@ -337,7 +343,7 @@ onBeforeUnmount(() => {
    libre de l'écran et défile en elle-même, comme en jeu, au-dessus de la zone de réponse */
 .window {
   flex: 1 1 0;
-  min-height: 220px;
+  min-height: calc(220px + var(--text-grow) * 12);
   display: flex;
   flex-direction: column;
   background: var(--board);
@@ -349,27 +355,31 @@ onBeforeUnmount(() => {
 
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
   border-bottom: 2px solid var(--board-line);
-  font-size: 13px;
+  font-size: var(--text-13);
   font-weight: 700;
 }
 
 .channel {
+  flex: none;
   color: var(--board-ink);
   font-family: var(--f-display);
-  font-size: 18px;
+  font-size: var(--text-18);
   letter-spacing: 0.02em;
 }
 
 .roster {
   list-style: none;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
+  flex: 1 1 calc(100px + var(--text-grow) * 8);
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px 10px;
 }
 
@@ -401,7 +411,7 @@ onBeforeUnmount(() => {
 }
 
 .line p {
-  font-size: 18px;
+  font-size: var(--text-18);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -427,7 +437,7 @@ onBeforeUnmount(() => {
 .fr {
   display: block;
   color: var(--board-muted);
-  font-size: 14px;
+  font-size: var(--text-14);
   margin-top: 2px;
 }
 
@@ -448,7 +458,7 @@ abbr {
 }
 
 .glossary li {
-  font-size: 14px;
+  font-size: var(--text-14);
   border: 1px solid var(--board-line);
   border-radius: var(--r-pill);
   padding: 2px 10px;
@@ -465,7 +475,7 @@ abbr {
 
 .typing {
   color: var(--board-muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   font-weight: 600;
 }
 
@@ -521,17 +531,17 @@ abbr {
 .prompt {
   color: var(--muted);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 .sample {
-  font-size: 20px;
+  font-size: var(--text-20);
   font-weight: 800;
 }
 
 .sample-fr {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
 }
 
 @keyframes arrive {

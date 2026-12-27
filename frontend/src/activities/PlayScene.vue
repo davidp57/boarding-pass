@@ -6,6 +6,7 @@
 // Fin : `scene_played`.
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
@@ -76,11 +77,18 @@ async function voice(text: string): Promise<void> {
       speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
     })
   } catch {
+    // Personne ne la lit : au lecteur d'écran de la dire
+    announce({ en: text })
     await wait(1200 + text.length * 40)
   }
 }
 
 const { follow: scrollDown } = useFollowBottom()
+
+/** Les répliques de l'autre sont lues par l'app : seul le tour de l'apprenant s'annonce. */
+function announceTurn(line: Spoken): void {
+  announce(['À toi :', { en: plain(line.en) }, fr(line.fr)])
+}
 
 function toSpoken(line: Line | Choice, role: string, id: string): Spoken {
   return { id, role, en: line.en, fr: line.fr }
@@ -96,6 +104,7 @@ async function play(mine: number): Promise<void> {
     }
     if (line.role === learner) {
       toSay.value = toSpoken(line, learner, line.id)
+      announceTurn(toSay.value)
       said.value = false
       await scrollDown()
       return
@@ -107,6 +116,7 @@ async function play(mine: number): Promise<void> {
     const offered = currentChoices(props.dialogue, scene.value)
     if (offered.length > 0) {
       choices.value = offered
+      announce('Choisis ta réplique.')
       await scrollDown()
       return
     }
@@ -124,6 +134,7 @@ function choose(index: number): void {
   const choice = choices.value[index]!
   const line = currentLine(props.dialogue, scene.value)!
   toSay.value = toSpoken(choice, learner, `${line.id}/${index}`)
+  announceTurn(toSay.value)
   pendingChoice = index
   choices.value = []
   said.value = false
@@ -198,7 +209,7 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else>
-      <ol class="thread" aria-live="polite">
+      <ol class="thread">
         <li
           v-for="line in history"
           :key="line.id"
@@ -236,10 +247,10 @@ onBeforeUnmount(() => {
         </li>
       </ul>
 
-      <div v-if="toSay" class="say thumb-foot">
+      <div v-if="toSay" class="say thumb-foot thumb-foot--tall">
         <MicButton :expected="expected" @result="onResult" @said="success" />
       </div>
-      <p v-else-if="phase === 'playing' && choices.length === 0" class="wait" aria-live="polite">
+      <p v-else-if="phase === 'playing' && choices.length === 0" class="wait">
         <span class="dots" aria-hidden="true"><i /><i /><i /></span>
         {{ speakerName(currentLine(dialogue, scene)?.role ?? '') }} parle…
       </p>
@@ -261,7 +272,7 @@ onBeforeUnmount(() => {
   align-items: center;
   color: var(--muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .set b {
@@ -273,7 +284,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .thread {
@@ -295,12 +306,12 @@ onBeforeUnmount(() => {
 .bubble small {
   display: block;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--text-13);
   margin-bottom: 2px;
 }
 
 .bubble p {
-  font-size: 19px;
+  font-size: var(--text-19);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -309,7 +320,7 @@ onBeforeUnmount(() => {
   display: block;
   font-style: normal;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--text-15);
   margin-top: 4px;
 }
 
@@ -373,12 +384,12 @@ onBeforeUnmount(() => {
 }
 
 .choice b {
-  font-size: 17px;
+  font-size: var(--text-17);
 }
 
 .choice span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .say {

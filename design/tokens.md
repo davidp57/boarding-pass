@@ -74,7 +74,9 @@ Repli : `"Arial Narrow", system-ui` pour l'affichage, `system-ui, -apple-system,
 | Texte courant | 16 px | Figtree 400 à 600 |
 | Libellés, aides | 13 à 15 px | Figtree 600 à 700 |
 
-Rien en dessous de 13 px.
+Rien en dessous de 13 px dans la maquette.
+Ces tailles sont celles du réglage par défaut du téléphone.
+Dans l'app, elles sont des variables `--text-N` qui suivent ce réglage jusqu'à 200 % ([design system](../docs/design-system.md#taille-de-texte)) ; la maquette, elle, garde ses pixels.
 Pas de capitales forcées, sauf sur les tampons et le tableau des départs, où elles imitent l'objet réel.
 
 ## Rayons

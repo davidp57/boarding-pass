@@ -359,7 +359,7 @@ onMounted(load)
 }
 
 .small {
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .error {
@@ -378,7 +378,7 @@ section,
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
 }
 
 .danger {
@@ -412,13 +412,13 @@ h2 {
 
 .who strong {
   font-family: var(--f-display);
-  font-size: 22px;
+  font-size: var(--text-22);
   line-height: 1.1;
 }
 
 .who small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-14);
 }
 
 .who .off {

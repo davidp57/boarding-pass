@@ -79,7 +79,7 @@ async function confirm(): Promise<void> {
 }
 
 h2 {
-  font-size: 24px;
+  font-size: var(--text-24);
 }
 
 .callsign p {
