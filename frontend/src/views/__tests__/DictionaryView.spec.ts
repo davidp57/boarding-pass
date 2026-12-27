@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withoutRecognition } from '@/activities/__tests__/helpers'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import { DICTIONARY_ID, type VocabularyWord } from '@/core/dictionary'
+import { useGameStore } from '@/stores/game'
 
 import DictionaryView from '../DictionaryView.vue'
 import HomeView from '../HomeView.vue'
@@ -209,6 +210,18 @@ describe('carnet', () => {
     // L'étoile de la carte jouée : pleine, elle retire le mot
     await wrapper.get('[aria-label="Retirer du carnet"]').trigger('click')
     expect(record.mock.calls[0]![0]).toBe('notebook_removed')
+  })
+
+  it('vidé pendant l’exercice, il ne se rejoue pas : retour au carnet', async () => {
+    const { wrapper } = await open([starred('dico-quid')])
+    await button(wrapper, 'Mon carnet (1)').trigger('click')
+    await button(wrapper, 'Tirer').trigger('click')
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    await button(wrapper, 'Terminer').trigger('click')
+    useGameStore().events = []
+    await button(wrapper, 'Rejouer').trigger('click')
+    expect(wrapper.text()).toContain('Ton carnet est vide')
   })
 })
 

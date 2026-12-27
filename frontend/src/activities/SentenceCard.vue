@@ -82,6 +82,10 @@ const parts = computed(() => utterance(props.word).parts)
   gap: 12px;
 }
 
+.meaning > div {
+  flex: 1;
+}
+
 .notes {
   display: flex;
   flex-wrap: wrap;

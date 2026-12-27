@@ -2,7 +2,8 @@
 // Exercice « Dictionnaire » (BIZ-036) : l'apprenant choisit un palier de rareté ou le langage
 // familier, avec un filtre sur la prononciation, puis joue un tirage de 10 mots au plus dans
 // l'activité Mots. Le tirage se fait aussi sur son carnet, les mots qu'il a mis de côté. En tête, une
-// recherche dans tout le dictionnaire (BIZ-055). Le dictionnaire se charge à l'ouverture de l'écran, pas au démarrage de l'app.
+// recherche dans tout le dictionnaire (BIZ-055). Le dictionnaire se charge à l'ouverture de l'écran,
+// pas au démarrage de l'app.
 // Les règles (tirage, recherche, avancement) sont dans `core/dictionary.ts`.
 import { computed, onMounted, ref, shallowRef } from 'vue'
 
