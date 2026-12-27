@@ -20,6 +20,9 @@ from backend.models.user import User
 logger = logging.getLogger(__name__)
 
 SESSION_COOKIE = "bp_session"
+# Le préfixe `__Host-` fait refuser par le navigateur un cookie posé par un autre sous-domaine.
+# Il exige `Secure` : en HTTP simple (COOKIE_SECURE=false), le cookie garde son nom court.
+SECURE_SESSION_COOKIE = f"__Host-{SESSION_COOKIE}"
 _SESSION_TYPE = "session"
 
 
@@ -82,6 +85,10 @@ def is_usable(expires_at: datetime, used_at: datetime | None) -> bool:
 # --- Session ----------------------------------------------------------------------------
 
 
+def session_cookie_name() -> str:
+    return SECURE_SESSION_COOKIE if get_settings().cookie_secure else SESSION_COOKIE
+
+
 @lru_cache
 def _ephemeral_secret() -> str:
     logger.warning(
@@ -110,6 +117,8 @@ class SessionClaims:
     user_id: int
     version: int
     expires_at: datetime
+    # Émis pour le cookie `__Host-` : ne vaut rien sous l'ancien nom
+    host_only: bool
 
 
 def create_session_token(user: User) -> str:
@@ -122,6 +131,8 @@ def create_session_token(user: User) -> str:
         "iat": now,
         "exp": now + timedelta(days=settings.session_days),
     }
+    if settings.cookie_secure:
+        payload["host"] = True
     return jwt.encode(payload, jwt_secret(), algorithm=settings.jwt_algorithm)
 
 
@@ -147,6 +158,7 @@ def decode_session_token(token: str) -> SessionClaims | None:
             user_id=int(payload["sub"]),
             version=version,
             expires_at=datetime.fromtimestamp(payload["exp"], tz=utcnow().tzinfo),
+            host_only=payload.get("host") is True,
         )
     except (KeyError, TypeError, ValueError):
         return None

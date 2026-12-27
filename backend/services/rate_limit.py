@@ -105,3 +105,5 @@ class RateLimiter:
 
 # Envois du journal d'événements
 events_limiter = RateLimiter()
+# Erreurs du front
+client_errors_limiter = RateLimiter()

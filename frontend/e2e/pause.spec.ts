@@ -1,8 +1,9 @@
 // Séance mise en pause, coupée par un rechargement, puis reprise ; séance sans micro.
 // Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
+import { expect, test } from './fixtures'
 import { createInvitation, embark, playUntil, register } from './support'
 
 test.use({ launchOptions: { args: ['--mute-audio'] } })

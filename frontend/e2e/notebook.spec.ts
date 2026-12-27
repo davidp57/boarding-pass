@@ -2,7 +2,9 @@
 // carnet sur un appareil est dans le carnet de l'autre, retrait compris.
 // Aucun son : Chromium muet, sons de l'app coupés, et le parcours n'appuie sur aucun haut-parleur.
 
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import type { Browser, Page } from '@playwright/test'
+
+import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 

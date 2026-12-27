@@ -6,7 +6,9 @@
 // Le dialogue de la séance est tiré au sort (trous ou scène) : le parcours sait faire les deux.
 // Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+import { expect, test } from './fixtures'
 
 import { createInvitation, embark, PHRASES, playUntil, register, type Mode } from './support'
 

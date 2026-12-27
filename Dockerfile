@@ -62,11 +62,14 @@ RUN --mount=type=cache,target=/cache/audio \
 
 
 # ── uv, pour lire le fichier de verrouillage (rien de lui ne reste dans l'image finale) ──────
-FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 
 # ── Étape 3 : runtime Python ─────────────────────────────────────────────────
-FROM python:3.13-slim AS runtime
+# Désignée par empreinte : la même image de base à chaque construction, mise à jour par Dependabot.
+# Les deux premières étapes gardent une étiquette : il n'en sort que des fichiers statiques, et une
+# empreinte sur l'étape audio invaliderait ses couches (docs/architecture.md, « Dépendances »).
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1

@@ -3,13 +3,14 @@
 from datetime import timedelta
 
 import jwt
+import pytest
 from httpx import AsyncClient
 from sqlalchemy import delete, update
 
 from backend.config import get_settings
 from backend.database import get_session, utcnow
 from backend.models.user import Invitation, ResetLink, User, UserRole
-from backend.services.auth import SESSION_COOKIE, hash_token
+from backend.services.auth import SECURE_SESSION_COOKIE, SESSION_COOKIE, hash_token
 from tests.conftest import PASSWORD, MakeClient, add_user, login
 
 
@@ -37,8 +38,11 @@ async def test_login_pose_un_cookie_httponly_secure_lax(api: AsyncClient) -> Non
     )
     assert response.status_code == 200
     assert response.json()["username"] == "apprenant"
-    cookie = response.headers["set-cookie"].lower()
-    assert f"{SESSION_COOKIE}=" in cookie
+    cookie = response.headers.get_list("set-cookie")[0].lower()
+    # `__Host-` exige `Secure`, `Path=/` et aucun `Domain`, sinon le navigateur refuse le cookie
+    assert cookie.startswith("__host-bp_session=")
+    assert "path=/;" in cookie
+    assert "domain" not in cookie
     assert "httponly" in cookie
     assert "secure" in cookie
     assert "samesite=lax" in cookie
@@ -55,7 +59,7 @@ async def test_mauvais_mot_de_passe_ou_compte_inconnu_401(api: AsyncClient) -> N
             "/api/auth/login", json={"username": username, "password": password}
         )
         assert response.status_code == 401
-        assert SESSION_COOKIE not in response.cookies
+        assert SECURE_SESSION_COOKIE not in response.cookies
 
 
 async def test_sans_cookie_401(api: AsyncClient) -> None:
@@ -65,8 +69,10 @@ async def test_sans_cookie_401(api: AsyncClient) -> None:
 async def test_cookie_altere_401(api: AsyncClient) -> None:
     await add_user("apprenant")
     await login(api, "apprenant")
-    token = api.cookies[SESSION_COOKIE]
-    api.cookies.set(SESSION_COOKIE, token[:-2] + ("AA" if not token.endswith("AA") else "BB"))
+    token = api.cookies[SECURE_SESSION_COOKIE]
+    api.cookies.set(
+        SECURE_SESSION_COOKIE, token[:-2] + ("AA" if not token.endswith("AA") else "BB")
+    )
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
@@ -80,7 +86,7 @@ async def test_cookie_signe_avec_une_autre_cle_401(api: AsyncClient) -> None:
         "iat": now,
         "exp": now + timedelta(days=1),
     }
-    api.cookies.set(SESSION_COOKIE, _forge(claims, key="autre-cle-" + "y" * 32))
+    api.cookies.set(SECURE_SESSION_COOKIE, _forge(claims, key="autre-cle-" + "y" * 32))
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
@@ -94,7 +100,7 @@ async def test_session_expiree_401(api: AsyncClient) -> None:
         "iat": now - timedelta(days=91),
         "exp": now - timedelta(seconds=1),
     }
-    api.cookies.set(SESSION_COOKIE, _forge(claims))
+    api.cookies.set(SECURE_SESSION_COOKIE, _forge(claims))
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
@@ -108,12 +114,12 @@ async def test_session_renouvelee_sous_60_jours(api: AsyncClient) -> None:
         "iat": now - timedelta(days=40),
         "exp": now + timedelta(days=50),
     }
-    api.cookies.set(SESSION_COOKIE, _forge(claims))
+    api.cookies.set(SECURE_SESSION_COOKIE, _forge(claims))
     response = await api.get("/api/auth/me")
     assert response.status_code == 200
-    assert SESSION_COOKIE in response.cookies
+    assert SECURE_SESSION_COOKIE in response.cookies
     renewed = jwt.decode(
-        response.cookies[SESSION_COOKIE], get_settings().jwt_secret_key, algorithms=["HS256"]
+        response.cookies[SECURE_SESSION_COOKIE], get_settings().jwt_secret_key, algorithms=["HS256"]
     )
     assert renewed["exp"] > (now + timedelta(days=89)).timestamp()
 
@@ -132,6 +138,103 @@ async def test_logout_efface_le_cookie(api: AsyncClient) -> None:
     response = await api.post("/api/auth/logout")
     assert response.status_code == 204
     assert (await api.get("/api/auth/me")).status_code == 401
+
+
+# --- Changement de nom du cookie -------------------------------------------------------
+
+
+def _session(user: User, days_left: int, version: int = 0) -> str:
+    now = utcnow()
+    return _forge(
+        {
+            "sub": str(user.id),
+            "ver": version,
+            "typ": "session",
+            "iat": now - timedelta(days=90 - days_left),
+            "exp": now + timedelta(days=days_left),
+        }
+    )
+
+
+async def test_ancien_cookie_accepte_et_renomme_sans_etre_efface(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    # Une session de la veille : loin de son renouvellement, elle prend quand même le nouveau nom
+    api.cookies.set(SESSION_COOKIE, _session(user, days_left=89))
+    response = await api.get("/api/auth/me")
+    assert response.status_code == 200
+    # L'ancien reste, pour un retour à la version précédente
+    assert [c.split("=")[0] for c in response.headers.get_list("set-cookie")] == [
+        SECURE_SESSION_COOKIE
+    ]
+    # Avec les deux, plus rien n'est réémis ; avec le nouveau seul, la session tient
+    assert "set-cookie" not in (await api.get("/api/auth/me")).headers
+    api.cookies.delete(SESSION_COOKIE)
+    assert (await api.get("/api/auth/me")).status_code == 200
+
+
+async def test_deconnexion_avec_les_deux_cookies(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    api.cookies.set(SESSION_COOKIE, _session(user, days_left=89), domain="test.local", path="/")
+    assert (await api.get("/api/auth/me")).status_code == 200
+    assert {SESSION_COOKIE, SECURE_SESSION_COOKIE} <= set(api.cookies)
+    response = await api.post("/api/auth/logout")
+    assert len(response.headers.get_list("set-cookie")) == 2
+    assert not api.cookies
+    assert (await api.get("/api/auth/me")).status_code == 401
+
+
+async def test_connexion_retire_l_ancien_cookie_d_un_autre_compte(api: AsyncClient) -> None:
+    before = await add_user("avant")
+    await add_user("apres")
+    api.cookies.set(SESSION_COOKIE, _session(before, days_left=89), domain="test.local", path="/")
+    await login(api, "apres")
+    assert SESSION_COOKIE not in api.cookies
+    assert (await api.get("/api/auth/me")).json()["username"] == "apres"
+
+
+async def test_le_nouveau_cookie_passe_avant_l_ancien(api: AsyncClient) -> None:
+    current, planted = await add_user("actuel"), await add_user("autre")
+    api.cookies.set(SECURE_SESSION_COOKIE, _session(current, days_left=80))
+    api.cookies.set(SESSION_COOKIE, _session(planted, days_left=80))
+    assert (await api.get("/api/auth/me")).json()["username"] == "actuel"
+
+
+async def test_ancien_cookie_encore_bon_quand_le_nouveau_ne_l_est_plus(api: AsyncClient) -> None:
+    # Retour à l'ancien serveur, mot de passe réinitialisé là-bas, puis nouvelle mise à jour
+    user = await add_user("apprenant")
+    async with get_session() as db:
+        await db.execute(update(User).where(User.id == user.id).values(session_version=1))
+    api.cookies.set(SECURE_SESSION_COOKIE, _session(user, days_left=80, version=0))
+    api.cookies.set(SESSION_COOKIE, _session(user, days_left=80, version=1))
+    assert (await api.get("/api/auth/me")).status_code == 200
+
+
+async def test_ancien_cookie_revoque_refuse(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    api.cookies.set(SESSION_COOKIE, _session(user, days_left=80, version=7))
+    assert (await api.get("/api/auth/me")).status_code == 401
+
+
+async def test_session_recente_refusee_sous_l_ancien_nom(api: AsyncClient) -> None:
+    # Un sous-domaine voisin peut poser `bp_session` : une session d'aujourd'hui n'y vaut rien
+    await add_user("intrus")
+    await login(api, "intrus")
+    token = api.cookies[SECURE_SESSION_COOKIE]
+    api.cookies.clear()
+    api.cookies.set(SESSION_COOKIE, token)
+    assert (await api.get("/api/auth/me")).status_code == 401
+
+
+async def test_sans_https_le_cookie_garde_son_nom_court(
+    api: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "cookie_secure", False)
+    await add_user("apprenant")
+    await login(api, "apprenant")
+    assert list(api.cookies) == [SESSION_COOKIE]
+    assert (await api.get("/api/auth/me")).status_code == 200
+    await api.post("/api/auth/logout")
+    assert not api.cookies
 
 
 async def test_trop_d_echecs_429_puis_bloque_meme_le_bon_mot_de_passe(api: AsyncClient) -> None:

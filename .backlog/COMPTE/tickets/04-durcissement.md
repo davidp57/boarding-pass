@@ -1,6 +1,6 @@
 # TEC-021 — En-têtes de sécurité, contrôle de l'origine, conteneur bridé
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `backend/main.py`, `backend/api/deps.py`, `backend/config.py`, `entrypoint.sh`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, `frontend/index.html`, `README.md`, `.env.example`, `tests/test_health.py`
 
@@ -31,12 +31,12 @@ Relevé le 2026-12-27 sur un serveur local.
 
 ## Acceptance criteria
 
-- [ ] Tests : les trois en-têtes sont présents sur l'API et sur `index.html` ; HSTS seulement quand `COOKIE_SECURE` est vrai.
-- [ ] Les trois parcours Playwright passent sans aucune violation de CSP dans la console.
-- [ ] Une requête `POST` avec un `Origin` étranger répond 403 ; sans `Origin`, ou avec le bon, elle passe.
-- [ ] Une session ouverte avec l'ancien nom de cookie reste valable, et reçoit le nouveau nom à son renouvellement.
-- [ ] Le job `docker-smoke` de la CI passe avec le conteneur bridé : démarrage, santé, transcription, écriture dans `./data`.
-- [ ] Doc à jour : `README.md` (déploiement), `.env.example`.
+- [x] Tests : les trois en-têtes sont présents sur l'API et sur `index.html` ; HSTS seulement quand `COOKIE_SECURE` est vrai.
+- [x] Les trois parcours Playwright passent sans aucune violation de CSP dans la console.
+- [x] Une requête `POST` avec un `Origin` étranger répond 403 ; sans `Origin`, ou avec le bon, elle passe.
+- [x] Une session ouverte avec l'ancien nom de cookie reste valable, et reçoit le nouveau nom à son renouvellement.
+- [x] Le job `docker-smoke` de la CI passe avec le conteneur bridé : démarrage, santé, transcription, écriture dans `./data`.
+- [x] Doc à jour : `README.md` (déploiement), `.env.example`.
 
 ## À vérifier sur le serveur de production
 

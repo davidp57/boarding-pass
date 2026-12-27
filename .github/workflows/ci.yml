@@ -232,20 +232,45 @@ jobs:
           curl -fsS http://localhost:8000/ | grep -q 'rel="manifest"'
           curl -fsSI http://localhost:8000/pwa-512x512.png | grep -i "content-type: image/png"
 
-      - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée
+      # Le premier conteneur tourne sans aucune option, comme sur un serveur dont le compose est plus
+      # ancien que l'image. La suite passe par le docker-compose.yml du dépôt, donc bridée.
+      - name: Le serveur ne tourne pas en root, même sans les options du compose
         run: |
+          docker exec bp grep -E '^(Uid|CapEff|NoNewPrivs):' /proc/1/status | tee status.txt
+          # Pas de `! commande` ici : `bash -e` ignore son échec quand une autre ligne suit
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
+          grep -P '^CapEff:\t0+$' status.txt
+          grep -P '^NoNewPrivs:\t1$' status.txt
           docker rm -f bp
-          docker run -d --name bp -p 8000:8000 \
-            -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
-            -e ADMIN_USERNAME=ci-admin -e ADMIN_PASSWORD=ci-password-123 \
-            -e COOKIE_SECURE=false \
-            --memory 512m \
-            boarding-pass:ci
+
+      - name: Conteneur bridé, dossier des données créé par root
+        run: |
+          printf '%s\n' JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
+            ADMIN_USERNAME=ci-admin ADMIN_PASSWORD=ci-password-123 COOKIE_SECURE=false > .env
+          cat > docker-compose.override.yml <<'EOF'
+          services:
+            boarding-pass:
+              image: boarding-pass:ci
+              ports: ["8000:8000"]
+          EOF
+          sudo mkdir data
+          docker compose up -d --no-build
           for i in $(seq 1 30); do
             curl -fsS http://localhost:8000/api/health && break
             sleep 1
           done
-          echo "Mémoire au repos : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
+          curl -fsS http://localhost:8000/api/health
+          test -f data/boarding-pass.db
+          docker exec boarding-pass grep -E '^(Uid|CapBnd|NoNewPrivs):' /proc/1/status | tee status.txt
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
+          # Rien ne s'écrit hors de ./data et de /tmp
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' boarding-pass)" = true
+          if docker exec boarding-pass touch /app/interdit; then exit 1; fi
+          docker exec -u boarding boarding-pass sh -c 'touch /tmp/ok data/ok && rm data/ok'
+
+      - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée
+        run: |
+          echo "Mémoire au repos : $(docker stats --no-stream --format '{{.MemUsage}}' boarding-pass)"
           curl -fsS -c jar -H 'Content-Type: application/json' \
             -d '{"username":"ci-admin","password":"ci-password-123"}' \
             http://localhost:8000/api/auth/login > /dev/null
@@ -253,41 +278,22 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: audio/webm' \
             --data-binary @tests/fixtures/asr/phrase.webm http://localhost:8000/api/asr)" = 401
           # Relevé de la mémoire pendant les transcriptions
-          (while true; do docker stats --no-stream --format '{{.MemUsage}}' bp >> mem.txt; done) &
-          # Sous la limite de mémoire conseillée pour le VPS (README) : dix transcriptions de suite
+          (while true; do docker stats --no-stream --format '{{.MemUsage}} {{.PIDs}} processus' boarding-pass >> mem.txt; done) &
+          # Sous la limite de mémoire du docker-compose.yml (README) : dix transcriptions de suite
           for f in $(for i in 1 2 3 4 5; do echo phrase.webm:audio/webm phrase.mp4:audio/mp4; done); do
             curl -fsS -b jar -H "Content-Type: ${f#*:}" -w ' %{time_total}s\n' \
               --data-binary "@tests/fixtures/asr/${f%%:*}" http://localhost:8000/api/asr | tee -a asr.txt
           done
           kill %1
           grep -c 'seat free' asr.txt | grep -qx 10
-          test "$(docker inspect -f '{{.State.OOMKilled}}' bp)" = false
+          test "$(docker inspect -f '{{.State.OOMKilled}}' boarding-pass)" = false
           echo "Mémoire relevée pendant les transcriptions :"; sort -u mem.txt
-          echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' bp)"
+          echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' boarding-pass)"
 
-      - name: Le serveur ne tourne pas en root
-        run: |
-          docker exec bp sh -c 'grep "^Uid:" /proc/1/status'
-          ! docker exec bp sh -c 'grep -P "^Uid:\t0\t" /proc/1/status'
-
-      - name: Volume monté, dossier hôte créé par root
-        run: |
-          sudo mkdir /tmp/bp-data
-          docker run -d --name bp-vol -p 8001:8000 \
-            -v /tmp/bp-data:/app/data \
-            -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
-            boarding-pass:ci
-          for i in $(seq 1 30); do
-            curl -fsS http://localhost:8001/api/health && break
-            sleep 1
-          done
-          curl -fsS http://localhost:8001/api/health
-          test -f /tmp/bp-data/boarding-pass.db
-
-      # Les commandes du README, jouées sur le conteneur au volume monté
+      # Les commandes du README, jouées sur le conteneur bridé
       - name: Sauvegarde dans l'image, puis restauration
         run: |
-          docker exec -u boarding bp-vol python -c "
+          docker compose exec -T -u boarding boarding-pass python -c "
           import sqlite3, sys
           source = sqlite3.connect('file:data/boarding-pass.db?mode=rw', uri=True)
           copy = sqlite3.connect(sys.argv[1])
@@ -298,21 +304,37 @@ jobs:
           sys.exit(result != 'ok')
           " data/sauvegarde.db | tee check.txt
           grep -qx ok check.txt
-          docker stop bp-vol
-          sudo mkdir /tmp/bp-data/avant-restauration
-          sudo sh -c 'mv /tmp/bp-data/boarding-pass.db* /tmp/bp-data/avant-restauration/'
-          sudo cp /tmp/bp-data/sauvegarde.db /tmp/bp-data/boarding-pass.db
-          docker start bp-vol
+          docker compose stop
+          sudo mkdir data/avant-restauration
+          sudo sh -c 'mv data/boarding-pass.db* data/avant-restauration/'
+          sudo cp data/sauvegarde.db data/boarding-pass.db
+          docker compose up -d --no-build
           for i in $(seq 1 30); do
-            curl -fsS http://localhost:8001/api/health && break
+            curl -fsS http://localhost:8000/api/health && break
             sleep 1
           done
-          curl -fsS http://localhost:8001/api/health
+          curl -fsS http://localhost:8000/api/health
           # Le serveur a rouvert la base restaurée, sous son utilisateur
-          sudo test "$(sudo stat -c %u /tmp/bp-data/boarding-pass.db)" != 0
+          sudo test "$(sudo stat -c %u data/boarding-pass.db)" != 0
+
+      - name: Base illisible — la santé répond 503
+        run: |
+          sudo sh -c 'head -c 8192 /dev/urandom > data/boarding-pass.db; rm -f data/boarding-pass.db-*'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/health)" = 503
+
+      # Bloque sur les failles critiques qui ont un correctif : celles-là se règlent en montant une
+      # image de base ou une dépendance. Les autres ne feraient que bloquer sans rien à faire.
+      - name: Trivy — failles critiques corrigibles de l'image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: boarding-pass:ci
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
       - name: Journal des conteneurs (en cas d'échec)
         if: failure()
         run: |
           docker logs bp || true
-          docker logs bp-vol || true
+          docker logs boarding-pass || true

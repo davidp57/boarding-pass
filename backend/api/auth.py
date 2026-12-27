@@ -5,7 +5,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.api.deps import CurrentUser, DbSession, clear_session_cookie, set_session_cookie
+from backend.api.deps import CurrentUser, DbSession, clear_session_cookie, open_session
 from backend.database import utcnow
 from backend.models.user import Invitation, ResetLink, User
 from backend.schemas.auth import LoginRequest, RegisterRequest, ResetRequest, UserRead
@@ -41,7 +41,7 @@ async def _usable_link[L: (Invitation, ResetLink)](
 
 
 def _client_ip(request: Request) -> str:
-    # uvicorn tourne avec --proxy-headers : l'adresse vient de X-Forwarded-For posé par Caddy
+    # uvicorn y met l'adresse de X-Forwarded-For quand le proxy est dans FORWARDED_ALLOW_IPS
     return request.client.host if request.client else "inconnue"
 
 
@@ -69,7 +69,7 @@ async def login(
             detail="identifiant ou mot de passe incorrect",
         )
     login_limiter.release_success(ip, body.username)
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -132,7 +132,7 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
         update(Invitation).where(Invitation.id == invitation.id).values(used_by=user.id)
     )
     await db.commit()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)
 
 
@@ -156,5 +156,5 @@ async def reset_password(body: ResetRequest, response: Response, db: DbSession) 
     # Toutes les sessions ouvertes avec l'ancien mot de passe tombent
     user.session_version += 1
     await db.commit()
-    set_session_cookie(response, user)
+    open_session(response, user)
     return UserRead.model_validate(user, from_attributes=True)

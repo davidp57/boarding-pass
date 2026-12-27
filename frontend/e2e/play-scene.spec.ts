@@ -3,7 +3,7 @@
 // pas écouter. Le repli « Je l'ai dit » remplace le micro ; l'app lit l'autre rôle et enchaîne
 // seule. La fin montre l'XP gagnée, et `scene_played` arrive au serveur.
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 
