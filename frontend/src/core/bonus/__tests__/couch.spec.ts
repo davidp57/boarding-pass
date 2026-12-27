@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { everyLevel } from '@/content/themes'
+import { everyLevel } from '@/content/__tests__/files'
 
 import { COUCH_CARD_SIZE, drawCouchCard } from '../couch'
 import { nextShadowingPass, isAutomaticPass } from '../shadowing'

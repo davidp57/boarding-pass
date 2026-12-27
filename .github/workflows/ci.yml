@@ -106,7 +106,7 @@ jobs:
         run: npx vitest run
 
       - name: Build
-        run: npm run build-only
+        run: npm run build-only && npm run size
 
   e2e:
     name: Bout en bout — invitation, inscription, accueil (Playwright)

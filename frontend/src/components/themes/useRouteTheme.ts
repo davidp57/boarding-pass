@@ -4,13 +4,19 @@
 import { computed, shallowRef, watch, type ComputedRef } from 'vue'
 import { useRoute, type LocationQueryRaw } from 'vue-router'
 
-import { getThemeFile } from '@/content/themes'
+import { getSummary, getThemeFile } from '@/content/themes'
 import type { CallsignChoice } from '@/core/callsign'
 import { isLevel, levelsOf, playLevel, themeAt, type LevelId, type Theme } from '@/core/levels'
 import type { ThemeFile } from '@/core/levels'
 import { useProfileStore } from '@/stores/profile'
 
+import { useThemeContent, type ThemeContent } from './useThemeContent'
+
 export interface RouteTheme {
+  /** Contenu du thème : tant qu'il n'est pas `ready`, `file` et `theme` sont vides. */
+  content: ThemeContent
+  /** Titre du thème, connu avant son contenu ; vide s'il n'est pas au catalogue. */
+  title: ComputedRef<string>
   file: ComputedRef<ThemeFile | undefined>
   /** Niveau affiché : `?level=` s'il est écrit pour ce thème, sinon le niveau joué. */
   level: ComputedRef<LevelId | undefined>
@@ -38,8 +44,11 @@ export function useRouteTheme({ freeze = false } = {}): RouteTheme {
     { immediate: true },
   )
 
+  const themeId = computed(() => String(route.params.themeId ?? ''))
+  const content = useThemeContent(() => [themeId.value])
+  const title = computed(() => getSummary(themeId.value)?.title ?? '')
   const file = computed(() =>
-    getThemeFile(String(route.params.themeId ?? ''), {
+    getThemeFile(themeId.value, {
       callsign: (freeze ? kept.value : profileStore.profile)?.callsign,
     }),
   )
@@ -57,5 +66,5 @@ export function useRouteTheme({ freeze = false } = {}): RouteTheme {
   const levelQuery = computed<LocationQueryRaw>(() =>
     level.value && level.value !== defaultLevel.value ? { level: level.value } : {},
   )
-  return { file, level, defaultLevel, theme, levelQuery }
+  return { content, title, file, level, defaultLevel, theme, levelQuery }
 }

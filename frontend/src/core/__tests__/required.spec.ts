@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { loadDictionary } from '@/content/dictionary'
+import '@/content/__tests__/loaded'
 import { getAllLevels, themes } from '@/content/themes'
 
 import type { VocabularyWord } from '../dictionary'

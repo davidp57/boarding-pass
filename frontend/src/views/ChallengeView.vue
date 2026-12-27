@@ -16,6 +16,7 @@ import {
 } from '@/components/challenge/challenge'
 import BpButton from '@/components/ui/BpButton.vue'
 import { celebrate } from '@/components/ui/confetti'
+import LoadState from '@/components/ui/LoadState.vue'
 import { useSounds } from '@/components/ui/sounds'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import StepsBar from '@/components/ui/StepsBar.vue'
@@ -26,7 +27,8 @@ import { accorder } from '@/core/state'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
-const { theme: routeTheme } = useRouteTheme({ freeze: true })
+const { content, theme: routeTheme } = useRouteTheme({ freeze: true })
+const { status: contentStatus, retry: retryContent } = content
 const game = useGameStore()
 const profile = useProfileStore()
 const sounds = useSounds()
@@ -85,7 +87,11 @@ function replay(): void {
     <h1 v-else-if="theme">{{ theme.title }}</h1>
   </ScreenHeader>
 
-  <div v-if="!theme" class="body">
+  <div v-if="contentStatus !== 'ready'" class="body">
+    <LoadState :failed="contentStatus === 'failed'" :retry="retryContent" />
+  </div>
+
+  <div v-else-if="!theme" class="body">
     <p>Ce thème n'existe pas (ou plus).</p>
     <BpButton :to="{ name: 'duo' }">Choisir un thème</BpButton>
   </div>

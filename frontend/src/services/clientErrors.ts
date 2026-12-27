@@ -6,6 +6,7 @@ import type { App } from 'vue'
 import type { Router } from 'vue-router'
 
 import { clientErrorsApi, NetworkError } from './api'
+import { isChunkError } from './pwa/chunks'
 import { APP_VERSION, GIT_SHA } from './version'
 
 /** Envois par ouverture de l'app : une erreur en boucle ne noie pas le journal. */
@@ -66,6 +67,8 @@ export function resetClientErrors(): void {
 export function reportError(error: unknown, route: string): void {
   // Le réseau qui manque n'est pas un défaut de l'app
   if (error instanceof NetworkError) return
+  // Un morceau périmé après une mise à jour du serveur non plus : chaque app ouverte en enverrait
+  if (isChunkError(error)) return
   const { message, stack } = describe(error)
   // La même erreur, levée au même endroit, peut remonter par des chemins différents
   const key = `${message}\n${stack.split('\n', 1)[0]}`

@@ -24,6 +24,7 @@ import {
 } from '@/activities'
 import BpButton from '@/components/ui/BpButton.vue'
 import IconButton from '@/components/ui/IconButton.vue'
+import LoadState from '@/components/ui/LoadState.vue'
 import { useMicHold } from '@/components/voice'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
@@ -40,7 +41,9 @@ const route = useRoute()
 
 const kind = computed(() => String(route.params.activity))
 // Le niveau vient de `?level=` (onglet de la page du thème), sinon du profil
-const { theme, levelQuery } = useRouteTheme({ freeze: true })
+const { content, theme, levelQuery } = useRouteTheme({ freeze: true })
+const { status: contentStatus, retry: retryContent } = content
+const loading = computed(() => contentStatus.value !== 'ready')
 const game = useGameStore()
 
 const dialogue = computed(() => {
@@ -144,8 +147,9 @@ watch(
   { immediate: true },
 )
 // Le flux du micro reste ouvert d'une étape et d'une manche à l'autre, jusqu'au bilan
-useMicHold(() => !problem.value && !result.value)
-useScreenAwake(() => !problem.value && !result.value)
+const playing = computed(() => !loading.value && !problem.value && !result.value)
+useMicHold(() => playing.value)
+useScreenAwake(() => playing.value)
 
 function onProgress(current: number, total: number): void {
   step.value = { current, total }
@@ -168,10 +172,14 @@ function replay(): void {
   <div class="play">
     <header class="top">
       <IconButton icon="close" label="Quitter l'activité" :to="{ name: 'home' }" />
-      <StepsBar v-if="!problem && !result" :total="step.total" :current="step.current" />
+      <StepsBar v-if="playing" :total="step.total" :current="step.current" />
     </header>
 
-    <div v-if="problem" class="body problem">
+    <div v-if="loading" class="body">
+      <LoadState :failed="contentStatus === 'failed'" :retry="retryContent" />
+    </div>
+
+    <div v-else-if="problem" class="body problem">
       <h1>Oups</h1>
       <p>{{ problem }}</p>
       <BpButton :to="{ name: 'themes' }">Voir les thèmes</BpButton>

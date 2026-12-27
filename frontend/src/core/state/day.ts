@@ -34,9 +34,58 @@ export function toEpochDay(day: string): number {
   return Math.round(Date.UTC(y!, m! - 1, d!) / MS_PER_DAY)
 }
 
-/** Convertit un numéro de jour en `AAAA-MM-JJ`. */
+const days = new Map<number, string>()
+
+/** Convertit un numéro de jour en `AAAA-MM-JJ`. Gardé : chaque mot du journal en demande deux. */
 export function fromEpochDay(epochDay: number): string {
-  return new Date(epochDay * MS_PER_DAY).toISOString().slice(0, 10)
+  let day = days.get(epochDay)
+  if (day === undefined) {
+    day = new Date(epochDay * MS_PER_DAY).toISOString().slice(0, 10)
+    days.set(epochDay, day)
+  }
+  return day
+}
+
+/**
+ * `Date.parse`, plus vite sur la forme que l'app écrit : `2026-12-27T18:30:00.000+01:00` (ou `Z`).
+ * Toute autre forme, et tout champ hors bornes, passe par `Date.parse`. Les jours 29 à 31 aussi :
+ * ils n'existent pas dans tous les mois.
+ */
+export function parseInstant(ts: string): number {
+  const utc = ts.length === 24 && ts.endsWith('Z')
+  if (!utc && (ts.length !== 29 || ts[26] !== ':')) return Date.parse(ts)
+  // Un caractère qui n'est pas un chiffre donne un nombre hors bornes, ou `NaN`
+  const two = (at: number) => {
+    const tens = ts.charCodeAt(at) - 48
+    const units = ts.charCodeAt(at + 1) - 48
+    return tens >= 0 && tens <= 9 && units >= 0 && units <= 9 ? tens * 10 + units : NaN
+  }
+  const year = two(0) * 100 + two(2)
+  const month = two(5)
+  const day = two(8)
+  const [hour, minute, second] = [two(11), two(14), two(17)]
+  const millis = two(20) * 10 + (two(21) % 10)
+  const separators =
+    ts[4] === '-' && ts[7] === '-' && ts[10] === 'T' && ts[13] === ':' && ts[16] === ':'
+  let offset = 0
+  if (!utc) {
+    const sign = ts[23] === '+' ? 1 : ts[23] === '-' ? -1 : NaN
+    const hours = two(24)
+    const minutes = two(27)
+    offset = hours <= 23 && minutes <= 59 ? sign * (hours * 60 + minutes) * 60_000 : NaN
+  }
+  const inBounds =
+    year >= 1000 &&
+    month >= 1 &&
+    month <= 12 &&
+    day >= 1 &&
+    day <= 28 &&
+    hour <= 23 &&
+    minute <= 59 &&
+    second <= 59 &&
+    !Number.isNaN(millis)
+  if (!separators || ts[19] !== '.' || !inBounds || Number.isNaN(offset)) return Date.parse(ts)
+  return Date.UTC(year, month - 1, day, hour, minute, second, millis) - offset
 }
 
 /**
@@ -83,6 +132,16 @@ function offsetAt(timeZone: string, ms: number): number {
  * sont décalés d'un multiple de 15 minutes et changent d'heure sur un quart d'heure.
  */
 export function epochDayResolver(timeZone: string): (ms: number) => number {
+  let resolver = resolvers.get(timeZone)
+  if (!resolver) resolvers.set(timeZone, (resolver = createResolver(timeZone)))
+  return resolver
+}
+
+// Un seul par fuseau, gardé d'un calcul à l'autre : ses décalages ne changent pas, et les relire
+// pour chaque jour du journal pesait autant que le tri
+const resolvers = new Map<string, (ms: number) => number>()
+
+function createResolver(timeZone: string): (ms: number) => number {
   const offsetByUtcDay = new Map<number, number | null>()
   const offsetByQuarter = new Map<number, number>()
   return (ms) => {

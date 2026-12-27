@@ -2,6 +2,12 @@
 // L'index relie chaque texte à son fichier, par accent ; un seul élément <audio> joue tout,
 // fichiers du modèle comme enregistrements de l'apprenant.
 
+import appAudio from 'virtual:audio-app'
+
+import { speechKey } from '@/core/speech'
+
+export { speechKey, themeSpeechKeys } from '@/core/speech'
+
 /** Dossier servi des fichiers audio : générés à la construction de l'image, ou en local dans `frontend/public/audio/`. */
 export const AUDIO_BASE = '/audio/'
 /**
@@ -11,8 +17,6 @@ export const AUDIO_BASE = '/audio/'
 export const START_TIMEOUT_MS = 4000
 
 export interface AudioIndex {
-  version: number
-  generator: string
   /** Par accent (`en-US`, `en-GB`) : clé du texte → nom du fichier. */
   voices: Record<string, Record<string, string>>
 }
@@ -24,59 +28,41 @@ export class AudioPlaybackError extends Error {
   }
 }
 
-let index: AudioIndex | null = null
-/** Index des textes propres au dictionnaire, chargé avec lui. */
+/** Index des textes de l'interface, puis de chaque thème chargé. */
+let index: AudioIndex | null = appAudio
+/** Index des textes du dictionnaire, chargé avec lui. */
 let vocabularyIndex: AudioIndex | null = null
 
-/** Clé d'un texte : trous `[mot]` ouverts, espaces resserrés (même règle que le générateur). */
-export function speechKey(text: string): string {
-  return text
-    .replace(/\[([^\]]+)\]/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
+/** Pour les tests : remplace tout l'index, ou l'oublie. */
 export function setAudioIndex(value: AudioIndex | null): void {
   index = value
 }
 
+/** L'app a été construite avec ses fichiers audio ; sinon, elle garde la synthèse du navigateur. */
 export function hasAudioIndex(): boolean {
   return index !== null
 }
 
-/**
- * Charge l'index embarqué dans le bundle (un morceau à part, précaché par le service worker).
- * Rend vrai s'il est là ; sans index, l'app garde la synthèse du navigateur.
- */
-export async function loadAudioIndex(
-  load: (() => Promise<AudioIndex>) | undefined = bundledIndex,
-): Promise<boolean> {
-  try {
-    index = load ? await load() : null
-  } catch {
-    index = null
-  }
-  return index !== null
+/** Ajoute l'index d'un thème, chargé avec son contenu (`content/themes.ts`). */
+export function addAudioIndex(part: AudioIndex | null): void {
+  if (!part) return
+  const voices = { ...index?.voices }
+  for (const [accent, files] of Object.entries(part.voices))
+    voices[accent] = { ...voices[accent], ...files }
+  index = { voices }
 }
-
-// `import.meta.glob` plutôt qu'un `import()` : sans fichier d'index, l'app se construit quand même
-const bundled = import.meta.glob<AudioIndex>('@content/audio-index.json', { import: 'default' })
-const bundledIndex = Object.values(bundled)[0]
-
-const bundledVocabulary = import.meta.glob<AudioIndex>('@content/audio-index-vocabulary.json', {
-  import: 'default',
-})
 
 /**
  * Charge l'index audio du dictionnaire, à la demande : il ne pèse pas sur l'ouverture de l'app.
  * Sans lui, les mots se lisent avec la synthèse du navigateur.
  */
 export async function loadVocabularyAudioIndex(
-  load: (() => Promise<AudioIndex>) | undefined = Object.values(bundledVocabulary)[0],
+  load: () => Promise<AudioIndex | null> = async () =>
+    (await import('virtual:audio-vocabulary')).default,
 ): Promise<void> {
   if (vocabularyIndex) return
   try {
-    vocabularyIndex = load ? await load() : null
+    vocabularyIndex = await load()
   } catch (error) {
     console.warn('Index audio du dictionnaire non chargé', error)
   }
@@ -90,7 +76,6 @@ export function setVocabularyAudioIndex(value: AudioIndex | null): void {
 /** Adresse du fichier de `text` pour `accent`, ou null s'il n'y en a pas. */
 export function audioUrl(text: string, accent: string): string | null {
   const key = speechKey(text)
-  // Un texte commun à un thème et au dictionnaire n'est que dans l'index des thèmes
   const file = index?.voices[accent]?.[key] ?? vocabularyIndex?.voices[accent]?.[key]
   return file ? `${AUDIO_BASE}${file}` : null
 }
@@ -192,35 +177,4 @@ export function playAudio(url: string, rate = 1): Promise<void> {
 export function warmAudioCache(url: string): void {
   if (typeof globalThis.fetch !== 'function') return
   void globalThis.fetch(url).catch(() => undefined)
-}
-
-// ── Textes d'un thème ────────────────────────────────────────────────────────
-
-const TEXT_KEYS = new Set(['en', 'long'])
-const TEXT_LIST_KEYS = new Set(['hints'])
-
-/**
- * Les textes anglais lus à voix haute d'un thème, dans leur ordre d'apparition et sans doublon :
- * mêmes champs que le générateur (`backend/content/speech.py`).
- */
-export function themeSpeechKeys(theme: unknown): string[] {
-  const keys = new Set<string>()
-  const add = (text: string) => {
-    const key = speechKey(text)
-    if (key) keys.add(key)
-  }
-  const walk = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      for (const item of node) walk(item)
-    } else if (node && typeof node === 'object') {
-      for (const [key, value] of Object.entries(node)) {
-        if (TEXT_KEYS.has(key) && typeof value === 'string') add(value)
-        else if (TEXT_LIST_KEYS.has(key) && Array.isArray(value)) {
-          for (const item of value) if (typeof item === 'string') add(item)
-        } else walk(value)
-      }
-    }
-  }
-  walk(theme)
-  return [...keys]
 }
