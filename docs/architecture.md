@@ -58,6 +58,15 @@ L'image et la CI installent depuis ce fichier, et la construction s'arrête s'il
 La CI cherche les failles connues des dépendances de production (`pip-audit`, `npm audit --omit=dev`).
 L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio ».
 
+### Versions et images
+
+`docker.yml` construit l'image à chaque fusion dans `develop`, sous les étiquettes `develop` et `sha-…`.
+Une release ne la reconstruit pas : sur une étiquette git `vX.Y.Z`, `release.yml` donne à l'image `sha-…` du commit étiqueté son numéro, et `latest`.
+La version servie est donc exactement l'image testée.
+La reconstruire referait aussi tout l'audio : GitHub ne laisse lire un cache qu'à la branche qui l'a écrit, à ses PR et, pour la branche par défaut, à tous ([doc](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)).
+Les caches audio sont ceux de `develop` : ni `main` ni une étiquette ne les lit.
+Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni sur les PR vers `main`.
+
 ### Sauvegarde
 
 `scripts/backup_db.py` copie la base par l'API de sauvegarde de SQLite, cohérente pendant les écritures, puis vérifie, compresse, horodate et fait la rotation.

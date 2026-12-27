@@ -205,6 +205,8 @@ jobs:
             sleep 1
           done
           curl -fsS http://localhost:8000/api/health | grep -q '"commit":"${{ github.sha }}"'
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          curl -fsS http://localhost:8000/api/health | grep -q "\"version\":\"$version\""
           curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
           curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
 
