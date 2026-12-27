@@ -20,6 +20,7 @@ L'étiquette `v*` donne son numéro, et `latest`, à l'image `sha-…` déjà co
 - Reconstruire referait tout l'audio : les caches GitHub Actions sont ceux de `develop`, qu'une étiquette et `main` ne lisent pas.
 - L'étiquette se pose sur le commit de `develop` fusionné (`origin/main^2`) : le commit de fusion de `main` n'a pas d'image.
 - `docker.yml` ne se déclenche plus sur `main`, et le test de fumée de `ci.yml` non plus.
+- `docker.yml` pousse l'image sans attendre les tests : la release exige donc une CI verte sur le commit étiqueté.
 
 ## What to build
 
