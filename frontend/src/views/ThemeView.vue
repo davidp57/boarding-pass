@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// Page d'un thème : accès direct à chaque activité. La mise à bord se fait dans les réglages.
+// Page d'un thème : par où continuer (« Continuer : quiz d'écoute »), la mise à bord, puis l'accès
+// direct à chaque activité avec son avancement ; les bonus sont repliés. Le conseil et l'avancement
+// viennent de `core/theme-progress.ts` : l'écran n'a aucune règle de jeu.
 // Des onglets passent d'un niveau à l'autre ; la page s'ouvre sur le niveau joué du profil
 // (`core/levels.ts`), et un niveau pas encore écrit est grisé (« Bientôt »). L'onglet choisi
 // s'écrit dans `?level=`, que chaque lien reporte jusqu'à l'activité.
@@ -11,15 +13,19 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
 import CallsignCard from '@/components/themes/CallsignCard.vue'
+import { useBoarding } from '@/components/themes/boarding'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
+import ProgressTag from '@/components/themes/ProgressTag.vue'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
 import { plural } from '@/components/progress/labels'
 import {
+  BpButton,
   BpIcon,
   IconButton,
   ScreenHeader,
   SegmentedControl,
+  toast,
   type IconName,
   type SegmentOption,
 } from '@/components/ui'
@@ -27,6 +33,7 @@ import { usesCallsign } from '@/content/themes'
 import { SPRINT_SIZE } from '@/core/bonus'
 import { LEVEL_CODES, LEVEL_LABELS, LEVELS, levelsOf, type LevelId } from '@/core/levels'
 import { hasGaps } from '@/core/scene'
+import { nextActivity, themeProgress, type ActivityProgress } from '@/core/theme-progress'
 import { isAsrAvailable } from '@/services/voice/asr'
 import { useGameStore } from '@/stores/game'
 
@@ -58,12 +65,6 @@ function pickLevel(value: LevelId): void {
 /** Proposition de monter, sur l'onglet du niveau joué seulement. */
 const offer = computed(() => (level.value === defaultLevel.value ? offerFor(themeId.value) : null))
 
-/** Mots du niveau affiché déjà dits juste au moins une fois (ils sont entrés dans les boîtes). */
-const wordsSaid = computed(() => {
-  const words = game.state?.words ?? {}
-  return (theme.value?.words ?? []).filter((w) => `${themeId.value}/${w.id}` in words).length
-})
-
 /** `?level=` du niveau affiché, à ajouter à une adresse qui a déjà ou non une requête. */
 function withLevel(path: string): string {
   const lvl = levelQuery.value.level
@@ -76,12 +77,54 @@ interface ActivityLink {
   title: string
   hint: string
   icon: IconName
+  /** Absent pour ce qui se fait à deux : le journal n'en garde pas le niveau. */
+  progress?: ActivityProgress
 }
 
+const playPath = (activity: string) => `/play/${encodeURIComponent(themeId.value)}/${activity}`
 const play = (activity: string, dialogue?: string) =>
-  withLevel(
-    `/play/${encodeURIComponent(themeId.value)}/${activity}${dialogue ? `?dialogue=${encodeURIComponent(dialogue)}` : ''}`,
-  )
+  withLevel(`${playPath(activity)}${dialogue ? `?dialogue=${encodeURIComponent(dialogue)}` : ''}`)
+
+const progress = computed(() =>
+  theme.value ? themeProgress(theme.value, game.state?.words ?? {}, game.events) : null,
+)
+
+/** Bouton « Continuer » : l'activité conseillée et son nom ; `null` quand tout est fait. */
+const next = computed<{ to: string; label: string } | null>(() => {
+  const t = theme.value
+  const p = progress.value
+  const state = game.state
+  if (!t || !p || !state) return null
+  const advice = nextActivity(t, p, state.words, state.today)
+  switch (advice.kind) {
+    case 'words':
+      return {
+        to: play('words'),
+        label: `${p.words.status === 'new' ? 'Commencer' : 'Continuer'} : mots à dire`,
+      }
+    case 'quiz':
+      return { to: play('quiz'), label: 'Continuer : quiz d’écoute' }
+    case 'quiz-reverse':
+      return { to: play('quiz-reverse'), label: 'Continuer : quiz inversé' }
+    case 'gaps':
+      return { to: play('gaps', advice.dialogueId), label: 'Continuer : dialogue à trous' }
+    case 'scene':
+      return { to: play('scene', advice.dialogueId), label: 'Continuer : scène jouée' }
+    case 'review':
+      return { to: withLevel(`${playPath('words')}?review=1`), label: 'Continuer : mots à revoir' }
+    default:
+      return null
+  }
+})
+
+const { active, toggle } = useBoarding()
+const aboard = computed(() => active.value.includes(themeId.value))
+function board(): void {
+  const change = toggle(themeId.value)
+  if (change === 'boarded') toast('À bord ! Tes séances vont piocher ici.', { tone: 'ok' })
+  if (change === 'removed')
+    toast('Retiré de tes séances. Ta progression est gardée.', { tone: 'ok' })
+}
 
 const basics = computed<ActivityLink[]>(() => {
   const t = theme.value
@@ -90,20 +133,23 @@ const basics = computed<ActivityLink[]>(() => {
     {
       to: play('words'),
       title: 'Mots',
-      hint: `${plural(t.words.length, 'mot')} à dire, ${wordsSaid.value} déjà ${wordsSaid.value > 1 ? 'dits' : 'dit'}`,
+      hint: `${plural(t.words.length, 'mot')} à dire`,
       icon: 'mic',
+      progress: progress.value?.words,
     },
     {
       to: play('quiz'),
       title: 'Quiz d’écoute',
       hint: 'Écoute l’anglais, trouve le sens',
       icon: 'speaker',
+      progress: progress.value?.quiz,
     },
     {
       to: play('quiz-reverse'),
       title: 'Quiz inversé',
       hint: 'Lis le français, trouve l’anglais',
       icon: 'retry',
+      progress: progress.value?.quizReverse,
     },
   ]
 })
@@ -123,6 +169,7 @@ const games = computed<ActivityLink[]>(() => {
       title: 'Mission canapé',
       hint: '5 phrases à placer pendant une activité à deux',
       icon: 'duo',
+      progress: progress.value?.couch,
     })
   }
   for (const chat of t.chats ?? []) {
@@ -131,16 +178,17 @@ const games = computed<ActivityLink[]>(() => {
       title: `Chat de jeu : ${chat.title}`,
       hint: 'Réponds au micro à tes coéquipiers',
       icon: 'mic',
+      progress: progress.value?.chats[chat.id],
     })
   }
   for (const quest of (t.dialogues ?? []).filter((d) => d.kind === 'quest')) {
-    const found = game.state?.bonus.questEndings[`${t.id}/${quest.id}`]?.length ?? 0
-    const total = quest.lines.filter((line) => line.ending).length
+    const endings = progress.value?.quests[quest.id]
     links.push({
       to: play('quest', quest.id),
       title: `Quête : ${quest.title}`,
-      hint: `${found}/${total} fins découvertes`,
+      hint: `${plural(endings?.count?.total ?? 0, 'fin')} à découvrir`,
       icon: 'globe',
+      progress: endings,
     })
   }
   return links
@@ -173,6 +221,7 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       title: 'Phrase la plus rapide',
       hint: 'Dis-la vite, bats ton record',
       icon: 'mic',
+      progress: progress.value?.speed,
     })
   }
   if (t.words.length > 0) {
@@ -181,6 +230,7 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       title: 'Shadowing',
       hint: 'Répète en même temps que la voix',
       icon: 'speaker',
+      progress: progress.value?.shadowing,
     })
   }
   for (const chain of t.chains ?? []) {
@@ -191,10 +241,20 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       title: chain.title,
       hint: 'Réponds aux questions, à voix haute',
       icon: 'duo',
+      progress: progress.value?.chains[chain.id],
     })
   }
   return links
 })
+
+/** Sections repliées : elles allongeaient la page au-delà de trois écrans. */
+const bonusSections = computed(() =>
+  [
+    { id: 'h-games', title: 'Côté jeu', links: games.value },
+    { id: 'h-voice-bonus', title: 'Bonus de voix', links: voiceBonus.value },
+  ].filter((section) => section.links.length > 0),
+)
+const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 </script>
 
 <template>
@@ -224,9 +284,17 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       :options="tabs"
     />
 
-    <CallsignCard v-if="usesCallsign(theme.id)" />
+    <div class="go-on">
+      <BpButton v-if="next" :to="next.to">{{ next.label }}</BpButton>
+      <p v-else-if="game.state" class="all-done">Tout est fait à ce niveau. Bravo !</p>
+      <BpButton variant="ghost" block @click="board">{{
+        aboard ? 'Retirer de mes séances' : 'Mettre à bord'
+      }}</BpButton>
+    </div>
 
     <LevelUpCard v-if="offer" :offer="offer" />
+
+    <CallsignCard v-if="usesCallsign(theme.id)" />
 
     <section aria-labelledby="h-basics">
       <h2 id="h-basics">Activités</h2>
@@ -238,6 +306,7 @@ const voiceBonus = computed<ActivityLink[]>(() => {
               ><strong>{{ act.title }}</strong
               ><small>{{ act.hint }}</small></span
             >
+            <ProgressTag v-if="act.progress" :progress="act.progress" />
           </RouterLink>
         </li>
       </ul>
@@ -247,9 +316,12 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       <h2 id="h-dialogues">Dialogues</h2>
       <ul class="acts">
         <li v-for="dialogue in dialogues" :key="dialogue.id" class="dialogue">
-          <div class="txt">
-            <strong>{{ dialogue.title }}</strong
-            ><small>{{ dialogue.setting }}</small>
+          <div class="top">
+            <div class="txt">
+              <strong>{{ dialogue.title }}</strong
+              ><small>{{ dialogue.setting }}</small>
+            </div>
+            <ProgressTag v-if="progress" :progress="progress.dialogues[dialogue.id]!" />
           </div>
           <div class="pair">
             <RouterLink v-if="hasGaps(dialogue)" :to="play('gaps', dialogue.id)" class="chip">
@@ -263,35 +335,27 @@ const voiceBonus = computed<ActivityLink[]>(() => {
       </ul>
     </section>
 
-    <section v-if="games.length" aria-labelledby="h-games">
-      <h2 id="h-games">Côté jeu</h2>
-      <ul class="acts">
-        <li v-for="act in games" :key="act.to">
-          <RouterLink :to="act.to" class="act">
-            <BpIcon :name="act.icon" :size="26" />
-            <span class="txt"
-              ><strong>{{ act.title }}</strong
-              ><small>{{ act.hint }}</small></span
-            >
-          </RouterLink>
-        </li>
-      </ul>
-    </section>
-
-    <section v-if="voiceBonus.length" aria-labelledby="h-voice-bonus">
-      <h2 id="h-voice-bonus">Bonus de voix</h2>
-      <ul class="acts">
-        <li v-for="act in voiceBonus" :key="act.to">
-          <RouterLink :to="act.to" class="act">
-            <BpIcon :name="act.icon" :size="26" />
-            <span class="txt"
-              ><strong>{{ act.title }}</strong
-              ><small>{{ act.hint }}</small></span
-            >
-          </RouterLink>
-        </li>
-      </ul>
-    </section>
+    <details v-if="bonusCount" class="bonus">
+      <summary>
+        <h2>Bonus</h2>
+        <span>{{ plural(bonusCount, 'activité') }}</span>
+      </summary>
+      <section v-for="section in bonusSections" :key="section.id" :aria-labelledby="section.id">
+        <h3 :id="section.id">{{ section.title }}</h3>
+        <ul class="acts">
+          <li v-for="act in section.links" :key="act.to">
+            <RouterLink :to="act.to" class="act">
+              <BpIcon :name="act.icon" :size="26" />
+              <span class="txt"
+                ><strong>{{ act.title }}</strong
+                ><small>{{ act.hint }}</small></span
+              >
+              <ProgressTag v-if="act.progress" :progress="act.progress" />
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </details>
 
     <section aria-labelledby="h-duo">
       <h2 id="h-duo">À deux</h2>
@@ -303,6 +367,7 @@ const voiceBonus = computed<ActivityLink[]>(() => {
               ><strong>{{ act.title }}</strong
               ><small>{{ act.hint }}</small></span
             >
+            <ProgressTag v-if="act.progress" :progress="act.progress" />
           </RouterLink>
         </li>
       </ul>
@@ -352,9 +417,68 @@ const voiceBonus = computed<ActivityLink[]>(() => {
   font-weight: 700;
 }
 
+.go-on {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.all-done {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
 h2 {
   font-size: 24px;
   margin-bottom: 8px;
+}
+
+h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.bonus summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-main);
+  padding: 0 14px;
+  border-radius: var(--r-m);
+  background: var(--sunk);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bonus summary::-webkit-details-marker {
+  display: none;
+}
+
+.bonus summary h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+}
+
+.bonus summary::after {
+  content: '›';
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  transform: rotate(90deg);
+}
+
+.bonus[open] summary::after {
+  transform: rotate(-90deg);
+}
+
+.bonus section {
+  margin-top: var(--gap);
 }
 
 .acts {
@@ -409,6 +533,12 @@ h2 {
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .pair {
