@@ -48,6 +48,30 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 - Aucun secret commité : clés et jetons passent par des variables d'environnement (`.env.example` documente les noms).
 - Les récompenses réelles sont des données de profil, jamais du contenu du dépôt.
 
+## Livraison
+
+### Dépendances
+
+`uv.lock` fige les versions Python et leurs empreintes.
+L'image et la CI installent depuis ce fichier, et la construction s'arrête s'il ne suit plus `pyproject.toml`.
+`npm ci` fait de même pour le front.
+La CI cherche les failles connues des dépendances de production (`pip-audit`, `npm audit --omit=dev`).
+L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio ».
+
+### Versions et images
+
+`docker.yml` construit l'image à chaque fusion dans `develop`, sous les étiquettes `develop` et `sha-…`.
+Une release ne la reconstruit pas : sur une étiquette git `vX.Y.Z`, `release.yml` donne à l'image `sha-…` du commit étiqueté son numéro, et `latest`.
+Elle exige que la CI de ce commit soit verte ; le test de fumée construit sa propre image, à partir du même commit.
+La reconstruire referait aussi tout l'audio : GitHub ne laisse lire un cache qu'à la branche qui l'a écrit, à ses PR et, pour la branche par défaut, à tous ([doc](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)).
+Les caches audio sont ceux de `develop` : ni `main` ni une étiquette ne les lit.
+Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni sur les PR vers `main`.
+
+### Sauvegarde
+
+Le dépôt n'embarque ni script ni planification de sauvegarde : elle revient à l'hébergeur, qui a ses outils.
+Le [README](../README.md#sauvegarder-et-restaurer) donne la copie par l'API de SQLite, cohérente pendant les écritures, et la restauration ; la CI les rejoue sur l'image.
+
 ## Journal d'événements
 
 Chaque action de l'apprenant produit un événement :
@@ -691,11 +715,13 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
-  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 248 fichiers, compter environ 2 h 30.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub).
+  Une phrase longue coûte plus cher : les 1 926 fichiers avec indicatif (40,8 Mo) ont pris 58 min 34 s en CI, soit 1,82 s par fichier et 86 s par Mo.
+  À froid, pour les 12 248 fichiers (environ 155 Mo), compter donc près de 3 h 45 : c'est une estimation au volume, pas une mesure.
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
-- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
+- **Générer** : `python scripts/generate_audio.py` (dépendances : `uv sync --locked --extra dev --extra voice`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
   En local, Vite sert ce dossier : c'est le moyen d'entendre les voix avec `npm run dev`.
   `--dry-run` dit ce qu'il ferait ; `--index-only` réécrit seulement l'index, sans modèle.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.

@@ -66,12 +66,11 @@ Les consignes pour contribuer sont dans [CLAUDE.md](CLAUDE.md).
 
 ## Lancer en local
 
-Prérequis : Python 3.13, Node 22.
+Prérequis : Python 3.13, [uv](https://docs.astral.sh/uv/), Node 22.
 
 ```bash
 # Backend (terminal 1)
-python -m venv .venv
-.venv/bin/pip install -e ".[dev]"      # sous Windows : .venv\Scripts\pip
+uv sync --locked --extra dev           # crée .venv aux versions de uv.lock ; sous Windows : .venv\Scripts
 cp .env.example .env                   # puis DEBUG=true, ADMIN_USERNAME et ADMIN_PASSWORD
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn backend.main:app --reload
@@ -104,7 +103,7 @@ Après un changement de texte anglais dans un thème ou dans le dictionnaire, r�
 Pour entendre les voix en local (`npm run dev`), générer les fichiers dans `frontend/public/audio/`, ignoré par git :
 
 ```powershell
-.venv\Scripts\pip install -e ".[voice]"        # une fois : Kokoro (ONNX) et l'encodeur MP3
+uv sync --locked --extra dev --extra voice     # une fois : Kokoro (ONNX) et l'encodeur MP3
 .venv\Scripts\python scripts/generate_audio.py # seuls les textes nouveaux ou modifiés se génèrent
 ```
 
@@ -114,7 +113,16 @@ Un mot mal prononcé se corrige par `speechFixes` dans le thème, sans changer l
 
 ## Déployer avec Docker
 
-L'image est publiée sur GHCR : `ghcr.io/davidp57/boarding-pass` (`latest` suit la branche `main`).
+L'image est publiée sur GHCR, `ghcr.io/davidp57/boarding-pass`, sous ces étiquettes :
+
+| Étiquette | Désigne |
+|---|---|
+| `0.2.0` | Une version, qui ne change plus ([journal des versions](CHANGELOG.md)) |
+| `latest` | La plus haute version publiée |
+| `develop` | La dernière fusion dans `develop`, pour essayer |
+| `sha-…` | L'image d'un commit précis |
+
+Le `docker-compose.yml` du dépôt désigne une version fixe.
 
 1. Sur le serveur, créer un dossier avec `docker-compose.yml` et un fichier `.env` copié de [`.env.example`](.env.example).
 2. Renseigner `JWT_SECRET_KEY` (`python -c "import secrets; print(secrets.token_hex(32))"`) : sans elle, le serveur refuse de démarrer.
@@ -144,9 +152,80 @@ Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, l
 Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 170 Mo de plus (estimé d'après la mesure sur PC, pas mesuré dans l'image) : prévoir alors 768 Mo.
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
-Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.1.0", "commit": "…"}`).
+Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.2.0", "commit": "…"}`).
 Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
-Les Réglages montrent la version et le commit à côté du compte (« Version 0.1.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
+Les Réglages montrent la version et le commit à côté du compte (« Version 0.2.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
+
+## Mettre à jour, revenir en arrière
+
+Les commandes se lancent depuis le dossier du `docker-compose.yml`.
+
+Pour mettre à jour :
+
+1. [Sauvegarder](#sauvegarder) la base.
+2. Dans `docker-compose.yml`, changer le numéro sur la ligne `image:`.
+3. Lancer `docker compose up -d`.
+
+Pour revenir à la version précédente :
+
+1. Remettre l'ancien numéro sur la ligne `image:`.
+2. Lancer `docker compose up -d`.
+
+Si la version quittée a ajouté une migration de la base (dossier `backend/alembic/versions/`), l'ancienne image ne démarre pas sur la base migrée : [restaurer](#restaurer) la sauvegarde de l'étape 1 avant le `docker compose up -d`.
+Ce qui a été fait depuis cette sauvegarde reste sur les appareils déjà synchronisés, mais n'est plus sur le serveur.
+
+Avant `0.2.0`, aucune version n'est étiquetée : le point de retour est l'étiquette `sha-…` de l'image en place, à noter avant la mise à jour (le commit s'affiche sur `/api/health`).
+
+## Sauvegarder et restaurer
+
+Toute la progression tient dans `data/boarding-pass.db`.
+La base est en mode WAL : copier ce seul fichier pendant que le serveur tourne peut donner une base incomplète.
+Les copies contiennent les empreintes des mots de passe : elles sont aussi sensibles que la base.
+
+### Sauvegarder
+
+Le dépôt ne planifie aucune sauvegarde : c'est à l'hébergeur de le faire, et d'envoyer les copies hors du serveur.
+La copie passe par l'API de sauvegarde de SQLite, cohérente même pendant que le serveur écrit.
+Depuis le dossier du `docker-compose.yml`, serveur en marche :
+
+```bash
+docker compose exec -u boarding boarding-pass python -c "
+import sqlite3, sys
+source = sqlite3.connect('file:data/boarding-pass.db?mode=rw', uri=True)
+copy = sqlite3.connect(sys.argv[1])
+source.backup(copy)
+copy.execute('PRAGMA journal_mode=DELETE')
+result = copy.execute('PRAGMA integrity_check').fetchone()[0]
+print(result)
+sys.exit(result != 'ok')
+" data/sauvegarde-$(date +%F-%H%M).db
+```
+
+La commande affiche `ok` quand la copie est intègre, et sort avec un code non nul sinon.
+Dans une tâche planifiée, sans terminal, ajouter `-T` après `exec`.
+
+### Restaurer
+
+Il faut une copie de la base en un seul fichier (la décompresser au besoin).
+
+1. Arrêter le serveur : `docker compose stop`.
+2. Mettre de côté la base actuelle, avec ses fichiers `-wal` et `-shm` :
+
+   ```bash
+   sudo sh -c 'd=data/avant-restauration-$(date +%F-%H%M%S) && mkdir "$d" && mv data/boarding-pass.db* "$d"/'
+   ```
+
+   Un `-wal` laissé à côté de la copie serait rejoué sur elle et pourrait l'abîmer.
+
+3. Mettre la copie à sa place (remplacer le chemin) :
+
+   ```bash
+   sudo cp chemin/vers/la-copie.db data/boarding-pass.db
+   ```
+
+4. Redémarrer : `docker compose up -d`.
+   Au démarrage, le conteneur redonne les fichiers de `data/` à son utilisateur (quel que soit leur propriétaire après la copie), puis applique les migrations.
+5. Se connecter et vérifier que la progression est là, puis supprimer le dossier `data/avant-restauration-…`.
 
 ## Licence
 

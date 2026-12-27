@@ -1,13 +1,17 @@
 name: Docker — build et push
 
 on:
+  # Pas sur main : une release n'y reconstruit rien (voir release.yml), et un push sur main ne
+  # lit pas les caches audio de develop : tout se regénérerait.
   push:
-    branches: [main, develop]
+    branches: [develop]
   workflow_dispatch:
 
 jobs:
   build-push:
     name: Construire et pousser sur GHCR
+    # Lancé à la main sur main, il referait tout l'audio et une image hors release
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -49,10 +53,10 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ghcr.io/${{ github.repository }}
-          # `latest` est ce que le serveur tire (voir docker-compose.yml) : elle ne bouge que sur main.
-          # Chaque branche construite a aussi son étiquette : `develop` sert d'image d'essai.
+          # Chaque branche construite a son étiquette, et chaque commit la sienne : c'est à partir
+          # de `sha-…` que release.yml donne un numéro de version et `latest`.
+          flavor: latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=${{ github.ref_name }}
             type=sha,prefix=sha-,format=short
 

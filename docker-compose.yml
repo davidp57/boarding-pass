@@ -1,6 +1,7 @@
 services:
   boarding-pass:
-    image: ghcr.io/davidp57/boarding-pass:latest
+    # Une version fixe : mettre à jour et revenir en arrière se font sur cette ligne (README)
+    image: ghcr.io/davidp57/boarding-pass:0.2.0
     build:
       context: .
     container_name: boarding-pass

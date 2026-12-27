@@ -17,11 +17,12 @@ tests/         tests du backend (pytest)
 
 ## Commandes
 
-Backend, depuis la racine, Python 3.13 :
+Backend, depuis la racine, Python 3.13 et [uv](https://docs.astral.sh/uv/) :
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\pip install -e ".[dev]"
+uv sync --locked --extra dev   # .venv aux versions de uv.lock (ajouter --extra voice pour l'audio)
+uv lock                        # après un changement de dépendance ou de version ; uv.lock est commité
+uv lock --upgrade-package nom  # monter une dépendance
 .venv\Scripts\uvicorn backend.main:app --reload   # API sur :8000
 .venv\Scripts\pytest -q
 .venv\Scripts\pytest -q -m slow   # tests lents : vrai modèle Whisper, téléchargé au premier lancement
@@ -56,11 +57,33 @@ Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajoute
 - Frontend : prettier (sans point-virgule, guillemets simples), composants maison (ni PrimeVue ni autre bibliothèque de composants).
   La logique de jeu vit dans `src/core/`, pure et testée ; les composants n'y mettent aucune règle.
 - Commits atomiques en Conventional Commits (`feat`, `fix`, `chore`, `docs`, `test`).
-- Une branche et une PR par lot, vers `develop` ; `main` reçoit `develop` aux releases (l'image `latest` ne bouge que sur `main`).
+- Une branche et une PR par lot, vers `develop` ; `main` reçoit `develop` aux releases.
 - Fins de ligne LF (voir `.gitattributes`).
 - Un changement de comportement ou d'interface met à jour la doc (`README.md`, `docs/`) dans le même commit.
 - Les vérifications dans un navigateur se font **sans aucun son** : sons de l'app désactivés dans le profil de test, `speechSynthesis.speak` remplacé par un double muet.
   Le mainteneur travaille à côté et entend tout ce que joue la machine.
+
+## Publier une version
+
+Une release ne construit rien : elle donne un numéro, et `latest`, à l'image que `develop` a déjà construite, d'un commit dont la CI est verte (`.github/workflows/release.yml`).
+
+1. **Préparer**, dans une PR vers `develop` : le numéro dans `pyproject.toml` et `frontend/package.json` (`npm version X.Y.Z --no-git-tag-version`), `uv lock`, la ligne `image:` de `docker-compose.yml`, les exemples du `README.md`, et la section de `CHANGELOG.md`.
+2. **Fusionner `develop` dans `main`** par une PR, avec un commit de fusion (ni squash ni rebase), une fois les workflows « CI » et « Docker — build et push » verts sur `develop`.
+3. **Étiqueter le commit de `develop` qui vient d'être fusionné**, pas le commit de fusion : lui seul a son image `sha-…`.
+
+   ```powershell
+   git fetch origin
+   git tag vX.Y.Z origin/main^2
+   git push origin vX.Y.Z
+   ```
+
+4. **Attendre** le workflow « Release », puis changer le numéro sur le serveur ([README](README.md#mettre-à-jour-revenir-en-arrière)).
+
+Le workflow échoue avec un message si la CI du commit n'est pas verte, si l'image manque, si le commit n'est pas dans `main`, ou si le numéro ne correspond pas aux fichiers.
+Une étiquette refusée se supprime (`git push --delete origin vX.Y.Z`, puis `git tag -d vX.Y.Z`) : tant qu'elle reste, elle compte pour décider qui prend `latest`.
+
+Une mise à jour de sécurité de Dependabot vise `main` : changer sa base pour `develop`.
+Fusionnée dans `main`, elle n'aurait ni test de fumée ni image.
 
 ## Règles du dépôt public
 
