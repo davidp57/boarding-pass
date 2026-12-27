@@ -12,7 +12,7 @@ const THEMES = join(ROOT, '..', 'content', 'themes')
 const sizes = process.argv.slice(2).map(Number)
 if (sizes.length === 0) sizes.push(1_000, 10_000, 50_000)
 const RATES = [1, 4, 6]
-const RUNS = 5
+const RUNS = 15
 
 const { output } = (
   await build({
@@ -55,9 +55,11 @@ function journal(size) {
       ['couch_completed', { themeId, heard: [wordId] }],
       ['session_completed', {}],
     ])
-    const ts = new Date(start + ((n + random()) / size) * 360 * 86_400_000).toISOString()
+    const ts = new Date(start + ((n + random()) / size) * 360 * 86_400_000)
+      .toISOString()
+      .replace('Z', '+00:00')
     return { id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, ts, type, payload }
-  })
+  }).sort(() => random() - 0.5)
 }
 
 const browser = await chromium.launch({ args: ['--mute-audio'] })

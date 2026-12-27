@@ -9,7 +9,7 @@ import { accorder, type Genre } from './accorder'
 import { levelsOf, playLevel, type LevelId } from '../levels'
 
 import type { Catalog, CatalogTheme, GameMission, ProfileLike } from './catalog'
-import { epochDayResolver, fromEpochDay, isoWeekIndex, toEpochDay } from './day'
+import { epochDayResolver, fromEpochDay, isoWeekIndex, parseInstant, toEpochDay } from './day'
 import { seededRandom } from './random'
 import {
   ACQUIRED_DELAY,
@@ -131,17 +131,50 @@ function compareEvents(a: TimedEvent, b: TimedEvent): number {
   return ja < jb ? -1 : ja > jb ? 1 : 0
 }
 
+/**
+ * Range par instant. IndexedDB rend le journal dans l'ordre des identifiants, tirés au hasard : le
+ * tri est complet à chaque calcul. Trier des nombres (l'instant et le rang en un seul) coûte bien
+ * moins que d'appeler une fonction de comparaison ; elle ne sert qu'entre événements simultanés.
+ */
+function sortJournal(timed: TimedEvent[]): TimedEvent[] {
+  const count = timed.length
+  let min = Infinity
+  let max = -Infinity
+  for (const { ms } of timed) {
+    if (ms < min) min = ms
+    if (ms > max) max = ms
+  }
+  // Une horloge déréglée peut écarter les instants au-delà de ce qu'un nombre tient exactement
+  if ((max - min + 1) * count > Number.MAX_SAFE_INTEGER) return timed.sort(compareEvents)
+  const keys = new Float64Array(count)
+  for (let i = 0; i < count; i++) keys[i] = (timed[i]!.ms - min) * count + i
+  keys.sort()
+  const sorted: TimedEvent[] = []
+  for (const key of keys) sorted.push(timed[key % count]!)
+  for (let start = 0; start < count; ) {
+    let end = start + 1
+    while (end < count && sorted[end]!.ms === sorted[start]!.ms) end++
+    if (end - start > 1) {
+      const together = sorted.slice(start, end).sort(compareEvents)
+      for (let i = 0; i < together.length; i++) sorted[start + i] = together[i]!
+    }
+    start = end
+  }
+  return sorted
+}
+
 /** Trie et dédoublonne le journal : l'ordre d'arrivée ne compte plus. */
 function orderJournal(events: readonly GameEvent[]): TimedEvent[] {
   const timed: TimedEvent[] = []
   for (const event of events) {
-    const ms = Date.parse(event.ts)
+    const ms = parseInstant(event.ts)
     if (Number.isNaN(ms) || !isEventType(event.type)) continue
     timed.push({ event, ms })
   }
-  timed.sort(compareEvents)
   const seen = new Set<string>()
-  return timed.filter(({ event }) => (seen.has(event.id) ? false : (seen.add(event.id), true)))
+  return sortJournal(timed).filter(({ event }) =>
+    seen.has(event.id) ? false : (seen.add(event.id), true),
+  )
 }
 
 /** Titre d'un niveau, accordé ; au-delà du dernier titre, il se numérote à partir de 2. */
@@ -188,7 +221,7 @@ export function computeState(
 
   let xpTotal = 0
   let xpToday = 0
-  const countedKeys = new Set<string>()
+  const countedByDay = new Map<number, Set<string>>()
   const wordsByDay = new Map<number, Set<string>>()
   const wordsEver = new Set<string>()
   const leitner = new Map<string, { themeId: string; wordId: string; box: number; last: number }>()
@@ -218,9 +251,10 @@ export function computeState(
   let nextThreshold = 0
 
   const gain = (kind: string, key: string, day: number, xp: number) => {
-    const counted = `${kind}|${key}|${day}`
-    if (countedKeys.has(counted)) return
-    countedKeys.add(counted)
+    let counted = countedByDay.get(day)
+    if (!counted) countedByDay.set(day, (counted = new Set()))
+    const size = counted.size
+    if (counted.add(`${kind}|${key}`).size === size) return
     xpTotal += xp
     if (day === todayEpoch) xpToday += xp
     while (nextThreshold < thresholds.length && thresholds[nextThreshold]!.xp <= xpTotal) {
