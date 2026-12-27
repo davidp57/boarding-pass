@@ -62,13 +62,13 @@ export const useGameStore = defineStore('game', () => {
   // Numéro d'ouverture : une fermeture pendant `open` (401 pendant le démarrage) l'invalide
   let session = 0
 
-  /** Ouvre le journal du compte et lance sa synchro. */
-  async function open(userId: number, options: EventQueueOptions = {}): Promise<void> {
+  /** Ouvre le journal du compte (`dbName` : sa base locale) et lance sa synchro. */
+  async function open(dbName: string, options: EventQueueOptions = {}): Promise<void> {
     // `close` incrémente `session` avant sa première attente : le numéro se lit juste après
     const closing = close()
     const mine = session
     await closing
-    const opened = await EventQueue.open(userId, options)
+    const opened = await EventQueue.open(dbName, options)
     if (mine !== session) {
       // Fermé pendant l'ouverture : on ne relance pas une session qui n'existe plus
       await opened.close()

@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from enum import StrEnum
+from uuid import uuid4
 
 from sqlalchemy import Enum, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -26,8 +27,13 @@ _role_type = Enum(
 
 class User(Base):
     __tablename__ = "users"
+    # AUTOINCREMENT : le numéro d'un compte supprimé ne revient jamais à un autre
+    __table_args__ = ({"sqlite_autoincrement": True},)
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    # Nomme la base locale du compte sur les appareils : le numéro, lui, se retrouve d'un
+    # serveur à l'autre
+    public_id: Mapped[str] = mapped_column(String(36), unique=True, default=lambda: str(uuid4()))
     # Toujours en minuscules : l'unicité ne dépend pas de la casse
     username: Mapped[str] = mapped_column(String(32), unique=True)
     password_hash: Mapped[str] = mapped_column(String(128))

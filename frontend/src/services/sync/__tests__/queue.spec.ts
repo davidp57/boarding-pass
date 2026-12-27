@@ -2,11 +2,11 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { EventQueue, type EventQueueOptions } from '@/services/sync'
+import { EventQueue, accountDbName, type EventQueueOptions } from '@/services/sync'
 
 import { FakeServer } from './fakeServer'
 
-const USER = 7
+const DB_NAME = accountDbName('7d9f2c1e-0000-4000-8000-000000000007')
 const word = (wordId: string) => ({ themeId: 'travel', wordId, ok: true })
 
 /** Un appareil neuf : sa propre base IndexedDB, comme un autre téléphone. */
@@ -19,7 +19,7 @@ let online: boolean
 const opened: EventQueue[] = []
 
 async function openQueue(options: EventQueueOptions = {}): Promise<EventQueue> {
-  const queue = await EventQueue.open(USER, {
+  const queue = await EventQueue.open(DB_NAME, {
     transport: server.transport(),
     isOnline: () => online,
     random: () => 1,

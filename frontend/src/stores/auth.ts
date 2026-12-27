@@ -7,6 +7,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { ApiError, authApi, isTransient, type Account } from '@/services/api'
+import { prepareAccountDb, rememberLegacyOwner } from '@/services/sync'
 
 import { useGameStore } from './game'
 import { useProfileStore } from './profile'
@@ -39,21 +40,66 @@ function writeCachedAccount(account: Account | null): void {
   }
 }
 
+/** Le compte gardé dit à qui est l'ancienne base de ce numéro : à noter avant de l'oublier. */
+function noteLegacyOwner(): void {
+  const cached = readCachedAccount()
+  if (cached) rememberLegacyOwner(cached)
+}
+
+/** Même compte sur le même serveur : deux serveurs donnent le même numéro à des comptes différents. */
+function sameAccount(a: Account, b: Account): boolean {
+  if (a.id !== b.id) return false
+  if (a.publicId && b.publicId) return a.publicId === b.publicId
+  return a.createdAt === b.createdAt
+}
+
+/**
+ * Un serveur revenu à une version sans `publicId` ne le donne plus : on garde celui déjà connu,
+ * sinon l'app rouvrirait l'ancienne base et l'apprenant ne verrait plus ses actions en attente.
+ */
+function withKnownPublicId(account: Account): Account {
+  if (account.publicId) return account
+  const known = readCachedAccount()
+  return known?.publicId && sameAccount(known, account)
+    ? { ...account, publicId: known.publicId }
+    : account
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const account = ref<Account | null>(null)
   const status = ref<AuthStatus>('unknown')
   const isAdmin = computed(() => account.value?.role === 'admin')
 
-  async function startSession(next: Account): Promise<void> {
-    if (account.value && account.value.id !== next.id) await endSession()
+  /** Distingue deux comptes sur l'appareil, pour les clés du `localStorage`. */
+  const accountKey = computed(() =>
+    account.value ? (account.value.publicId ?? String(account.value.id)) : undefined,
+  )
+
+  // Numéro de session : une fermeture (401) pendant la reprise de la base locale l'invalide
+  let session = 0
+
+  async function startSession(received: Account): Promise<void> {
+    const next = withKnownPublicId(received)
+    if (
+      account.value &&
+      (account.value.id !== next.id || account.value.publicId !== next.publicId)
+    ) {
+      await endSession()
+    }
+    const mine = ++session
+    noteLegacyOwner()
+    const dbName = await prepareAccountDb(next)
+    if (mine !== session) return
     account.value = next
     status.value = 'authenticated'
     writeCachedAccount(next)
-    await Promise.all([useProfileStore().open(next.id), useGameStore().open(next.id)])
+    await Promise.all([useProfileStore().open(dbName), useGameStore().open(dbName)])
   }
 
   /** Ferme la session sur l'appareil. Le journal non envoyé reste en base pour la prochaine fois. */
   async function endSession(): Promise<void> {
+    session += 1
+    noteLegacyOwner()
     account.value = null
     status.value = 'anonymous'
     writeCachedAccount(null)
@@ -65,6 +111,7 @@ export const useAuthStore = defineStore('auth', () => {
    * reprend la dernière session.
    */
   async function init(): Promise<void> {
+    window.addEventListener('online', refreshCachedAccount)
     try {
       await startSession(await authApi.me())
     } catch (error) {
@@ -82,6 +129,24 @@ export const useAuthStore = defineStore('auth', () => {
       // Réponse inattendue : on demande la connexion plutôt que de rester sur « inconnu »
       status.value = 'anonymous'
       throw error
+    }
+  }
+
+  /**
+   * Session ouverte hors ligne sur un compte gardé sans `publicId` : au retour du réseau, on le
+   * demande et on le garde pour le prochain lancement. La base ouverte ne change pas en route :
+   * une activité en cours y écrit.
+   */
+  async function refreshCachedAccount(): Promise<void> {
+    const current = account.value
+    if (!current || current.publicId) return
+    try {
+      const fresh = await authApi.me()
+      if (account.value === current && fresh.publicId && sameAccount(current, fresh)) {
+        writeCachedAccount(fresh)
+      }
+    } catch {
+      // Toujours pas de réponse : le prochain lancement le demandera
     }
   }
 
@@ -113,6 +178,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     account,
+    accountKey,
     status,
     isAdmin,
     init,

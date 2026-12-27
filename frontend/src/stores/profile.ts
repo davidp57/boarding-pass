@@ -39,13 +39,13 @@ export const useProfileStore = defineStore('profile', () => {
     if (dirty.value) void push()
   }
 
-  /** Ouvre le profil du compte : le cache d'abord, puis le serveur s'il répond. */
-  async function open(userId: number): Promise<void> {
+  /** Ouvre le profil du compte (`dbName` : sa base locale) : le cache d'abord, puis le serveur s'il répond. */
+  async function open(dbName: string): Promise<void> {
     // `close` incrémente `session` avant sa première attente : le numéro se lit juste après
     const closing = close()
     const mine = session
     await closing
-    const opened = await openUserDb(userId)
+    const opened = await openUserDb(dbName)
     if (mine !== session) {
       // Fermé pendant l'ouverture (401 pendant le démarrage) : on n'ouvre rien
       opened.close()

@@ -112,8 +112,9 @@ export class EventQueue {
     this.now = options.now ?? (() => new Date())
   }
 
-  static async open(userId: number, options: EventQueueOptions = {}): Promise<EventQueue> {
-    return new EventQueue(await openUserDb(userId), options)
+  /** `dbName` : base du compte, donnée par `prepareAccountDb`. */
+  static async open(dbName: string, options: EventQueueOptions = {}): Promise<EventQueue> {
+    return new EventQueue(await openUserDb(dbName), options)
   }
 
   /** Prévient à chaque changement du journal, de la file ou du statut. Renvoie de quoi se désabonner. */
