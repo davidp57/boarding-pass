@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GameEvent } from '../events'
 import {
   countDue,
+  countSaid,
   DICTIONARY_ID,
   dictionaryDeck,
   dictionaryKey,
@@ -11,6 +12,9 @@ import {
   drawDictionary,
   dueInJournal,
   HARD_PRONUNCIATION,
+  notebookWords,
+  searchIndex,
+  searchWords,
   selectWords,
   type VocabularyWord,
 } from '../dictionary'
@@ -167,6 +171,96 @@ describe('révisions dues', () => {
   })
 })
 
+describe('searchWords', () => {
+  const list = [
+    word('mistletoe', { fr: 'gui' }),
+    word('rose', { fr: 'rose (fleur)' }),
+    word('steal', { fr: 'voler (dérober)' }),
+    word('fly', { fr: "voler, prendre l'avion" }),
+    word('egg', { fr: 'œuf' }),
+    word('abroad', { fr: "à l'étranger" }),
+    word('exhausted', { fr: '{épuisé|épuisée|à bout de forces}' }),
+    word("what's up", { fr: 'quoi de neuf' }),
+    word('heads-up', { fr: 'info, alerte' }),
+    word('upset', { fr: 'contrarié' }),
+    word('up', { fr: 'en haut' }),
+    word('east', { fr: 'est (point cardinal)' }),
+    word('grandmother', { fr: 'grand-mère' }),
+  ]
+  const index = searchIndex(list)
+  const search = (query: string) => searchWords(index, query)?.map((w) => w.en)
+
+  it('cherche un début de mot anglais, pas un milieu', () => {
+    expect(search('mist')).toEqual(['mistletoe'])
+    expect(search('toe')).toEqual([])
+  })
+
+  it('cherche dans la traduction, sans accents, casse ni ligatures', () => {
+    expect(search('ETRANGER')).toEqual(['abroad'])
+    expect(search('étranger')).toEqual(['abroad'])
+    expect(search('oeuf')).toEqual(['egg'])
+    expect(search('Œuf')).toEqual(['egg'])
+    // Accents décomposés, comme en donne un copier-coller depuis un Mac
+    expect(search('étranger'.normalize('NFD'))).toEqual(['abroad'])
+  })
+
+  it('tolère apostrophes courbes ou absentes, et traits d’union', () => {
+    for (const query of ["what's", 'what’s', 'whats', 'whats up', 'what s up'])
+      expect(search(query)).toEqual(["what's up"])
+    for (const query of ['heads-up', 'heads up', 'headsup', 'heads‑up', 'heads-'])
+      expect(search(query)).toEqual(['heads-up'])
+    for (const query of ['grand-mère', 'grand mere', 'grandmere'])
+      expect(search(query)).toEqual(['grandmother'])
+    expect(search('l’étranger')).toEqual(['abroad'])
+  })
+
+  it('trouve chaque forme accordée d’une traduction', () => {
+    expect(search('épuisée')).toEqual(['exhausted'])
+    expect(search('forces')).toEqual(['exhausted'])
+  })
+
+  it('met le mot exact d’abord, puis le sens exact, puis les débuts', () => {
+    expect(search('up')).toEqual(['up', 'upset', "what's up", 'heads-up'])
+    // La précision entre parenthèses n'éloigne pas du sens : ordre du dictionnaire
+    expect(search('voler')).toEqual(['steal', 'fly'])
+    expect(search('est')).toEqual(['east'])
+  })
+
+  it('tous les mots cherchés doivent répondre, dans l’ordre qu’on veut', () => {
+    expect(search('avion prendre')).toEqual(['fly'])
+    expect(search('prendre bateau')).toEqual([])
+  })
+
+  it('sans lettre ni chiffre, il n’y a pas de recherche', () => {
+    for (const query of ['', '  ', '?', '’']) expect(searchWords(index, query)).toBeNull()
+  })
+})
+
+describe('carnet et avancement', () => {
+  const list = [...many('w', 4), word('x', { rarity: 2 })]
+
+  it('compte les mots dits d’une liste, sans les mots partis du dictionnaire', () => {
+    const known = progress([
+      [list[0]!, TODAY],
+      [list[4]!, '2027-01-15'],
+      [word('gone'), TODAY],
+    ])
+    expect(countSaid(list, known)).toBe(2)
+    expect(countSaid(selectWords(list, 1, false), known)).toBe(1)
+    expect(countSaid(list, {})).toBe(0)
+  })
+
+  it('donne les mots du carnet dans son ordre, et passe ceux qu’il ne connaît pas', () => {
+    const notebook = [
+      'dictionary/dico-w2',
+      'dictionary/dico-gone',
+      'theme/dico-w1',
+      'dictionary/dico-w0',
+    ]
+    expect(ids(notebookWords(list, notebook))).toEqual(['dico-w2', 'dico-w0'])
+  })
+})
+
 describe('dictionaryDeck', () => {
   it('donne à l’activité Mots des cartes complètes', () => {
     const deck = dictionaryDeck([word('hang out', { phonetic: 'Hèng aout' }), word('quid')])
@@ -224,6 +318,12 @@ describe('le dictionnaire dans l’état du jeu', () => {
     expect(withDico.xp.total).toBeGreaterThan(without.xp.total)
     expect(withDico.badges.map((b) => b.id)).toContain('words-10')
     expect(dueInJournal(withDico.words, TODAY)).toBe(10)
+  })
+
+  it('l’avancement suit le journal', () => {
+    const list = words.map((w) => word(w))
+    expect(countSaid(list, withDico.words)).toBe(5)
+    expect(countSaid(list, without.words)).toBe(0)
   })
 
   it('ne donne pas « Thème complet » et ne touche pas à la maîtrise d’un niveau', () => {

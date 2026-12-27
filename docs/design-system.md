@@ -38,7 +38,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 |---|---|---|
 | `BpButton` | `variant` (`primary`, `sun`, `ghost`, `link`), `to`, `type`, `loading`, `disabled`, `block` | Bouton épais qui s'enfonce ; avec `to`, lien du routeur au même rendu |
 | `IconButton` | `icon`, `label` (obligatoire), `to` | Bouton rond de 44 px : retour, quitter, réglages |
-| `BpIcon` | `name`, `size` | Icônes au trait de la maquette (`home`, `globe`, `duo`, `passport`, `gear`, `speaker`, `slow`, `mic`, `check`, `retry`, `close`, `back`, `flame`, `plane`, `offline`, `hotel`) |
+| `BpIcon` | `name`, `size` | Icônes au trait de la maquette (`home`, `globe`, `duo`, `passport`, `gear`, `speaker`, `slow`, `mic`, `check`, `retry`, `close`, `back`, `flame`, `plane`, `offline`, `star`, `star-full`, `hotel`) |
 | `BpCard` | `tone` (`surface`, `sunk`, `outline`), `as` | Carte, zone en retrait (missions), case bordée (stats) |
 | `ScreenHeader` | `title`, `back`, `backLabel`, slot `actions`, slot par défaut | Barre du haut ; sans titre, le slot accueille la barre d'étapes |
 | `BoardingPass` | `flight`, `from`, `to` (`{ code, name }`), `fields` (`{ label, value }[]`), `overlap`, slot du pied | Carte d'embarquement de l'accueil ; `overlap` la fait chevaucher l'en-tête mandarine |
@@ -142,7 +142,12 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, bouton de séance, « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers les réglages), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
-- Dictionnaire (`/dictionnaire`, `DictionaryView`) : une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
+- Dictionnaire (`/dictionnaire`, `DictionaryView`) : en tête, un champ de recherche ; dès la première lettre, les résultats prennent la place du reste de l'écran.
+  Un résultat ouvre la carte du mot dans une feuille du bas (`components/dictionary/WordSheet.vue`) : la carte de l'activité Mots, « La phrase », « Lentement », et l'étoile du carnet.
+  Sous la recherche, l'avancement, puis le choix entre « Tous les mots » et « Mon carnet ».
+  L'étoile (`NotebookStar`) est vide ou pleine, et son libellé dit ce que fait l'appui ; elle se place à côté de la traduction.
+  « Mon carnet » liste les mots mis de côté, et son bouton tire parmi eux.
+  « Tous les mots » montre une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots, ceux déjà dits et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
   L'exercice reprend l'activité Mots, avec la même carte et la même phrase à dire.
   Sa carte montre tout d'un coup : le mot, sa prononciation, son étiquette « UK », « US » ou « Familier » (`badges`), sa traduction, puis la phrase et sa traduction.
   Le mot appris est en mandarine et souligné dans la phrase.

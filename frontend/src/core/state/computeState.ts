@@ -4,7 +4,7 @@
 
 import { COUCH_CARD_SIZE } from '../bonus/couch'
 import { isSprintTime, sprintKey } from '../bonus/sprint'
-import { isEventType, type GameEvent } from '../events'
+import { isEventType, type EventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
 import { levelsOf, playLevel } from '../levels'
 
@@ -97,6 +97,8 @@ export interface GameState {
   badges: { id: BadgeId; on: string }[]
   rewards: RewardState[]
   bonus: BonusState
+  /** Mots du carnet, clé `themeId/wordId`, du dernier ajouté au plus ancien. */
+  notebook: string[]
 }
 
 interface TimedEvent {
@@ -112,6 +114,13 @@ interface TodayEntry {
 }
 
 const ACQUIRED = LEITNER_BOXES + 1
+
+/** Types qui ne sont pas un exercice : ils ne font pas d'un jour un jour joué. */
+const NOT_AN_ACTIVITY: ReadonlySet<EventType> = new Set([
+  'reward_claimed',
+  'notebook_added',
+  'notebook_removed',
+])
 
 function compareEvents(a: TimedEvent, b: TimedEvent): number {
   if (a.ms !== b.ms) return a.ms - b.ms
@@ -176,6 +185,8 @@ export function computeState(
   const sprintRecords = new Map<string, { ms: number; day: number }>()
   const questEndings = new Map<string, string[]>()
   const couchDays = new Map<string, Set<number>>()
+  // Un `Set` garde l'ordre d'ajout : un mot retiré puis remis repasse en dernier
+  const notebook = new Set<string>()
 
   const award = (badge: BadgeId, day: number) => {
     if (!badges.has(badge)) badges.set(badge, day)
@@ -229,7 +240,7 @@ export function computeState(
 
   for (const { event, ms } of orderJournal(events)) {
     const day = epochDayOf(ms)
-    if (event.type !== 'reward_claimed') activeDays.add(day)
+    if (!NOT_AN_ACTIVITY.has(event.type)) activeDays.add(day)
     const isToday = day === todayEpoch
 
     switch (event.type) {
@@ -354,6 +365,12 @@ export function computeState(
         }
         break
       }
+      case 'notebook_added':
+        notebook.add(`${event.payload.themeId}/${event.payload.wordId}`)
+        break
+      case 'notebook_removed':
+        notebook.delete(`${event.payload.themeId}/${event.payload.wordId}`)
+        break
       case 'session_completed':
         break
     }
@@ -430,6 +447,7 @@ export function computeState(
         .map(([themeId]) => themeId)
         .sort(),
     },
+    notebook: [...notebook].reverse(),
   }
 }
 

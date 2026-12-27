@@ -1,6 +1,6 @@
 # BIZ-055 — Dictionnaire : recherche, carnet, avancement
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P3
 Files: `frontend/src/views/DictionaryView.vue`, `frontend/src/core/dictionary.ts`, `frontend/src/core/events.ts`, `backend/schemas/events.py`, `tests/test_event_types.py`, `docs/architecture.md`
 
@@ -22,9 +22,12 @@ Il ne dit pas combien de mots sont déjà dits, et l'apprenant ne peut pas mettr
 
 ## Acceptance criteria
 
-- [ ] Tests de `core` : recherche par début de mot, par traduction, sans accents ; avancement d'un journal donné.
-- [ ] Un mot ajouté sur un appareil est dans le carnet de l'autre après la synchro.
-- [ ] Le test qui compare les types d'événement du front et du serveur passe avec les deux nouveaux types.
-- [ ] La recherche répond sans attente perceptible sur les 1 000 mots (mesurée, chiffre dans la PR).
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre.
-- [ ] Doc à jour : `docs/architecture.md` (types d'événement).
+- [x] Tests de `core` : recherche par début de mot, par traduction, sans accents ; avancement d'un journal donné.
+      `core/__tests__/dictionary.spec.ts` et `core/state/__tests__/notebook.spec.ts` (120 ordres d'arrivée d'un journal croisé).
+- [x] Un mot ajouté sur un appareil est dans le carnet de l'autre après la synchro.
+      Vérifié avec le vrai serveur et deux navigateurs, retrait compris : `e2e/notebook.spec.ts`.
+- [x] Le test qui compare les types d'événement du front et du serveur passe avec les deux nouveaux types.
+- [x] La recherche répond sans attente perceptible sur les 1 000 mots (mesurée, chiffre dans la PR).
+      6 à 19 ms de la frappe à l'affichage, dans Chromium sur un PC ; pas mesuré sur un téléphone.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
+- [x] Doc à jour : `docs/architecture.md` (types d'événement).

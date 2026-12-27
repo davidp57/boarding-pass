@@ -8,7 +8,7 @@ import { DICTIONARY_ID, type VocabularyWord } from '@/core/dictionary'
 import DictionaryView from '../DictionaryView.vue'
 import HomeView from '../HomeView.vue'
 import ProgressView from '../ProgressView.vue'
-import { memoryStorage, mountScreen, said, setupGame, TODAY } from './gameFixture'
+import { event, memoryStorage, mountScreen, said, setupGame, TODAY } from './gameFixture'
 
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 vi.mock('@/components/ui/sounds', () => ({
@@ -84,7 +84,10 @@ describe('DictionaryView', () => {
     const rows = wrapper.findAll('.choices li').map((li) => li.text().replace(/\s+/g, ' '))
     expect(rows).toHaveLength(6)
     expect(rows[0]).toContain('2 mots')
+    expect(rows[0]).toContain('1 dit')
     expect(rows[0]).toContain('1 à revoir')
+    expect(rows[4]).toContain('0 dit')
+    expect(wrapper.text()).toContain('1 mot dit sur 15')
     expect(rows[4]).toContain('12 mots')
     expect(rows[5]).toContain('Familier')
     expect(rows[5]).toContain('1 mot')
@@ -139,6 +142,73 @@ describe('DictionaryView', () => {
     await button(wrapper, 'Réessayer').trigger('click')
     await flushPromises()
     expect(wrapper.findAll('.choices li')).toHaveLength(6)
+  })
+})
+
+const starred = (wordId: string) =>
+  event(TODAY, 'notebook_added', { themeId: DICTIONARY_ID, wordId })
+
+describe('recherche', () => {
+  const list = (wrapper: Wrapper) => wrapper.findAll('.word-list li').map((li) => li.text())
+  const search = (wrapper: Wrapper, text: string) =>
+    wrapper.get('input[type="search"]').setValue(text)
+
+  it('remplace le choix par les résultats, et le rend une fois effacée', async () => {
+    const { wrapper } = await open()
+    await search(wrapper, 'QUID')
+    expect(list(wrapper)).toHaveLength(1)
+    // Un mot familier garde son étiquette dans la liste
+    expect(list(wrapper)[0]).toContain('UK')
+    expect(wrapper.get('[role="status"]').text()).toBe('1 mot trouvé')
+    expect(wrapper.find('.choices').exists()).toBe(false)
+    await search(wrapper, 'zzz')
+    expect(wrapper.get('[role="status"]').text()).toContain('Aucun mot trouvé')
+    await search(wrapper, '')
+    expect(wrapper.find('.choices').exists()).toBe(true)
+  })
+
+  it('ouvre la carte : sa phrase, ses boutons d’écoute, son étiquette, son étoile', async () => {
+    const { wrapper, record } = await open()
+    await search(wrapper, 'quid')
+    await wrapper.get('.word-list button').trigger('click')
+    const sheet = wrapper.get('dialog')
+    expect(sheet.get('.card-en').text()).toBe('quid')
+    expect(sheet.get('.badge').text()).toBe('UK')
+    expect(sheet.get('.sentence-en').text()).toBe('I say quid.')
+    expect(sheet.text()).toContain('La phrase')
+    // Un double appui n'écrit qu'un événement
+    const star = sheet.get('[aria-label="Mettre dans le carnet"]')
+    void star.trigger('click')
+    await star.trigger('click')
+    await flushPromises()
+    expect(record.mock.calls).toEqual([
+      ['notebook_added', { themeId: DICTIONARY_ID, wordId: 'dico-quid' }],
+    ])
+  })
+})
+
+describe('carnet', () => {
+  it('vide, il dit comment le remplir, et ne se joue pas', async () => {
+    const { wrapper } = await open()
+    await button(wrapper, 'Mon carnet (0)').trigger('click')
+    expect(wrapper.text()).toContain('Ton carnet est vide')
+    expect(button(wrapper, 'Tirer')).toBeUndefined()
+  })
+
+  it('liste ses mots, passe un mot parti du dictionnaire, et se joue seul', async () => {
+    const { wrapper, record } = await open([
+      starred('dico-rare1'),
+      starred('dico-gone'),
+      starred('dico-quid'),
+    ])
+    await button(wrapper, 'Mon carnet (2)').trigger('click')
+    expect(wrapper.findAll('.word-list strong').map((w) => w.text())).toEqual(['quid', 'rare1'])
+    expect(button(wrapper, 'Tirer').text()).toBe('Tirer 2 mots')
+    await button(wrapper, 'Tirer').trigger('click')
+    expect(['quid', 'rare1']).toContain(wrapper.get('.card-en').text())
+    // L'étoile de la carte jouée : pleine, elle retire le mot
+    await wrapper.get('[aria-label="Retirer du carnet"]').trigger('click')
+    expect(record.mock.calls[0]![0]).toBe('notebook_removed')
   })
 })
 

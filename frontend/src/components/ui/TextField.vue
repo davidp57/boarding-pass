@@ -6,7 +6,7 @@ import { useId } from 'vue'
 withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'password' | 'number'
+    type?: 'text' | 'password' | 'number' | 'search'
     autocomplete?: string
     hint?: string
     error?: string | null

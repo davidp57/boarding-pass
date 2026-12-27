@@ -89,6 +89,10 @@ class QuestCompletedPayload(DialoguePayload):
     ending_id: StrictStr = ""
 
 
+class NotebookPayload(ThemePayload):
+    word_id: StrictStr = ""
+
+
 # Types d'événements et leur contenu (docs/architecture.md, section Journal d'événements).
 # Types et champs suivent `PayloadByType` de frontend/src/core/events.ts ; un test les compare.
 PAYLOADS: dict[str, type[Payload]] = {
@@ -109,6 +113,9 @@ PAYLOADS: dict[str, type[Payload]] = {
     "chain_completed": ChainCompletedPayload,
     "chat_completed": ChatCompletedPayload,
     "quest_completed": QuestCompletedPayload,
+    # Carnet du dictionnaire
+    "notebook_added": NotebookPayload,
+    "notebook_removed": NotebookPayload,
 }
 # Plus grosse charge légitime relevée le 2026-12-27 : 308 octets, une carte canapé qui
 # citerait les 26 mots du thème le plus long (la vraie carte en tire 5)
