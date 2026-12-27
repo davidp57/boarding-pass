@@ -23,6 +23,8 @@ Une réinitialisation du mot de passe coupe toutes les sessions du compte.
 | `POST /auth/logout` | tous | Efface le cookie (204) |
 | `GET /auth/me` | connecté | Compte de la session : `{id, publicId, username, role, createdAt}` |
 | `POST /auth/register` | tous | `{token, username, password}` ; consomme l'invitation, crée le compte et pose le cookie (201). 400 si l'invitation est invalide, expirée ou déjà utilisée, 409 si l'identifiant est pris |
+| `GET /auth/invitations/{token}` | tous | Dit si l'invitation peut encore servir, sans la consommer : 204 si oui, 404 si elle est inconnue, expirée ou déjà utilisée, sans préciser |
+| `GET /auth/reset-links/{token}` | tous | Même réponse pour un lien de réinitialisation |
 | `POST /auth/reset` | tous | `{token, password}` ; consomme le lien, change le mot de passe et pose le cookie. 400 si le lien est invalide, expiré ou déjà utilisé |
 | `GET /admin/users` | admin | Liste des comptes |
 | `POST /admin/invitations` | admin | `{role?}` (`learner` par défaut) ; renvoie `{token, expiresAt}`, valable 7 jours |

@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "murder-mystery",
   "title": "Enquête au manoir",
+  "tagline": "Interroger un suspect, vérifier un alibi, accuser le coupable",
   "emoji": "🔎",
   "tags": ["enquête"],
   "levels": {

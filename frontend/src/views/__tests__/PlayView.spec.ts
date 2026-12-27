@@ -73,6 +73,42 @@ describe('PlayView', () => {
     expect(wrapper.get('.gain').text()).toContain('+3 XP')
   })
 
+  it('mots : les jamais dits d’abord, sans bouger pendant la manche ; `review` : ceux à revoir', async () => {
+    const open = async (path: string) => {
+      const pinia = createPinia()
+      setActivePinia(pinia)
+      useAuthStore().account = { id: 1, username: 'you', role: 'learner' } as Account
+      useProfileStore().profile = profile
+      const game = useGameStore()
+      const old = new Date(Date.now() - 10 * 86_400_000)
+      game.events = [event('a', old, 'hello')]
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/play/:themeId/:activity', name: 'play', component: PlayView }],
+      })
+      await router.push(path)
+      const wrapper = mount(PlayView, {
+        global: { plugins: [pinia, router], stubs: { RouterLink: true, WordCards: true } },
+      })
+      const ids = () =>
+        (wrapper.getComponent({ name: 'WordCards' }).props('words') as { id: string }[]).map(
+          (w) => w.id,
+        )
+      return { game, ids }
+    }
+
+    const fresh = await open('/play/travel-airport-hotel/words')
+    const before = fresh.ids()
+    expect(before).toHaveLength(5)
+    expect(before).not.toContain('hello')
+    fresh.game.events = [...fresh.game.events, event('b', new Date(), before[0]!)]
+    await flushPromises()
+    expect(fresh.ids()).toEqual(before)
+
+    const review = await open('/play/travel-airport-hotel/words?review=1')
+    expect(review.ids()).toEqual(['hello'])
+  })
+
   it.each([
     ['/play/kdramas/couch', "Ce thème n'a pas de mission canapé."],
     ['/play/travel-airport-hotel/chat', "Ce chat n'existe pas dans le thème."],

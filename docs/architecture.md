@@ -185,6 +185,7 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
   "schemaVersion": 2,
   "id": "travel-airport-hotel",
   "title": "Voyage : aéroport et hôtel",
+  "tagline": "Prendre l'avion, arriver à l'hôtel, régler un problème",
   "emoji": "🛫",
   "tags": ["voyage"],
   "speechFixes": [ { "match": "check-out", "say": "check out" } ],
@@ -230,7 +231,10 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
 ```
 
 Un niveau (`levels.beginner`, `levels.intermediate`, `levels.advanced`) porte le contenu jouable : `words` (au moins un), `dialogues`, `challenge` et `missions` (obligatoires, vides permis), et les activités bonus facultatives `chains`, `chats`, `slang`, `couchMission`.
-L'identité du thème (`id`, `title`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
+`tagline`, facultatif, est l'accroche du thème : ce qu'on saura faire, en une phrase courte (80 caractères au plus), sans groupe d'accord ni `{callsign}`.
+Le tableau des départs l'affiche sous la destination ; sans elle, il montre ce que le titre ajoute après les deux-points, ou rien.
+La voix ne la lit jamais.
+L'identité du thème (`id`, `title`, `tagline`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
 
 ### Niveaux du contenu
 
@@ -621,6 +625,7 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
+  Sans aucun thème du catalogue à bord, il n'y a pas de mission.
   Les missions génériques sont dans `frontend/src/core/state/rules.ts`.
   L'avancement ne compte que les événements du jour : mots différents dits juste, en activité Mots ou en révision (`words_said`), mots différents révisés, réussis ou non (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
   Une mission de thème ne compte que les événements de son thème, et de son dialogue si elle porte un `dialogueId`.
@@ -1095,6 +1100,39 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
   Le micro départage (`pickChoice`) ; en cas de doute, seules les deux plus proches se touchent, ou l'apprenant redit.
   Avec « Je l'ai dit », la roue se touche.
   La fin atteinte s'affiche avec son nom, nouvelle ou déjà connue, et le compte des fins découvertes ; `quest_completed` porte la ligne de fin.
+
+### Continuer un thème
+
+La page d'un thème conseille une activité et montre l'avancement de chacune.
+Tout se calcule dans `core/theme-progress.ts`, fonctions pures et testées ; `ThemeView` n'a aucune règle de jeu.
+
+- `themeProgress(thème, mots, journal)` : « nouveau », « en cours » ou « fait » pour chaque activité du niveau affiché, avec un chiffre quand il existe (mots dits, meilleur score d'un quiz, fins d'une quête).
+  Un événement de quiz ne porte pas son niveau : c'est celui de la dernière question répondue qui compte.
+  Un quiz de moins de 5 questions, comme la fin d'une séance, laisse le quiz « en cours ».
+  Un dialogue est fait quand sa scène a été jouée, et en cours quand seuls ses trous sont remplis.
+  Le Défi à deux n'a pas d'avancement : le journal n'en garde pas le niveau.
+- `nextActivity` : dans l'ordre, les mots jamais dits, le quiz, le quiz inversé, chaque dialogue (ses trous, puis sa scène), et enfin les révisions dues.
+  Les bonus ne se conseillent pas.
+  Quand il ne reste rien, la page dit « Tout est fait à ce niveau ».
+- L'activité Mots tire 5 mots par manche (`wordsToSay`) : les jamais dits d'abord, dans l'ordre du thème, puis ceux dits il y a le plus longtemps, d'après le journal.
+  `?review=1` prend à la place les mots à revoir de ce niveau (`dueWords`, 8 au plus) ; sans mot à revoir, la manche est ordinaire.
+
+## Parcours d'accueil
+
+Un compte neuf passe par `/bienvenue` (`WelcomeView`) avant son premier accueil : prénom et accord des titres, niveau, un à trois thèmes, essai du micro, puis la première séance.
+
+- **Compte neuf** : le profil n'a jamais été modifié (`updatedAt` à sa valeur d'origine, 1970), et c'est le serveur qui l'a dit (`profile.untouched`).
+  Un profil lu dans le cache ne suffit pas : le compte a pu servir sur un autre appareil depuis.
+- **Entrée** : la garde du routeur renvoie `home` vers `welcome` pour un compte neuf, et `welcome` vers `home` pour les autres.
+  Au démarrage, l'accueil s'affiche avant l'arrivée du profil ; `leadNewcomers` le remplace alors par le parcours.
+  Une autre adresse ouverte directement n'est pas détournée.
+- **Enregistrement** : chaque étape écrit dans le profil par `save`, sans attendre le réseau.
+  La toute première écriture relit d'abord le profil (2 secondes au plus) : s'il a été réglé entre-temps sur un autre appareil, le parcours s'efface au lieu de l'écraser.
+  Le profil est donc modifié dès la première étape : fermer l'app en route, ou toucher « Plus tard », termine le parcours pour de bon.
+- **Étape** : elle est dans l'adresse (`?etape=2`), et le bouton retour du téléphone revient d'une étape.
+- **Micro** : la demande d'autorisation part d'un bouton, par le même `startRecording` que les exercices ; l'essai utilise `MicButton`.
+  L'essai n'écrit rien dans le journal.
+- **Indicatif** : le parcours n'en parle pas ; la page « Pilote de chasse » le propose à sa première ouverture, même si le thème a été mis à bord ici.
 
 ## Séance de 10 minutes
 

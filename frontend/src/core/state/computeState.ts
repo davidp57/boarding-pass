@@ -474,13 +474,17 @@ function computeStreak(
 
 type DrawnMission = GameMission & { themeId?: string; key: string }
 
-/** Tire 3 à 5 missions du jour, de façon déterministe (graine = profil + jour). */
+/**
+ * Tire 3 à 5 missions du jour, de façon déterministe (graine = profil + jour). Aucune sans thème à
+ * bord : les génériques demandent elles aussi un thème (« Joue une scène »).
+ */
 export function drawMissions(
   profile: ProfileLike,
   catalog: Catalog,
   today: string,
 ): DrawnMission[] {
   const activeThemes = [...new Set(profile.activeThemes)].sort()
+  if (!catalog.some((theme) => activeThemes.includes(theme.id))) return []
   const pool: DrawnMission[] = GENERIC_MISSIONS.map((mission) => ({ ...mission, key: mission.id }))
   for (const themeId of activeThemes) {
     // Missions du niveau joué pour ce thème (celui du profil, ou le plus proche écrit)

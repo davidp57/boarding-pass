@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// Inscription avec le lien d'invitation (/invitation/<jeton>). Le compte créé est connecté
-// tout de suite, puis l'apprenant arrive sur l'accueil.
+// Inscription avec le lien d'invitation (/invitation/<jeton>), vérifié à l'ouverture de l'écran.
+// Le compte créé est connecté tout de suite ; l'accueil mène au parcours de bienvenue (`router`).
+// Avec une session déjà ouverte, l'écran prévient avant de montrer le formulaire.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import BpButton from '@/components/ui/BpButton.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { accorder } from '@/core/state'
+import { authApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 import { authErrorMessage } from './authErrors'
+import DeadLink from './DeadLink.vue'
+import { useLinkCheck } from './useLinkCheck'
 
 const MIN_PASSWORD = 8
 
@@ -16,19 +22,21 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const token = computed(() => String(route.params.token ?? ''))
+const link = useLinkCheck(() => authApi.checkInvitation(token.value))
+
+// Relevé à l'ouverture : l'inscription ouvre la session du nouveau compte, sans rien à demander
+const signedInAs = ref(auth.status === 'authenticated' ? auth.account?.username : undefined)
+const connected = computed(() =>
+  accorder('{connecté|connectée|connecté·e}', useProfileStore().profile?.genre ?? 'neutre'),
+)
 
 const username = ref('')
 const password = ref('')
-const confirm = ref('')
 const error = ref<string | null>(null)
 const sending = ref(false)
 
-const mismatch = computed(() => confirm.value.length > 0 && confirm.value !== password.value)
 const ready = computed(
-  () =>
-    username.value.trim().length >= 3 &&
-    password.value.length >= MIN_PASSWORD &&
-    confirm.value === password.value,
+  () => username.value.trim().length >= 3 && password.value.length >= MIN_PASSWORD,
 )
 
 async function submit(): Promise<void> {
@@ -47,7 +55,18 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <form class="form" novalidate @submit.prevent="submit">
+  <p v-if="link === 'checking'" class="lead" role="status">Je vérifie ton lien…</p>
+  <DeadLink v-else-if="link === 'dead'" />
+  <div v-else-if="signedInAs" class="form">
+    <h1>Un autre compte ?</h1>
+    <p>Tu es {{ connected }} en tant que {{ signedInAs }}. Créer un autre compte ?</p>
+    <p class="lead">Cet appareil passera alors sur le nouveau compte.</p>
+    <BpButton :to="{ name: 'home' }">Revenir à l'accueil</BpButton>
+    <BpButton variant="ghost" block @click="signedInAs = undefined">
+      Créer un autre compte
+    </BpButton>
+  </div>
+  <form v-else class="form" novalidate @submit.prevent="submit">
     <h1>Ta carte d'embarquement</h1>
     <p class="lead">Choisis ton identifiant et ton mot de passe : c'est tout.</p>
     <TextField
@@ -64,14 +83,6 @@ async function submit(): Promise<void> {
       type="password"
       autocomplete="new-password"
       :hint="`${MIN_PASSWORD} caractères au moins.`"
-      required
-    />
-    <TextField
-      v-model="confirm"
-      label="Mot de passe, encore une fois"
-      type="password"
-      autocomplete="new-password"
-      :error="mismatch ? 'Les deux mots de passe ne sont pas les mêmes.' : null"
       required
     />
     <p v-if="error" class="error" role="alert">{{ error }}</p>

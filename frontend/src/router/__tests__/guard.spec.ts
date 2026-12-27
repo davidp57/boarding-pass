@@ -1,9 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { Profile } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
-import router, { redirectTarget } from '../index'
+import router, { leadNewcomers, redirectTarget } from '../index'
 
 function signIn(role: 'admin' | 'learner' = 'learner') {
   const auth = useAuthStore()
@@ -62,6 +64,60 @@ describe('garde des routes', () => {
     signIn()
     await router.push('/connexion?redirect=/defi')
     expect(router.currentRoute.value.name).toBe('duo')
+  })
+})
+
+describe("parcours d'accueil", () => {
+  /** Profil tel que le store le rend ; `untouched` se teste avec le store (session.spec). */
+  function profile(untouched: boolean) {
+    const store = useProfileStore()
+    vi.spyOn(store, 'untouched', 'get').mockReturnValue(untouched)
+    store.profile = { displayName: '' } as Profile
+    return store
+  }
+
+  it('un compte neuf passe par le parcours, et y change d’étape', async () => {
+    signIn()
+    const store = profile(true)
+    await router.push('/themes')
+    expect(router.currentRoute.value.name).toBe('themes')
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('welcome')
+    // La première étape a modifié le profil : la suite reste ouverte
+    vi.spyOn(store, 'untouched', 'get').mockReturnValue(false)
+    await router.push('/bienvenue?etape=2')
+    expect(router.currentRoute.value.query.etape).toBe('2')
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('home')
+  })
+
+  it('un profil déjà modifié, ou pas encore arrivé, n’y entre pas', async () => {
+    signIn()
+    await router.push('/themes')
+    await router.push('/bienvenue')
+    expect(router.currentRoute.value.name).toBe('home')
+    profile(false)
+    await router.push('/themes')
+    await router.push('/bienvenue')
+    expect(router.currentRoute.value.name).toBe('home')
+  })
+})
+
+describe('leadNewcomers', () => {
+  it('le profil arrive après l’accueil : le parcours prend sa place', async () => {
+    signIn()
+    await router.push('/')
+    expect(router.currentRoute.value.name).toBe('home')
+    const fresh = { displayName: '', updatedAt: '1970-01-01T00:00:00Z' }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(fresh), { status: 200 })),
+    )
+    const stop = leadNewcomers()
+    await useProfileStore().refresh()
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('welcome'))
+    stop()
+    vi.unstubAllGlobals()
   })
 })
 

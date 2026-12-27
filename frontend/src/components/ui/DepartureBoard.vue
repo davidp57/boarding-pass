@@ -2,7 +2,8 @@
 // Tableau des départs : une ligne par thème, que l'on touche pour la mettre à bord ou la retirer.
 // Fond sombre identique dans les deux thèmes, lettres soleil qui basculent à l'apparition.
 // Usage : <DepartureBoard :rows="rows" @toggle="(id) => …" />
-// Avec `link`, toute la ligne ouvre une page (un « › » l'annonce) : plus de statut à basculer.
+// Avec `link`, toute la ligne ouvre une page (un « › » l'annonce) : rien à basculer, mais une
+// pastille « À bord » sur les thèmes du profil.
 import { onMounted, ref } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
@@ -64,7 +65,7 @@ function onToggle(row: DepartureRow): void {
           <FlapText class="code" :text="row.code" :animate="animate && flapping" />
           <span class="dest">
             <FlapText class="city" :text="row.city" :animate="animate && flapping" />
-            <small>{{ row.sub }}</small>
+            <small v-if="row.sub">{{ row.sub }}</small>
             <span v-if="row.levels?.length" class="levels" :aria-label="levelsLabel(row)">
               <i
                 v-for="lvl in row.levels"
@@ -75,7 +76,10 @@ function onToggle(row: DepartureRow): void {
               >
             </span>
           </span>
-          <span class="go" aria-hidden="true">›</span>
+          <span class="end">
+            <span v-if="row.on" class="status st-board">À bord</span>
+            <span class="go" aria-hidden="true">›</span>
+          </span>
         </RouterLink>
         <button
           v-else
@@ -88,7 +92,7 @@ function onToggle(row: DepartureRow): void {
           <FlapText class="code" :text="row.code" :animate="animate && flapping" />
           <span class="dest">
             <FlapText class="city" :text="row.city" :animate="animate && flapping" />
-            <small>{{ row.sub }}</small>
+            <small v-if="row.sub">{{ row.sub }}</small>
             <span v-if="row.levels?.length" class="levels" :aria-label="levelsLabel(row)">
               <i
                 v-for="lvl in row.levels"
@@ -174,6 +178,11 @@ function onToggle(row: DepartureRow): void {
 
 .dep--link {
   text-decoration: none;
+}
+
+.end {
+  display: flex;
+  align-items: center;
 }
 
 .go {

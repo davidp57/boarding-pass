@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // Champ de saisie avec son libellé, une aide facultative et un message d'erreur relié au champ.
 // Usage : <TextField v-model="name" label="Identifiant" autocomplete="username" />
-import { useId } from 'vue'
+// Un champ `type="password"` porte un bouton qui montre ce qu'on tape.
+import { computed, nextTick, ref, useId } from 'vue'
 
-withDefaults(
+import BpIcon from './BpIcon.vue'
+
+const props = withDefaults(
   defineProps<{
     label: string
     type?: 'text' | 'password' | 'number'
@@ -29,25 +32,58 @@ withDefaults(
 
 const model = defineModel<string>({ default: '' })
 const id = useId()
+
+const input = ref<HTMLInputElement | null>(null)
+const revealed = ref(false)
+const shownType = computed(() =>
+  props.type === 'password' && revealed.value ? 'text' : props.type,
+)
+
+/** Montre ou cache le mot de passe ; le curseur reste où il est (Safari le renvoie au début). */
+async function toggleReveal(): Promise<void> {
+  const field = input.value
+  const { selectionStart, selectionEnd } = field ?? {}
+  revealed.value = !revealed.value
+  await nextTick()
+  if (field && document.activeElement === field)
+    field.setSelectionRange(selectionStart ?? null, selectionEnd ?? null)
+}
 </script>
 
 <template>
   <div class="field" :class="{ 'field--error': error }">
     <label :for="id">{{ label }}</label>
-    <input
-      :id="id"
-      v-model="model"
-      :type="type"
-      :autocomplete="autocomplete"
-      :required="required"
-      :minlength="minlength"
-      :maxlength="maxlength"
-      :inputmode="inputmode"
-      autocapitalize="off"
-      spellcheck="false"
-      :aria-invalid="error ? true : undefined"
-      :aria-describedby="error ? `${id}-err` : hint ? `${id}-hint` : undefined"
-    />
+    <div class="box" :class="{ 'box--reveal': type === 'password' }">
+      <input
+        :id="id"
+        ref="input"
+        v-model="model"
+        :type="shownType"
+        :autocomplete="autocomplete"
+        :required="required"
+        :minlength="minlength"
+        :maxlength="maxlength"
+        :inputmode="inputmode"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        :aria-invalid="error ? true : undefined"
+        :aria-describedby="error ? `${id}-err` : hint ? `${id}-hint` : undefined"
+      />
+      <!-- `mousedown` annulé : le champ garde le focus, et le téléphone son clavier -->
+      <button
+        v-if="type === 'password'"
+        type="button"
+        class="reveal"
+        aria-label="Afficher le mot de passe"
+        :aria-pressed="revealed"
+        :aria-controls="id"
+        @mousedown.prevent
+        @click="toggleReveal"
+      >
+        <BpIcon :name="revealed ? 'eye-off' : 'eye'" :size="24" />
+      </button>
+    </div>
     <p v-if="error" :id="`${id}-err`" class="err">{{ error }}</p>
     <p v-else-if="hint" :id="`${id}-hint`" class="hint">{{ hint }}</p>
   </div>
@@ -65,7 +101,33 @@ label {
   font-size: 15px;
 }
 
+.box {
+  position: relative;
+  display: flex;
+}
+
+.box--reveal input {
+  padding-right: 56px;
+}
+
+.reveal {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  width: 50px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.reveal[aria-pressed='true'] {
+  color: var(--visa);
+}
+
 input {
+  flex: 1;
+  min-width: 0;
   min-height: 52px;
   padding: 0 14px;
   border-radius: var(--r-m);

@@ -12,16 +12,22 @@ afterEach(() => {
 })
 
 describe('ThemesView', () => {
-  it('montre tout le catalogue, sans filtre ni rien à basculer', () => {
+  it('montre tout le catalogue, les thèmes à bord en premier avec leur pastille', () => {
     const { pinia } = setupGame({ activeThemes: [TRAVEL] })
     const wrapper = mountScreen(ThemesView, pinia)
 
     expect(wrapper.findAll('.rows li')).toHaveLength(themes.length)
-    // Jouer seulement : ni statut ni interrupteur, chaque ligne annonce son lien
+    // Rien à basculer ici : chaque ligne annonce son lien
     expect(wrapper.find('button.status').exists()).toBe(false)
     expect(wrapper.find('[aria-pressed]').exists()).toBe(false)
     expect(wrapper.findAll('.rows .go')).toHaveLength(themes.length)
-    expect(wrapper.text()).not.toContain('à bord')
+    expect(wrapper.findAll('.rows .status')).toHaveLength(1)
+    const first = wrapper.get('.rows li')
+    expect(first.text()).toContain('À bord')
+    expect(first.getComponent(RouterLinkStub).props('to')).toEqual({
+      name: 'theme',
+      params: { themeId: TRAVEL },
+    })
   })
 
   it('montre les niveaux de chaque thème, ceux à venir en attente', () => {
@@ -40,11 +46,12 @@ describe('ThemesView', () => {
     expect(first.get('.levels').attributes('aria-label')).toMatch(/^Niveaux : Débutant/)
   })
 
-  it('renvoie aux réglages pour choisir les thèmes des séances', () => {
+  it('sous chaque destination, l’accroche du thème', () => {
     const { pinia } = setupGame()
-    const wrapper = mountScreen(ThemesView, pinia)
-    const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(targets).toContainEqual({ name: 'settings', hash: '#s-themes' })
+    const subtitles = mountScreen(ThemesView, pinia)
+      .findAll('.rows small')
+      .map((s) => s.text())
+    expect(subtitles).toEqual(themes.map((t) => t.tagline))
   })
 
   it('une ligne ouvre la page du thème', () => {

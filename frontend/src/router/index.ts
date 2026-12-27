@@ -8,6 +8,7 @@ import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vu
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -30,6 +31,13 @@ const router = createRouter({
       component: AppLayout,
       children: [
         { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
+        {
+          // Parcours d'accueil d'un compte neuf ; `?etape=` porte l'étape, pour le bouton retour
+          path: 'bienvenue',
+          name: 'welcome',
+          component: () => import('@/views/WelcomeView.vue'),
+          meta: { title: 'Bienvenue', fullscreen: true },
+        },
         {
           path: 'themes',
           name: 'themes',
@@ -183,7 +191,7 @@ export function redirectTarget(route: RouteLocationNormalized): string {
   }
 }
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const auth = useAuthStore()
   await authSettled(auth)
   const signedIn = auth.status === 'authenticated'
@@ -195,8 +203,27 @@ router.beforeEach(async (to) => {
   if (!signedIn)
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
   if (to.meta.admin && !auth.isAdmin) return { name: 'home' }
+  // Compte neuf : l'accueil serait vide, le parcours passe d'abord. Un profil déjà modifié n'y
+  // entre jamais ; une fois dedans, chaque étape modifie le profil sans en faire sortir.
+  const { untouched } = useProfileStore()
+  if (to.name === 'home' && untouched) return { name: 'welcome' }
+  if (to.name === 'welcome' && !untouched && from.name !== 'welcome') return { name: 'home' }
   return true
 })
+
+/**
+ * Au démarrage, l'accueil s'affiche avant que le profil arrive du serveur : quand celui-ci
+ * confirme un compte neuf, l'accueil laisse la place au parcours.
+ */
+export function leadNewcomers(): () => void {
+  const profile = useProfileStore()
+  return watch(
+    () => profile.untouched && router.currentRoute.value.name === 'home',
+    (lost) => {
+      if (lost) void router.replace({ name: 'welcome' })
+    },
+  )
+}
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · Boarding Pass` : 'Boarding Pass'

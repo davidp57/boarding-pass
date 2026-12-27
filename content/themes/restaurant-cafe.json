@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "restaurant-cafe",
   "title": "Restaurant et café",
+  "tagline": "Réserver une table, commander, demander l'addition",
   "emoji": "🍽️",
   "tags": ["quotidien"],
   "levels": {

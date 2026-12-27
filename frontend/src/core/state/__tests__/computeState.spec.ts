@@ -342,6 +342,11 @@ describe('missions du jour', () => {
     expect(ids(other)).not.toBe(ids(sportFan))
   })
 
+  it('sans thème du catalogue à bord, aucune mission : elles seraient infaisables', () => {
+    expect(drawMissions({ ...profile, activeThemes: [] }, catalog, '2026-12-20')).toEqual([])
+    expect(drawMissions({ ...profile, activeThemes: ['gone'] }, catalog, '2026-12-20')).toEqual([])
+  })
+
   it('ne tire que parmi les missions génériques et celles des thèmes actifs', () => {
     for (let d = 1; d <= 28; d++) {
       const missions = drawMissions(profile, catalog, `2026-12-${String(d).padStart(2, '0')}`)

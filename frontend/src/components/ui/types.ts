@@ -18,7 +18,7 @@ export interface DepartureRow {
   code: string
   /** Destination en capitales sur le tableau. */
   city: string
-  /** Sous-titre : le thème en clair. */
+  /** Sous-titre : l'accroche du thème ; vide, il ne s'affiche pas. */
   sub: string
   /** Thème actif (« À bord »). */
   on: boolean

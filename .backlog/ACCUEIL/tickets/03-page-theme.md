@@ -1,6 +1,6 @@
 # BIZ-047 — Page d'un thème : par où continuer, et ce qui est fait
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/views/ThemeView.vue`, `frontend/src/core/` (nouvelle fonction pure), `frontend/src/core/__tests__/`, `docs/design-system.md`
 
@@ -22,7 +22,7 @@ Un apprenant qui ouvre un thème ne sait pas par quoi commencer.
 
 ## Acceptance criteria
 
-- [ ] Tests de la fonction pure : compte neuf, mots commencés, mots finis et quiz non fait, tout fait.
-- [ ] La page n'a aucune règle de jeu : elle affiche ce que la fonction renvoie.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre : « Continuer » est visible sans défiler.
-- [ ] Doc à jour : `docs/design-system.md`.
+- [x] Tests de la fonction pure : compte neuf, mots commencés, mots finis et quiz non fait, tout fait.
+- [x] La page n'a aucune règle de jeu : elle affiche ce que la fonction renvoie.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre : « Continuer » est visible sans défiler.
+- [x] Doc à jour : `docs/design-system.md`.
