@@ -93,4 +93,12 @@ Le backend affichait 93 % avant `concurrency = ["greenlet", "thread"]` : le code
 
 ### Durée de la CI
 
-CIDUREE
+Durée totale du workflow « CI », du lancement à la fin.
+
+| Mesure | Durée | Bout en bout |
+|---|---|---|
+| Avant, sur `develop` (4 lancements, Chromium seul) | 306 à 358 s | un travail, 210 à 299 s |
+| Après, lancement du commit `5c31ef7` | 355 s | Chromium 349 s, WebKit 323 s, menés de front |
+
+Les parcours ajoutent moins d'une minute à l'attente : un travail par moteur suffit.
+À la suite dans un seul travail, ils l'auraient presque doublée.
