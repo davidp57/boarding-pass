@@ -1,12 +1,12 @@
 // Taille de texte et mouvement réduit, sur un petit téléphone (375 × 667) : à 200 %, rien ne
 // dépasse sur le côté et les boutons s'atteignent ; à taille normale, le micro se voit sans défiler.
-// Aucun son : Chromium muet, synthèse vocale retirée, sons de l'app coupés dans le profil.
+// Aucun son : voir `fixtures.ts` ; synthèse vocale retirée, sons de l'app coupés dans le profil.
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
 import { createInvitation, embark, register, TRAVEL } from './support'
 
-test.use({ launchOptions: { args: ['--mute-audio'] }, viewport: { width: 375, height: 667 } })
+test.use({ viewport: { width: 375, height: 667 } })
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
