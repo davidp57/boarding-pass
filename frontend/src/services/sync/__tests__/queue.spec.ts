@@ -273,6 +273,27 @@ describe('EventQueue', () => {
     expect(queue.status).toBe('idle')
   })
 
+  it('une pause finie pendant la récupération ne fait pas croire la file vide', async () => {
+    let clock = Date.parse('2026-12-27T10:00:00Z')
+    const transport = server.transport()
+    const queue = await openQueue({
+      now: () => new Date(clock),
+      transport: {
+        ...transport,
+        list: (after, limit) => {
+          clock += 40_000
+          return transport.list(after, limit)
+        },
+      },
+    })
+    await queue.record('word_said', word('a'))
+    server.allowance = 0
+    await queue.sync()
+    expect(queue.status).toBe('error')
+    expect(queue.lastSyncedAt).toBeNull()
+    expect(await queue.pendingCount()).toBe(1)
+  })
+
   it('un journal plein (507) garde tout, continue à recevoir et reprend plus tard', async () => {
     let clock = Date.parse('2026-12-27T10:00:00Z')
     const queue = await openQueue({ now: () => new Date(clock) })

@@ -277,6 +277,41 @@ describe('prepareAccountDb', () => {
     expect((await content(CURRENT)).outbox).toEqual(['b'])
   })
 
+  it('le serveur a changé le publicId du même compte : sa base est reprise', async () => {
+    await prepareAccountDb(account)
+    const db = await openUserDb(CURRENT)
+    await db.put('events', event('hors-ligne'))
+    await db.put('outbox', event('hors-ligne'))
+    db.close()
+
+    const renewed = { ...account, publicId: OTHER_ID }
+    expect(await prepareAccountDb(renewed)).toBe(accountDbName(OTHER_ID))
+    expect((await content(accountDbName(OTHER_ID))).outbox).toEqual(['hors-ligne'])
+    expect(await names()).toEqual([accountDbName(OTHER_ID)])
+  })
+
+  it('publicId changé pendant qu’un onglet tient la base : la suite est reprise plus tard', async () => {
+    await prepareAccountDb(account)
+    const oldTab = await openUserDb(CURRENT)
+    tabs.push(oldTab)
+    const renewed = { ...account, publicId: OTHER_ID }
+    await prepareAccountDb(renewed)
+    await oldTab.put('outbox', event('tard'))
+    oldTab.close()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    await prepareAccountDb(renewed)
+    expect((await content(accountDbName(OTHER_ID))).outbox).toEqual(['tard'])
+    expect(await names()).toEqual([accountDbName(OTHER_ID)])
+  })
+
+  it('le compte est gardé une fois la copie faite, avant toute suppression', async () => {
+    await fillLegacy(['a'], ['b'])
+    let seen: Promise<string[]> | undefined
+    await prepareAccountDb(account, () => (seen = names()))
+    expect(await seen).toEqual([CURRENT, LEGACY])
+    expect(await names()).toEqual([CURRENT])
+  })
+
   it('les récompenses déjà montrées suivent le compte', async () => {
     localStorage.setItem('boarding-pass-rewards-seen-1', '["resto"]')
     await prepareAccountDb(account)

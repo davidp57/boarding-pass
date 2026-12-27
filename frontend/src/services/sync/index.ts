@@ -1,4 +1,4 @@
 export { EventQueue, type EventQueueOptions, type SyncStatus, type SyncTransport } from './queue'
-export { prepareAccountDb, rememberLegacyOwner } from './accountDb'
+export { knownPublicId, prepareAccountDb, rememberLegacyOwner } from './accountDb'
 export { accountDbName, legacyDbName, openUserDb, type UserDb } from './db'
 export { localIsoTimestamp, uuidv4 } from './ids'

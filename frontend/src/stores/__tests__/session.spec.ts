@@ -290,6 +290,24 @@ describe('mise à jour vers une base nommée par publicId', () => {
     expect(await databases()).toEqual([accountDbName(PUBLIC_ID)])
   })
 
+  it('serveur revenu en arrière puis remis à jour, après une déconnexion : rien ne se perd', async () => {
+    const server = backend()
+    await useAuthStore().init()
+    server.account = oldAccount
+    await useAuthStore().logout()
+    await useAuthStore().login('pilot', 'mot-de-passe')
+    expect(useAuthStore().accountKey).toBe(PUBLIC_ID)
+    server.online = false
+    await useGameStore().record('session_completed', {})
+
+    server.online = true
+    server.account = { ...account, publicId: 'nouveau' }
+    await (await relaunch()).init()
+    await useGameStore().sync()
+    expect(server.sent).toHaveLength(1)
+    expect(await databases()).toEqual([accountDbName('nouveau')])
+  })
+
   it('autre serveur, même numéro : session perdue puis connexion, aucun mélange', async () => {
     const server = backend()
     await deviceBeforeUpdate()

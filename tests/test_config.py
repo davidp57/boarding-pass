@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from backend.config import ENV_FILE_VARIABLE, Settings
 
@@ -46,3 +47,9 @@ def test_les_tests_ne_lisent_aucun_env(tmp_path: Path, monkeypatch: pytest.Monke
     settings = Settings()
     assert settings.asr_enabled is True
     assert settings.debug is False
+
+
+@pytest.mark.parametrize("name", ["events_per_minute", "events_max_per_user", "asr_per_minute"])
+def test_une_limite_a_zero_est_refusee_au_demarrage(name: str) -> None:
+    with pytest.raises(ValidationError):
+        Settings.model_validate({name: 0})

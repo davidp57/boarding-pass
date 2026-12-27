@@ -225,13 +225,14 @@ export class EventQueue {
     if (!this.sendPause()) this.setStatus('syncing')
     try {
       if (!this.sendPause()) await this.flush()
+      // Lue avant la récupération, qui peut durer plus longtemps qu'elle : la file n'est pas vide
+      const pause = this.sendPause()
       await this.pull()
       this.failures = 0
       this.clearRetry()
-      const pause = this.sendPause()
       if (pause) {
         this.setStatus(pause.status)
-        this.scheduleRetry(pause.until - this.now().getTime())
+        this.scheduleRetry(Math.max(0, pause.until - this.now().getTime()))
         return
       }
       this.lastSyncedAt = this.now()

@@ -5,7 +5,7 @@ from functools import lru_cache
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 try:
@@ -67,8 +67,8 @@ class Settings(BaseSettings):
 
     # Journal d'événements : envois par compte et par minute, puis nombre d'événements gardés
     # par compte (une séance en écrit quelques dizaines : le total couvre plusieurs années)
-    events_per_minute: int = 60
-    events_max_per_user: int = 200_000
+    events_per_minute: int = Field(default=60, ge=1)
+    events_max_per_user: int = Field(default=200_000, ge=1)
 
     # Reconnaissance vocale sur le serveur (faster-whisper). `asr_model` est un nom de modèle
     # (téléchargé au premier appel) ou un dossier ; l'image Docker l'embarque dans un dossier.
@@ -79,7 +79,7 @@ class Settings(BaseSettings):
     asr_max_bytes: int = 1_000_000
     asr_max_seconds: float = 15.0
     # Requêtes par compte et par minute
-    asr_per_minute: int = 20
+    asr_per_minute: int = Field(default=20, ge=1)
     # Requêtes acceptées en même temps (une transcrit, les autres attendent) ; au-delà, 503
     asr_max_queue: int = 4
 

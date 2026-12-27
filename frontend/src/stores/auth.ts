@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { ApiError, authApi, isTransient, type Account } from '@/services/api'
-import { prepareAccountDb, rememberLegacyOwner } from '@/services/sync'
+import { knownPublicId, prepareAccountDb, rememberLegacyOwner } from '@/services/sync'
 
 import { useGameStore } from './game'
 import { useProfileStore } from './profile'
@@ -59,10 +59,8 @@ function sameAccount(a: Account, b: Account): boolean {
  */
 function withKnownPublicId(account: Account): Account {
   if (account.publicId) return account
-  const known = readCachedAccount()
-  return known?.publicId && sameAccount(known, account)
-    ? { ...account, publicId: known.publicId }
-    : account
+  const publicId = knownPublicId(account)
+  return publicId ? { ...account, publicId } : account
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -88,7 +86,9 @@ export const useAuthStore = defineStore('auth', () => {
     }
     const mine = ++session
     noteLegacyOwner()
-    const dbName = await prepareAccountDb(next)
+    const dbName = await prepareAccountDb(next, () => {
+      if (mine === session) writeCachedAccount(next)
+    })
     if (mine !== session) return
     account.value = next
     status.value = 'authenticated'

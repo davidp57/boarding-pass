@@ -24,7 +24,7 @@ router = APIRouter(prefix="/events", tags=["events"])
 
 
 def _limit_rate(user: CurrentUser) -> None:
-    """Compte chaque envoi du compte, même mal formé : une dépendance passe avant le 422."""
+    """Compte chaque envoi du compte, même refusé en 422, sauf un corps qui n'est pas du JSON."""
     wait = events_limiter.acquire(user.id, get_settings().events_per_minute)
     if wait:
         raise HTTPException(

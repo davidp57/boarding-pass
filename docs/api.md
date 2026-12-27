@@ -28,7 +28,8 @@ Une réinitialisation du mot de passe coupe toutes les sessions du compte.
 | `POST /admin/invitations` | admin | `{role?}` (`learner` par défaut) ; renvoie `{token, expiresAt}`, valable 7 jours |
 | `POST /admin/users/{id}/reset-link` | admin | Renvoie `{token, expiresAt}`, valable 24 heures ; remplace le lien précédent non utilisé |
 
-`publicId` est un UUID v4 tiré à la création du compte, qui ne change jamais.
+`publicId` est un UUID v4 tiré à la création du compte, qui ne change plus.
+Seul un retour de la base à une version d'avant la migration 0006 le perd : la remise à jour en tire un nouveau, et l'app reprend la base locale de l'ancien.
 Le front en nomme la base locale du compte (voir [architecture.md](architecture.md#base-locale-dun-compte)).
 Un numéro (`id`) n'est jamais réutilisé, même après la suppression d'un compte.
 
@@ -81,7 +82,7 @@ Un lot mal formé (UUID ou date invalide, payload qui n'est pas un objet) est re
 
 Deux limites par compte protègent le disque du serveur ; dans les deux cas, rien n'est stocké et le client garde tout :
 
-- `429`, avec `Retry-After`, au-delà de 60 envois par minute (`EVENTS_PER_MINUTE`) ; un envoi mal formé compte aussi.
+- `429`, avec `Retry-After`, au-delà de 60 envois par minute (`EVENTS_PER_MINUTE`) ; un envoi refusé en 422 compte aussi, sauf un corps qui n'est pas du JSON.
 - `507` quand le lot ferait dépasser 200 000 événements stockés (`EVENTS_MAX_PER_USER`).
   La requête entière est refusée, jamais par `rejected`, que le client efface de son appareil.
   Un lot déjà stocké en entier reste accepté, et la lecture marche toujours.

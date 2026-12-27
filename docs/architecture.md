@@ -134,6 +134,7 @@ Si la copie échoue, l'app s'ouvre sur l'ancienne base et réessaie au lancement
 Le curseur n'est pas repris : l'app relit une fois tout le journal du serveur.
 
 Face à un serveur qui ne donne pas de `publicId`, l'app garde l'ancienne base ; si elle connaît déjà le `publicId` du compte, elle garde la nouvelle.
+Si le serveur revient ensuite à jour, il tire un autre `publicId` : l'app reconnaît le compte à son numéro et à sa date de création, et reprend la base de l'ancien `publicId` de la même façon.
 Un compte gardé pour le mode avion sans `publicId` est complété au retour du réseau, et la base change au lancement suivant, jamais pendant une activité.
 
 L'ancienne base ne dit pas de quel serveur elle vient.

@@ -21,6 +21,7 @@ import { accountDbName, legacyDbName, openUserDb, type UserDbSchema } from './db
 /** Clés du `localStorage` propres à un compte, suivies de son numéro ou de son `publicId`. */
 const ACCOUNT_KEYS = ['boarding-pass-rewards-seen-']
 const OWNER_KEY = 'boarding-pass-legacy-owner-'
+const KNOWN_KEY = 'boarding-pass-public-id-'
 const PROFILE_KEY = 'profile'
 const STORES = ['events', 'outbox', 'meta'] as const
 
@@ -70,6 +71,29 @@ function belongsToAnother(account: AccountRef): boolean {
   }
 }
 
+/** Un compte se reconnaît d'une version du serveur à l'autre par son numéro et sa création. */
+const knownKey = (account: AccountRef) =>
+  account.createdAt ? `${KNOWN_KEY}${account.id}-${account.createdAt}` : null
+
+/** Dernier `publicId` de ce compte sur l'appareil ; survit à la déconnexion. */
+export function knownPublicId(account: AccountRef): string | null {
+  try {
+    const key = knownKey(account)
+    return key && localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function rememberPublicId(account: AccountRef): void {
+  try {
+    const key = knownKey(account)
+    if (key && account.publicId) localStorage.setItem(key, account.publicId)
+  } catch {
+    // Sert seulement si le serveur change un jour le `publicId` du compte
+  }
+}
+
 function forgetLegacyOwner(id: number): void {
   try {
     localStorage.removeItem(OWNER_KEY + id)
@@ -91,7 +115,7 @@ function moveLocalKeys(id: number, publicId: string): void {
   }
 }
 
-/** Ouvre l'ancienne base, ou renvoie `null` si elle n'existe pas (sans la créer). */
+/** Ouvre une base précédente, ou renvoie `null` si elle n'existe pas (sans la créer). */
 async function openLegacy(name: string): Promise<IDBPDatabase<UserDbSchema> | null> {
   let missing = false
   try {
@@ -237,40 +261,84 @@ function removeLegacy(name: string, version: number, copied: Snapshot): Promise<
 }
 
 /**
- * Nom de la base à ouvrir pour ce compte, après reprise de l'ancienne s'il y en a une.
- * Un serveur pas encore à jour ne donne pas de `publicId` : l'ancienne base continue de servir.
- * Ne rejette jamais : une reprise impossible laisse l'ancienne base intacte, et l'app s'en sert
- * tant que la nouvelle est vide.
+ * Reprend la base `source` dans `name`. Renvoie de quoi la supprimer ensuite, qui répond vrai
+ * quand elle n'existe plus.
  */
-export async function prepareAccountDb(account: AccountRef): Promise<string> {
+async function copy(source: string, name: string): Promise<() => Promise<boolean>> {
+  const old = await openLegacyInTime(source)
+  if (!old) return () => Promise.resolve(true)
+  const version = old.version
+  let copied: Snapshot
+  try {
+    copied = await read(old.transaction(STORES) as never)
+  } finally {
+    old.close()
+  }
+  try {
+    await merge(copied, name)
+  } catch (error) {
+    throw new CopyError(copied.events.length > 0 || copied.outbox.length > 0, error)
+  }
+  return () => removeLegacy(source, version, copied)
+}
+
+/** La base d'origine se lit, mais sa copie a échoué. */
+class CopyError extends Error {
+  constructor(
+    readonly hadData: boolean,
+    readonly cause: unknown,
+  ) {
+    super('Copie de la base du compte en échec')
+  }
+}
+
+/**
+ * Nom de la base à ouvrir pour ce compte, après reprise des précédentes :
+ * - celle nommée par le numéro du compte, d'avant `publicId` ;
+ * - celle d'un autre `publicId` du même compte : un serveur revenu à une version d'avant, puis
+ *   remis à jour, en a tiré un nouveau.
+ *
+ * Un serveur pas encore à jour ne donne pas de `publicId` : l'ancienne base continue de servir.
+ * Ne rejette jamais : une reprise impossible laisse la base d'origine intacte, et l'app s'en sert
+ * tant que la nouvelle est vide. `onCopied` passe avant toute suppression : c'est le moment de
+ * garder le compte, pour qu'un lancement hors ligne ouvre la nouvelle base.
+ */
+export async function prepareAccountDb(
+  account: AccountRef,
+  onCopied: () => void = () => {},
+): Promise<string> {
   const legacyName = legacyDbName(account.id)
   if (!account.publicId) return legacyName
   const name = accountDbName(account.publicId)
-  if (belongsToAnother(account)) return name
-  moveLocalKeys(account.id, account.publicId)
+  const known = knownPublicId(account)
+  const foreign = belongsToAnother(account)
+  if (!foreign) moveLocalKeys(account.id, account.publicId)
 
-  let hasLegacyData = false
-  try {
-    const legacy = await openLegacyInTime(legacyName)
-    if (!legacy) {
-      forgetLegacyOwner(account.id)
-      return name
-    }
-    let copied: Snapshot
-    const version = legacy.version
+  const sources: string[] = []
+  if (!foreign) sources.push(legacyName)
+  if (known && known !== account.publicId) sources.push(accountDbName(known))
+
+  const removals: { source: string; remove: () => Promise<boolean> }[] = []
+  let fallback: string | null = null
+  for (const source of sources) {
     try {
-      copied = await read(legacy.transaction(STORES) as never)
-    } finally {
-      legacy.close()
+      removals.push({ source, remove: await copy(source, name) })
+    } catch (error) {
+      console.error('Reprise de la base du compte en échec, nouvel essai plus tard', error)
+      if (error instanceof CopyError && error.hadData) fallback = source
     }
-    hasLegacyData = copied.events.length > 0 || copied.outbox.length > 0
-    await merge(copied, name)
-    if (await removeLegacy(legacyName, version, copied)) forgetLegacyOwner(account.id)
-    return name
-  } catch (error) {
-    console.error("Reprise de l'ancienne base du compte en échec, nouvel essai plus tard", error)
-    return hasLegacyData && (await isEmpty(name)) ? legacyName : name
   }
+
+  onCopied()
+  let done = removals.length === sources.length
+  for (const { source, remove } of removals) {
+    const removed = await remove()
+    if (removed && source === legacyName) forgetLegacyOwner(account.id)
+    done &&= removed
+  }
+  // Une base pas encore reprise en entier reste connue, pour le prochain lancement
+  if (done || !known) rememberPublicId(account)
+  return fallback !== null && (await isEmpty(name)) ? fallback : name
 }
 
 async function isEmpty(name: string): Promise<boolean> {
