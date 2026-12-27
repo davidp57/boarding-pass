@@ -205,12 +205,12 @@ describe('changement de session', () => {
             }),
       )
       vi.stubGlobal('fetch', fetchMock)
-      const changing = expect(change()).rejects.toBeInstanceOf(NetworkError)
+      const changing = change().catch((error: unknown) => error)
       const waiting = profileApi.get()
       await vi.advanceTimersByTimeAsync(SESSION_CHANGE_TIMEOUT_MS - 1)
       expect(fetchMock).toHaveBeenCalledTimes(1)
       await vi.advanceTimersByTimeAsync(1)
-      await changing
+      expect(await changing).toBeInstanceOf(NetworkError)
       await waiting
       expect(fetchMock).toHaveBeenCalledTimes(2)
     } finally {
