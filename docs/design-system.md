@@ -69,7 +69,6 @@ Composants de thème (`@/components/themes`) :
 |---|---|---|
 | `PronText` | `text`, `level`, `sep` | Prononciation figurée selon le niveau du contenu : affichée en débutant ; en intermédiaire, un bouton « Prononciation » l'affiche (elle se recache au mot suivant) ; rien en avancé |
 | `LevelUpCard` | `offer` (`LevelUpOffer`) | Proposition de monter de niveau : « Passer ce thème en … », « Passer tout mon profil en … » quand le niveau maîtrisé est celui du profil, « Pas maintenant » |
-
 | `OfflineAudio` | `themeId` | « Disponible hors ligne » : taille, avancement, annulation ; rien pour un thème qui n'est pas à bord ([détails](architecture.md#hors-ligne)) |
 
 - `useLevelUps()` : propositions en cours pour les thèmes actifs, et les gestes qui y répondent (monter le thème, monter le profil, refuser), enregistrés dans le profil.
