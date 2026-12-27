@@ -3,7 +3,6 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router, { leadNewcomers } from './router'
-import { i18n } from './i18n'
 import { setUnauthorizedHandler } from './services/api'
 import { installErrorReporting } from './services/clientErrors'
 import { listenForInstallPrompt } from './services/pwa/install'
@@ -20,7 +19,7 @@ const pinia = createPinia()
 const app = createApp(App)
 // Avant les greffons : une erreur de leur installation part aussi
 installErrorReporting(app, router)
-app.use(pinia).use(router).use(i18n).mount('#app')
+app.use(pinia).use(router).mount('#app')
 
 const auth = useAuthStore(pinia)
 
