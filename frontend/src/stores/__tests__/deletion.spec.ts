@@ -90,6 +90,7 @@ async function otherAccount(): Promise<string[]> {
   const mine = {
     [`boarding-pass-public-id-3-2026-01-01T00:00:00Z`]: OTHER_ID,
     [`boarding-pass-rewards-seen-${OTHER_ID}`]: '["r"]',
+    [`boarding-pass-session-${OTHER_ID}`]: '{}',
     [`bp.asrMode`]: 'server',
     [`bp.appearance`]: 'dark',
   }
@@ -126,6 +127,9 @@ describe('suppression du compte', () => {
     const auth = useAuthStore()
     await auth.init()
     localStorage.setItem(`boarding-pass-rewards-seen-${account.publicId}`, '[]')
+    // Séance en pause, rangée sous `accountKey` : le numéro si le `publicId` manquait
+    localStorage.setItem(`boarding-pass-session-${auth.accountKey}`, '{}')
+    localStorage.setItem(`boarding-pass-session-${account.id}`, '{}')
     // Une ancienne base du même compte, pas encore reprise (un autre onglet la tenait)
     ;(await openUserDb(legacyDbName(account.id))).close()
     expect(await databases()).toContain(DB)

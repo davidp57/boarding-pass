@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { exportProgress } from '@/components/settings/exportProgress'
+import StorageUsage from '@/components/settings/StorageUsage.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpCard from '@/components/ui/BpCard.vue'
@@ -156,6 +157,7 @@ async function logout(): Promise<void> {
       <p v-else-if="ios && !installed" class="hint">
         Pour l'installer : bouton « Partager » de Safari, puis « Sur l'écran d'accueil ».
       </p>
+      <StorageUsage />
       <template v-if="auth.isAdmin">
         <BpButton variant="ghost" block :to="{ name: 'admin' }">Gérer les comptes</BpButton>
         <BpButton variant="ghost" block :to="{ name: 'showcase' }">

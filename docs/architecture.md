@@ -111,8 +111,10 @@ Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serve
 | `chain_completed` | `themeId`, `chainId`, `selfAssessed?` |
 | `chat_completed` | `themeId`, `chatId`, `selfAssessed?` |
 | `quest_completed` | `themeId`, `dialogueId`, `endingId` (ligne de fin atteinte) |
+| `notebook_added` | `themeId`, `wordId` (mot mis dans le [carnet](#carnet)) |
+| `notebook_removed` | `themeId`, `wordId` (mot retiré du carnet) |
 
-Les sept derniers viennent des activités bonus (lot BONUS).
+Les sept types de `sprint_said` à `quest_completed` viennent des activités bonus (lot BONUS).
 
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
@@ -121,6 +123,15 @@ Le serveur limite le journal de chaque compte : 60 envois par minute, 200 000 é
 La plus grosse charge légitime relevée fait 308 octets : une mission canapé qui citerait les 26 mots du thème le plus long, alors qu'une vraie carte en tire 5.
 Le client efface un événement refusé : le serveur ne refuse donc que ce qui ne servira jamais, soit un type inconnu, un contenu trop gros ou un champ connu du mauvais type.
 Une date étrange, un champ inconnu ou un champ absent passent : ils viennent d'une horloge déréglée ou d'une autre version de l'app.
+
+Un nouveau type, quand l'app et le serveur n'ont pas la même version :
+
+- **Serveur à jour, app ancienne** : c'est le cas courant, juste après une mise à jour.
+  L'app ne produit pas ce type ; elle range celui qui vient d'un autre appareil sans en tenir compte.
+  Une fois à jour, elle le compte sans rien redemander au serveur.
+- **App à jour, serveur ancien** : le serveur donne l'app, donc cela n'arrive qu'après un retour arrière du serveur.
+  Il refuse le type, et l'app efface l'événement : l'action se voit, puis disparaît à la synchro suivante, et elle est perdue.
+  Les événements déjà acceptés avant le retour arrière restent sur le serveur, qui continue de les donner.
 
 ### Côté client
 
@@ -170,7 +181,7 @@ Si l'appareil n'a plus trace de ce compte (déconnexion avant la mise à jour), 
 
 Changer de mot de passe, ou déconnecter les autres appareils, ferme toutes les sessions et donne un cookie neuf à cet appareil.
 Une synchro partie avec l'ancien cookie reviendrait en 401 et le déconnecterait.
-Le client de l'API ([client.ts](../frontend/src/services/api/client.ts)) laisse donc finir les requêtes en cours, envoie celle-ci seule, et retient les suivantes ; une requête refusée malgré tout repart une fois.
+Le client de l'API ([client.ts](../frontend/src/services/api/client.ts)) laisse donc finir les requêtes en cours, envoie celle-ci seule (20 s au plus), et retient les suivantes ; une requête refusée malgré tout repart une fois.
 Un autre appareil, lui, est renvoyé à la connexion : ses actions en attente restent dans sa base et partent quand il se reconnecte.
 
 La suppression du compte demande le réseau et le mot de passe.
@@ -538,7 +549,7 @@ La prononciation figurée y est toujours visible, quel que soit le niveau du pro
 Un mot du dictionnaire produit les événements des thèmes : `word_said` pour un mot nouveau, `word_reviewed` pour une révision due.
 Leur `themeId` vaut `dictionary`.
 Dire la phrase au lieu du mot n'y change rien : mêmes identifiants, mêmes types, mêmes révisions.
-Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement existant ne change de sens.
+L'exercice n'a donc pas de type d'événement à lui ; seul le [carnet](#carnet) en a deux.
 
 | Ce qui compte | Ce qui ne bouge pas |
 |---|---|
@@ -547,6 +558,37 @@ Il n'y a donc ni nouveau type d'événement, ni migration, et aucun événement 
 | Boîtes Leitner, dans le filtre « Dictionnaire » des Progrès | Maîtrise des niveaux et tampon « thème complet » |
 
 L'accueil et l'écran de choix annoncent les mots à revoir du dictionnaire, puisque la séance ne les propose pas.
+
+L'avancement (« 132 mots dits sur 1 000 ») compte les mots de la liste qui ont une boîte Leitner (`countSaid`).
+Chaque palier, et « Familier », donne le sien ; avec le filtre « Prononciation difficile », il porte sur les mots filtrés.
+
+### Recherche
+
+`searchIndex` prépare la liste une fois, et `searchWords` la parcourt à chaque lettre.
+
+- Chaque mot cherché doit être le début d'un mot, dans l'anglais ou dans la traduction : « mist » trouve « mistletoe », « toe » non.
+- La casse, les accents et les ligatures ne comptent pas (« oeil » trouve « œil »).
+- Une apostrophe, droite ou courbe, et un trait d'union séparent deux mots, ou s'oublient : « heads-up », « heads up » et « headsup » donnent le même résultat.
+- Un article ou un « to » en tête ne bloque rien : « la maison » trouve « maison », « to steal » trouve « steal ».
+- Toutes les formes accordées d'une traduction se cherchent, quel que soit le genre du profil.
+- Ordre : le mot anglais exact, le sens exact, l'anglais qui commence ainsi, le sens qui commence ainsi, puis le reste ; à égalité, l'ordre du fichier.
+- L'écran montre 50 résultats au plus, et donne le nombre total.
+
+Mesuré le 2026-12-27 sur les 1 000 mots, dans Chromium sur un PC, de la frappe à l'affichage : 17 ms en médiane et 27 ms au plus par lettre, sur 55 frappes, soit une ou deux images.
+
+### Carnet
+
+L'étoile d'une carte du dictionnaire met le mot de côté, dans l'exercice comme sur la carte ouverte par la recherche.
+Les mots des thèmes n'ont pas d'étoile ; `themeId` est dans l'événement pour qu'ils puissent en avoir une sans nouveau type.
+
+- Le carnet passe par le journal, pas par le profil : deux appareils qui ajoutent chacun un mot hors ligne gardent les deux.
+- `GameState.notebook` donne les clés `themeId/wordId`, du dernier ajouté au plus ancien.
+  Pour un même mot, le dernier événement l'emporte, dans l'ordre du journal (instant, puis `id`) : l'ordre d'arrivée ne compte pas.
+  Un appareil dont l'horloge avance peut donc l'emporter à tort, comme pour tout le journal.
+- Ranger un mot n'est pas un exercice : ni XP, ni série, ni mission, ni tampon.
+- `notebookWords` passe une clé qu'elle ne trouve pas dans le dictionnaire.
+- L'exercice se joue sur le carnet seul, avec les mêmes règles de tirage, d'événements et d'XP.
+  Le filtre « Prononciation difficile » n'y sert pas.
 
 ### Chargement
 
@@ -641,7 +683,7 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   Ce même réglage accorde les traductions des thèmes (voir [Schéma d'un thème](#schéma-dun-thème)).
 - Série : jours consécutifs avec au moins une activité terminée ; un joker par semaine ISO, consommé automatiquement sur un jour manqué.
   `GameState.streak` donne aussi les jours joués (`activeDays`, séries cassées comprises) et les jours sauvés (`jokerDays`) : le calendrier de série les affiche tels quels.
-  Tout événement du journal compte comme activité, sauf `reward_claimed` : l'activité Mots ne produit que des `word_said`.
+  Tout événement du journal compte comme activité, sauf `reward_claimed`, `notebook_added` et `notebook_removed` : l'activité Mots ne produit que des `word_said`.
   Un jour sauvé par un joker garde la série sans l'allonger.
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
@@ -798,11 +840,38 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
   Le navigateur lit l'audio par requêtes partielles, que le cache ne garde pas : après la lecture, `speak()` redemande le fichier entier pour l'y ranger.
   Le serveur les envoie avec un cache long (`immutable`) : leur nom change avec leur contenu.
+  Pour un fichier absent, le serveur répond 200 avec `index.html` : le cache n'accepte donc que le type `audio/mpeg`.
+  Sa limite d'entrées suit le contenu : `vite.config.ts` compte les fichiers des deux index et ajoute 2 000 places pour ceux d'anciens textes.
+  Tout l'audio y tient, donc un thème téléchargé n'en chasse jamais un autre.
 - **Écouter** : la page `/ecoute`, réservée à l'admin, liste chaque texte avec son fichier, par accent, pour repérer un mot raté.
   Un test vérifie que chaque texte lu par le front a son fichier dans l'index, pour les deux accents.
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
+
+## Hors ligne
+
+L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non.
+
+- **Audio d'un thème** : sur la page d'un thème à bord, « Disponible hors ligne » télécharge ses voix (`components/themes/OfflineAudio.vue`, `services/voice/offline.ts`).
+  Il ne prend que le niveau joué par l'apprenant, sa voix et son indicatif, quel que soit l'onglet affiché.
+  Une révision d'un mot d'un autre niveau, jamais écouté sur l'appareil, passe donc par la voix du navigateur.
+- **Deux gestes** : le premier demande au serveur la taille exacte de ce qui manque (`HEAD` sur chaque fichier), le second télécharge.
+  Rien ne part tout seul.
+- **Taille** : de 0,6 à 1,5 Mo par thème, pour un niveau et une voix ; 1,1 Mo en moyenne.
+  Mesuré le 2026-12-27 sur les 72 combinaisons des 12 thèmes sans indicatif, de 65 à 112 fichiers chacune.
+  « Pilote de chasse » est le plus lourd : 0,9 Mo en débutant, 1,6 Mo en intermédiaire, 1,8 Mo en avancé, à peu près pareil pour les deux voix et les neuf indicatifs (fichiers de l'image `develop`).
+- **Où** : les fichiers vont dans le cache `audio`, celui que le service worker lit déjà.
+  La page les y range elle-même : cela marche aussi à la toute première visite, avant que le service worker ne prenne la main.
+- **État** : ce que montre le bouton se relit toujours dans le cache.
+  Une annulation ou une coupure garde les fichiers déjà arrivés, et la fois suivante ne prend que le reste.
+- **Écran allumé** : `useScreenAwake(actif)` (`services/pwa/wakeLock.ts`) garde l'écran allumé pendant le vol d'une séance, une activité et l'exercice du dictionnaire.
+  Il se branche comme `useMicHold`.
+  Le verrou se relâche au bilan et en arrière-plan, et il est redemandé au retour si l'exercice continue.
+- **Stockage durable** : l'app le demande (`navigator.storage.persist()`) à la fin d'une séance complète, jamais à l'ouverture.
+  Sans lui, le navigateur peut effacer la base locale quand la place manque, et avec elle les actions pas encore envoyées.
+  Les réglages affichent la place occupée (`navigator.storage.estimate()`), et si elle est protégée.
+- Un navigateur sans ces API garde tout le reste : aucune ne lève d'erreur.
 
 ## Se réécouter
 
@@ -1006,7 +1075,7 @@ Sur iPhone, rouvrir le micro à chaque tentative faisait perdre le début de la 
   Il s'ouvre au premier appui, pas avant : pas de témoin d'enregistrement tant que l'apprenant n'a rien demandé.
   Chaque tentative démarre un enregistreur sur ce flux déjà ouvert : le micro capte dès l'appui.
 - **Fermeture** : chaque `MicButton` monté retient le flux ; le dernier démonté le coupe.
-  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol.
+  Les pages qui jouent des activités le retiennent aussi (`useMicHold`, `components/voice/useMicHold.ts`) : `PlayView` jusqu'au bilan de l'activité, `SessionView` pendant tout le vol, sauf dans une séance sans micro.
   Un micro qui disparaît entre deux étapes (réplique de l'autre personnage, activité suivante de la séance, manche suivante) ne coupe donc plus le flux.
   Le flux se coupe au bilan, ou quand on quitte la page.
   L'app passée en arrière-plan (`visibilitychange`) ou la page quittée (`pagehide`) le coupent aussi ; l'appui suivant le rouvre.
@@ -1078,6 +1147,7 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Un mot réussi au micro ou par « Je l'ai dit » produit `word_said` ; un échec au micro ne produit rien.
   En révision (`review`), chaque mot produit un `word_reviewed`, réussi seulement s'il est passé sans échec au micro.
   Un paquet peut aussi mêler les deux : `reviewIds` désigne alors les mots en révision (exercice [Dictionnaire](#tirage)).
+  Le slot `card-action` pose un bouton sur la carte : l'étoile du [carnet](#carnet), dans cet exercice seulement.
 - **Quiz d'écoute** : il interroge les mots reçus (`words`), sinon `count` mots tirés du thème.
   `quizId` vaut `listening`, ou `listening-reverse` pour la variante inverse ; `questionId` est l'identifiant du mot.
   Les quatre propositions sont des sens différents une fois accordés, tous tirés du thème.
@@ -1178,8 +1248,37 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
 - L'écran `/session` montre le programme, puis enchaîne les activités sous une barre de progression façon vol (départ, une encoche par étape, l'avion avance aussi dans l'étape).
   Le programme est figé au départ : les révisions faites en route ne le recomposent pas.
 - Chaque activité enregistre ses événements : quitter en route ne perd rien.
-  La croix montre alors le bilan de ce qui est fait (sans `session_completed`), ou ramène à l'accueil avant toute action.
+  Avant toute action, la croix ramène à l'accueil ; ensuite, elle ouvre une feuille : « Mettre en pause » ou « Abandonner ».
+  « Abandonner » oublie la séance et montre le bilan de ce qui est fait, sans `session_completed`.
 - Le bilan (`sessionReport`) compare l'état d'avant la séance (les événements antérieurs au départ) à l'état d'après, calculés tous deux sur le jour du départ : XP gagnée qui défile, niveau et nouveau titre, tampons obtenus, série, mots dits, missions avancées.
   `stepXp` donne l'XP de chaque étape, et celle de l'étape en cours quand la séance s'arrête avant la fin.
   `session_completed` part quand toutes les étapes sont faites.
 - Quitter le bilan installe une nouvelle version de l'app si elle attend : c'est le moment calme prévu par le service worker.
+
+### Reprendre une séance
+
+- Une séance commencée se garde sur l'appareil à chaque action écrite au journal, à chaque étape finie et à chaque passage en arrière-plan.
+  Un appel, un rechargement ou une page tuée ne la perdent donc pas.
+- `SavedSession` (`core/session.ts`) contient le programme figé, le bilan des étapes finies, l'indicatif du départ, le choix « sans micro » et les moments joués.
+  Aucun événement n'y est : ils sont au journal.
+- Elle vit dans `localStorage`, sous une clé par compte (`accountKey` du store `auth`, `services/savedSession.ts`) : l'écriture y est immédiate, donc sûre quand la page se ferme.
+  Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
+- L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
+  Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
+  Tant qu'une séance attend, « Reprendre » est le bouton principal de ces deux écrans, et celui d'une nouvelle séance passe en secondaire.
+- La reprise repart du début de l'étape atteinte, avec les mêmes mots : ils sont dans le programme figé, pas retirés du journal.
+  Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).
+- `resumeSession` décide ce qui peut reprendre :
+  - passé minuit dans le fuseau du profil, la séance est oubliée, et la feuille ne propose plus la pause ;
+  - les étapes à venir d'un thème retiré, du catalogue ou des thèmes à bord, tombent ; de même les mots et les dialogues disparus ;
+  - un niveau ou un indicatif changé entre-temps attend la séance suivante ;
+  - s'il ne reste rien à jouer, la séance est oubliée.
+- Le bilan additionne les moments joués (`sessionReportOver`, `xpDuring`) : l'XP gagnée ailleurs pendant la pause n'est pas à la séance.
+
+### Séance sans micro
+
+- « Je ne peux pas parler », sur l'écran du programme, vaut pour cette séance seulement, pause comprise ; ce n'est pas un réglage du profil.
+  Il peut aussi se choisir sur cet écran juste avant de reprendre une séance commencée au micro.
+- L'écran l'annonce avec `provideSilentMode`, et chaque `MicButton` en dessous le lit : il fait écouter la phrase, puis « Je l'ai dit » prend la place du micro.
+  Rien n'appelle `getUserMedia` ni la reconnaissance du navigateur.
+- Les points suivent la règle de « Je l'ai dit » : même XP, et les mots dits ou révisés portent `selfAssessed`.

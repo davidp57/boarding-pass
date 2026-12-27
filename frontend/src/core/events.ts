@@ -20,6 +20,9 @@ export const EVENT_TYPES = [
   'chain_completed',
   'chat_completed',
   'quest_completed',
+  // Carnet du dictionnaire (BIZ-055)
+  'notebook_added',
+  'notebook_removed',
 ] as const
 
 export type EventType = (typeof EVENT_TYPES)[number]
@@ -117,6 +120,13 @@ export interface QuestCompletedPayload {
   endingId: string
 }
 
+/** Mot mis dans le carnet, ou retiré : un rangement, pas un exercice (ni XP, ni série). */
+export interface NotebookPayload {
+  /** `dictionary` : seuls les mots du dictionnaire ont une étoile. */
+  themeId: string
+  wordId: string
+}
+
 export interface PayloadByType {
   word_said: WordSaidPayload
   word_reviewed: WordReviewedPayload
@@ -134,6 +144,8 @@ export interface PayloadByType {
   chain_completed: ChainCompletedPayload
   chat_completed: ChatCompletedPayload
   quest_completed: QuestCompletedPayload
+  notebook_added: NotebookPayload
+  notebook_removed: NotebookPayload
 }
 
 interface EventOf<T extends EventType> {

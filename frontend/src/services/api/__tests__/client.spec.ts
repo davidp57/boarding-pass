@@ -4,6 +4,7 @@ import {
   ApiError,
   ME_TIMEOUT_MS,
   NetworkError,
+  SESSION_CHANGE_TIMEOUT_MS,
   WRONG_PASSWORD,
   authApi,
   isTransient,
@@ -187,6 +188,34 @@ describe('changement de session', () => {
     await expect(authApi.logoutOthers()).rejects.toBeInstanceOf(NetworkError)
     respond(200, { displayName: 'you' })
     await expect(profileApi.get()).resolves.toBeTruthy()
+  })
+
+  it.each([
+    ['changer de mot de passe', () => authApi.changePassword('ancien', 'nouveau')],
+    ['déconnecter les autres', () => authApi.logoutOthers()],
+    ['supprimer le compte', () => authApi.deleteAccount('secret')],
+  ])('%s : un serveur muet ne bloque pas les autres requêtes sans fin', async (_name, change) => {
+    vi.useFakeTimers()
+    try {
+      const fetchMock = vi.fn((path: string, init: RequestInit) =>
+        path === '/api/profile'
+          ? Promise.resolve(new Response('{}'))
+          : new Promise<Response>((_, reject) => {
+              init.signal?.addEventListener('abort', () => reject(new Error('abandonnée')))
+            }),
+      )
+      vi.stubGlobal('fetch', fetchMock)
+      const changing = expect(change()).rejects.toBeInstanceOf(NetworkError)
+      const waiting = profileApi.get()
+      await vi.advanceTimersByTimeAsync(SESSION_CHANGE_TIMEOUT_MS - 1)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1)
+      await changing
+      await waiting
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('compte encore là : seul un « non » explicite compte', async () => {

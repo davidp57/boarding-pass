@@ -6,6 +6,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { E2E_ADMIN } from '../playwright.config'
+import { playUntil } from './support'
 
 test.use({ launchOptions: { args: ['--mute-audio'] } })
 
@@ -134,10 +135,24 @@ test('« Plus tard » à l’étape 2 garde le prénom, et le parcours ne revien
   await expect(title(page)).toHaveText('Hello, Passager')
 })
 
-test('micro refusé : l’étape 4 l’explique et laisse terminer', async ({ page }) => {
+test('micro refusé : l’étape 4 l’explique, et la première séance se fait sans lui', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
   await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = () =>
-      Promise.reject(new DOMException('refusé', 'NotAllowedError'))
+    const counter = window as unknown as { micCalls: number }
+    counter.micCalls = 0
+    navigator.mediaDevices.getUserMedia = () => {
+      counter.micCalls += 1
+      return Promise.reject(new DOMException('refusé', 'NotAllowedError'))
+    }
+  })
+  // Profil neuf, sons de l'app coupés
+  await page.route('**/api/profile', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    const profile = (await response.json()) as Record<string, unknown>
+    await route.fulfill({ response, json: { ...profile, soundsEnabled: false } })
   })
   await register(page, 'no-mic')
   await proceed(page)
@@ -149,6 +164,17 @@ test('micro refusé : l’étape 4 l’explique et laisse terminer', async ({ pa
   await expect(page.getByText(/Je l'ai\s+dit/)).toBeVisible()
   await page.getByRole('button', { name: 'Embarquer' }).click()
   await expect(page.getByRole('heading', { name: /^Ta séance de/ })).toBeVisible()
+
+  // « Je ne peux pas parler », puis toute la séance : le micro n'est plus jamais demandé
+  const micCalls = () => page.evaluate(() => (window as unknown as { micCalls: number }).micCalls)
+  expect(await micCalls()).toBe(1)
+  await page.getByRole('switch', { name: /Je ne peux pas parler/ }).click()
+  await page.getByRole('button', { name: 'Embarquer' }).click()
+  await expect(page.getByRole('progressbar', { name: 'Progression de la séance' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Parler dans le micro' })).toHaveCount(0)
+  const summary = page.getByRole('heading', { name: 'Séance bouclée !' })
+  await playUntil(page, 'said', () => summary.isVisible())
+  expect(await micCalls()).toBe(1)
 })
 
 test('un compte déjà réglé n’entre jamais dans le parcours', async ({ page }) => {

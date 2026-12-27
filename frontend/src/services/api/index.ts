@@ -29,6 +29,12 @@ export const MAX_EVENTS_PER_BATCH = 500
 /** Attente maximale de `/auth/me` au démarrage. */
 export const ME_TIMEOUT_MS = 8000
 
+/**
+ * Attente maximale d'un changement de session : toutes les autres requêtes l'attendent. Bien sous
+ * la minute au bout de laquelle une suppression sans réponse passe pour refusée.
+ */
+export const SESSION_CHANGE_TIMEOUT_MS = 20_000
+
 /** Attente maximale de `GET /auth/accounts/…`, demandé avant le premier écran. */
 export const ACCOUNT_STATUS_TIMEOUT_MS = 5000
 
@@ -79,15 +85,21 @@ export const authApi = {
       body: { currentPassword, newPassword },
       confirmsPassword: true,
       renewsSession: true,
+      timeoutMs: SESSION_CHANGE_TIMEOUT_MS,
     }),
   logoutOthers: () =>
-    request<Account>('/auth/logout-others', { method: 'POST', renewsSession: true }),
+    request<Account>('/auth/logout-others', {
+      method: 'POST',
+      renewsSession: true,
+      timeoutMs: SESSION_CHANGE_TIMEOUT_MS,
+    }),
   deleteAccount: (password: string) =>
     request<null>('/auth/me', {
       method: 'DELETE',
       body: { password },
       confirmsPassword: true,
       renewsSession: true,
+      timeoutMs: SESSION_CHANGE_TIMEOUT_MS,
     }),
   /** Dit, sans session, si ce compte existe encore. */
   accountExists: async (publicId: string) => {

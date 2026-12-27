@@ -9,7 +9,7 @@ import BpIcon from './BpIcon.vue'
 const props = withDefaults(
   defineProps<{
     label: string
-    type?: 'text' | 'password' | 'number'
+    type?: 'text' | 'password' | 'number' | 'search'
     autocomplete?: string
     hint?: string
     error?: string | null
@@ -48,6 +48,14 @@ async function toggleReveal(): Promise<void> {
   if (field && document.activeElement === field)
     field.setSelectionRange(selectionStart ?? null, selectionEnd ?? null)
 }
+
+/**
+ * `v-model` attend la fin d'un mot que le clavier compose encore, ce que font des claviers
+ * d'Android : une recherche doit répondre à chaque lettre.
+ */
+function onInput(event: Event): void {
+  if (props.type === 'search') model.value = (event.target as HTMLInputElement).value
+}
 </script>
 
 <template>
@@ -59,6 +67,7 @@ async function toggleReveal(): Promise<void> {
         ref="input"
         v-model="model"
         :type="shownType"
+        @input="onInput"
         :autocomplete="autocomplete"
         :required="required"
         :minlength="minlength"

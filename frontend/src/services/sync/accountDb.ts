@@ -19,7 +19,7 @@ import type { GameEvent } from '@/core/events'
 import { accountDbName, legacyDbName, openUserDb, type UserDbSchema } from './db'
 
 /** Clés du `localStorage` propres à un compte, suivies de son numéro ou de son `publicId`. */
-const ACCOUNT_KEYS = ['boarding-pass-rewards-seen-']
+const ACCOUNT_KEYS = ['boarding-pass-rewards-seen-', 'boarding-pass-session-']
 const OWNER_KEY = 'boarding-pass-legacy-owner-'
 const KNOWN_KEY = 'boarding-pass-public-id-'
 const PROFILE_KEY = 'profile'

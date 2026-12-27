@@ -184,6 +184,8 @@ VALID_PAYLOADS: dict[str, dict[str, Any]] = {
     "chain_completed": {**_THEME, "chainId": "c"},
     "chat_completed": {**_THEME, "chatId": "c", "selfAssessed": False},
     "quest_completed": {**_THEME, "dialogueId": "d", "endingId": "e"},
+    "notebook_added": {"themeId": "dictionary", "wordId": "dico-house"},
+    "notebook_removed": {"themeId": "dictionary", "wordId": "dico-house"},
 }
 
 

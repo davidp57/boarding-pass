@@ -1,6 +1,6 @@
 # BIZ-054 — Séance qu'on peut reprendre, et qu'on peut faire sans micro
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/views/SessionView.vue`, `frontend/src/views/session/`, `frontend/src/core/session.ts`, `frontend/src/views/HomeView.vue`, `frontend/src/components/voice/`, `docs/architecture.md`
 
@@ -27,10 +27,10 @@ Constaté le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Tests de `core` : séance gardée, reprise à la bonne étape, oubliée au changement de jour.
-- [ ] Parcours Playwright : trois étapes, sortie par « Mettre en pause », retour par l'accueil à la quatrième étape.
-- [ ] Recharger la page en pleine séance : l'accueil propose la reprise.
-- [ ] Une séance « sans micro » n'appelle jamais `getUserMedia`.
-- [ ] Les points d'une séance reprise sont les mêmes que ceux d'une séance faite d'une traite.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre, sans aucun son.
-- [ ] Doc à jour : `docs/architecture.md` (séance).
+- [x] Tests de `core` : séance gardée, reprise à la bonne étape, oubliée au changement de jour. (`core/__tests__/session.spec.ts`)
+- [x] Parcours Playwright : trois étapes, sortie par « Mettre en pause », retour par l'accueil à la quatrième étape. (`e2e/pause.spec.ts`)
+- [x] Recharger la page en pleine séance : l'accueil propose la reprise. (`e2e/pause.spec.ts`)
+- [x] Une séance « sans micro » n'appelle jamais `getUserMedia`. (0 appel sur une séance entière, reconnaissance du navigateur comprise)
+- [x] Les points d'une séance reprise sont les mêmes que ceux d'une séance faite d'une traite. (25 XP gagnés ailleurs pendant la pause : pas comptés dans la séance)
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre, sans aucun son. (13 écrans par thème, aucun débordement en largeur)
+- [x] Doc à jour : `docs/architecture.md` (séance).

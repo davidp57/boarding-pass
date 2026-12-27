@@ -20,7 +20,7 @@ import type { Theme } from '@/core/levels'
 import SentenceMic from '../SentenceMic.vue'
 import SentenceText from '../SentenceText.vue'
 import { pronLevel, useActivity, type ActivityResult } from '../shared'
-import { useWakeLock } from './wakeLock'
+import { useWakeLock } from '@/services/pwa/wakeLock'
 
 const props = defineProps<{ theme: Theme }>()
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()

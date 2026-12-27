@@ -13,6 +13,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { destination, flightNumber } from '@/components/themes/departures'
 import CallsignCard from '@/components/themes/CallsignCard.vue'
+import OfflineAudio from '@/components/themes/OfflineAudio.vue'
 import { useBoarding } from '@/components/themes/boarding'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
@@ -295,6 +296,8 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
     <LevelUpCard v-if="offer" :offer="offer" />
 
     <CallsignCard v-if="usesCallsign(theme.id)" />
+
+    <OfflineAudio :theme-id="theme.id" />
 
     <section aria-labelledby="h-basics">
       <h2 id="h-basics">Activités</h2>

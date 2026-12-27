@@ -1,11 +1,13 @@
 // Exercice « Dictionnaire » (lot DICO, voir docs/architecture.md, « Dictionnaire ») : choix des
 // mots par palier de rareté ou langage familier, filtre sur la prononciation, tirage qui mêle
-// révisions et mots nouveaux. Pur : ni Vue ni navigateur ; le hasard vient d'une graine.
+// révisions et mots nouveaux, recherche, avancement et carnet. Pur : ni Vue ni navigateur ; le
+// hasard vient d'une graine.
 
 import type { VocabularyWord } from '@/types/generated/vocabulary'
 
 import { drawSeeded } from './bonus/shuffle'
 import type { DeckWord, WordDeck } from './sentence'
+import { accorder } from './state/accorder'
 import type { WordProgress } from './state'
 
 export type { VocabularyWord }
@@ -67,6 +69,26 @@ export function selectWords<T extends DrawableWord>(
       (choice === 'slang' ? word.register !== 'standard' : word.rarity === choice) &&
       (!hardOnly || word.pronunciation.score >= HARD_PRONUNCIATION),
   )
+}
+
+/** Nombre de mots de cette liste déjà dits : ils ont une boîte de révision. */
+export function countSaid(
+  words: readonly Pick<VocabularyWord, 'id'>[],
+  progress: Progress,
+): number {
+  return words.filter((word) => progress[dictionaryKey(word.id)] !== undefined).length
+}
+
+/**
+ * Mots du carnet, dans son ordre (`GameState.notebook`). Une clé sans mot est passée : un mot
+ * retiré du dictionnaire, ou d'un paquet que cette version de l'app ne connaît pas.
+ */
+export function notebookWords<T extends Pick<VocabularyWord, 'id'>>(
+  words: readonly T[],
+  notebook: readonly string[],
+): T[] {
+  const byKey = new Map(words.map((word) => [dictionaryKey(word.id), word]))
+  return notebook.flatMap((key) => byKey.get(key) ?? [])
 }
 
 /** Nombre de mots de cette liste à revoir aujourd'hui. */
@@ -140,4 +162,99 @@ export function dictionaryDeck(words: readonly VocabularyWord[]): WordDeck & { w
       homophones,
     })),
   }
+}
+
+// Recherche : dans le mot anglais et dans sa traduction, par début de mot.
+
+/** Un texte sans casse, sans accents et sans ligatures (« Œuf » → « oeuf »). */
+function fold(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+}
+
+const SEPARATORS = /[^a-z0-9]+/
+
+/** Mots d'un texte saisi : apostrophe (droite ou courbe), trait d'union et espace séparent. */
+function tokens(text: string): string[] {
+  return fold(text).split(SEPARATORS).filter(Boolean)
+}
+
+/** Mots d'un texte de la liste ; « heads-up » y est aussi d'un seul tenant, « headsup ». */
+function searchable(text: string): string[] {
+  const joined = fold(text)
+    .split(/\s+/)
+    .map((chunk) => chunk.split(SEPARATORS).filter(Boolean))
+    .filter((parts) => parts.length > 1)
+    .map((parts) => parts.join(''))
+  return [...tokens(text), ...joined]
+}
+
+const GENRES = ['m', 'f', 'neutre'] as const
+
+export interface SearchEntry<T> {
+  word: T
+  en: string[]
+  fr: string[]
+  /** Le mot anglais, et chaque sens de la traduction, pour classer les résultats. */
+  phraseEn: string
+  sensesFr: string[]
+}
+
+/** Prépare la liste pour `searchWords` : à faire une fois, pas à chaque lettre. */
+export function searchIndex<T extends Pick<VocabularyWord, 'en' | 'fr'>>(
+  words: readonly T[],
+): SearchEntry<T>[] {
+  return words.map((word) => {
+    // Toutes les formes accordées se cherchent : « fatiguée » comme « fatigué »
+    const fr = [...new Set(GENRES.map((genre) => accorder(word.fr, genre)))]
+    return {
+      word,
+      en: searchable(word.en),
+      fr: fr.flatMap(searchable),
+      phraseEn: tokens(word.en).join(' '),
+      // « voler (dérober) » : la précision entre parenthèses ne fait pas partie du sens
+      sensesFr: fr
+        .flatMap((text) => text.replace(/\([^)]*\)/g, '').split(/[,;]/))
+        .map((sense) => tokens(sense).join(' ')),
+    }
+  })
+}
+
+/** Un article ou un « to » en tête : la liste n'en a presque jamais (« maison », « steal »). */
+const LEADING = new Set(['le', 'la', 'l', 'les', 'un', 'une', 'des', 'du', 'the', 'a', 'an', 'to'])
+
+/** Rang d'un résultat, le plus petit d'abord ; `null` si le mot ne répond pas. */
+function searchRank<T>(entry: SearchEntry<T>, query: string[], phrases: string[]): number | null {
+  const matches = (text: string[]) => query.every((q) => text.some((t) => t.startsWith(q)))
+  const en = matches(entry.en)
+  if (!en && !matches(entry.fr)) return null
+  const some = (test: (phrase: string) => boolean) => phrases.some(test)
+  if (some((phrase) => entry.phraseEn === phrase)) return 0
+  if (some((phrase) => entry.sensesFr.includes(phrase))) return 1
+  if (some((phrase) => entry.phraseEn.startsWith(phrase))) return 2
+  if (some((phrase) => entry.sensesFr.some((sense) => sense.startsWith(phrase)))) return 3
+  return en ? 4 : 5
+}
+
+/**
+ * Mots dont l'anglais ou la traduction contient un début de mot pour chaque mot cherché, les plus
+ * proches d'abord ; à égalité, dans l'ordre du dictionnaire. Un article ou un « to » en tête ne
+ * compte que pour le classement, dès qu'un autre mot le suit. `null` quand il n'y a rien à chercher.
+ */
+export function searchWords<T>(index: readonly SearchEntry<T>[], query: string): T[] | null {
+  const wanted = tokens(query)
+  if (wanted.length === 0) return null
+  const kept = wanted.length > 1 && LEADING.has(wanted[0]!) ? wanted.slice(1) : wanted
+  const phrases = [wanted.join(' '), kept.join(' ')]
+  return index
+    .flatMap((entry) => {
+      const rank = searchRank(entry, kept, phrases)
+      return rank === null ? [] : [{ word: entry.word, rank }]
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ word }) => word)
 }
