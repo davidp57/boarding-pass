@@ -15,12 +15,12 @@ onMounted(async () => {
 
 <template>
   <p v-if="usage !== null" class="usage">
-    Place occupée sur cet appareil : <b>{{ formatBytes(usage) }}</b
+    Place occupée sur cet appareil&nbsp;: <b>{{ formatBytes(usage) }}</b
     >.
     {{
       durable
         ? 'Ton navigateur garde ces données même quand la place manque.'
-        : 'Ton navigateur peut les effacer si la place manque.'
+        : 'Ton navigateur peut effacer ces données si la place manque.'
     }}
   </p>
 </template>

@@ -2,9 +2,19 @@
 // son cache. Les MP3 n'étant pas dans le dépôt, le test répond à leur place par du silence.
 // Aucun son : Chromium muet, fichiers silencieux, synthèse vocale retirée.
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { expect, test } from '@playwright/test'
 
 import { createInvitation, register, theme, TRAVEL } from './support'
+
+/** Fichier de chaque texte, pour l'accent d'un profil neuf. */
+const VOICE = (
+  JSON.parse(
+    readFileSync(resolve(import.meta.dirname, '../../content/audio-index.json'), 'utf8'),
+  ) as { voices: Record<string, Record<string, string>> }
+).voices['en-US']!
 
 test.use({ launchOptions: { args: ['--mute-audio'] }, serviceWorkers: 'allow' })
 
@@ -54,13 +64,16 @@ test('thème téléchargé, réseau coupé : l’audio de l’activité Mots vie
   await page.goto(`/play/${TRAVEL}/words`)
   await expect(page.getByRole('button', { name: 'La phrase' })).toBeVisible()
 
-  // Tous les textes de l'activité, demandés comme le fait Safari : par morceaux
-  const texts = theme.words.slice(0, 5).flatMap((word) => [word.en, word.example.en])
+  // Tous les textes de l'activité ont leur fichier dans le cache
   const cached = await page.evaluate(async () => {
     const cache = await caches.open('audio')
     return (await cache.keys()).map((request) => new URL(request.url).pathname)
   })
   expect(cached.length).toBe(served)
+  const texts = theme.words.slice(0, 5).flatMap((word) => [word.en, word.example.en])
+  for (const text of texts) expect(cached, text).toContain(`/audio/${VOICE[text]}`)
+
+  // Demandés comme le fait Safari : par morceaux
   const statuses = await page.evaluate(
     (urls) =>
       Promise.all(
@@ -88,5 +101,4 @@ test('thème téléchargé, réseau coupé : l’audio de l’activité Mots vie
   await page.getByRole('button', { name: 'La phrase' }).click()
   await expect.poll(async () => (await played()).length).toBe(2)
   for (const url of await played()) expect(cached).toContain(url)
-  expect(texts.length).toBe(10)
 })

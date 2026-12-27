@@ -1,6 +1,6 @@
 # TEC-023 — Hors ligne et installation : écran allumé, audio, stockage durable
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/activities/bonus/wakeLock.ts`, `frontend/src/views/SessionView.vue`, `frontend/src/views/PlayView.vue`, `frontend/vite.config.ts`, `frontend/src/services/pwa/`, `frontend/src/services/sync/`, `frontend/src/views/ThemeView.vue`, `docs/architecture.md`
 
@@ -27,11 +27,11 @@ Relevé le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Test : le verrou d'écran est pris au début d'une séance, relâché au bilan et quand la page passe en arrière-plan.
-- [ ] Parcours Playwright : thème téléchargé, réseau coupé, tous les fichiers audio d'une activité du thème répondent depuis le cache.
-- [ ] Un téléchargement annulé ne laisse pas le bouton dans un état faux.
-- [ ] Un navigateur sans `wakeLock` ni `storage.persist` ne lève aucune erreur.
-- [ ] Doc à jour : `docs/architecture.md` (hors ligne).
+- [x] Test : le verrou d'écran est pris au début d'une séance, relâché au bilan et quand la page passe en arrière-plan. (`services/pwa/__tests__/wakeLock.spec.ts`)
+- [x] Parcours Playwright : thème téléchargé, réseau coupé, tous les fichiers audio d'une activité du thème répondent depuis le cache. (`e2e/offline.spec.ts`, vrai service worker : les 109 fichiers du thème répondent en 206)
+- [x] Un téléchargement annulé ne laisse pas le bouton dans un état faux. (annulé à 40 sur 109 : « Il te manque 69 fichiers »)
+- [x] Un navigateur sans `wakeLock` ni `storage.persist` ne lève aucune erreur.
+- [x] Doc à jour : `docs/architecture.md` (hors ligne).
 
 ## À vérifier sur un vrai téléphone
 

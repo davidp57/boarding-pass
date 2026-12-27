@@ -16,7 +16,8 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 - Un dictionnaire hors thème : des mots tirés au hasard, par rareté ou en langage familier UK et US, chacun à dire dans une phrase.
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.
 - Plusieurs comptes, chacun avec ses thèmes, son niveau et ses réglages.
-- Fonctionne hors ligne ; la progression se synchronise au retour du réseau.
+- Une séance se met en pause et se reprend le jour même ; elle peut aussi se faire sans micro.
+- Fonctionne hors ligne, avec les voix des thèmes téléchargés d'avance ; la progression se synchronise au retour du réseau.
 - Le contenu vit dans des fichiers de thème JSON : ajouter un thème ne demande pas de toucher au code.
 
 ## Stack

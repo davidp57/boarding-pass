@@ -140,11 +140,11 @@ const percent = computed(() =>
     </div>
 
     <p v-if="phase === 'ready'">
-      Les voix du niveau {{ level }} sont sur cet appareil : tu peux jouer sans réseau.
+      Les voix du niveau {{ level }} sont sur cet appareil&nbsp;: tu peux jouer sans réseau.
     </p>
     <template v-else-if="phase === 'offer'">
       <p>
-        {{ plural(missing.length, 'fichier') }} à télécharger pour le niveau {{ level }} :
+        {{ plural(missing.length, 'fichier') }} à télécharger pour le niveau {{ level }}&nbsp;:
         <b>{{ formatBytes(bytes) }}</b
         >.
       </p>
