@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { everyLevel } from './files'
 import { createCatalog } from '../catalog'
-import { everyLevel, getAllLevels, getTheme, getThemeFile, themes } from '../themes'
+import '@/content/__tests__/loaded'
+import { getAllLevels, getTheme, getThemeFile, themes } from '../themes'
 
 describe('catalogue des thèmes', () => {
   it('charge chaque fichier de content/themes', () => {

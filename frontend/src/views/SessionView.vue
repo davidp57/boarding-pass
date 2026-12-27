@@ -14,8 +14,9 @@ import { GapDialogue, ListeningQuiz, PlayScene, WordCards, type ActivityResult }
 import { plural } from '@/components/progress/labels'
 import { destination } from '@/components/themes/departures'
 import ResumeSession from '@/components/session/ResumeSession.vue'
+import { useThemeContent } from '@/components/themes/useThemeContent'
 import { useSavedSession } from '@/components/session/useSavedSession'
-import { BottomSheet, BpButton, IconButton, SwitchToggle } from '@/components/ui'
+import { BottomSheet, BpButton, IconButton, LoadState, SwitchToggle } from '@/components/ui'
 import { provideSilentMode, useMicHold } from '@/components/voice'
 import { getAllLevels, getTheme, getThemeFile, themes } from '@/content/themes'
 import type { CallsignChoice } from '@/core/callsign'
@@ -67,12 +68,18 @@ const playerProfile = computed(() => {
 // Une graine par ouverture de l'écran : deux séances du même jour ne tirent pas le même dialogue
 const seed = ref(`${Date.now()}`)
 
+/** La séance pioche dans tous les thèmes à bord : leur contenu passe avant le programme. */
+const aboard = computed(() => profileStore.profile?.activeThemes ?? [])
+const { status: contentStatus, retry: retryContent } = useThemeContent(() => aboard.value)
+
 /** Programme proposé tant que la séance n'a pas commencé ; figé au départ. */
 const preview = computed<SessionPlan | null>(() => {
   const state = game.state
   const profile = playerProfile.value
   if (!state || !profile || game.today === null) return null
-  return buildSession(state, themes, profile, game.today, { seed: seed.value })
+  if (contentStatus.value !== 'ready') return null
+  const files = aboard.value.flatMap((id) => getThemeFile(id, {}) ?? [])
+  return buildSession(state, files, profile, game.today, { seed: seed.value })
 })
 const phase = ref<'board' | 'flight' | 'summary'>('board')
 /** « Je ne peux pas parler » : choisi au départ, pour cette séance seulement. */
@@ -389,7 +396,12 @@ async function leave(): Promise<void> {
     <div v-if="phase === 'board'" class="body board">
       <template v-if="!preview">
         <h1>Ta séance se prépare</h1>
-        <p class="lead">Chargement de ta progression…</p>
+        <LoadState
+          v-if="contentStatus !== 'ready'"
+          :failed="contentStatus === 'failed'"
+          :retry="retryContent"
+        />
+        <p v-else class="lead">Chargement de ta progression…</p>
       </template>
       <template v-else-if="preview.steps.length === 0">
         <h1>Choisis une destination</h1>

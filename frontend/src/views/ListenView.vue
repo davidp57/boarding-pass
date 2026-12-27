@@ -6,9 +6,11 @@
 import { computed, onMounted, ref } from 'vue'
 
 import BpCard from '@/components/ui/BpCard.vue'
+import LoadState from '@/components/ui/LoadState.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TextField from '@/components/ui/TextField.vue'
+import { useThemeContent } from '@/components/themes/useThemeContent'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import { getThemeFile, themes, usesCallsign } from '@/content/themes'
 import { FLIGHTS, resolveFlight } from '@/core/callsign'
@@ -16,7 +18,6 @@ import { DICTIONARY_ID, DICTIONARY_TITLE } from '@/core/dictionary'
 import {
   audioUrl,
   hasAudioIndex,
-  loadAudioIndex,
   loadVocabularyAudioIndex,
   themeSpeechKeys,
 } from '@/services/voice/audio'
@@ -29,13 +30,15 @@ const callsign = ref(resolveFlight(useProfileStore().profile?.callsign).id)
 const callsigns = FLIGHTS.map(({ id, name }) => ({ value: id, label: name }))
 const withCallsign = themes.filter((theme) => usesCallsign(theme.id)).map((theme) => theme.title)
 const filter = ref('')
-const ready = ref(hasAudioIndex())
+const audio = hasAudioIndex()
+const { status: contentStatus, retry: retryContent } = useThemeContent(() =>
+  themes.map((theme) => theme.id),
+)
 // Les index ne sont pas réactifs, et Progrès peut avoir chargé les mots sans leur index audio :
 // la section du dictionnaire attend donc que les deux soient là
 const dictionaryReady = ref(false)
 
 onMounted(async () => {
-  if (!ready.value) ready.value = await loadAudioIndex()
   await loadVocabularyAudioIndex()
   try {
     await loadDictionary()
@@ -51,8 +54,8 @@ interface Row {
 }
 
 const sections = computed(() => {
-  // `ready` relu ici : les adresses dépendent de l'index chargé
-  if (!ready.value) return []
+  // Chaque thème arrive avec l'index de ses fichiers
+  if (!audio || contentStatus.value !== 'ready') return []
   const needle = filter.value.trim().toLowerCase()
   return [
     ...themes.map((theme) => ({
@@ -109,7 +112,12 @@ const missing = computed(() =>
         <SegmentedControl v-model="callsign" label="Indicatif" :options="callsigns" />
       </template>
       <TextField v-model="filter" label="Filtrer les textes" />
-      <p v-if="!ready" class="note">
+      <LoadState
+        v-if="contentStatus !== 'ready'"
+        :failed="contentStatus === 'failed'"
+        :retry="retryContent"
+      />
+      <p v-else-if="!audio" class="note">
         Aucun index de fichiers audio : l'app lit avec la voix du navigateur.
       </p>
       <p v-else class="note" aria-live="polite">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { themes } from '@/content/themes'
+import { files } from '@/content/__tests__/files'
 
 import {
   allLevels,
@@ -58,7 +58,7 @@ describe('niveaux d’un thème', () => {
   })
 
   it('donne un thème à un niveau, et tous les niveaux bout à bout', () => {
-    const file = themes.find((t) => t.id === 'travel-airport-hotel')!
+    const file = files.find((t) => t.id === 'travel-airport-hotel')!
     const beginner = themeAt(file, 'beginner')!
     expect(beginner.level).toBe('beginner')
     expect(beginner.title).toBe(file.title)

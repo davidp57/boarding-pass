@@ -2,8 +2,9 @@
 // intermédiaire, copie du débutant aux identifiants suffixés de `-a2` ; son niveau avancé est retiré.
 // Ces tests ne dépendent donc pas du vrai contenu intermédiaire et avancé (lot CONTENU-2).
 // Usage, en tête d'un fichier de test :
-//   vi.mock('@/content/themes', async (importOriginal) =>
-//     (await import('./leveledCatalog')).leveledThemes(await importOriginal()))
+//   vi.mock('@/content/themes', async () =>
+//     (await import('./leveledCatalog')).leveledThemes())
+import { files } from '@/content/__tests__/files'
 import { createCatalog } from '@/content/catalog'
 import type { ThemeFile, ThemeLevel } from '@/core/levels'
 
@@ -53,6 +54,6 @@ export function withIntermediate(
 }
 
 /** Module `@/content/themes` de remplacement, construit sur les vrais fichiers. */
-export function leveledThemes(real: { themes: readonly ThemeFile[] }) {
-  return createCatalog(withIntermediate(real.themes))
+export function leveledThemes() {
+  return createCatalog(withIntermediate(files))
 }

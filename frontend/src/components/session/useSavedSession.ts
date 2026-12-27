@@ -1,7 +1,8 @@
 // Séance en pause du compte connecté, telle qu'elle peut reprendre aujourd'hui.
 import { computed, shallowRef, watch } from 'vue'
 
-import { themes } from '@/content/themes'
+import { useThemeContent } from '@/components/themes/useThemeContent'
+import { getThemeFile } from '@/content/themes'
 import { resumeSession, type SavedSession } from '@/core/session'
 import { forgetSavedSession, readSavedSession, writeSavedSession } from '@/services/savedSession'
 import { useAuthStore } from '@/stores/auth'
@@ -19,11 +20,20 @@ export function useSavedSession() {
     immediate: true,
   })
 
-  /** La séance à reprendre, ou `null` : rien en pause, journée finie, thèmes retirés. */
+  // Savoir ce qui reste jouable demande le contenu : un thème pas encore là passerait pour retiré
+  const themeIds = computed(() => stored.value?.plan.steps.map((step) => step.themeId) ?? [])
+  const content = useThemeContent(() => themeIds.value)
+
+  /**
+   * La séance à reprendre, ou `null` : rien en pause, journée finie, thèmes retirés, ou contenu pas
+   * encore chargé.
+   */
   const saved = computed(() => {
     const profile = profileStore.profile
     if (!stored.value || !profile || game.today === null) return null
-    return resumeSession(stored.value, themes, profile, game.today)
+    if (content.status.value !== 'ready') return null
+    const files = themeIds.value.flatMap((id) => getThemeFile(id, {}) ?? [])
+    return resumeSession(stored.value, files, profile, game.today)
   })
 
   function save(session: SavedSession): void {

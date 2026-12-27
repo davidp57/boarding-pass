@@ -5,18 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import '@/content/__tests__/loaded'
 import { getThemeFile } from '@/content/themes'
 import { buildSession } from '@/core/session'
-import { themes } from '@/content/themes'
 
 import HomeView from '../HomeView.vue'
 import ThemeView from '../ThemeView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TRAVEL } from './gameFixture'
 import { SUFFIX } from './leveledCatalog'
 
-vi.mock('@/content/themes', async (importOriginal) =>
-  (await import('./leveledCatalog')).leveledThemes(await importOriginal()),
-)
+vi.mock('@/content/themes', async () => (await import('./leveledCatalog')).leveledThemes())
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 
 const route = {
@@ -173,7 +171,8 @@ describe('séance, par niveau', () => {
   it('tire ses mots nouveaux du niveau du profil', () => {
     const state = { words: {}, dueReviews: [] }
     const profile = { id: 'p', activeThemes: [TRAVEL] }
-    const plan = buildSession(state, themes, { ...profile, level: 'intermediate' }, '2026-12-20')
+    const files = [getThemeFile(TRAVEL, {})!]
+    const plan = buildSession(state, files, { ...profile, level: 'intermediate' }, '2026-12-20')
     const words = plan.steps.find((s) => s.kind === 'words')
     expect(plan.level).toBe('intermediate')
     expect(words && 'wordIds' in words && words.wordIds.every((id) => id.endsWith(SUFFIX))).toBe(
