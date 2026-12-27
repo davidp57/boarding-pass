@@ -28,6 +28,13 @@ setUnauthorizedHandler(() => {
   }
 })
 
+// Suppression du compte restée sans réponse : au retour du réseau, on saura
+window.addEventListener('online', () => {
+  void auth.settleDeletions().then((closed) => {
+    if (closed) void router.replace({ name: 'login' })
+  })
+})
+
 leadNewcomers()
 void auth.init()
 // Index des fichiers audio : un morceau à part du bundle, chargé sans retarder l'affichage

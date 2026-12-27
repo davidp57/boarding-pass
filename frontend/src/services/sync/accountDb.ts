@@ -28,7 +28,7 @@ const STORES = ['events', 'outbox', 'meta'] as const
 /** Attente maximale de l'ancienne base, à chaque ouverture : un autre onglet peut la tenir verrouillée. */
 const LEGACY_TIMEOUT_MS = 3_000
 
-type AccountRef = Pick<Account, 'id' | 'publicId' | 'createdAt'>
+export type AccountRef = Pick<Account, 'id' | 'publicId' | 'createdAt'>
 
 interface CachedProfile {
   profile: { updatedAt: string }
@@ -112,6 +112,38 @@ function moveLocalKeys(id: number, publicId: string): void {
     }
   } catch {
     // localStorage indisponible : une animation rejouera, rien de plus
+  }
+}
+
+/** Bases du compte sur cet appareil : la sienne, et les précédentes pas encore reprises. */
+export function accountDatabases(account: AccountRef): string[] {
+  const names = new Set<string>()
+  for (const id of [account.publicId, knownPublicId(account)]) if (id) names.add(accountDbName(id))
+  if (!belongsToAnother(account)) names.add(legacyDbName(account.id))
+  return [...names]
+}
+
+/**
+ * Retire du `localStorage` les clés du compte. Celles qui portent son `publicId` ne peuvent pas
+ * être à un autre ; celles qui portent son numéro ne partent que si rien ne les dit à un autre.
+ */
+export function forgetAccountKeys(account: AccountRef): void {
+  try {
+    const ids = [account.publicId, knownPublicId(account)].filter((id) => !!id) as string[]
+    const mine = new Set<string>()
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key && ids.some((id) => key.includes(id))) mine.add(key)
+    }
+    const known = knownKey(account)
+    if (known) mine.add(known)
+    if (!belongsToAnother(account)) {
+      mine.add(OWNER_KEY + account.id)
+      for (const key of ACCOUNT_KEYS) mine.add(key + account.id)
+    }
+    for (const key of mine) localStorage.removeItem(key)
+  } catch {
+    // localStorage indisponible : il n'y a rien à retirer
   }
 }
 

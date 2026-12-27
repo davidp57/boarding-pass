@@ -66,11 +66,28 @@ export interface RequestOptions {
    */
   allowUnauthorized?: boolean
   /**
+   * La requête redemande le mot de passe : un 401 qui dit `WRONG_PASSWORD` est une réponse
+   * attendue ; tout autre 401 reste une session perdue.
+   */
+  confirmsPassword?: boolean
+  /**
+   * La requête ferme les sessions du compte, et sa réponse porte le nouveau cookie. Elle passe
+   * seule : celles en cours finissent d'abord, les suivantes l'attendent. Sinon, une synchro
+   * partie avec l'ancien cookie reviendrait en 401 et déconnecterait cet appareil.
+   */
+  renewsSession?: boolean
+  /**
    * Délai au-delà duquel la requête est abandonnée (`NetworkError`). Sans délai, un réseau qui
    * ne répond pas laisse `fetch` attendre le délai du système, souvent plus d'une minute.
    */
   timeoutMs?: number
 }
+
+/** `detail` d'un 401 pour un mauvais mot de passe, sur une route qui a déjà une session. */
+export const WRONG_PASSWORD = 'mot de passe incorrect'
+
+/** Attente maximale des requêtes en cours avant un changement de session. */
+const DRAIN_TIMEOUT_MS = 5000
 
 const API_BASE = '/api'
 
@@ -90,8 +107,71 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
+const inFlight = new Set<Promise<unknown>>()
+/** Changement de session en cours : ne rejette jamais. */
+let renewal: Promise<void> | null = null
+let renewals = 0
+
+async function drained(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, DRAIN_TIMEOUT_MS)
+  })
+  await Promise.race([Promise.allSettled(inFlight), late])
+  clearTimeout(timer)
+}
+
+async function renewSession<T>(path: string, options: RequestOptions): Promise<T> {
+  while (renewal) await renewal
+  let finish = () => {}
+  renewal = new Promise((resolve) => (finish = resolve))
+  try {
+    await drained()
+    return await send<T>(path, options)
+  } finally {
+    renewals += 1
+    renewal = null
+    finish()
+  }
+}
+
 /** Appelle `path` (relatif à `/api`) et renvoie le JSON de la réponse, ou `null` sans corps. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const attempt = async (): Promise<T> => {
+    if (options.renewsSession) return renewSession<T>(path, options)
+    while (renewal) await renewal
+    const sending = send<T>(path, options)
+    inFlight.add(sending)
+    try {
+      return await sending
+    } finally {
+      inFlight.delete(sending)
+    }
+  }
+
+  const before = renewals
+  try {
+    return await attempt()
+  } catch (error) {
+    if (!(error instanceof ApiError) || !error.unauthorized || options.allowUnauthorized) {
+      throw error
+    }
+    if (options.confirmsPassword && error.detail === WRONG_PASSWORD) throw error
+    // Partie avec l'ancien cookie, trop lente pour avoir été attendue : elle repart une fois
+    if (!options.renewsSession && (renewal || renewals !== before)) {
+      try {
+        return await attempt()
+      } catch (again) {
+        if (again instanceof ApiError && again.unauthorized) onUnauthorized?.()
+        throw again
+      }
+    }
+    onUnauthorized?.()
+    throw error
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
   const init: RequestInit = {
     method: options.method ?? 'GET',
     credentials: 'include',
@@ -134,13 +214,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (!response.ok) {
     const detail =
       body !== null && typeof body === 'object' && 'detail' in body ? body.detail : body
-    const error = new ApiError(
+    throw new ApiError(
       response.status,
       detail,
       parseRetryAfter(response.headers.get('Retry-After')),
     )
-    if (error.unauthorized && !options.allowUnauthorized) onUnauthorized?.()
-    throw error
   }
   return body as T
 }

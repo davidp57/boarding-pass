@@ -1,4 +1,4 @@
-// Mettre un thème à bord ou l'en retirer, depuis la page du thème ou les réglages. Les séances et
+// Mettre un thème à bord ou l'en retirer, depuis la page du thème. Les séances et
 // les missions piochent dans les thèmes à bord ; la progression d'un thème retiré reste.
 import { computed } from 'vue'
 

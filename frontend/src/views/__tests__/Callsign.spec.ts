@@ -9,7 +9,7 @@ import type { Profile } from '@/services/api'
 
 import PlayView from '../PlayView.vue'
 import SessionView from '../SessionView.vue'
-import SettingsView from '../SettingsView.vue'
+import MeSettings from '../settings/MeSettings.vue'
 import ThemeView from '../ThemeView.vue'
 import { memoryStorage, mountScreen, setupGame, TRAVEL } from './gameFixture'
 
@@ -59,7 +59,7 @@ describe('page du thème', () => {
     expect(links).toContain(`/play/${PILOT}/words`)
   })
 
-  it('enregistre le choix, puis le rappelle avec un lien vers les réglages', async () => {
+  it('enregistre le choix, puis le rappelle, et « Changer » le rouvre sur place', async () => {
     const { pinia, store } = setup({})
     const wrapper = mountScreen(ThemeView, pinia)
     await wrapper.get(`${CHOICE} button`).trigger('click')
@@ -69,10 +69,13 @@ describe('page du thème', () => {
     expect(store.save).toHaveBeenCalledWith({ callsign: 'archer' })
     expect(wrapper.find(CHOICE).exists()).toBe(false)
     expect(wrapper.get('.reminder').text()).toContain('Archer one')
-    expect(wrapper.get('.reminder').getComponent(RouterLinkStub).props('to')).toEqual({
-      name: 'settings',
-      hash: '#indicatif',
-    })
+    await wrapper.get('.reminder button').trigger('click')
+    expect(pressed(wrapper.get(CHOICE))).toEqual(['Archer'])
+    await wrapper.findAll(`${CHOICE} button`)[1]!.trigger('click')
+    await wrapper.get('.callsign > button').trigger('click')
+    await flushPromises()
+    expect(store.save).toHaveBeenLastCalledWith({ callsign: 'arctic' })
+    expect(wrapper.get('.reminder').text()).toContain('Arctic one')
   })
 
   it('une patrouille retirée de la liste repropose le choix', () => {
@@ -90,7 +93,7 @@ describe('page du thème', () => {
 describe('réglages', () => {
   it('change l’indicatif', async () => {
     const { pinia, store } = setup({ callsign: 'blade', activeThemes: [PILOT] })
-    const wrapper = mountScreen(SettingsView, pinia)
+    const wrapper = mountScreen(MeSettings, pinia)
     const group = wrapper.get('#indicatif')
     expect(pressed(group)).toEqual(['Blade'])
     expect(group.text()).toContain('Blade two')
@@ -99,6 +102,13 @@ describe('réglages', () => {
       .find((b) => b.text() === 'Gordon')!
       .trigger('click')
     expect(store.save).toHaveBeenCalledWith({ callsign: 'gordon' })
+  })
+
+  it('sans thème qui le dise à bord, aucun réglage d’indicatif', () => {
+    const { pinia } = setup({ callsign: 'blade', activeThemes: [TRAVEL] })
+    const wrapper = mountScreen(MeSettings, pinia)
+    expect(wrapper.text()).toContain('Niveau')
+    expect(wrapper.text()).not.toContain('indicatif')
   })
 })
 

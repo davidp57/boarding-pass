@@ -5,14 +5,22 @@ import type { GameEvent } from '@/core/events'
 import { request } from './client'
 import type {
   Account,
+  AdminAccount,
   AsrResult,
   EventsPage,
   Invitation,
+  PendingInvitation,
   PostEventsResponse,
   Profile,
 } from './types'
 
-export { ApiError, NetworkError, isTransient, setUnauthorizedHandler } from './client'
+export {
+  ApiError,
+  NetworkError,
+  WRONG_PASSWORD,
+  isTransient,
+  setUnauthorizedHandler,
+} from './client'
 export type * from './types'
 
 /** Taille maximale d'un lot accepté par `POST /events`. */
@@ -20,6 +28,9 @@ export const MAX_EVENTS_PER_BATCH = 500
 
 /** Attente maximale de `/auth/me` au démarrage. */
 export const ME_TIMEOUT_MS = 8000
+
+/** Attente maximale de `GET /auth/accounts/…`, demandé avant le premier écran. */
+export const ACCOUNT_STATUS_TIMEOUT_MS = 5000
 
 /** Attente maximale de la vérification d'un lien : passé ce délai, le formulaire s'affiche. */
 export const LINK_CHECK_TIMEOUT_MS = 5000
@@ -61,10 +72,43 @@ export const authApi = {
       body: { token, password },
       allowUnauthorized: true,
     }),
+  /** Déconnecte les autres appareils ; celui-ci garde sa session. */
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<Account>('/auth/password', {
+      method: 'POST',
+      body: { currentPassword, newPassword },
+      confirmsPassword: true,
+      renewsSession: true,
+    }),
+  logoutOthers: () =>
+    request<Account>('/auth/logout-others', { method: 'POST', renewsSession: true }),
+  deleteAccount: (password: string) =>
+    request<null>('/auth/me', {
+      method: 'DELETE',
+      body: { password },
+      confirmsPassword: true,
+      renewsSession: true,
+    }),
+  /** Dit, sans session, si ce compte existe encore. */
+  accountExists: async (publicId: string) => {
+    const path = `/auth/accounts/${encodeURIComponent(publicId)}`
+    const status = await request<{ exists?: unknown } | null>(path, {
+      allowUnauthorized: true,
+      timeoutMs: ACCOUNT_STATUS_TIMEOUT_MS,
+    })
+    // Seul un « non » explicite compte : une autre réponse ne doit rien faire effacer
+    return status?.exists !== false
+  },
 }
 
 export const adminApi = {
-  users: () => request<Account[]>('/admin/users'),
+  users: () => request<AdminAccount[]>('/admin/users'),
+  disable: (userId: number) => request<null>(`/admin/users/${userId}/disable`, { method: 'POST' }),
+  enable: (userId: number) => request<null>(`/admin/users/${userId}/enable`, { method: 'POST' }),
+  remove: (userId: number) => request<null>(`/admin/users/${userId}`, { method: 'DELETE' }),
+  invitations: () => request<PendingInvitation[]>('/admin/invitations'),
+  removeInvitation: (invitationId: number) =>
+    request<null>(`/admin/invitations/${invitationId}`, { method: 'DELETE' }),
   invite: (role: Account['role'] = 'learner') =>
     request<Invitation>('/admin/invitations', { method: 'POST', body: { role } }),
   resetLink: (userId: number) =>

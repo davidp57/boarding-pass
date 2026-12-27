@@ -23,6 +23,20 @@ declare module 'vue-router' {
   }
 }
 
+/** Les réglages tenaient sur une page : où mènent maintenant les liens vers ses sections. */
+const FORMER_SECTIONS: Record<string, { name: string; hash?: string }> = {
+  '#indicatif': { name: 'settings-me', hash: '#indicatif' },
+  '#s-me': { name: 'settings-me' },
+  '#s-voice': { name: 'settings-voice' },
+  '#s-themes': { name: 'themes' },
+  '#s-rewards': { name: 'settings-rewards' },
+  '#s-app': { name: 'settings-account' },
+}
+
+export function formerSection(hash: string) {
+  return FORMER_SECTIONS[hash]
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -85,6 +99,37 @@ const router = createRouter({
           name: 'settings',
           component: () => import('@/views/SettingsView.vue'),
           meta: { title: 'Réglages' },
+          beforeEnter: (to) => formerSection(to.hash) ?? true,
+        },
+        {
+          path: 'reglages/toi',
+          name: 'settings-me',
+          component: () => import('@/views/settings/MeSettings.vue'),
+          meta: { title: 'Toi' },
+        },
+        {
+          path: 'reglages/voix',
+          name: 'settings-voice',
+          component: () => import('@/views/settings/VoiceSettings.vue'),
+          meta: { title: 'Voix et micro' },
+        },
+        {
+          path: 'reglages/affichage',
+          name: 'settings-display',
+          component: () => import('@/views/settings/DisplaySettings.vue'),
+          meta: { title: 'Affichage et sons' },
+        },
+        {
+          path: 'reglages/recompenses',
+          name: 'settings-rewards',
+          component: () => import('@/views/settings/RewardsSettings.vue'),
+          meta: { title: 'Récompenses réelles' },
+        },
+        {
+          path: 'reglages/compte',
+          name: 'settings-account',
+          component: () => import('@/views/settings/AccountSettings.vue'),
+          meta: { title: "Mon compte et l'app" },
         },
         {
           path: 'admin',
@@ -159,7 +204,7 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
-  // Un lien vers une section (`#s-themes` des réglages) l'amène à l'écran ; sinon, haut de page
+  // Un lien vers une section (`#indicatif` des réglages) l'amène à l'écran ; sinon, haut de page
   scrollBehavior: (to) => (to.hash ? { el: to.hash, top: 16 } : { top: 0 }),
 })
 
