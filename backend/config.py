@@ -1,5 +1,6 @@
 """Configuration de l'application, lue dans les variables d'environnement ou le fichier `.env`."""
 
+import os
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
@@ -13,9 +14,14 @@ except PackageNotFoundError:
     _APP_VERSION = "0.0.0"
 
 
+# Fichier de réglages, relatif au dossier courant. Vide, aucun fichier n'est lu : les tests
+# posent cette variable pour ne pas dépendre du `.env` du poste.
+ENV_FILE_VARIABLE = "BOARDING_PASS_ENV_FILE"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=os.environ.get(ENV_FILE_VARIABLE, ".env") or None,
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
