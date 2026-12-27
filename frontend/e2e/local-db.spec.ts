@@ -61,6 +61,27 @@ function addPending(page: Page, name: string, prefix: string, count: number): Pr
   )
 }
 
+/** Un profil modifié sur l'appareil, que le serveur n'a pas encore reçu. */
+function addPendingProfile(page: Page, name: string, profile: object): Promise<void> {
+  return page.evaluate(
+    ([name, profile]) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open(name)
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('meta', 'readwrite')
+          tx.objectStore('meta').put({ profile, dirty: true }, 'profile')
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+          tx.onerror = () => reject(tx.error)
+        }
+      }),
+    [name, profile] as const,
+  )
+}
+
 async function storedIds(page: Page): Promise<string[]> {
   const ids: string[] = []
   for (let after = 0; ; ) {
@@ -94,6 +115,12 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
     publicId: undefined,
   })
   await addPending(page, legacy, 'aaaaaaaa', 700)
+  // Le profil n'est réglé que dans l'ancienne base : pour le serveur, ce compte est encore neuf.
+  // Le parcours d'accueil ne doit pourtant jamais s'ouvrir, ni pendant la reprise ni après.
+  const fresh = (await (await page.request.get('/api/profile')).json()) as object
+  await addPendingProfile(page, legacy, { ...fresh, updatedAt: new Date().toISOString() })
+  const visited: string[] = []
+  page.on('framenavigated', (frame) => visited.push(new URL(frame.url()).pathname))
 
   // Un second onglet, resté sur l'ancienne app, tient la base ouverte
   const oldTab = await context.newPage()
@@ -118,5 +145,6 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
   await expect(page.getByRole('navigation').first()).toBeVisible()
   expect(await databases(page)).toEqual([current])
   expect(new Set(await storedIds(page)).size).toBe(702)
+  expect(visited).not.toContain('/bienvenue')
   expect(errors).toEqual([])
 })
