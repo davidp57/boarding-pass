@@ -1,13 +1,21 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setAppearance } from '@/design/appearance'
 import ShowcaseView from '@/views/ShowcaseView.vue'
 
+import { memoryStorage } from './gameFixture'
+
 describe('Vitrine', () => {
-  beforeEach(() => setActivePinia(createPinia()))
-  afterEach(() => setAppearance('auto'))
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', memoryStorage())
+    setActivePinia(createPinia())
+  })
+  afterEach(() => {
+    setAppearance('auto')
+    vi.unstubAllGlobals()
+  })
 
   it("rend en partant l'apparence choisie dans les réglages", async () => {
     setAppearance('dark')
