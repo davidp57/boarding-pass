@@ -266,6 +266,17 @@ describe('prepareAccountDb', () => {
     expect(await names()).not.toContain(LEGACY)
   })
 
+  it('l’ancienne app face à un serveur à jour garde un publicId : le propriétaire reste connu', async () => {
+    await fillLegacy(['a'], ['b'])
+    rememberLegacyOwner(account)
+    // Un autre compte ouvert ensuite ne prend pas la place du premier
+    rememberLegacyOwner(foreign)
+    expect(await prepareAccountDb(foreign)).toBe(accountDbName(OTHER_ID))
+    expect((await content(LEGACY)).outbox).toEqual(['b'])
+    expect(await prepareAccountDb(account)).toBe(CURRENT)
+    expect((await content(CURRENT)).outbox).toEqual(['b'])
+  })
+
   it('les récompenses déjà montrées suivent le compte', async () => {
     localStorage.setItem('boarding-pass-rewards-seen-1', '["resto"]')
     await prepareAccountDb(account)

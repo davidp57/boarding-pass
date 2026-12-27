@@ -41,13 +41,17 @@ interface Snapshot {
 }
 
 /**
- * Retient à qui est l'ancienne base de ce numéro, d'après le dernier compte ouvert par une
- * version de l'app (ou un serveur) sans `publicId`. La date de création distingue deux comptes
- * de même numéro sur deux serveurs.
+ * Retient à qui est l'ancienne base de ce numéro, d'après le compte gardé sur l'appareil. La
+ * date de création distingue deux comptes de même numéro sur deux serveurs.
+ *
+ * Un compte sans `publicId` s'est servi de l'ancienne base : il fait foi. Un compte qui en a un
+ * a pu s'en servir aussi, car l'ancienne app garde telle quelle la réponse d'un serveur à jour :
+ * il ne compte que si rien n'est noté.
  */
 export function rememberLegacyOwner(account: AccountRef): void {
-  if (account.publicId || !account.createdAt) return
+  if (!account.createdAt) return
   try {
+    if (account.publicId && localStorage.getItem(OWNER_KEY + account.id) !== null) return
     localStorage.setItem(OWNER_KEY + account.id, account.createdAt)
   } catch {
     // Sans cette note, l'ancienne base sera reprise par le premier compte de ce numéro
