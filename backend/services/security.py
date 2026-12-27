@@ -156,7 +156,7 @@ def warn_about_settings(settings: Settings) -> None:
             "FORWARDED_ALLOW_IPS=* : n'importe quel conteneur voisin peut se donner l'adresse "
             "qu'il veut et contourner la limite d'essais de connexion."
         )
-    elif not trusted and settings.cookie_secure:
+    elif not trusted and settings.cookie_secure and not settings.debug:
         logger.warning(
             "FORWARDED_ALLOW_IPS est vide : derrière un reverse proxy, %s",
             _PROXY_HELP,

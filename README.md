@@ -89,8 +89,8 @@ L'API est décrite dans [docs/api.md](docs/api.md).
 Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
 
 Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e` dans `frontend/`.
-Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours : invitation et accueil, scène, séance.
-`E2E_PORT` change le port du backend (8123 par défaut), quand un autre test tourne déjà sur la machine.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours : invitation, inscription, accueil, séance ; `E2E_PORT` change le port.
+Un parcours échoue aussi quand le navigateur refuse une ressource au nom de la CSP.
 La première fois : `npx playwright install chromium`.
 
 ### Fichiers audio
@@ -145,8 +145,59 @@ boarding.example.org {
 }
 ```
 
+Le proxy doit transmettre l'en-tête `Host` tel que le navigateur l'a envoyé ; Caddy le fait sans réglage.
+Le serveur le compare à l'origine de chaque envoi, et refuse (403) ce qui vient d'un autre site.
+Si tous les envois répondent 403, le journal du conteneur montre les deux valeurs (« Envoi refusé : origine …, hôte … »).
+
 Si Caddy tourne directement sur l'hôte, publier le port en local seulement (`ports: ["127.0.0.1:8000:8000"]` dans le compose) et viser `reverse_proxy 127.0.0.1:8000`.
 Pour tester l'image sans proxy, ajouter `ports: ["8000:8000"]` et mettre `COOKIE_SECURE=false` dans `.env`.
+
+### Adresse des visiteurs
+
+La limite d'essais de connexion se compte par adresse.
+Le serveur ne connaît que celle du reverse proxy ; il lit celle du visiteur dans `X-Forwarded-For`, à condition de faire confiance au proxy.
+`FORWARDED_ALLOW_IPS`, dans `.env`, désigne ce proxy : des adresses ou des réseaux, séparés par des virgules.
+
+| Installation | Valeur |
+|---|---|
+| Caddy dans Docker, sur un réseau partagé avec cette app | Le sous-réseau de ce réseau, ou mieux, l'adresse fixe de Caddy s'il en a une |
+| Caddy sur l'hôte, port publié sur `127.0.0.1` | La passerelle du réseau Docker de l'app |
+| Pas de proxy (essai en local) | Rien |
+
+Le sous-réseau et la passerelle se lisent ainsi (remplacer `proxy` par le nom du réseau, donné par `docker network ls`) :
+
+```bash
+docker network inspect proxy --format '{{range .IPAM.Config}}{{.Subnet}} {{.Gateway}}{{end}}'
+```
+
+Un réseau créé par `docker compose` peut changer d'adresses après un `docker compose down` : relire la valeur, ou fixer son sous-réseau (`ipam`) dans le compose.
+Avec un sous-réseau, les autres conteneurs du même réseau sont crus eux aussi : un réseau réservé à Caddy et à cette app l'évite.
+Ne jamais mettre `*` : tout conteneur voisin pourrait se donner l'adresse qu'il veut.
+
+Sans ce réglage, l'app marche, mais tous les visiteurs comptent pour un : vingt mots de passe faux en un quart d'heure, et plus personne ne peut se connecter.
+Le journal le dit au démarrage, puis à la première requête du proxy (« Reverse proxy … absent de FORWARDED_ALLOW_IPS »).
+
+Pour vérifier, ouvrir l'app depuis un téléphone en 4G, puis lire les dernières lignes du journal :
+
+```bash
+docker compose logs --tail 5 boarding-pass
+```
+
+Chaque ligne commence par l'adresse du téléphone, et non par celle de Caddy (souvent en `172.`).
+
+### Brider le conteneur
+
+Le `docker-compose.yml` du dépôt retire au conteneur tout ce dont il ne se sert pas :
+
+- `read_only` et `tmpfs` : il n'écrit que dans `./data` et dans `/tmp`, en mémoire ;
+- `cap_drop`, `cap_add` : root ne garde que de quoi donner `./data` à l'utilisateur `boarding`, puis prendre son identité ;
+- `no-new-privileges` et `pids_limit` : ni élévation de droits, ni prolifération de processus ;
+- `logging` : le journal du conteneur tient dans 50 Mo.
+
+L'image marche aussi sans ces options : un fichier compose écrit à la main peut les reprendre plus tard.
+Les quatre capacités de `cap_add` vont avec `cap_drop: [ALL]` : sans elles, le conteneur ne démarre pas.
+
+### Mémoire et santé
 
 **Mémoire** : la reconnaissance vocale charge un modèle Whisper (`base.en`) au premier appel.
 Mesuré en CI : 71 Mo au repos, jusqu'à 330 Mo pendant dix transcriptions de suite.
@@ -155,8 +206,25 @@ Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mai
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
 Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.2.0", "commit": "…"}`).
+La route relit la base à chaque appel : si le fichier est absent ou illisible, elle répond 503 et Docker marque le conteneur `unhealthy`.
+Une base verrouillée un instant ne compte pas comme une panne.
 Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
 Les Réglages montrent la version et le commit à côté du compte (« Version 0.2.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
+
+### Surveiller
+
+- **De l'extérieur** : un service de surveillance (Uptime Kuma, Healthchecks, UptimeRobot…) appelle `https://boarding.example.org/api/health` toutes les quelques minutes et alerte sur tout code autre que 200.
+  Il voit ainsi le conteneur, la base, le reverse proxy et le certificat.
+  Docker, lui, ne redémarre pas un conteneur `unhealthy` : l'état est une information.
+- **Le disque** : surveiller la place libre de la partition qui porte `./data` et les sauvegardes.
+  Un disque plein empêche d'enregistrer la progression alors que la santé, qui ne fait que lire, reste bonne.
+- **Les erreurs de l'app** chez les apprenants s'écrivent dans le journal du conteneur, avec le numéro du compte, l'écran et la version :
+
+  ```bash
+  docker compose logs --since 24h boarding-pass | grep "Erreur du front"
+  ```
+
+  Elles ne contiennent ni voix, ni texte reconnu, ni contenu d'un champ.
 
 ## Mettre à jour, revenir en arrière
 
@@ -167,6 +235,8 @@ Pour mettre à jour :
 1. [Sauvegarder](#sauvegarder) la base.
 2. Dans `docker-compose.yml`, changer le numéro sur la ligne `image:`.
 3. Lancer `docker compose up -d`.
+
+En venant de la `0.2.0` ou d'avant, ajouter `FORWARDED_ALLOW_IPS` au `.env` avant l'étape 3 ([adresse des visiteurs](#adresse-des-visiteurs)) ; l'ancienne version l'ignore.
 
 Pour revenir à la version précédente :
 

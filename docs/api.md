@@ -5,12 +5,18 @@ Avec `SWAGGER_ENABLED=true` (ou `DEBUG=true`), la documentation interactive est 
 
 ## Session
 
-La connexion pose un cookie `bp_session` : httpOnly, `Secure`, `SameSite=Lax`, valable 90 jours.
+La connexion pose un cookie `__Host-bp_session` : httpOnly, `Secure`, `SameSite=Lax`, valable 90 jours.
+Sans HTTPS (`COOKIE_SECURE=false`), il s'appelle `bp_session`.
 Il porte un JWT signé avec `JWT_SECRET_KEY`.
 Quand il lui reste moins de 60 jours, toute requête authentifiée le réémet pour 90 jours : on ne retape pas son mot de passe tant qu'on revient.
 
 Sans cookie, ou avec un cookie altéré, expiré ou révoqué, les routes protégées répondent 401.
 Une route admin appelée par un compte `learner` répond 403.
+
+Une session ouverte avant ce changement de nom, sous `bp_session`, reste valable et reçoit le nouveau nom à sa première requête ([détails](architecture.md#session)).
+
+Un envoi (`POST`, `PUT`, `PATCH`, `DELETE`) dont l'en-tête `Origin` désigne un autre site répond 403, sauf si ce site est dans `CORS_ALLOWED_ORIGINS`.
+Sans `Origin` (un script, `curl`), il passe.
 
 La déconnexion efface le cookie de l'appareil seulement.
 Une réinitialisation du mot de passe coupe toutes les sessions du compte.
@@ -113,3 +119,22 @@ Il renvoie les alternatives reconnues, en anglais, la plus probable d'abord ; la
 
 Le modèle n'en rend qu'une : la liste garde la forme de la reconnaissance du navigateur.
 Réponses d'erreur : `401` sans session ; `413` au-delà de 1 Mo ou de 15 s ; `415` pour un autre type ; `422` pour un fichier vide ou illisible ; `429` au-delà de 20 requêtes par minute pour le compte (avec `Retry-After`) ; `503` quand le serveur est occupé (avec `Retry-After`) ou la reconnaissance désactivée.
+
+## Erreurs du front
+
+`POST /client-errors` écrit une ligne `WARNING` dans le journal du serveur, avec le numéro du compte connecté ; rien n'est stocké en base (204).
+
+```json
+{ "message": "TypeError: x is undefined", "stack": "at f (/assets/index-….js:1:2)",
+  "route": "session", "version": "0.2.0", "commit": "a1b2c3d" }
+```
+
+`route` est le nom de la route de vue-router, jamais une adresse : celle d'une invitation porte un jeton.
+Seul `message` est obligatoire.
+Réponses d'erreur : `401` sans session ; `413` au-delà de 4 Ko ; `422` pour un corps mal formé ; `429` au-delà de 10 envois par minute pour le compte (`CLIENT_ERRORS_PER_MINUTE`), avec `Retry-After`.
+
+## Santé
+
+`GET /health`, sans session, relit la base et renvoie `{"status": "ok", "version": "…", "commit": "…"}`.
+Base absente ou illisible : 503, avec `"status": "error"`.
+Une base verrouillée par une écriture répond 200.

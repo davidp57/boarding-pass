@@ -164,7 +164,7 @@ async def test_proxy_non_reconnu_signale_une_seule_fois(
         ({"forwarded_allow_ips": "*"}, ["FORWARDED_ALLOW_IPS=*"]),
         # Essai en HTTP simple, sans proxy
         ({"forwarded_allow_ips": "", "cookie_secure": False}, []),
-        ({"forwarded_allow_ips": "172.30.0.2", "debug": True}, ["DEBUG=true"]),
+        ({"forwarded_allow_ips": "", "debug": True}, ["DEBUG=true"]),
     ],
 )
 def test_avertissements_au_demarrage(

@@ -73,8 +73,8 @@ def _add_spa(app: FastAPI, frontend_dist: Path) -> None:
 def create_app(frontend_dist: Path | None = None) -> FastAPI:
     """Construit l'application FastAPI."""
     cfg = get_settings()
-    check_startup_settings()
     setup_logging()
+    check_startup_settings()
     swagger_enabled = cfg.swagger_enabled or cfg.debug
 
     app = FastAPI(

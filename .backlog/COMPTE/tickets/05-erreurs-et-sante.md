@@ -1,6 +1,6 @@
 # TEC-022 — Erreurs du front remontées, santé qui interroge la base
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/main.ts`, `frontend/src/services/api/`, `backend/api/` (nouvelle route), `backend/main.py`, `docker-compose.yml`, `tests/test_health.py`, `docs/api.md`, `README.md`
 
@@ -27,7 +27,7 @@ Files: `frontend/src/main.ts`, `frontend/src/services/api/`, `backend/api/` (nou
 
 ## Acceptance criteria
 
-- [ ] Test du front : une erreur levée dans un composant appelle la route, une seule fois.
-- [ ] Test du serveur : corps trop gros refusé (413), rythme limité (429), ligne écrite sans donnée de l'apprenant.
-- [ ] Test de santé : base illisible, la route répond 503.
-- [ ] Doc à jour : `docs/api.md`, `README.md`.
+- [x] Test du front : une erreur levée dans un composant appelle la route, une seule fois.
+- [x] Test du serveur : corps trop gros refusé (413), rythme limité (429), ligne écrite sans donnée de l'apprenant.
+- [x] Test de santé : base illisible, la route répond 503.
+- [x] Doc à jour : `docs/api.md`, `README.md`.
