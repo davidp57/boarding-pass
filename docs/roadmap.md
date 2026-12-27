@@ -19,5 +19,7 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 14. **FINITION** : confort d'usage, accessibilité, poids du front, tests. Démarre après BIZ-046 (lot ACCUEIL).
 
 Les lots 11 à 14 viennent de la revue du 2026-12-27.
+Ils sont livrés, sauf deux points du lot DONNEES : la destination des sauvegardes et la publication de 0.2.0.
+COMMS est en attente.
 
 CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.

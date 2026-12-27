@@ -1,6 +1,6 @@
 # Lot FINITION — Confort d'usage, accessibilité, poids du front, tests
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement

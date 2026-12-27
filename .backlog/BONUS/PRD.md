@@ -1,6 +1,6 @@
 # Lot BONUS — Six activités orales en plus
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: feature/bonus → develop
 
 ## Problem Statement

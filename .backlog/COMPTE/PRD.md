@@ -1,6 +1,6 @@
 # Lot COMPTE — Le compte de l'apprenant, l'écran de l'admin, le durcissement du serveur
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement
