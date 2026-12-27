@@ -1,17 +1,25 @@
 import { flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { reactive } from 'vue'
+
 import { GapDialogue, ListeningQuiz, PlayScene, WordCards } from '@/activities'
+import { MicButton } from '@/components/voice'
 import type { EventType, GameEvent, PayloadByType } from '@/core/events'
 
 import SessionView from '../SessionView.vue'
 import { memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
 
 const push = vi.fn()
+const route = reactive<{ query: Record<string, string> }>({ query: {} })
 vi.mock('vue-router', async (original) => ({
   ...(await original<typeof import('vue-router')>()),
   useRouter: () => ({ push }),
+  useRoute: () => route,
 }))
+
+// jsdom n'a pas de canvas
+vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 
 // Le service worker n'existe pas sous Node : pas de nouvelle version à installer
 vi.mock('@/services/pwa/register', async () => {
@@ -24,6 +32,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   push.mockReset()
+  route.query = {}
   document.body.innerHTML = ''
 })
 
@@ -62,6 +71,26 @@ async function finishStep(wrapper: ReturnType<typeof setup>['wrapper'], summary:
   await flushPromises()
 }
 
+type Wrapper = ReturnType<typeof setup>['wrapper']
+
+/** Touche la croix, puis `choice` dans la feuille. */
+async function leave(wrapper: Wrapper, choice: string) {
+  await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+  await flushPromises()
+  await wrapper
+    .findAll('dialog button')
+    .find((b) => b.text() === choice)!
+    .trigger('click')
+  await flushPromises()
+}
+
+const stepText = (wrapper: Wrapper) => wrapper.get('.flight').attributes('aria-valuetext')
+const embark = (wrapper: Wrapper) =>
+  wrapper
+    .findAll('.actions button')
+    .find((b) => b.text() === 'Embarquer')!
+    .trigger('click')
+
 describe('SessionView', () => {
   it('sans thème actif, invite à en choisir un', () => {
     const { wrapper } = setup([], [])
@@ -81,7 +110,7 @@ describe('SessionView', () => {
 
   it('enchaîne les étapes sous la barre de vol, puis montre le bilan', async () => {
     const { wrapper, game } = setup()
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     expect(wrapper.find('[aria-label="Progression de la séance"]').exists()).toBe(true)
     const total = wrapper.findAll('.notch').length
     expect(total).toBe(4)
@@ -111,7 +140,7 @@ describe('SessionView', () => {
 
   it('une fin annoncée deux fois par la même activité ne saute pas d’étape', async () => {
     const { wrapper } = setup()
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     const words = wrapper.findComponent(WordCards)
     words.vm.$emit('done', { summary: 'Mots' })
     words.vm.$emit('done', { summary: 'Mots' })
@@ -121,12 +150,11 @@ describe('SessionView', () => {
     )
   })
 
-  it('quitter en cours de route garde les gains et montre le bilan, sans session_completed', async () => {
+  it('abandonner garde les gains et montre le bilan, sans session_completed', async () => {
     const { wrapper, game } = setup()
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
-    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
-    await flushPromises()
+    await leave(wrapper, 'Abandonner')
 
     expect(wrapper.get('h1').text()).toBe('Séance interrompue')
     expect(wrapper.get('.sr-only').text()).toBe('3 XP gagnés')
@@ -139,7 +167,7 @@ describe('SessionView', () => {
 
   it('quitter pendant la deuxième étape répartit l’XP entre l’étape faite et celle en cours', async () => {
     const { wrapper, game } = setup()
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
     await finishStep(wrapper, '1 mot dit')
     await game.record('quiz_answered', {
@@ -148,8 +176,7 @@ describe('SessionView', () => {
       questionId: 'hello',
       ok: true,
     })
-    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
-    await flushPromises()
+    await leave(wrapper, 'Abandonner')
 
     const steps = wrapper.get('[aria-labelledby="steps-title"]').findAll('li')
     expect(steps.map((li) => li.text())).toEqual(['1 mot dit+3', 'Quiz d’écoute, en cours+5'])
@@ -158,10 +185,9 @@ describe('SessionView', () => {
   it('quitter après une révision sans XP montre quand même le bilan', async () => {
     // Mot déjà dit aujourd'hui : la révision ne rapporte rien de plus
     const { wrapper, game } = setup([said(TODAY, 'hello')])
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     await game.record('word_reviewed', { themeId: TRAVEL, wordId: 'hello', ok: true })
-    await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
-    await flushPromises()
+    await leave(wrapper, 'Abandonner')
     expect(wrapper.get('h1').text()).toBe('Séance interrompue')
     expect(wrapper.get('.sr-only').text()).toBe('0 XP gagnés')
     expect(push).not.toHaveBeenCalled()
@@ -169,9 +195,109 @@ describe('SessionView', () => {
 
   it('quitter avant toute action ramène à l’accueil', async () => {
     const { wrapper } = setup()
-    await wrapper.get('.actions button').trigger('click')
+    await embark(wrapper)
     await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
     await flushPromises()
     expect(push).toHaveBeenCalledWith({ name: 'home' })
+  })
+
+  describe('pause et reprise', () => {
+    const KEY = 'boarding-pass-session-7'
+
+    /** Deux étapes faites, un mot dit. */
+    async function twoSteps() {
+      const session = setup()
+      await embark(session.wrapper)
+      await session.game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+      await finishStep(session.wrapper, '1 mot dit')
+      await finishStep(session.wrapper, 'Quiz')
+      return session
+    }
+
+    it('mettre en pause ramène à l’accueil, et reprend à l’étape atteinte avec les mêmes points', async () => {
+      const { wrapper, game, pinia } = await twoSteps()
+      await leave(wrapper, 'Mettre en pause')
+      expect(push).toHaveBeenCalledWith({ name: 'home' })
+      wrapper.unmount()
+
+      // Pendant la pause, une scène jouée ailleurs : ses 25 XP ne sont pas à la séance
+      await game.record('scene_played', { themeId: TRAVEL, dialogueId: 'seoul-check-in' })
+
+      route.query = { reprise: '1' }
+      const again = mountScreen(SessionView, pinia)
+      await flushPromises()
+      expect(stepText(again)).toContain('Étape 3 sur 4')
+      await finishStep(again, 'Dialogue')
+      await game.record('word_said', { themeId: TRAVEL, wordId: 'passport', ok: true })
+      await finishStep(again, 'Fin')
+
+      expect(again.get('h1').text()).toBe('Séance bouclée !')
+      expect(again.get('.sr-only').text()).toBe('6 XP gagnés')
+      const steps = again.get('[aria-labelledby="steps-title"]').findAll('li')
+      expect(steps.map((li) => li.text())).toEqual([
+        '1 mot dit+3',
+        expect.stringMatching(/^Quiz/),
+        expect.stringMatching(/^Dialogue/),
+        'Fin+3',
+      ])
+      expect(game.events.filter((e) => e.type === 'session_completed')).toHaveLength(1)
+      expect(localStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('une page fermée sans prévenir garde la séance ; un autre compte ne la voit pas', async () => {
+      await twoSteps()
+      // Rien n'est démonté : la page est tuée
+      const saved = JSON.parse(localStorage.getItem(KEY)!) as { done: string[] }
+      expect(saved.done).toEqual(['1 mot dit', 'Quiz'])
+
+      route.query = { reprise: '1' }
+      const { pinia } = setupGame({ activeThemes: [TRAVEL] })
+      const { useAuthStore } = await import('@/stores/auth')
+      useAuthStore().account = { id: 8, username: 'other', role: 'learner', createdAt: '' }
+      const other = mountScreen(SessionView, pinia)
+      await flushPromises()
+      expect(other.find('.plan').exists()).toBe(true)
+      expect(other.text()).not.toContain('en pause')
+    })
+
+    it('abandonner oublie la séance ; une séance sans action ne se garde pas', async () => {
+      const { wrapper } = await twoSteps()
+      expect(localStorage.getItem(KEY)).not.toBeNull()
+      await leave(wrapper, 'Abandonner')
+      wrapper.unmount()
+      expect(localStorage.getItem(KEY)).toBeNull()
+
+      const next = setup()
+      await embark(next.wrapper)
+      next.wrapper.unmount()
+      expect(localStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('passé minuit, la feuille ne propose plus la pause', async () => {
+      const { wrapper, profileStore } = await twoSteps()
+      // Il est déjà demain à l'autre bout du monde
+      profileStore.profile = { ...profileStore.profile!, timezone: 'Pacific/Kiritimati' }
+      await wrapper.get('[aria-label="Quitter la séance"]').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('dialog').text()).toContain('Abandonner')
+      expect(wrapper.get('dialog').text()).not.toContain('Mettre en pause')
+    })
+  })
+
+  it('« Je ne peux pas parler » : ni micro, ni flux retenu, « Je l’ai dit » d’emblée', async () => {
+    const { wrapper, game } = setup()
+    await wrapper.get('[role="switch"]').trigger('click')
+    await embark(wrapper)
+    const mic = wrapper.findComponent(MicButton)
+    expect(mic.find('.mic').exists()).toBe(false)
+    await mic.get('.said').trigger('click')
+    await flushPromises()
+    expect(game.events[game.events.length - 1]).toMatchObject({
+      type: 'word_said',
+      payload: { ok: true, selfAssessed: true },
+    })
+    // Le choix suit la séance dans sa pause
+    const saved = JSON.parse(localStorage.getItem('boarding-pass-session-7')!) as object
+    expect(saved).toMatchObject({ silent: true, done: [] })
   })
 })

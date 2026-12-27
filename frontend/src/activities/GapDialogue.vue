@@ -8,7 +8,7 @@
 import { computed, nextTick, reactive, ref } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
+import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
 import { learnerRole } from '@/core/scene'
 import { prefersReducedMotion } from '@/design/motion'
@@ -31,6 +31,7 @@ const props = withDefaults(
 const emit = defineEmits<{ progress: [current: number, total: number]; done: [ActivityResult] }>()
 
 const { fr, record, cheer, finale, sounds } = useActivity()
+const silent = useSilentMode()
 
 const learner = learnerRole(props.dialogue)
 const rolesById = new Map(props.dialogue.roles.map((role) => [role.id, role]))
@@ -211,7 +212,8 @@ emit('progress', 1, 2)
 
     <template v-else>
       <p class="kicker">
-        Tout est juste ! Relis tes répliques à voix haute · {{ readIndex + 1 }} sur
+        Tout est juste ! Relis tes répliques {{ silent ? 'dans ta tête' : 'à voix haute' }} ·
+        {{ readIndex + 1 }} sur
         {{ learnerLines.length }}
       </p>
       <div :key="readLine.id" class="bubble me read">

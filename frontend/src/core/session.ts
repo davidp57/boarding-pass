@@ -289,11 +289,6 @@ export function wordsSaid(events: readonly GameEvent[]): number {
   return keys.size
 }
 
-/** Événements enregistrés depuis `start` (ms), bornes comprises. */
-export function eventsSince(events: readonly GameEvent[], start: number): GameEvent[] {
-  return events.filter((event) => Date.parse(event.ts) >= start)
-}
-
 /**
  * XP de chaque étape de la séance. `marks[i]` est le début de l'étape `i` ; une étape finie
  * pousse le début de la suivante (ou la fin de la séance), d'où `marks.length === done + 1`.
@@ -309,4 +304,171 @@ export function stepXp(
   const at = (n: number) => xpAt(marks[n] ?? end)
   const steps = Array.from({ length: done }, (_, n) => Math.max(0, at(n + 1) - at(n)))
   return { steps, current: Math.max(0, xpAt(end) - at(done)) }
+}
+
+// ── Séance gardée ────────────────────────────────────────────────────────────
+// Une séance mise en pause, ou coupée (appel, rechargement), se reprend le jour même à l'étape
+// atteinte. On garde la position dans le programme, jamais les événements : ils sont au journal.
+
+/** Moments joués de la séance, `[début, fin)` en ms : ce qui se passe pendant une pause n'en est pas. */
+export interface SessionSpan {
+  from: number
+  to: number
+}
+
+export interface SavedSession {
+  version: 1
+  /** Jour du départ (`AAAA-MM-JJ`, fuseau du profil) : le lendemain, la séance est oubliée. */
+  day: string
+  plan: SessionPlan
+  /** Indicatif du départ. */
+  callsign: string | null
+  /** Séance faite sans micro. */
+  silent: boolean
+  /** Bilan de chaque étape finie ; sa longueur est la position dans le programme. */
+  done: string[]
+  /** Début de chaque étape commencée (voir `stepXp`). */
+  marks: number[]
+  spans: SessionSpan[]
+}
+
+const STEP_KINDS: readonly string[] = ['review', 'words', 'quiz', 'gaps', 'scene', 'final']
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+const isNumber = (value: unknown): value is number => Number.isFinite(value)
+const isString = (value: unknown): value is string => typeof value === 'string'
+const isList = <T>(value: unknown, of: (item: unknown) => item is T): value is T[] =>
+  Array.isArray(value) && value.every(of)
+
+function isStep(value: unknown): value is SessionStep {
+  if (!isRecord(value) || !isString(value.kind) || !STEP_KINDS.includes(value.kind)) return false
+  if (!isString(value.themeId) || !isNumber(value.seconds)) return false
+  return value.kind === 'gaps' || value.kind === 'scene'
+    ? isString(value.dialogueId)
+    : isList(value.wordIds, isString)
+}
+
+const isSpan = (value: unknown): value is SessionSpan =>
+  isRecord(value) && isNumber(value.from) && isNumber(value.to)
+
+/** Relit une séance gardée ; `null` si la forme n'est pas la nôtre (autre version, texte abîmé). */
+export function parseSavedSession(value: unknown): SavedSession | null {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.plan)) return null
+  const { plan } = value
+  const valid =
+    isString(value.day) &&
+    (value.callsign === null || isString(value.callsign)) &&
+    typeof value.silent === 'boolean' &&
+    isList(value.done, isString) &&
+    isList(value.marks, isNumber) &&
+    value.marks.length === value.done.length + 1 &&
+    isList(value.spans, isSpan) &&
+    value.spans.length > 0 &&
+    (plan.themeId === null || isString(plan.themeId)) &&
+    (plan.level === null || isString(plan.level)) &&
+    typeof plan.exhausted === 'boolean' &&
+    isNumber(plan.seconds) &&
+    isList(plan.steps, isStep) &&
+    value.done.length < plan.steps.length
+  return valid ? (value as unknown as SavedSession) : null
+}
+
+/**
+ * La séance gardée telle qu'elle peut reprendre `today`, ou `null` s'il faut l'oublier : la journée
+ * a changé, ou plus rien de ce qui reste n'est jouable.
+ * Les étapes finies ne bougent pas. Parmi celles qui restent, tombent les thèmes retirés (du
+ * catalogue ou des thèmes à bord), les mots et les dialogues disparus. Un niveau changé dans le
+ * profil ne change rien : la séance finit au niveau du départ, tant qu'il est écrit.
+ */
+export function resumeSession(
+  saved: SavedSession,
+  catalog: readonly SessionTheme[],
+  profile: Pick<ProfileLike, 'activeThemes'>,
+  today: string,
+): SavedSession | null {
+  if (saved.day !== today) return null
+  const level = saved.plan.level
+  const playable = (step: SessionStep): SessionStep[] => {
+    const theme = catalog.find((t) => t.id === step.themeId)
+    if (!theme || !profile.activeThemes.includes(theme.id)) return []
+    // Les révisions portent sur tous les niveaux ; le reste vient du niveau de la séance
+    if (step.kind !== 'review' && (!level || !theme.levels[level])) return []
+    const blocks = (
+      step.kind === 'review' ? Object.values(theme.levels) : [theme.levels[level!]]
+    ).filter((block) => block !== undefined)
+    if ('wordIds' in step) {
+      const wordIds = step.wordIds.filter((id) =>
+        blocks.some((block) => block.words.some((word) => word.id === id)),
+      )
+      return wordIds.length > 0 ? [{ ...step, wordIds }] : []
+    }
+    const dialogue = blocks
+      .flatMap((block) => block.dialogues)
+      .find((d) => d.id === step.dialogueId)
+    if (!dialogue) return []
+    // Un dialogue réécrit sans trou se joue
+    return [step.kind === 'gaps' && !hasGaps(dialogue) ? { ...step, kind: 'scene' } : step]
+  }
+  const position = saved.done.length
+  const steps = [
+    ...saved.plan.steps.slice(0, position),
+    ...saved.plan.steps.slice(position).flatMap(playable),
+  ]
+  if (steps.length === position) return null
+  return { ...saved, plan: { ...saved.plan, steps, seconds: total(steps) } }
+}
+
+/** Événements enregistrés pendant les moments joués. */
+export function eventsDuring(
+  events: readonly GameEvent[],
+  spans: readonly SessionSpan[],
+): GameEvent[] {
+  return events.filter((event) => {
+    const at = Date.parse(event.ts)
+    return spans.some((span) => at >= span.from && at < span.to)
+  })
+}
+
+/**
+ * XP gagnée dans la séance avant l'instant `at`, pauses exclues. `xpAt(instant)` donne l'XP totale
+ * des événements antérieurs à l'instant.
+ */
+export function xpDuring(
+  xpAt: (instant: number) => number,
+  spans: readonly SessionSpan[],
+  at: number,
+): number {
+  return spans
+    .filter((span) => span.from < at)
+    .reduce((sum, span) => sum + xpAt(Math.min(span.to, at)) - xpAt(span.from), 0)
+}
+
+/**
+ * Bilan d'une séance jouée en plusieurs fois : ce que chaque moment a apporté, additionné. L'XP, les
+ * tampons et les missions gagnés pendant une pause n'y sont pas ; le niveau et la série sont ceux
+ * de la fin.
+ */
+export function sessionReportOver(
+  moments: readonly {
+    before: Parameters<typeof sessionReport>[0]
+    after: Parameters<typeof sessionReport>[1]
+  }[],
+): SessionReport {
+  const reports = moments.map(({ before, after }) => sessionReport(before, after))
+  const last = reports[reports.length - 1]!
+  const { missions } = moments[moments.length - 1]!.after
+  return {
+    ...last,
+    xpGained: reports.reduce((sum, report) => sum + report.xpGained, 0),
+    levelBefore: reports[0]!.levelBefore,
+    levelUp: reports.some((report) => report.levelUp),
+    newBadges: reports.flatMap((report) => report.newBadges),
+    missions: missions.flatMap((mission) => {
+      const advanced = reports.flatMap((r) => r.missions.filter((m) => m.id === mission.id))
+      if (advanced.length === 0) return []
+      const { id, label, progress, target, done } = mission
+      return [{ id, label, progress, target, done, justDone: advanced.some((m) => m.justDone) }]
+    }),
+  }
 }

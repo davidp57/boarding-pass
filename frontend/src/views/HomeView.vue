@@ -14,6 +14,7 @@ import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { flightNumber, destination } from '@/components/themes/departures'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
+import ResumeSession from '@/components/session/ResumeSession.vue'
 import {
   BoardingPass,
   BpButton,
@@ -156,6 +157,7 @@ async function claim(id: string): Promise<void> {
   </BoardingPass>
 
   <div class="body">
+    <ResumeSession />
     <BpButton :to="{ name: 'session' }">Lancer une séance de 10 minutes</BpButton>
 
     <LevelUpCard v-if="offer" :offer="offer" />
