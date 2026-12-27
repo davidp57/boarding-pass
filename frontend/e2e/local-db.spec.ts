@@ -9,8 +9,6 @@ import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-
 interface Account {
   id: number
   publicId?: string
@@ -103,6 +101,10 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
   page,
   context,
 }) => {
+  // Le WebKit de Playwright sous Windows met environ 16 ms par écriture IndexedDB (mesuré hors de
+  // l'app le 2026-12-27) : recopier les 700 actions y prend plus de 20 s
+  test.setTimeout(180_000)
+  const slow = { timeout: 60_000 }
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const login = await page.request.post('/api/auth/login', { data: E2E_ADMIN })
@@ -132,19 +134,19 @@ test('un appareil en service change de base sans rien perdre, même avec deux on
 
   // La mise à jour : tout part au serveur, l'ancienne base attend l'autre onglet
   await page.goto('/')
-  await expect.poll(async () => (await storedIds(page)).length).toBe(701)
+  await expect.poll(async () => (await storedIds(page)).length, slow).toBe(701)
   expect(await databases(page)).toEqual([current, legacy])
 
   // L'autre onglet écrit encore, puis se ferme : son action n'est pas perdue
   await addPending(oldTab, legacy, 'cccccccc', 1)
   await oldTab.close()
   await page.goto('/')
-  await expect.poll(async () => (await storedIds(page)).length).toBe(702)
-  await expect.poll(() => databases(page)).toEqual([current])
+  await expect.poll(async () => (await storedIds(page)).length, slow).toBe(702)
+  await expect.poll(() => databases(page), slow).toEqual([current])
 
   // Relancer ne recrée rien
   await page.goto('/')
-  await expect(page.getByRole('navigation').first()).toBeVisible()
+  await expect(page.getByRole('navigation').first()).toBeVisible(slow)
   expect(await databases(page)).toEqual([current])
   expect(new Set(await storedIds(page)).size).toBe(702)
   expect(visited).not.toContain('/bienvenue')

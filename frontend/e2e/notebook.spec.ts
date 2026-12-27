@@ -8,8 +8,6 @@ import { expect, test } from './fixtures'
 
 import { E2E_ADMIN } from '../playwright.config'
 
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-
 const LEARNER = { username: 'notebook', password: 'long-enough-password' }
 
 /** Un appareil neuf, connecté au compte de l'apprenant. */

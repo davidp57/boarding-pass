@@ -18,7 +18,12 @@ const python = process.env.E2E_PYTHON ?? (existsSync(venvPython) ? venvPython : 
 
 /** `E2E_PORT` change de port quand un autre parcours tourne déjà sur la machine. */
 const PORT = Number(process.env.E2E_PORT ?? 8123)
-const database = join(tmpdir(), `boarding-pass-e2e-${process.pid}.db`).replaceAll('\\', '/')
+// Une base neuve à chaque lancement : le numéro de processus seul ne suffit pas, Windows le
+// réattribue, et un parcours retombait alors sur les comptes d'un lancement précédent
+const database = join(tmpdir(), `boarding-pass-e2e-${Date.now()}-${process.pid}.db`).replaceAll(
+  '\\',
+  '/',
+)
 
 /** Compte admin de test, créé au démarrage par le serveur (base vide). */
 export const E2E_ADMIN = { username: 'e2e-admin', password: 'e2e-admin-password' }
@@ -34,7 +39,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
     serviceWorkers: 'block',
   },
-  projects: [{ name: 'mobile', use: { ...devices['Pixel 7'] } }],
+  // Android sous Chromium et iPhone sous WebKit. WebKit émulé n'est pas Safari sur iOS : il voit
+  // les écarts du moteur, pas ceux du micro ni de l'audio d'un vrai téléphone.
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Pixel 7'], launchOptions: { args: ['--mute-audio'] } },
+    },
+    { name: 'webkit', use: { ...devices['iPhone 13'] } },
+  ],
   webServer: {
     command: `"${python}" -m alembic upgrade head && "${python}" -m uvicorn backend.main:app --port ${PORT}`,
     cwd: root,

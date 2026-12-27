@@ -6,8 +6,6 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { createInvitation, embark, playUntil, register } from './support'
 
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-
 /** Chaque accès au micro se compte ; il réussirait si l'app le demandait. */
 async function watchMic(page: Page): Promise<() => Promise<number>> {
   await page.addInitScript(() => {

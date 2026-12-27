@@ -12,8 +12,6 @@ import { expect, test } from './fixtures'
 
 import { createInvitation, embark, PHRASES, playUntil, register, type Mode } from './support'
 
-test.use({ launchOptions: { args: ['--mute-audio'] } })
-
 /** Joue toute la séance, du programme au bilan. */
 async function fly(page: Page, mode: Mode): Promise<void> {
   await embark(page)
