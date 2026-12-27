@@ -3,6 +3,7 @@
   "extends": "@tsconfig/node24/tsconfig.json",
   "include": [
     "vite.config.*",
+    "vite/**/*",
     "vitest.config.*",
     "cypress.config.*",
     "playwright.config.*",
@@ -17,6 +18,11 @@
 
     // Include Node.js types and avoid accidentally including other `@types/*` packages.
     "types": ["node"],
+
+    // `vite/content.ts` partage du code pur avec l'app.
+    "paths": {
+      "@/*": ["./src/*"]
+    },
 
     // Disable emitting output during `vue-tsc --build`, which is used for type-checking only.
     "noEmit": true,

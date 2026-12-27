@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "npm run gen:types && vite",
     "gen:types": "json2ts -i ../content/theme.schema.json -o src/types/generated/theme.ts --unknownAny && json2ts -i ../content/vocabulary.schema.json -o src/types/generated/vocabulary.ts --unknownAny && json2ts -i ../content/flights.schema.json -o src/types/generated/flights.ts --unknownAny",
-    "build": "run-s type-check \"build-only {@}\" --",
+    "build": "run-s type-check \"build-only {@}\" size --",
     "preview": "vite preview",
     "test:unit": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build-only && playwright test",
+    "size": "node scripts/check-size.mjs",
     "build-only": "npm run gen:types && vite build",
     "type-check": "npm run gen:types && vue-tsc --build",
     "lint": "run-s lint:*",
@@ -27,7 +28,6 @@
     "idb": "^8.0.4",
     "pinia": "^3.0.4",
     "vue": "^3.5.31",
-    "vue-i18n": "^11.3.2",
     "vue-router": "^5.0.4",
     "workbox-window": "^7.4.1"
   },

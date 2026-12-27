@@ -108,7 +108,7 @@ jobs:
         run: npm run test:coverage
 
       - name: Build
-        run: npm run build-only
+        run: npm run build-only && npm run size
 
   # Un travail par moteur, menés de front : les deux à la suite doubleraient l'attente
   e2e:

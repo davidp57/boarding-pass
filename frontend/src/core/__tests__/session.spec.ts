@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { themes } from '@/content/themes'
+import { files } from '@/content/__tests__/files'
 
 import {
   buildSession,
@@ -212,15 +212,10 @@ describe('buildSession', () => {
   })
 
   it('tient dans les 10 minutes sur chaque thème du catalogue', () => {
-    for (const real of themes) {
+    for (const real of files) {
       const words = real.levels.beginner!.words
       const due = words.slice(0, 8).map((w) => progress(real.id, w.id))
-      const plan = buildSession(
-        state(due, due),
-        themes,
-        { id: 'p', activeThemes: [real.id] },
-        TODAY,
-      )
+      const plan = buildSession(state(due, due), files, { id: 'p', activeThemes: [real.id] }, TODAY)
       expect(plan.seconds).toBeLessThanOrEqual(SESSION_SECONDS)
       expect(kinds(plan)).toEqual(['review', 'words', 'quiz', expect.any(String), 'final'])
     }

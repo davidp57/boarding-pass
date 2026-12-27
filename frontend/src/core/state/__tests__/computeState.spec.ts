@@ -572,6 +572,24 @@ describe('déterminisme et performance', () => {
     expect(computeState([...events].reverse(), profile, catalog, '2026-12-31')).toEqual(reference)
   })
 
+  it('garde l’ordre des instants malgré une horloge déréglée, et départage les simultanés', () => {
+    const at = '2026-12-20T10:00:00.000+01:00'
+    const mark = (id: string, type: 'notebook_added' | 'notebook_removed', ts: string) => ({
+      ...ev(type, ts, { themeId: TRAVEL, wordId: 'w1' }),
+      id,
+    })
+    // Au même instant, l'identifiant tranche : retiré en dernier
+    const marks = [mark('b', 'notebook_removed', at), mark('a', 'notebook_added', at)]
+    const events = [...bigJournal(200), ...marks]
+    const expected = computeState(events, profile, catalog, '2026-12-31')
+    expect(expected.notebook).toEqual([])
+    // Des instants trop écartés pour le tri par nombres : l'autre tri rend le même ordre
+    const wild = ['0001-01-01T00:00:00.000Z', '9999-12-31T00:00:00.000Z'].map((ts) =>
+      ev('reward_claimed', ts, { rewardId: 'inconnue' }),
+    )
+    expect(computeState([...events, ...wild], profile, catalog, '2026-12-31')).toEqual(expected)
+  })
+
   it('recalcule 10 000 événements en moins de 100 ms', () => {
     const events = bigJournal(10_000)
     computeState(events, profile, catalog, '2026-12-31') // préchauffage

@@ -1,0 +1,792 @@
+{
+ "today": "2026-12-20",
+ "xp": {
+  "total": 2516,
+  "today": 494
+ },
+ "level": {
+  "number": 26,
+  "title": "Ambassadrice 21",
+  "xpInLevel": 16,
+  "xpPerLevel": 100
+ },
+ "streak": {
+  "current": 26,
+  "activeToday": true,
+  "jokerAvailable": true,
+  "jokerDays": [
+   "2026-11-21",
+   "2026-11-23"
+  ],
+  "activeDays": [
+   "2026-11-20",
+   "2026-11-22",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-29",
+   "2026-11-30",
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-13",
+   "2026-12-14",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-19",
+   "2026-12-20"
+  ]
+ },
+ "words": {
+  "travel-airport-hotel/hello": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/please": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "please",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/thank-you": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/excuse-me": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "excuse-me",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/passport": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/ticket": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  "travel-airport-hotel/suitcase": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/flight": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "flight",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/gate": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/reservation": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "reservation",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/room": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/key": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "key",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/night": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/breakfast": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "breakfast",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/elevator": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/where-is": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  "travel-airport-hotel/how-much-is-it": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/i-would-like": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "box": 2,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-20"
+  },
+  "travel-airport-hotel/taxi": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/hotel": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hotel",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/address": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/first-time": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "first-time",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/here-you-go": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/floor": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "floor",
+   "box": 5,
+   "lastSeen": "2026-12-19",
+   "due": "2027-01-02"
+  },
+  "travel-airport-hotel/map": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  "travel-airport-hotel/subway": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  "kdramas/family": {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "box": 1,
+   "lastSeen": "2026-11-26",
+   "due": "2026-11-26"
+  },
+  "kdramas/what-did-you-say": {
+   "themeId": "kdramas",
+   "wordId": "what-did-you-say",
+   "box": 1,
+   "lastSeen": "2026-11-26",
+   "due": "2026-11-26"
+  },
+  "travel-airport-hotel/late-check-out": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "late-check-out",
+   "box": 1,
+   "lastSeen": "2026-11-30",
+   "due": "2026-11-30"
+  },
+  "fighter-pilot/heading": {
+   "themeId": "fighter-pilot",
+   "wordId": "heading",
+   "box": 1,
+   "lastSeen": "2026-11-30",
+   "due": "2026-11-30"
+  },
+  "fighter-pilot/magnum": {
+   "themeId": "fighter-pilot",
+   "wordId": "magnum",
+   "box": 1,
+   "lastSeen": "2026-12-01",
+   "due": "2026-12-01"
+  },
+  "travel-airport-hotel/layover": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "layover",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  "fighter-pilot/taxi-to": {
+   "themeId": "fighter-pilot",
+   "wordId": "taxi-to",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  "kdramas/its-okay": {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  "travel-airport-hotel/im-lost": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "im-lost",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "travel-airport-hotel/travel-light": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "travel-light",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  "fighter-pilot/wilco": {
+   "themeId": "fighter-pilot",
+   "wordId": "wilco",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  "travel-airport-hotel/set-off": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "set-off",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  "travel-airport-hotel/hit-the-road": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hit-the-road",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  "travel-airport-hotel/sightseeing": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "sightseeing",
+   "box": 1,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-10"
+  },
+  "theme-retire/mot": {
+   "themeId": "theme-retire",
+   "wordId": "mot",
+   "box": 1,
+   "lastSeen": "2026-12-11",
+   "due": "2026-12-11"
+  },
+  "travel-airport-hotel/mot-disparu": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "mot-disparu",
+   "box": 1,
+   "lastSeen": "2026-12-12",
+   "due": "2026-12-12"
+  },
+  "fighter-pilot/fife": {
+   "themeId": "fighter-pilot",
+   "wordId": "fife",
+   "box": 1,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-15"
+  },
+  "fighter-pilot/singer": {
+   "themeId": "fighter-pilot",
+   "wordId": "singer",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  "travel-airport-hotel/off-the-beaten-track": {
+   "themeId": "travel-airport-hotel",
+   "wordId": "off-the-beaten-track",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  },
+  "fighter-pilot/mud": {
+   "themeId": "fighter-pilot",
+   "wordId": "mud",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  },
+  "kdramas/angry": {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  }
+ },
+ "dueReviews": [
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "address",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "elevator",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "gate",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hello",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "here-you-go",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "how-much-is-it",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "map",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "night",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "passport",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "room",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "suitcase",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "taxi",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "thank-you",
+   "box": 1,
+   "lastSeen": "2026-11-20",
+   "due": "2026-11-20"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "family",
+   "box": 1,
+   "lastSeen": "2026-11-26",
+   "due": "2026-11-26"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "what-did-you-say",
+   "box": 1,
+   "lastSeen": "2026-11-26",
+   "due": "2026-11-26"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "heading",
+   "box": 1,
+   "lastSeen": "2026-11-30",
+   "due": "2026-11-30"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "late-check-out",
+   "box": 1,
+   "lastSeen": "2026-11-30",
+   "due": "2026-11-30"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "magnum",
+   "box": 1,
+   "lastSeen": "2026-12-01",
+   "due": "2026-12-01"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "taxi-to",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "layover",
+   "box": 1,
+   "lastSeen": "2026-12-02",
+   "due": "2026-12-02"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "its-okay",
+   "box": 1,
+   "lastSeen": "2026-12-03",
+   "due": "2026-12-03"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "im-lost",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "travel-light",
+   "box": 1,
+   "lastSeen": "2026-12-05",
+   "due": "2026-12-05"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "wilco",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "set-off",
+   "box": 1,
+   "lastSeen": "2026-12-06",
+   "due": "2026-12-06"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "hit-the-road",
+   "box": 1,
+   "lastSeen": "2026-12-08",
+   "due": "2026-12-08"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "sightseeing",
+   "box": 1,
+   "lastSeen": "2026-12-10",
+   "due": "2026-12-10"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "fife",
+   "box": 1,
+   "lastSeen": "2026-12-15",
+   "due": "2026-12-15"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "singer",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "subway",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "ticket",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "where-is",
+   "box": 1,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-19"
+  },
+  {
+   "themeId": "fighter-pilot",
+   "wordId": "mud",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  },
+  {
+   "themeId": "kdramas",
+   "wordId": "angry",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "i-would-like",
+   "box": 2,
+   "lastSeen": "2026-12-19",
+   "due": "2026-12-20"
+  },
+  {
+   "themeId": "travel-airport-hotel",
+   "wordId": "off-the-beaten-track",
+   "box": 1,
+   "lastSeen": "2026-12-20",
+   "due": "2026-12-20"
+  }
+ ],
+ "missions": [
+  {
+   "id": "say-5-words",
+   "label": "Dis 5 mots",
+   "type": "words_said",
+   "target": 5,
+   "progress": 3,
+   "done": false
+  },
+  {
+   "id": "kdramas/kdramas-a2-words",
+   "label": "Dis 6 expressions du thème K-dramas",
+   "type": "words_said",
+   "target": 6,
+   "themeId": "kdramas",
+   "progress": 1,
+   "done": false
+  },
+  {
+   "id": "fighter-pilot/pilot-radio-check-scene",
+   "label": "Joue l'essai radio à Batumi",
+   "type": "scene_played",
+   "target": 1,
+   "themeId": "fighter-pilot",
+   "progress": 1,
+   "done": true
+  },
+  {
+   "id": "earn-50-xp",
+   "label": "Gagne 50 XP",
+   "type": "xp_earned",
+   "target": 50,
+   "progress": 50,
+   "done": true
+  },
+  {
+   "id": "play-scene",
+   "label": "Joue une scène",
+   "type": "scene_played",
+   "target": 1,
+   "progress": 1,
+   "done": true
+  }
+ ],
+ "badges": [
+  {
+   "id": "first-word",
+   "on": "2026-11-20"
+  },
+  {
+   "id": "words-10",
+   "on": "2026-11-20"
+  },
+  {
+   "id": "theme-complete",
+   "on": "2026-11-20"
+  },
+  {
+   "id": "quiz-perfect",
+   "on": "2026-11-25"
+  },
+  {
+   "id": "streak-3",
+   "on": "2026-11-27"
+  },
+  {
+   "id": "xp-500",
+   "on": "2026-11-29"
+  },
+  {
+   "id": "streak-7",
+   "on": "2026-12-01"
+  },
+  {
+   "id": "xp-1000",
+   "on": "2026-12-06"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "glace",
+   "label": "Une glace",
+   "xp": 30,
+   "unlockedOn": "2026-11-20",
+   "claimedOn": "2026-11-27"
+  },
+  {
+   "id": "resto",
+   "label": "Soirée resto",
+   "xp": 100000,
+   "unlockedOn": null,
+   "claimedOn": null
+  }
+ ],
+ "bonus": {
+  "sprintRecords": {
+   "travel-airport-hotel/boarding-pass/sentence": {
+    "ms": 3329,
+    "on": "2026-11-27"
+   },
+   "travel-airport-hotel/boarding-pass": {
+    "ms": 1715,
+    "on": "2026-11-28"
+   },
+   "kdramas/first-love/sentence": {
+    "ms": 2363,
+    "on": "2026-12-02"
+   },
+   "travel-airport-hotel/run-late/sentence": {
+    "ms": 2118,
+    "on": "2026-12-14"
+   },
+   "kdramas/break-up": {
+    "ms": 3352,
+    "on": "2026-12-15"
+   },
+   "fighter-pilot/picture/sentence": {
+    "ms": 2268,
+    "on": "2026-12-20"
+   },
+   "kdramas/i-miss-you/sentence": {
+    "ms": 1483,
+    "on": "2026-12-20"
+   },
+   "fighter-pilot/approach/sentence": {
+    "ms": 2028,
+    "on": "2026-12-20"
+   },
+   "travel-airport-hotel/hello/sentence": {
+    "ms": 3697,
+    "on": "2026-12-20"
+   }
+  },
+  "questEndings": {
+   "travel-airport-hotel/quete": [
+    "fin-a",
+    "fin-c"
+   ],
+   "fighter-pilot/quete": [
+    "fin-a"
+   ],
+   "kdramas/quete": [
+    "fin-c",
+    "fin-b"
+   ]
+  },
+  "couchDoneToday": [
+   "fighter-pilot",
+   "kdramas"
+  ]
+ },
+ "notebook": [
+  "dictionary/dico-4",
+  "dictionary/dico-0"
+ ]
+}

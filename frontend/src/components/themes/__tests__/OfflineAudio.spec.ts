@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import type { Profile } from '@/services/api'
 import { audioUrl, setAudioIndex, themeSpeechKeys } from '@/services/voice/audio'
@@ -52,8 +53,6 @@ beforeEach(async () => {
   const files = (accent: string) =>
     new Proxy({} as Record<string, string>, { get: (_, key) => `${accent}/${String(key)}` })
   setAudioIndex({
-    version: 1,
-    generator: 'test',
     voices: { 'en-US': files('us'), 'en-GB': files('gb') },
   })
   setAudioFiles(true)

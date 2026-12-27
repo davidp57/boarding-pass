@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import { drawSprint } from '@/core/bonus'
 import { utterance } from '@/core/sentence'

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import '@/content/__tests__/loaded'
 import type { GameEvent } from '@/core/events'
 import type { Account, Profile } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'

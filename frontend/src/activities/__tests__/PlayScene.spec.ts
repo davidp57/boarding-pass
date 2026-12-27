@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import { FakeRecognition } from '@/services/voice/__tests__/fakes'
 import type { Dialogue } from '@/types/generated/theme'

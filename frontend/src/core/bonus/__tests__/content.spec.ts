@@ -2,7 +2,7 @@
 // Pydantic ne peut pas vérifier sans la normalisation du comparateur.
 import { describe, expect, it } from 'vitest'
 
-import { everyLevel } from '@/content/themes'
+import { everyLevel } from '@/content/__tests__/files'
 import type { Dialogue } from '@/types/generated/theme'
 
 import {

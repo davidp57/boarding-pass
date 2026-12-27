@@ -3,10 +3,10 @@
 // l'app : la page mesure ce que le navigateur fait vraiment entre deux écoutes, événement par
 // événement, et l'état des pistes du micro.
 
-import { themes } from '@/content/themes'
+import { APP_PHRASES } from '@/core/speech'
 
 import { AsrError, isListeningOpen, listen, type AsrEvent, type ListenOptions } from './asr'
-import { audioUrl, loadAudioIndex, playAudio, themeSpeechKeys } from './audio'
+import { audioUrl, hasAudioIndex, playAudio } from './audio'
 import { openTrackCount, startRecording, stopRecording } from './recorder'
 import { speak } from './tts'
 
@@ -16,7 +16,7 @@ import { speak } from './tts'
  * - `cut` : une écoute coupée par `stop()` dès la fin de la parole (réglage d'avant le correctif).
  * - `primer` : une voix muette (volume 0) juste avant l'écoute, contournement proposé sur le
  *   bug WebKit 321436.
- * - `play` : un fichier audio d'un thème, joué jusqu'au bout.
+ * - `play` : un fichier audio de l'app, joué jusqu'au bout.
  * - `server` : une écoute par le serveur (enregistrement envoyé à `/api/asr`), quel que soit le
  *   réglage. Les autres écoutes passent toujours par la reconnaissance du navigateur.
  */
@@ -236,17 +236,14 @@ async function playSample(log: Log): Promise<StepOutcome> {
   }
 }
 
-/** Le premier texte d'un thème qui a son fichier audio. */
+/** Une phrase de l'app qui a son fichier audio. */
 function sampleText(): string | null {
-  for (const theme of themes) {
-    for (const text of themeSpeechKeys(theme)) if (audioUrl(text, 'en-US')) return text
-  }
-  return null
+  return APP_PHRASES.find((text) => audioUrl(text, 'en-US')) ?? null
 }
 
-/** Charge l'index des fichiers audio, pour l'essai « après un audio ». */
+/** L'essai « après un audio » a-t-il un fichier à jouer ? */
 export function prepareDiagnostic(): Promise<boolean> {
-  return loadAudioIndex()
+  return Promise.resolve(hasAudioIndex())
 }
 
 function describe(event: AsrEvent): string {

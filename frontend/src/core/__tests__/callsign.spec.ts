@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { createCatalog } from '@/content/catalog'
-import { everyLevel, getAllLevels, getThemeFile, themes, usesCallsign } from '@/content/themes'
+import '@/content/__tests__/loaded'
+import { everyLevel, files } from '@/content/__tests__/files'
+import { getAllLevels, getThemeFile, themes, usesCallsign } from '@/content/themes'
 import { loadDictionary } from '@/content/dictionary'
-import { audioUrl, setAudioIndex, themeSpeechKeys, type AudioIndex } from '@/services/voice/audio'
+import { audioUrl, themeSpeechKeys } from '@/services/voice/audio'
 import type { ThemeFile } from '@/core/levels'
 
 import { pickChoice } from '../bonus'
@@ -61,7 +63,7 @@ describe('patrouille choisie', () => {
 
 describe('catalogue', () => {
   it('sans indicatif donné, rien ne montre le marqueur', () => {
-    expect(texts([themes, everyLevel]).filter((t) => t.includes('{callsign'))).toEqual([])
+    expect(texts([themes, files, everyLevel]).filter((t) => t.includes('{callsign'))).toEqual([])
   })
 
   it('un thème sans marqueur est rendu tel quel, un thème rempli reste le même objet', () => {
@@ -104,15 +106,9 @@ describe.each(FLIGHTS.map((f) => [f.name, f] as const))('Pilote de chasse, %s', 
   })
 
   it('chaque texte lu a son fichier, pour les deux accents', () => {
-    const index = import.meta.glob<AudioIndex>('@content/audio-index.json', {
-      import: 'default',
-      eager: true,
-    })
-    setAudioIndex(Object.values(index)[0]!)
     const missing = spoken.flatMap((text) =>
       ['en-US', 'en-GB'].filter((accent) => !audioUrl(text, accent)).map((a) => `${a} ${text}`),
     )
-    setAudioIndex(null)
     expect(missing).toEqual([])
   })
 

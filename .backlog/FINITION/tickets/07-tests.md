@@ -48,6 +48,8 @@ Playwright 1.66, projets `chromium` (Pixel 7) et `webkit` (iPhone 13), un serveu
 | `invitation.spec.ts`, « micro refusé » | Seulement là où le navigateur ne sait pas capter la voix (WebKit sous Windows) : il n'y a rien à refuser. |
 
 Le WebKit de Playwright sous Windows met environ 16 ms par écriture IndexedDB (1 400 `put` en 22 s, hors de l'app) : `local-db.spec.ts` y dure 1,7 min, et a un délai allongé.
+Sur une machine chargée, les parcours longs y dépassent leur délai : le 2026-12-28, `pause.spec.ts` a échoué pendant que la couverture et les tests du backend tournaient à côté, puis a passé seul en 43 s.
+Jouer les parcours à part des autres suites, en local sous Windows.
 
 ### Accessibilité
 
@@ -79,12 +81,13 @@ Lire la première.
 | Côté | Mesure | Seuil |
 |---|---|---|
 | Backend, lignes | 97,56 % | 97 |
-| Front, instructions | 88,82 % | 88 |
-| Front, branches | 82,04 % | 81 |
-| Front, fonctions | 87,65 % | 87 |
-| Front, lignes | 90,49 % | 90 |
+| Front, instructions | 90,80 % | 90 |
+| Front, branches | 84,49 % | 84 |
+| Front, fonctions | 90,24 % | 90 |
+| Front, lignes | 92,50 % | 92 |
 
-Les branches varient de 82,00 à 82,05 % d'un passage à l'autre : un seuil à 82 n'avait aucune marge.
+Les chiffres du front datent du 2026-12-28, après la PR 48 (poids de l'app), qui les a montés de 2 points environ.
+Les branches varient de quelques centièmes d'un passage à l'autre.
 
 Le backend affichait 93 % avant `concurrency = ["greenlet", "thread"]` : le code qui suivait un accès à la base comptait comme jamais joué.
 

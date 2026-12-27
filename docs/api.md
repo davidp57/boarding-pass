@@ -152,6 +152,7 @@ Réponses d'erreur : `401` sans session ; `413` au-delà de 1 Mo ou de 15 s ; `4
 
 `route` est le nom de la route de vue-router, jamais une adresse : celle d'une invitation porte un jeton.
 Seul `message` est obligatoire.
+L'app n'envoie ni les coupures réseau, ni un morceau introuvable après une mise à jour du serveur ([détails](architecture.md#morceau-introuvable)).
 Réponses d'erreur : `401` sans session ; `413` au-delà de 4 Ko ; `422` pour un corps mal formé ; `429` au-delà de 10 envois par minute pour le compte (`CLIENT_ERRORS_PER_MINUTE`), avec `Retry-After`.
 
 ## Santé

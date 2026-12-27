@@ -49,7 +49,8 @@ npm run test:e2e -- --project=webkit offline   # un moteur, les parcours dont le
 npm run lint          # oxlint + eslint (corrige)
 npm run format        # prettier
 npm run type-check
-npm run build
+npm run build         # finit par `npm run size` : fichier d'entrée sous 300 Ko
+node scripts/bench-state.mjs   # coût de computeState, processeur bridé
 ```
 
 Les parcours démarrent un serveur et une base neuve par moteur, sur les ports 8123 et 8124 ; `E2E_PORT` les déplace quand une autre session s'en sert.

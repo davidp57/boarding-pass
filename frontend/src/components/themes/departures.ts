@@ -2,7 +2,8 @@
 // Le numéro de vol se déduit de l'identifiant du thème : il ne change pas quand on en ajoute un.
 
 import type { DepartureRow } from '@/components/ui/types'
-import { LEVEL_CODES, LEVEL_LABELS, LEVELS, type ThemeFile } from '@/core/levels'
+import type { ThemeSummary } from '@/content/themes'
+import { LEVEL_CODES, LEVEL_LABELS, LEVELS } from '@/core/levels'
 
 /** Numéro de vol stable entre 100 et 999, tiré de l'identifiant. */
 export function flightNumber(id: string): string {
@@ -36,8 +37,8 @@ export function aboardFirst<T extends { id: string }>(
  * sinon la suite de son titre.
  */
 export function themeDepartures(
-  themes: readonly (Pick<ThemeFile, 'id' | 'title'> &
-    Partial<Pick<ThemeFile, 'levels' | 'tagline'>>)[],
+  themes: readonly (Pick<ThemeSummary, 'id' | 'title'> &
+    Partial<Pick<ThemeSummary, 'levels' | 'tagline'>>)[],
   active: readonly string[],
 ): DepartureRow[] {
   return themes.map((theme) => ({
