@@ -2,7 +2,7 @@
 import { computed, watch, type ComputedRef } from 'vue'
 
 import { loadTheme, themeStatus } from '@/content/themes'
-import { retryOrReload } from '@/services/pwa/chunks'
+import { useRetry } from '@/services/pwa/chunks'
 
 export type ContentStatus = 'loading' | 'failed' | 'ready'
 
@@ -27,5 +27,5 @@ export function useThemeContent(ids: () => readonly string[]): ThemeContent {
     return status.value === 'ready'
   }
   watch(wanted, load, { immediate: true })
-  return { status, retry: () => retryOrReload(load) }
+  return { status, retry: useRetry(load) }
 }

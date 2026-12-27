@@ -27,7 +27,7 @@ const voice = useVoiceState()
 
 const aboard = computed(() => profileStore.profile?.activeThemes.includes(props.themeId) ?? false)
 const theme = computed(() => getTheme(props.themeId, profileStore.profile ?? {}))
-/** Fichiers du thème ; vide tant que l'index audio n'est pas chargé. */
+/** Fichiers du thème ; vide tant que le thème n'est pas chargé. */
 const urls = computed(() =>
   aboard.value && voice.value.audioFiles && theme.value && canStoreAudio()
     ? themeAudioUrls(theme.value, profileStore.profile?.voice ?? 'en-US')

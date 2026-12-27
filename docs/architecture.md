@@ -99,7 +99,7 @@ Le fichier d'entrée ne porte que l'app et le sommaire des thèmes.
 
 | Mesuré le 2026-12-27 | Avant | Après |
 |---|---|---|
-| Fichier d'entrée | 683 Ko (221 Ko compressé) | 224 Ko (80 Ko compressé) |
+| Fichier d'entrée | 683 Ko (221 Ko compressé) | 225 Ko (80 Ko compressé) |
 | Index audio des thèmes, chargé au démarrage | 556 Ko (217 Ko) | réparti dans les thèmes |
 | Un thème et son index audio | dans les deux lignes du dessus | 54 à 76 Ko ; 217 Ko pour « Pilote de chasse », avec ses neuf indicatifs |
 | Précache du service worker | 2 139 Kio | 2 123 Kio |
@@ -114,6 +114,8 @@ Après une mise à jour du serveur, une app restée ouverte peut donc demander u
 - **Écran** (`src/services/pwa/chunks.ts`) : la page s'ouvre à neuf sur l'écran demandé, une fois par minute au plus.
   Si le serveur ne répond pas, l'app reste sur l'écran affiché et un message le dit ; au lancement, un écran propose de réessayer.
 - **Journal du serveur** : cette erreur n'y part pas (`isChunkError`), sinon chaque app ouverte pendant une mise à jour en enverrait une.
+  Si le même échec revient juste après le rechargement, c'est un défaut de l'app, et il part.
+- Un écran quitté pendant l'attente ne recharge rien : l'activité commencée entre-temps continue.
 
 ### Coût de `computeState`
 

@@ -47,7 +47,7 @@ vi.mock('@/content/themes', async () => {
   }
 })
 vi.mock('@/services/pwa/chunks', () => ({
-  retryOrReload: async (attempt: () => Promise<boolean>) => {
+  useRetry: (attempt: () => Promise<boolean>) => async () => {
     if (!(await attempt())) reload()
   },
 }))

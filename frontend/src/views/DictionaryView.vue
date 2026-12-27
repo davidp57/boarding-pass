@@ -40,7 +40,7 @@ import {
   type DictionaryChoice,
   type VocabularyWord,
 } from '@/core/dictionary'
-import { retryOrReload } from '@/services/pwa/chunks'
+import { useRetry } from '@/services/pwa/chunks'
 import { loadVocabularyAudioIndex } from '@/services/voice/audio'
 import { useGameStore } from '@/stores/game'
 
@@ -73,6 +73,7 @@ async function load(): Promise<boolean> {
   return !failed.value
 }
 onMounted(load)
+const retry = useRetry(load)
 
 const words = computed(() => dictionaryWords.value ?? [])
 
@@ -215,7 +216,7 @@ function chooseAgain(): void {
           <p class="lead" role="alert">
             Le dictionnaire n’a pas pu se charger. Vérifie ta connexion, puis réessaie.
           </p>
-          <BpButton @click="retryOrReload(load)">Réessayer</BpButton>
+          <BpButton @click="retry">Réessayer</BpButton>
         </template>
         <p v-else-if="!ready" class="lead">Le dictionnaire se charge…</p>
         <template v-else>

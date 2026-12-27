@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { memoryStorage } from '@/services/voice/__tests__/fakes'
 
-import { page, recoverLostScreens, retryOrReload, screenLost } from '../chunks'
+import { isChunkError, page, recoverLostScreens, screenLost, useRetry } from '../chunks'
 
 const health = vi.fn<() => Promise<Response>>()
 const up = () => health.mockResolvedValue(new Response('{}', { status: 200 }))
@@ -19,28 +20,40 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-describe('retryOrReload', () => {
+describe('useRetry', () => {
   it('ne recharge pas quand le nouvel essai réussit', async () => {
     up()
-    await retryOrReload(async () => true)
+    await useRetry(async () => true)()
     expect(reload).not.toHaveBeenCalled()
   })
 
   it('recharge quand le serveur répond : le morceau n’existe plus', async () => {
     up()
-    await retryOrReload(async () => false)
+    await useRetry(async () => false)()
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
   it('sans réseau, garde la page : la recharger n’afficherait rien', async () => {
     down()
-    await retryOrReload(async () => false)
+    await useRetry(async () => false)()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('ne recharge pas si l’écran a été quitté pendant l’essai', async () => {
+    up()
+    const scope = effectScope()
+    const retry = scope.run(() => useRetry(async () => false))!
+    const done = retry()
+    scope.stop()
+    await done
+    expect(health).toHaveBeenCalled()
     expect(reload).not.toHaveBeenCalled()
   })
 })
 
 describe('recoverLostScreens', () => {
   const onFailure = vi.fn()
+  const onDefect = vi.fn()
 
   /** Routeur dont l'écran `/perdu` échoue comme un `import()` que Vite enveloppe. */
   function lostRouter(announced = true) {
@@ -48,6 +61,7 @@ describe('recoverLostScreens', () => {
       history: createMemoryHistory(),
       routes: [
         { path: '/', component: { template: '<i />' } },
+        { path: '/ailleurs', component: { template: '<i />' } },
         {
           path: '/perdu',
           component: () => {
@@ -61,7 +75,7 @@ describe('recoverLostScreens', () => {
         },
       ],
     })
-    recoverLostScreens(router, onFailure)
+    recoverLostScreens(router, onFailure, onDefect)
     return router
   }
   const visit = (router: ReturnType<typeof lostRouter>) =>
@@ -77,6 +91,22 @@ describe('recoverLostScreens', () => {
     await visit(router)
     await vi.waitFor(() => expect(onFailure).toHaveBeenCalled())
     expect(open).toHaveBeenCalledTimes(1)
+    // Et ce n'est plus un morceau périmé : le journal du serveur doit le savoir
+    expect(onDefect).toHaveBeenCalledTimes(1)
+    expect(isChunkError(onDefect.mock.calls[0]![0])).toBe(false)
+  })
+
+  it('parti ailleurs pendant l’attente : rien ne s’ouvre à la place', async () => {
+    let answer!: (response: Response) => void
+    health.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const router = lostRouter()
+    await router.push('/')
+    await visit(router)
+    await router.push('/ailleurs')
+    answer(new Response('{}', { status: 200 }))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(open).not.toHaveBeenCalled()
+    expect(onFailure).not.toHaveBeenCalled()
   })
 
   it('hors ligne : reste sur l’écran en cours et le dit', async () => {

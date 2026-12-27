@@ -4,7 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router, { leadNewcomers } from './router'
 import { setUnauthorizedHandler } from './services/api'
-import { installErrorReporting } from './services/clientErrors'
+import { installErrorReporting, reportError } from './services/clientErrors'
 import { recoverLostScreens } from './services/pwa/chunks'
 import { listenForInstallPrompt } from './services/pwa/install'
 import { registerServiceWorker } from './services/pwa/register'
@@ -18,8 +18,10 @@ import './design'
 listenForInstallPrompt()
 
 const pinia = createPinia()
-recoverLostScreens(router, () =>
-  toast('Cet écran n’a pas pu se charger. Vérifie ta connexion.', { tone: 'bad' }),
+recoverLostScreens(
+  router,
+  () => toast('Cet écran n’a pas pu se charger. Vérifie ta connexion.', { tone: 'bad' }),
+  (error) => reportError(error, ''),
 )
 const app = createApp(App)
 // Avant les greffons : une erreur de leur installation part aussi

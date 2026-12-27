@@ -47,7 +47,11 @@ function makeRouter() {
 describe('erreurs du front', () => {
   it('un morceau introuvable après une mise à jour du serveur ne part pas, le reste si', () => {
     const router = makeRouter()
-    recoverLostScreens(router, () => undefined)
+    recoverLostScreens(
+      router,
+      () => undefined,
+      () => undefined,
+    )
     const lost = new TypeError('Failed to fetch dynamically imported module: /assets/x.js')
     window.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload: lost }))
     reportError(lost, 'home')
