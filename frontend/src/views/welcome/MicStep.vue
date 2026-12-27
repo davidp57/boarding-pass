@@ -9,6 +9,7 @@ import { MicButton, SpeakButton, useVoiceState } from '@/components/voice'
 import { ASR_MESSAGES, usesServerRecognition } from '@/services/voice/asr'
 import { cancelRecording, lastStartError, startRecording } from '@/services/voice/recorder'
 import { recordMicUnavailable, recordPermissionDenied } from '@/services/voice/state'
+import { voiceDestination } from '@/services/voice/privacy'
 import { activeStrategy } from '@/services/voice/strategy'
 
 /** Phrase de l'essai : elle a déjà son fichier audio. */
@@ -62,6 +63,7 @@ onBeforeUnmount(() => void cancelRecording())
 <template>
   <template v-if="phase === 'ask'">
     <p>Ton navigateur va te demander l'accès au micro. Accepte, puis on fait un essai.</p>
+    <p class="where">{{ voiceDestination() }}</p>
     <BpButton variant="sun" :loading="asking" @click="ask">Autoriser le micro</BpButton>
   </template>
 
@@ -98,6 +100,11 @@ onBeforeUnmount(() => void cancelRecording())
 </template>
 
 <style scoped>
+.where {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .phrase {
   text-align: center;
 }
