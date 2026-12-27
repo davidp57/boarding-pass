@@ -26,6 +26,7 @@
 // vérification) et `next`. Le composant n'attribue aucune XP : l'activité enregistre l'événement.
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 
+import { announce, type AnnouncementPart } from '@/components/ui/announcer'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
@@ -246,6 +247,18 @@ const help = computed(() => {
   }
 })
 
+/**
+ * Dit le résultat de la tentative, une fois. Le texte affiché, lui, n'est pas une zone annoncée : il
+ * change à chaque état et à chaque mot reconnu, et le lecteur d'écran parlerait dans le micro.
+ */
+function announceOutcome(): void {
+  const parts: AnnouncementPart[] = [title.value]
+  if (status.value !== 'ok' || imperfect.value || props.successHelp) parts.push(help.value)
+  if (showHeard.value)
+    parts.push("J'ai entendu :", { en: heard.value.map((word) => word.text).join(' ') })
+  announce(parts)
+}
+
 const micLabel = computed(() => {
   if (busy.value) return recordOnly.value ? "Arrêter l'enregistrement" : "Arrêter l'écoute"
   if (hasNext.value) return 'Redire la phrase'
@@ -457,6 +470,7 @@ async function startAttempt(): Promise<void> {
     if (!started && turn === attempt) {
       errorMessage.value = "Je n'arrive pas à enregistrer ta voix. Touche « Je l'ai dit »."
       status.value = 'error'
+      announceOutcome()
     }
     return
   }
@@ -504,6 +518,8 @@ async function startAttempt(): Promise<void> {
     missing.value = result.missing
     lacking.value = result.lacking
     status.value = result.ok ? 'ok' : 'retry'
+    // Avant l'événement : l'activité qui en sait plus remplace cette annonce par la sienne
+    announceOutcome()
     sounds.play(result.ok ? 'ok' : 'retry')
     emit('result', result)
   } catch (error) {
@@ -520,6 +536,7 @@ async function startAttempt(): Promise<void> {
     }
     errorMessage.value = error instanceof Error ? error.message : ASR_MESSAGES.other
     status.value = 'error'
+    announceOutcome()
   }
 }
 
@@ -543,7 +560,9 @@ async function finishRecording(turn: number): Promise<void> {
   // La garde de durée a pu arrêter l'enregistrement avant l'apprenant
   const recording = (await stopRecording()) ?? lastRecording()
   if (turn === attempt) mine.value = recording?.url ?? null
-  if (turn === attempt) status.value = mine.value ? 'recorded' : 'idle'
+  if (turn !== attempt) return
+  status.value = mine.value ? 'recorded' : 'idle'
+  if (mine.value) announceOutcome()
 }
 
 async function playMine(): Promise<void> {
@@ -578,6 +597,7 @@ function onSaid(): void {
     if (recordOnly.value) void finishRecording(attempt)
     else stopListening()
   }
+  announce("C'est noté.")
   emit('said')
 }
 
@@ -604,6 +624,11 @@ function reset(forgetFailures = false): void {
   errorMessage.value = null
   if (forgetFailures) resetFailures()
 }
+
+// Le signal de départ : sans lui, qui n'a pas l'écran parle dans un micro encore fermé
+watch(capturing, (value) => {
+  if (value && status.value === 'listen') announce('Parle !')
+})
 
 // La jauge ne suit la voix que pendant la capture
 watch(status, (value) => {
@@ -640,7 +665,7 @@ defineExpose({ reset, status })
     :data-capture="status === 'listen' && capturing ? 'on' : undefined"
     :style="{ '--level': level.toFixed(2) }"
   >
-    <div aria-live="polite" class="mic-text">
+    <div class="mic-text">
       <p class="mic-state">{{ title }}</p>
       <p class="mic-help">{{ help }}</p>
       <p v-if="showHeard" class="mic-heard">

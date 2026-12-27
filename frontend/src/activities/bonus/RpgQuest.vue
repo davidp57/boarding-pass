@@ -7,6 +7,7 @@
 // Fin : `quest_completed` avec la ligne de fin atteinte.
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, usePronunciation } from '@/components/voice'
 import { pickChoice } from '@/core/bonus'
@@ -100,6 +101,7 @@ async function play(mine: number): Promise<void> {
     if (!line) return
     if (line.role === learner) {
       toSay.value = line
+      announce(['À toi :', { en: plain(line.en) }])
       return
     }
     npc.value = line
@@ -113,6 +115,7 @@ async function play(mine: number): Promise<void> {
       committed.value = false
       touch.value = false
       doubt.value = null
+      announce('À toi : dis une des répliques proposées.')
       return
     }
     const next = advance(props.dialogue, scene.value)
@@ -157,7 +160,10 @@ function onWheelResult(result: MatchResult): void {
   const pick = pendingPick
   if (!result.ok || !pick) return
   if (pick.kind === 'picked') void commit(pick.index)
-  else doubt.value = pick.candidates
+  else {
+    doubt.value = pick.candidates
+    announce('Tu as dit laquelle ? Touche ta réplique.')
+  }
 }
 
 function onLineResult(result: MatchResult): void {
@@ -169,6 +175,7 @@ async function finish(line: Line): Promise<void> {
   const isNew = !found.value.includes(line.id)
   ending.value = { line, isNew }
   phase.value = 'ending'
+  announce(`${isNew ? 'Nouvelle fin découverte' : 'Fin déjà connue'} : ${line.ending ?? ''}`)
   await record('quest_completed', {
     themeId: props.theme.id,
     dialogueId: props.dialogue.id,
@@ -249,7 +256,7 @@ onBeforeUnmount(() => {
         <b>Toi :</b> <span lang="en">{{ lastSaid }}</span>
       </p>
 
-      <section v-if="npc" class="box" aria-live="polite">
+      <section v-if="npc" class="box">
         <span class="sigil" aria-hidden="true"
           ><span>{{ sigil }}</span></span
         >

@@ -7,6 +7,7 @@
 // voix haute, une par une, et l'activité se termine.
 import { computed, nextTick, reactive, ref } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
@@ -117,9 +118,16 @@ async function check(): Promise<void> {
   }
   if (!allOk) {
     sounds.play('retry')
+    const wrong = gaps.flatMap((gap, n) => (verdict.get(gap.key) === 'bad' ? [n + 1] : []))
+    announce(
+      `${wrong.length} ${wrong.length > 1 ? 'trous faux' : 'trou faux'} sur ${gaps.length} : ${wrong.join(', ')}. Touche un trou faux pour le vider.`,
+    )
     return
   }
   sounds.play('ok')
+  announce(
+    `Tout est juste ! Relis tes répliques ${silent.value ? 'dans ta tête' : 'à voix haute'}.`,
+  )
   cheer()
   // Phase changée avant l'écriture : un second appui sur « Vérifier » n'enregistre rien
   phase.value = 'read'

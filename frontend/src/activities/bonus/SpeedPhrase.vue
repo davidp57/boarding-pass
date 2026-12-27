@@ -10,6 +10,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton } from '@/components/voice'
 import { beatsRecord, drawSprint, sprintKey, sprintTime } from '@/core/bonus'
@@ -89,6 +90,7 @@ async function onResult(result: MatchResult): Promise<void> {
   if (ms === null) {
     elapsed.value = Date.now() - startedAt
     outcome.value = { ms, kind: 'invalid' }
+    announce('Temps non compté : trop long ou trop court.')
     return
   }
   elapsed.value = ms
@@ -96,6 +98,13 @@ async function onResult(result: MatchResult): Promise<void> {
   const beaten = beatsRecord(before, ms)
   const kind = beaten ? 'record' : before === undefined ? 'first' : 'slower'
   outcome.value = { ms, kind }
+  announce(
+    kind === 'record'
+      ? `Nouveau record ! ${formatSeconds(ms)}. Avant : ${formatSeconds(before!)}.`
+      : kind === 'first'
+        ? `Premier temps établi : ${formatSeconds(ms)}.`
+        : `${formatSeconds(ms)}. Ton record reste à ${formatSeconds(before!)}.`,
+  )
   if (beaten) {
     records.value += 1
     cheer()
@@ -176,7 +185,7 @@ onBeforeUnmount(stopTimer)
       </template>
     </section>
 
-    <p v-if="phase === 'done' && outcome" class="verdict" :data-kind="outcome.kind" role="status">
+    <p v-if="phase === 'done' && outcome" class="verdict" :data-kind="outcome.kind">
       <template v-if="outcome.kind === 'record'">
         Nouveau record ! <small>Avant : {{ formatSeconds(before!) }}</small>
       </template>

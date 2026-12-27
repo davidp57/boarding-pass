@@ -4,7 +4,7 @@
 // navigateur, l'étape explique « Je l'ai dit ». Rien n'est inscrit au journal : c'est un essai.
 import { onBeforeUnmount, ref, watch } from 'vue'
 
-import { BpButton, BpCard } from '@/components/ui'
+import { announce, BpButton, BpCard } from '@/components/ui'
 import { MicButton, SpeakButton, useVoiceState } from '@/components/voice'
 import { ASR_MESSAGES, usesServerRecognition } from '@/services/voice/asr'
 import { cancelRecording, lastStartError, startRecording } from '@/services/voice/recorder'
@@ -27,6 +27,11 @@ const phase = ref<Phase>(firstPhase())
 const asking = ref(false)
 /** Essai validé par « Je l'ai dit » : le micro, lui, ne dit rien de plus. */
 const said = ref(false)
+
+function onSaid(): void {
+  said.value = true
+  announce("C'est noté. Tu peux embarquer.")
+}
 
 /** Ouvre le micro comme le ferait un exercice, juste le temps que le navigateur demande l'accord. */
 async function ask(): Promise<void> {
@@ -75,11 +80,11 @@ onBeforeUnmount(() => void cancelRecording())
     <MicButton
       :expected="PHRASE"
       success-help="Ton micro marche. Tu peux embarquer."
-      @said="said = true"
+      @said="onSaid"
     >
       <template #listen><SpeakButton :text="PHRASE" variant="pill" label="Écouter" /></template>
     </MicButton>
-    <p v-if="said" class="noted" role="status">C'est noté. Tu peux embarquer.</p>
+    <p v-if="said" class="noted">C'est noté. Tu peux embarquer.</p>
   </template>
 
   <BpCard v-else tone="sunk" class="without" role="status">

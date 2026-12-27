@@ -7,6 +7,7 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import { MicButton, usePronunciation } from '@/components/voice'
 import {
@@ -96,6 +97,10 @@ async function play(mine: number): Promise<void> {
     if (step.kind === 'reply') {
       awaiting.value = { message: step.message, reply: step.reply }
       answered.value = false
+      announce([
+        `Réponds à ${nameOf(step.message.player)}, par exemple :`,
+        { en: step.reply.sample.en },
+      ])
       await scrollDown()
       return
     }
@@ -207,7 +212,7 @@ onBeforeUnmount(() => {
             <li class="me">Toi</li>
           </ul>
         </header>
-        <ol ref="log" class="log" aria-live="polite">
+        <ol ref="log" class="log">
           <li
             v-for="(line, n) in state.transcript"
             :key="n"

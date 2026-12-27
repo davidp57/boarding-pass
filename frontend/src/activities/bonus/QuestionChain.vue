@@ -6,6 +6,7 @@
 // Fin : `chain_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton, usePronunciation } from '@/components/voice'
@@ -74,7 +75,8 @@ async function ask(): Promise<void> {
       speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
     })
   } catch {
-    // Le bouton « Écouter » reste là
+    // Le bouton « Écouter » reste là, et le lecteur d'écran dit la question
+    announce({ en: current.en })
   }
 }
 
@@ -116,6 +118,8 @@ async function advanceTo(next: ChainState): Promise<void> {
 }
 
 function onResult(result: MatchResult): void {
+  if (!result.ok && step.value)
+    announce(['Presque ! Tu peux dire :', { en: step.value.reply.sample.en }])
   if (result.ok && pending && !accepted.value) void advanceTo(pending)
 }
 
@@ -156,7 +160,7 @@ onBeforeUnmount(() => {
       >
     </p>
 
-    <ol class="thread" aria-live="polite">
+    <ol class="thread">
       <template v-for="line in history" :key="line.id">
         <li class="bubble them">
           <small>{{ line.speaker }}</small>

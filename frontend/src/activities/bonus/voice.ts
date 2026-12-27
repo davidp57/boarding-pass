@@ -1,6 +1,7 @@
 // Lecture des répliques des activités bonus : voix du profil, et sans synthèse vocale, le temps
 // de lire à l'écran (même règle que la scène jouée).
 
+import { announce } from '@/components/ui/announcer'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
@@ -16,7 +17,7 @@ export function readingTimeMs(text: string): number {
 export function useLineVoice() {
   const profile = useProfileStore()
 
-  /** Lit la réplique ; sans synthèse, attend le temps de la lire. */
+  /** Lit la réplique ; sans synthèse, le lecteur d'écran la dit, et on attend. */
   async function voice(text: string): Promise<void> {
     try {
       await speak(text, {
@@ -24,6 +25,7 @@ export function useLineVoice() {
         speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
       })
     } catch {
+      announce({ en: text })
       await wait(readingTimeMs(text))
     }
   }

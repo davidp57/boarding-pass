@@ -10,6 +10,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
+import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
@@ -108,6 +109,8 @@ function choose(option: string): void {
   picked.value = option
   const ok = option === question.value.answer
   sounds.play(ok ? 'ok' : 'retry')
+  const right = `« ${question.value.answer} »`
+  announce(ok ? `Juste : ${right}.` : `Faux. La bonne réponse : ${right}.`)
   void answer(ok)
 }
 
@@ -118,7 +121,9 @@ function onResult(result: MatchResult): void {
 }
 
 function onSaid(): void {
-  if (!answered.value) void answer(spokenAnswerOk(failures))
+  if (answered.value) return
+  announce(["C'est noté. La bonne réponse :", { en: saying.value.text }])
+  void answer(spokenAnswerOk(failures))
 }
 
 async function complete(): Promise<void> {
