@@ -21,6 +21,9 @@ export const MAX_EVENTS_PER_BATCH = 500
 /** Attente maximale de `/auth/me` au démarrage. */
 export const ME_TIMEOUT_MS = 8000
 
+/** Attente maximale de la vérification d'un lien : passé ce délai, le formulaire s'affiche. */
+export const LINK_CHECK_TIMEOUT_MS = 5000
+
 export const authApi = {
   login: (username: string, password: string) =>
     request<Account>('/auth/login', {
@@ -34,6 +37,18 @@ export const authApi = {
    * premier écran : passé `ME_TIMEOUT_MS`, l'app s'ouvre sur la dernière session connue.
    */
   me: () => request<Account>('/auth/me', { allowUnauthorized: true, timeoutMs: ME_TIMEOUT_MS }),
+  /** Rejette avec une `ApiError` 404 quand l'invitation ne peut plus servir. */
+  checkInvitation: (token: string) =>
+    request<null>(`/auth/invitations/${encodeURIComponent(token)}`, {
+      allowUnauthorized: true,
+      timeoutMs: LINK_CHECK_TIMEOUT_MS,
+    }),
+  /** Même chose pour un lien de réinitialisation du mot de passe. */
+  checkResetLink: (token: string) =>
+    request<null>(`/auth/reset-links/${encodeURIComponent(token)}`, {
+      allowUnauthorized: true,
+      timeoutMs: LINK_CHECK_TIMEOUT_MS,
+    }),
   register: (token: string, username: string, password: string) =>
     request<Account>('/auth/register', {
       method: 'POST',

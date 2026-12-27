@@ -48,6 +48,7 @@ async function submit(): Promise<void> {
     <BpButton type="submit" :loading="sending" :disabled="!username || !password">
       Me connecter
     </BpButton>
+    <p class="help">Mot de passe oublié ? Demande un lien à la personne qui gère l'app.</p>
     <p class="help">
       Pas encore de compte ? Demande un lien d'invitation à la personne qui gère l'app.
     </p>
