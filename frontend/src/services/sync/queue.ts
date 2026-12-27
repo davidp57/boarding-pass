@@ -25,9 +25,11 @@ import { localIsoTimestamp, uuidv4 } from './ids'
  * - `syncing` : synchro en cours ;
  * - `offline` : pas de réseau, on réessaie au retour du réseau et avec un délai croissant ;
  * - `error` : le serveur a répondu une erreur, on réessaie avec un délai croissant ;
+ * - `full` : le serveur ne prend plus rien, le journal du compte est plein (507) ; tout reste sur
+ *   l'appareil, et un envoi se retente de loin en loin, au cas où la limite aurait été relevée ;
  * - `signed-out` : session perdue (401), plus rien ne part avant une nouvelle connexion.
  */
-export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error' | 'signed-out'
+export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error' | 'full' | 'signed-out'
 
 export interface SyncTransport {
   post(events: readonly GameEvent[]): Promise<PostEventsResponse>
@@ -59,6 +61,12 @@ const DEFAULTS = {
   retryMax: 300_000,
 }
 
+/** Envois suspendus par le serveur : trop de requêtes (429) ou journal plein (507). */
+interface SendPause {
+  until: number
+  status: 'error' | 'full'
+}
+
 const CURSOR_KEY = 'cursor'
 
 function byTimestamp(a: GameEvent, b: GameEvent): number {
@@ -81,6 +89,7 @@ export class EventQueue {
   private running: Promise<void> | null = null
   private again = false
   private failures = 0
+  private pause: SendPause | null = null
   private started = false
   private closed = false
   private retryTimer: ReturnType<typeof setTimeout> | null = null
@@ -103,8 +112,9 @@ export class EventQueue {
     this.now = options.now ?? (() => new Date())
   }
 
-  static async open(userId: number, options: EventQueueOptions = {}): Promise<EventQueue> {
-    return new EventQueue(await openUserDb(userId), options)
+  /** `dbName` : base du compte, donnée par `prepareAccountDb`. */
+  static async open(dbName: string, options: EventQueueOptions = {}): Promise<EventQueue> {
+    return new EventQueue(await openUserDb(dbName), options)
   }
 
   /** Prévient à chaque changement du journal, de la file ou du statut. Renvoie de quoi se désabonner. */
@@ -211,12 +221,20 @@ export class EventQueue {
       this.setStatus('offline')
       return
     }
-    this.setStatus('syncing')
+    // Envois suspendus : la récupération continue, et le statut ne clignote pas à chaque action
+    if (!this.sendPause()) this.setStatus('syncing')
     try {
-      await this.flush()
+      if (!this.sendPause()) await this.flush()
+      // Lue avant la récupération, qui peut durer plus longtemps qu'elle : la file n'est pas vide
+      const pause = this.sendPause()
       await this.pull()
       this.failures = 0
       this.clearRetry()
+      if (pause) {
+        this.setStatus(pause.status)
+        this.scheduleRetry(Math.max(0, pause.until - this.now().getTime()))
+        return
+      }
       this.lastSyncedAt = this.now()
       this.setStatus('idle')
     } catch (error) {
@@ -231,16 +249,46 @@ export class EventQueue {
       }
       this.failures += 1
       this.setStatus(error instanceof NetworkError ? 'offline' : 'error')
-      this.scheduleRetry()
+      const retryAfter = error instanceof ApiError ? (error.retryAfter ?? 0) * 1000 : 0
+      this.scheduleRetry(Math.max(this.backoff(), Math.min(retryAfter, this.options.retryMax)))
     }
   }
 
-  /** Envoie la file par lots, du plus ancien au plus récent, jusqu'à la vider. */
+  /** Suspension des envois encore valable, ou `null`. */
+  private sendPause(): SendPause | null {
+    if (!this.pause) return null
+    const left = this.pause.until - this.now().getTime()
+    // Plus longue que le maximum : l'horloge de l'appareil a reculé, la pause ne veut plus rien dire
+    if (left <= 0 || left > this.options.retryMax) this.pause = null
+    return this.pause
+  }
+
+  /** Suspend les envois sur un 429 ou un 507, sans rien retirer de l'appareil. */
+  private pauseFor(error: unknown): boolean {
+    if (!(error instanceof ApiError) || (error.status !== 429 && error.status !== 507)) return false
+    const full = error.status === 507
+    const asked = error.retryAfter === null ? this.backoff(1) : Math.max(error.retryAfter * 1000, 1)
+    this.pause = {
+      until:
+        this.now().getTime() +
+        (full ? this.options.retryMax : Math.min(asked, this.options.retryMax)),
+      status: full ? 'full' : 'error',
+    }
+    return true
+  }
+
+  /** Envoie la file par lots, du plus ancien au plus récent, jusqu'à la vider ou à une pause. */
   private async flush(): Promise<void> {
     for (;;) {
       const pending = (await this.db.getAll('outbox')).sort(byTimestamp)
       if (pending.length === 0) return
-      const removed = await this.send(pending.slice(0, this.options.batchSize))
+      let removed: number
+      try {
+        removed = await this.send(pending.slice(0, this.options.batchSize))
+      } catch (error) {
+        if (this.pauseFor(error)) return
+        throw error
+      }
       // Le serveur n'a statué sur aucun événement du lot : on n'insiste pas dans ce passage
       if (removed === 0) return
     }
@@ -253,11 +301,11 @@ export class EventQueue {
       response = await this.transport.post(batch)
     } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 422) throw error
-      // Lot mal formé, refusé en entier : on isole le ou les fautifs pour ne pas bloquer la file
+      // Lot mal formé, refusé en entier : on isole le fautif pour ne pas bloquer la file. Par
+      // moitiés : une vingtaine d'envois pour un lot de 500, sous la limite de rythme du serveur
       if (batch.length > 1) {
-        let removed = 0
-        for (const event of batch) removed += await this.send([event])
-        return removed
+        const middle = Math.ceil(batch.length / 2)
+        return (await this.send(batch.slice(0, middle))) + (await this.send(batch.slice(middle)))
       }
       console.error('Événement refusé par le serveur, retiré du journal', batch[0], error.detail)
       return this.forget([], [batch[0]!.id])
@@ -312,12 +360,16 @@ export class EventQueue {
     if (changed) this.emit()
   }
 
-  private scheduleRetry(): void {
+  /** Délai de reprise, doublé à chaque échec. */
+  private backoff(failures = this.failures): number {
+    const exponential = this.options.retryBase * 2 ** (failures - 1)
+    // Étalé entre la moitié et le délai plein : les appareils ne reviennent pas tous ensemble
+    return Math.min(this.options.retryMax, exponential) * (0.5 + this.random() / 2)
+  }
+
+  private scheduleRetry(delay: number): void {
     if (!this.started) return
     this.clearRetry()
-    const exponential = this.options.retryBase * 2 ** (this.failures - 1)
-    // Étalé entre la moitié et le délai plein : les appareils ne reviennent pas tous ensemble
-    const delay = Math.min(this.options.retryMax, exponential) * (0.5 + this.random() / 2)
     this.nextRetryAt = new Date(this.now().getTime() + delay)
     this.retryTimer = setTimeout(() => {
       this.retryTimer = null

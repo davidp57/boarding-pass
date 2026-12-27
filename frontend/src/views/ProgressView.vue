@@ -128,7 +128,7 @@ const masteredStamps = computed(() =>
 const rewards = computed(() => state.value?.rewards)
 const fresh = useRewardReveal(
   rewards,
-  computed(() => auth.account?.id),
+  computed(() => auth.accountKey),
   toRef(() => game.today),
 )
 

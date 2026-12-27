@@ -115,7 +115,7 @@ const missionsDone = computed(() => missions.value.filter((m) => m.done).length)
 const rewards = computed(() => state.value?.rewards)
 const fresh = useRewardReveal(
   rewards,
-  computed(() => auth.account?.id),
+  computed(() => auth.accountKey),
   toRef(() => game.today),
 )
 const showRewards = computed(() => (rewards.value ?? []).some((r) => !r.claimedOn))

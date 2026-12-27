@@ -11,6 +11,7 @@ import { useAuthStore } from '../auth'
 import { useGameStore } from '../game'
 import { useProfileStore } from '../profile'
 
+const DB_NAME = 'boarding-pass-account-test'
 const THEME = 'diablo4-coop'
 const said = (wordId: string) => ({ themeId: THEME, wordId, ok: true })
 
@@ -45,7 +46,7 @@ afterEach(async () => {
 describe('game store', () => {
   it('se recalcule quand une action est enregistrée', async () => {
     const game = useGameStore()
-    await game.open(1, { transport: server.transport() })
+    await game.open(DB_NAME, { transport: server.transport() })
     expect(game.state?.xp.total).toBe(0)
 
     await game.record('word_said', said('loot'))
@@ -55,7 +56,7 @@ describe('game store', () => {
 
   it('se recalcule quand le profil change', async () => {
     const game = useGameStore()
-    await game.open(1, { transport: server.transport() })
+    await game.open(DB_NAME, { transport: server.transport() })
     await game.record('word_said', said('loot'))
     expect(game.state?.missions.some((m) => m.themeId === THEME)).toBe(true)
 
@@ -65,7 +66,7 @@ describe('game store', () => {
 
   it('compte les actions en attente puis intègre celles des autres appareils', async () => {
     const game = useGameStore()
-    await game.open(1, { transport: server.transport(), isOnline: () => false })
+    await game.open(DB_NAME, { transport: server.transport(), isOnline: () => false })
     await game.record('word_said', said('loot'))
     await game.sync()
     expect(game.pendingCount).toBe(1)
@@ -74,7 +75,7 @@ describe('game store', () => {
     // Un autre appareil du même compte envoie une action
     const devices = globalThis.indexedDB
     globalThis.indexedDB = new IDBFactory()
-    const other = await EventQueue.open(1, { transport: server.transport() })
+    const other = await EventQueue.open(DB_NAME, { transport: server.transport() })
     await other.record('word_said', said('dungeon'))
     await other.sync()
     await other.close()
@@ -82,7 +83,7 @@ describe('game store', () => {
     const xpBefore = game.state!.xp.total
 
     await game.close()
-    await game.open(1, { transport: server.transport() })
+    await game.open(DB_NAME, { transport: server.transport() })
     await game.sync()
 
     expect(game.pendingCount).toBe(0)
@@ -94,7 +95,7 @@ describe('game store', () => {
 
   it('une fermeture pendant l’ouverture (401 au démarrage) ne laisse aucun journal ouvert', async () => {
     const game = useGameStore()
-    const opening = game.open(1, { transport: server.transport() })
+    const opening = game.open(DB_NAME, { transport: server.transport() })
     await game.close()
     await opening
 

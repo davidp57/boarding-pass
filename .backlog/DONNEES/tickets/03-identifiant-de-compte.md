@@ -1,6 +1,6 @@
 # TEC-019 — Un identifiant aléatoire par compte, pour nommer la base locale
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `backend/models/user.py`, `backend/alembic/versions/`, `backend/schemas/auth.py`, `frontend/src/services/sync/db.ts`, `frontend/src/services/sync/queue.ts`, `frontend/src/stores/auth.ts`, `frontend/src/components/progress/rewardReveal.ts`, `docs/architecture.md`, `docs/api.md`
 
@@ -33,12 +33,17 @@ En production, le même défaut apparaît dans deux cas.
 
 ## Acceptance criteria
 
-- [ ] Migration testée dans les deux sens (`tests/test_migrations.py`) : chaque compte existant reçoit un `public_id` distinct.
-- [ ] Un test supprime le dernier compte, en crée un autre, et vérifie que le numéro n'est pas réutilisé.
-- [ ] Un test du front ouvre deux comptes de même numéro et de `publicId` différents : chacun a sa base.
-- [ ] Un test de reprise : une ancienne base avec deux événements en file d'envoi est recopiée, les deux événements partent au serveur, l'ancienne base disparaît.
-- [ ] Hors ligne, l'app s'ouvre toujours sur le dernier compte connu.
-- [ ] Doc à jour : `docs/architecture.md` (« Côté client »), `docs/api.md`.
+- [x] Migration testée dans les deux sens (`tests/test_migrations.py`) : chaque compte existant reçoit un `public_id` distinct.
+  Mesure : base de 3 comptes et 600 événements, mêmes lignes et mêmes clés étrangères avant et après ; interrompue, elle laisse la base d'avant.
+- [x] Un test supprime le dernier compte, en crée un autre, et vérifie que le numéro n'est pas réutilisé.
+  Mesure : `test_numero_d_un_compte_supprime_jamais_reutilise`.
+- [x] Un test du front ouvre deux comptes de même numéro et de `publicId` différents : chacun a sa base.
+  Mesure : `accountDb.spec.ts`.
+- [x] Un test de reprise : une ancienne base avec deux événements en file d'envoi est recopiée, les deux événements partent au serveur, l'ancienne base disparaît.
+  Mesure : `accountDb.spec.ts`, et `e2e/local-db.spec.ts` dans Chromium : 702 actions, deux onglets, aucune perdue.
+- [x] Hors ligne, l'app s'ouvre toujours sur le dernier compte connu.
+  Mesure : `session.spec.ts`.
+- [x] Doc à jour : `docs/architecture.md` (« Côté client »), `docs/api.md`.
 
 ## À vérifier sur un vrai téléphone
 

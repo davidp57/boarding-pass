@@ -1,5 +1,5 @@
 // Base IndexedDB d'un compte : une base par compte, pour que deux personnes qui partagent un
-// appareil ne mélangent jamais leurs journaux.
+// appareil ne mélangent jamais leurs journaux. `prepareAccountDb` (accountDb.ts) dit laquelle.
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
@@ -18,12 +18,17 @@ export type UserDb = IDBPDatabase<UserDbSchema>
 
 const DB_VERSION = 1
 
-export function userDbName(userId: number): string {
+export function accountDbName(publicId: string): string {
+  return `boarding-pass-account-${publicId}`
+}
+
+/** Nom d'avant `publicId` : sert encore face à un serveur qui n'en donne pas. */
+export function legacyDbName(userId: number): string {
   return `boarding-pass-user-${userId}`
 }
 
-export function openUserDb(userId: number): Promise<UserDb> {
-  return openDB<UserDbSchema>(userDbName(userId), DB_VERSION, {
+export function openUserDb(name: string): Promise<UserDb> {
+  return openDB<UserDbSchema>(name, DB_VERSION, {
     upgrade(db) {
       db.createObjectStore('events', { keyPath: 'id' })
       db.createObjectStore('outbox', { keyPath: 'id' })

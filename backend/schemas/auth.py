@@ -46,6 +46,7 @@ class ResetRequest(ApiModel):
 
 class UserRead(ApiModel):
     id: int
+    public_id: str
     username: str
     role: UserRole
     created_at: datetime

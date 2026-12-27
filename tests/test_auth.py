@@ -4,11 +4,11 @@ from datetime import timedelta
 
 import jwt
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import delete, update
 
 from backend.config import get_settings
 from backend.database import get_session, utcnow
-from backend.models.user import Invitation, ResetLink, UserRole
+from backend.models.user import Invitation, ResetLink, User, UserRole
 from backend.services.auth import SESSION_COOKIE, hash_token
 from tests.conftest import PASSWORD, MakeClient, add_user, login
 
@@ -337,3 +337,22 @@ def test_essais_refuses_ne_font_pas_grossir_le_limiteur() -> None:
     for i in range(1000):
         assert limiter.acquire("1.2.3.4", f"autre{i}") > 0
     assert len(limiter._by_pair) == get_settings().login_max_failures_per_ip
+
+
+async def test_numero_d_un_compte_supprime_jamais_reutilise(api: AsyncClient) -> None:
+    first = await add_user("premier")
+    last = await add_user("dernier")
+    async with get_session() as db:
+        await db.execute(delete(User).where(User.id == last.id))
+    created = await add_user("suivant")
+    assert created.id > last.id
+    assert len({first.public_id, last.public_id, created.public_id}) == 3
+
+
+async def test_public_id_renvoye_partout_le_meme(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    response = await api.post(
+        "/api/auth/login", json={"username": "apprenant", "password": PASSWORD}
+    )
+    assert response.json()["publicId"] == user.public_id
+    assert (await api.get("/api/auth/me")).json()["publicId"] == user.public_id

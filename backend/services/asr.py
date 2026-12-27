@@ -11,8 +11,6 @@ import asyncio
 import io
 import itertools
 import threading
-import time
-from collections import deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
@@ -23,6 +21,7 @@ import numpy.typing as npt
 from av.audio.resampler import AudioResampler
 
 from backend.config import get_settings
+from backend.services.rate_limit import RateLimiter
 
 # Whisper travaille sur du mono à 16 kHz, en flottants
 SAMPLE_RATE = 16_000
@@ -138,29 +137,6 @@ class WhisperTranscriber:
         text = " ".join(segment.text.strip() for segment in segments).strip()
         # faster-whisper ne rend que la meilleure hypothèse : une seule alternative
         return [text] if text else []
-
-
-class RateLimiter:
-    """Nombre de requêtes par compte, sur une fenêtre glissante d'une minute, en mémoire."""
-
-    def __init__(self) -> None:
-        self._hits: dict[int, deque[float]] = {}
-
-    def acquire(self, user_id: int, per_minute: int) -> int:
-        """Réserve une requête et renvoie 0, ou renvoie les secondes à attendre."""
-        now = time.monotonic()
-        hits = self._hits.setdefault(user_id, deque())
-        while hits and hits[0] <= now - 60:
-            hits.popleft()
-        if len(hits) >= per_minute:
-            return int(hits[0] + 60 - now) + 1
-        hits.append(now)
-        for key in [k for k, v in self._hits.items() if not v or v[-1] <= now - 60]:
-            del self._hits[key]
-        return 0
-
-    def reset(self) -> None:
-        self._hits.clear()
 
 
 class AsrService:

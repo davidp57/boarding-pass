@@ -20,6 +20,11 @@ export class FakeServer {
   /** Identifiants qui rendent tout le lot invalide (422). */
   malformedIds = new Set<string>()
 
+  /** Le journal du compte est plein : tout envoi répond 507. */
+  full = false
+  /** Nombre d'envois encore permis avant un 429 (`Retry-After` de 30 s) ; sans limite par défaut. */
+  allowance = Infinity
+
   private seq = 0
 
   /** Un appareil : chacun a son transport, mais tous parlent au même compte. */
@@ -37,6 +42,9 @@ export class FakeServer {
   private post(events: readonly GameEvent[]) {
     this.posts += 1
     if (this.offline || this.failPosts.has(this.posts)) throw new NetworkError('coupé')
+    if (this.allowance <= 0) throw new ApiError(429, 'trop de requêtes', 30)
+    this.allowance -= 1
+    if (this.full) throw new ApiError(507, 'journal plein')
     if (events.some((e) => this.malformedIds.has(e.id))) throw new ApiError(422, 'lot mal formé')
     const accepted: string[] = []
     const rejected: { id: string; reason: string }[] = []

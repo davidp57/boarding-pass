@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Bandeau discret « Hors ligne, N actions en attente ». Il n'apparaît que lorsque l'appareil
 // est hors ligne, ou quand la synchro bute (« Réessayer » relance l'envoi).
+// Un journal plein ne se règle pas en réessayant : il renvoie vers la personne qui gère l'app.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BpIcon from '@/components/ui/BpIcon.vue'
@@ -27,6 +28,8 @@ onBeforeUnmount(() => {
 const offline = computed(() => !online.value || game.syncStatus === 'offline')
 const failing = computed(() => !offline.value && game.syncStatus === 'error')
 
+const full = computed(() => !offline.value && game.syncStatus === 'full')
+
 const pending = computed(() => {
   const n = game.pendingCount
   if (n === 0) return ''
@@ -35,6 +38,7 @@ const pending = computed(() => {
 
 const text = computed(() => {
   if (offline.value) return pending.value ? `Hors ligne, ${pending.value}` : 'Hors ligne'
+  if (full.value) return "Ton journal est plein, préviens la personne qui gère l'app."
   return pending.value ? `Synchro en pause, ${pending.value}` : 'Synchro en pause'
 })
 
@@ -50,7 +54,7 @@ async function retry(): Promise<void> {
 
 <template>
   <div class="offline-zone" role="status" aria-live="polite">
-    <div v-if="offline || failing" class="offline" data-testid="offline-indicator">
+    <div v-if="offline || failing || full" class="offline" data-testid="offline-indicator">
       <BpIcon name="offline" :size="18" />
       <span>{{ text }}</span>
       <button v-if="failing" type="button" :disabled="retrying" @click="retry">Réessayer</button>

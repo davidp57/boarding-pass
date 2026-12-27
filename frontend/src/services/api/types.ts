@@ -8,6 +8,11 @@ export type Role = 'admin' | 'learner'
 
 export interface Account {
   id: number
+  /**
+   * Identifiant aléatoire du compte : nomme sa base locale. Absent d'un compte gardé par une
+   * version précédente de l'app, et des réponses d'un serveur pas encore à jour.
+   */
+  publicId?: string
   username: string
   role: Role
   createdAt: string
