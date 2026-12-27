@@ -6,7 +6,7 @@ import { COUCH_CARD_SIZE } from '../bonus/couch'
 import { isSprintTime, sprintKey } from '../bonus/sprint'
 import { isEventType, type EventType, type GameEvent } from '../events'
 import { accorder, type Genre } from './accorder'
-import { levelsOf, playLevel } from '../levels'
+import { levelsOf, playLevel, type LevelId } from '../levels'
 
 import type { Catalog, CatalogTheme, GameMission, ProfileLike } from './catalog'
 import { epochDayResolver, fromEpochDay, isoWeekIndex, toEpochDay } from './day'
@@ -152,9 +152,24 @@ export function levelTitle(level: number, genre: Genre): string {
   return level > last ? `${title} ${level - last + 1}` : title
 }
 
-/** Le mot `wordId` existe dans un des niveaux du thème. */
-function hasWord(theme: CatalogTheme, wordId: string): boolean {
-  return levelsOf(theme).some((level) => theme.levels[level]!.words.some((w) => w.id === wordId))
+/**
+ * Ce que le calcul lit d'un thème : les niveaux de chaque mot, et combien de mots il reste à dire
+ * dans chaque niveau. Compter plutôt que reparcourir : un mot dit juste revient des milliers de fois.
+ */
+interface ThemeWords {
+  levels: Map<string, LevelId[]>
+  left: Map<LevelId, number>
+}
+
+function indexWords(theme: CatalogTheme): ThemeWords {
+  const levels: ThemeWords['levels'] = new Map()
+  const left: ThemeWords['left'] = new Map()
+  for (const level of levelsOf(theme)) {
+    const ids = new Set(theme.levels[level]!.words.map((word) => word.id))
+    left.set(level, ids.size)
+    for (const id of ids) levels.set(id, [...(levels.get(id) ?? []), level])
+  }
+  return { levels, left }
 }
 
 function delayOf(box: number): number {
@@ -169,14 +184,13 @@ export function computeState(
 ): GameState {
   const todayEpoch = toEpochDay(today)
   const epochDayOf = epochDayResolver(profile.timezone)
-  const themes = new Map(catalog.map((theme) => [theme.id, theme]))
+  const themes = new Map(catalog.map((theme) => [theme.id, indexWords(theme)]))
 
   let xpTotal = 0
   let xpToday = 0
   const countedKeys = new Set<string>()
   const wordsByDay = new Map<number, Set<string>>()
   const wordsEver = new Set<string>()
-  const wordsByTheme = new Map<string, Set<string>>()
   const leitner = new Map<string, { themeId: string; wordId: string; box: number; last: number }>()
   const activeDays = new Set<number>()
   const todayEntries: TodayEntry[] = []
@@ -222,20 +236,16 @@ export function computeState(
     if (!ofDay) wordsByDay.set(day, (ofDay = new Set()))
     ofDay.add(key)
     if (ofDay.size >= WORDS_BONUS_COUNT) gain('words_bonus', '', day, XP.fiveWordsBonus)
+    if (wordsEver.has(key)) return
     wordsEver.add(key)
     for (const [badge, count] of WORD_BADGES) if (wordsEver.size >= count) award(badge, day)
-    let ofTheme = wordsByTheme.get(themeId)
-    if (!ofTheme) wordsByTheme.set(themeId, (ofTheme = new Set()))
-    ofTheme.add(wordId)
     // Thème complet : tous les mots d'un de ses niveaux dits juste
     const theme = themes.get(themeId)
-    const complete = theme
-      ? levelsOf(theme).some((level) => {
-          const words = theme.levels[level]!.words
-          return words.length > 0 && words.every((w) => ofTheme.has(w.id))
-        })
-      : false
-    if (complete) award('theme-complete', day)
+    for (const level of theme?.levels.get(wordId) ?? []) {
+      const left = theme!.left.get(level)! - 1
+      theme!.left.set(level, left)
+      if (left === 0) award('theme-complete', day)
+    }
   }
 
   for (const { event, ms } of orderJournal(events)) {
@@ -333,7 +343,7 @@ export function computeState(
         const theme = themes.get(themeId)
         const phrases = new Set(
           (Array.isArray(heard) ? heard : []).filter(
-            (id) => typeof id === 'string' && (!theme || hasWord(theme, id)),
+            (id) => typeof id === 'string' && (!theme || theme.levels.has(id)),
           ),
         )
         const count = Math.min(phrases.size, COUCH_CARD_SIZE)
@@ -393,7 +403,7 @@ export function computeState(
     }
     words[key] = progress
     const theme = themes.get(entry.themeId)
-    const inCatalog = theme ? hasWord(theme, entry.wordId) : false
+    const inCatalog = theme?.levels.has(entry.wordId) ?? false
     if (dueEpoch <= todayEpoch && active.has(entry.themeId) && inCatalog) dueReviews.push(progress)
   }
   dueReviews.sort((a, b) =>

@@ -83,6 +83,16 @@ function offsetAt(timeZone: string, ms: number): number {
  * sont décalés d'un multiple de 15 minutes et changent d'heure sur un quart d'heure.
  */
 export function epochDayResolver(timeZone: string): (ms: number) => number {
+  let resolver = resolvers.get(timeZone)
+  if (!resolver) resolvers.set(timeZone, (resolver = createResolver(timeZone)))
+  return resolver
+}
+
+// Un seul par fuseau, gardé d'un calcul à l'autre : ses décalages ne changent pas, et les relire
+// pour chaque jour du journal pesait autant que le tri
+const resolvers = new Map<string, (ms: number) => number>()
+
+function createResolver(timeZone: string): (ms: number) => number {
   const offsetByUtcDay = new Map<number, number | null>()
   const offsetByQuarter = new Map<number, number>()
   return (ms) => {
