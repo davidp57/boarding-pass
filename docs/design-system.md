@@ -56,6 +56,7 @@ Tous s'importent depuis `@/components/ui` (ou leur fichier).
 | `TextField` | `v-model`, `label`, `type`, `autocomplete`, `hint`, `error` | Champ avec libellé, aide et erreur reliées ; avec `type="password"`, un bouton à icône affiche ou cache la saisie, sans prendre le focus |
 | `SegmentedControl` | `v-model`, `label`, `options` (`{ value, label, disabled?, note? }[]`) | Choix exclusif en pastilles ; une option `disabled` est grisée, avec sa `note` en petit (« Bientôt ») |
 | `SwitchToggle` | `v-model`, `label`, `hint` | Interrupteur sur toute la largeur |
+| `LoadState` | `failed`, `retry` | « Chargement… » pendant qu'un contenu arrive ; en cas d'échec, un message et « Réessayer » |
 | `ToastHost` | — | Déjà monté dans `App.vue` |
 
 Fonctions :
@@ -75,7 +76,8 @@ Composants de thème (`@/components/themes`) :
 | `OfflineAudio` | `themeId` | « Disponible hors ligne » : taille, avancement, annulation ; rien pour un thème qui n'est pas à bord ([détails](architecture.md#hors-ligne)) |
 
 - `useLevelUps()` : propositions en cours pour les thèmes actifs, et les gestes qui y répondent (monter le thème, monter le profil, refuser), enregistrés dans le profil.
-- `useRouteTheme()` : le thème de la route au niveau demandé par `?level=`, ou au niveau joué du profil.
+- `useRouteTheme()` : le thème de la route au niveau demandé par `?level=`, ou au niveau joué du profil ; `content` dit où en est son chargement.
+- `useThemeContent(ids)` : charge le contenu de thèmes ; rend `status` et `retry`, que `LoadState` affiche.
 
 ## Voix (`@/components/voice`)
 

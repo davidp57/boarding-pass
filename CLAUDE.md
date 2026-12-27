@@ -44,7 +44,8 @@ npm run test:unit
 npm run lint          # oxlint + eslint (corrige)
 npm run format        # prettier
 npm run type-check
-npm run build
+npm run build         # finit par `npm run size` : fichier d'entrée sous 300 Ko
+node scripts/bench-state.mjs   # coût de computeState, processeur bridé
 ```
 
 Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajouter `ports: ["8000:8000"]` en local, le compose n'en publie pas).
