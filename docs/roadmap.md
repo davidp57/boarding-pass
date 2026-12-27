@@ -13,5 +13,11 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 8. **PILOTE** : thème « Pilote de chasse », de la radio de base à la mission SEAD.
 9. **DICO** : dictionnaire de 1 000 mots hors thème et exercice « Dictionnaire ».
 10. **COMMS** : prototype d'entraînement au collationnement radio, en français, qui décidera d'une app dédiée aux pilotes de la VEAF.
+11. **DONNEES** : sauvegardes, première release, quota du journal, identifiant de compte, dépendances figées.
+12. **ACCUEIL** : parcours d'accueil d'un compte neuf, thèmes à bord depuis leur page.
+13. **COMPTE** : compte de l'apprenant, écran de l'admin, durcissement du serveur. Démarre après TEC-019 (lot DONNEES).
+14. **FINITION** : confort d'usage, accessibilité, poids du front, tests. Démarre après BIZ-046 (lot ACCUEIL).
+
+Les lots 11 à 14 viennent de la revue du 2026-12-27.
 
 CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.
