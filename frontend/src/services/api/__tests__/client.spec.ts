@@ -4,6 +4,8 @@ import {
   ApiError,
   ME_TIMEOUT_MS,
   NetworkError,
+  SESSION_CHANGE_TIMEOUT_MS,
+  WRONG_PASSWORD,
   authApi,
   isTransient,
   profileApi,
@@ -99,5 +101,131 @@ describe('client API', () => {
   it('accepte une réponse sans corps', async () => {
     respond(204)
     await expect(authApi.logout()).resolves.toBeNull()
+  })
+})
+
+describe('changement de session', () => {
+  const json = (status: number, body: unknown = {}) =>
+    new Response(JSON.stringify(body), { status })
+
+  /** Serveur à cookie unique : le renouvellement remplace la session par une neuve. */
+  function server() {
+    const calls: string[] = []
+    const pending: { path: string; answer: (response: Response) => void }[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const path = url.replace('/api', '')
+        calls.push(path)
+        return new Promise<Response>((answer) => pending.push({ path, answer }))
+      }),
+    )
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
+    return {
+      calls,
+      tick,
+      /** Répond à la plus ancienne requête en attente sur ce chemin. */
+      async answer(path: string, response: Response) {
+        const i = pending.findIndex((p) => p.path === path)
+        pending.splice(i, 1)[0]!.answer(response)
+        await tick()
+      },
+    }
+  }
+
+  it('attend les requêtes en cours, et retient les suivantes', async () => {
+    const { calls, tick, answer } = server()
+    const before = profileApi.get()
+    await tick()
+    const change = authApi.changePassword('ancien', 'nouveau-mot')
+    const after = profileApi.get()
+    await tick()
+    expect(calls).toEqual(['/profile'])
+    await answer('/profile', json(200))
+    expect(calls).toEqual(['/profile', '/auth/password'])
+    await answer('/auth/password', json(200))
+    expect(calls).toEqual(['/profile', '/auth/password', '/profile'])
+    await answer('/profile', json(200))
+    await Promise.all([before, change, after])
+  })
+
+  it('une requête trop lente, refusée avec l’ancien cookie, repart sans déconnecter', async () => {
+    vi.useFakeTimers()
+    const lost = vi.fn()
+    setUnauthorizedHandler(lost)
+    const { calls, answer } = server()
+    const flush = () => vi.advanceTimersByTimeAsync(1)
+    const slow = profileApi.get()
+    await flush()
+    const change = authApi.logoutOthers()
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(calls).toEqual(['/profile', '/auth/logout-others'])
+    void answer('/auth/logout-others', json(200))
+    await flush()
+    await change
+    void answer('/profile', json(401, { detail: 'session invalide' }))
+    await flush()
+    void answer('/profile', json(200, { displayName: 'you' }))
+    await flush()
+    await expect(slow).resolves.toEqual({ displayName: 'you' })
+    expect(lost).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
+  it('mauvais mot de passe : la session reste ; session fermée : elle est perdue', async () => {
+    const lost = vi.fn()
+    setUnauthorizedHandler(lost)
+    respond(401, { detail: WRONG_PASSWORD })
+    await expect(authApi.deleteAccount('x')).rejects.toThrow(WRONG_PASSWORD)
+    expect(lost).not.toHaveBeenCalled()
+    respond(401, { detail: 'session invalide' })
+    await expect(authApi.changePassword('x', 'y')).rejects.toBeInstanceOf(ApiError)
+    expect(lost).toHaveBeenCalledOnce()
+  })
+
+  it('un changement raté laisse passer la suite', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(authApi.logoutOthers()).rejects.toBeInstanceOf(NetworkError)
+    respond(200, { displayName: 'you' })
+    await expect(profileApi.get()).resolves.toBeTruthy()
+  })
+
+  it.each([
+    ['changer de mot de passe', () => authApi.changePassword('ancien', 'nouveau')],
+    ['déconnecter les autres', () => authApi.logoutOthers()],
+    ['supprimer le compte', () => authApi.deleteAccount('secret')],
+  ])('%s : un serveur muet ne bloque pas les autres requêtes sans fin', async (_name, change) => {
+    vi.useFakeTimers()
+    try {
+      const fetchMock = vi.fn((path: string, init: RequestInit) =>
+        path === '/api/profile'
+          ? Promise.resolve(new Response('{}'))
+          : new Promise<Response>((_, reject) => {
+              init.signal?.addEventListener('abort', () => reject(new Error('abandonnée')))
+            }),
+      )
+      vi.stubGlobal('fetch', fetchMock)
+      const changing = change().catch((error: unknown) => error)
+      const waiting = profileApi.get()
+      await vi.advanceTimersByTimeAsync(SESSION_CHANGE_TIMEOUT_MS - 1)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(await changing).toBeInstanceOf(NetworkError)
+      await waiting
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('compte encore là : seul un « non » explicite compte', async () => {
+    respond(200, { exists: false })
+    expect(await authApi.accountExists('p')).toBe(false)
+    respond(200, { exists: true })
+    expect(await authApi.accountExists('p')).toBe(true)
+    respond(200, { autre: 1 })
+    expect(await authApi.accountExists('p')).toBe(true)
+    respond(404, { detail: 'Not Found' })
+    await expect(authApi.accountExists('p')).rejects.toBeInstanceOf(ApiError)
   })
 })

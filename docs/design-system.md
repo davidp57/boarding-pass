@@ -2,12 +2,15 @@
 
 Ce document dit ce que les écrans et les activités trouvent tout prêt dans `frontend/src/`.
 La direction visuelle vient de la maquette validée : [design/index.html](../design/index.html) et [design/tokens.md](../design/tokens.md).
-Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin sur `/vitrine` (lien en bas des réglages).
+Une vitrine de chaque composant, en clair et en sombre, est servie à l'admin sur `/vitrine` (lien dans « Mon compte et l'app », dans les réglages).
 
 ## Règles
 
 - Un composant n'emploie que les variables de [`design/tokens.css`](../frontend/src/design/tokens.css), jamais une couleur en dur.
   Les couleurs suivent le thème du système (`light-dark()`) ; `data-theme="light"` ou `"dark"` sur `<html>` le force.
+- L'apparence (automatique, claire, sombre) est un réglage de l'appareil, gardé dans `localStorage` (`bp.appearance`) et changé par `setAppearance()` (`design/appearance.ts`).
+  `public/appearance.js` l'applique dans le `<head>`, avant le premier affichage ; il corrige aussi `theme-color`.
+  C'est un fichier à part, car une politique de sécurité (CSP) refuse les scripts écrits dans la page.
 - Le texte posé sur la mandarine ou le soleil est `--on-bright` (sombre), jamais blanc.
   Pour du texte mandarine sur fond clair, prendre `--tangerine-ink` : la mandarine vive n'y tient pas le contraste AA.
 - Une seule audace par écran : la carte d'embarquement, la carte du mot, le micro, le tampon ou le tableau des départs.
@@ -140,10 +143,10 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 
 ## Coquille
 
-- Routes : `home` (`/`), `welcome` (`/bienvenue`, parcours d'accueil, plein écran), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro, sans lien), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `welcome` (`/bienvenue`, parcours d'accueil, plein écran), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
-- Un lien avec un `hash` (`{ name: 'settings', hash: '#s-themes' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
+- Un lien avec un `hash` (`{ name: 'settings-me', hash: '#indicatif' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, séance en pause à reprendre, bouton de séance (secondaire tant qu'une séance attend), « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
@@ -164,7 +167,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`).
   La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.
-- Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding`, partagé avec les réglages ; le dernier thème ne se retire pas).
+- Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding` ; le dernier thème ne se retire pas).
   Au bout de chaque ligne, `ProgressTag` dit « Nouveau », « En cours » ou « Fait », avec un chiffre quand il existe ; voir [architecture.md](architecture.md#continuer-un-thème).
   Les bonus (côté jeu, quêtes comprises, et voix) sont repliés sous un titre.
   Les activités vivent sur `/play/:themeId/:activity` (`words`, `quiz`, `quiz-reverse`, et `gaps` ou `scene` avec `?dialogue=<id>`), le Défi à deux sur `/challenge/:themeId` et la Fiche conversation sur `/themes/:themeId/sheet`.
@@ -173,12 +176,27 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   « Réclamer » demande confirmation, puis enregistre `reward_claimed`.
 - Défi à deux (`DuoView`, `ChallengeView`) : le partenaire tient le téléphone, traduction et aides se dévoilent d'un geste, « Encore » remet la question en fin de file, `challenge_completed` s'enregistre à la fin (le jeu le compte une fois par thème et par jour). Les écrans Thèmes et Accueil y mènent par `{ name: 'challenge', params: { themeId } }`.
 - Fiche conversation (`ConversationSheet`) : mots avec prononciation, puis questions ; « Partager » (Web Share API, sinon copie du lien) et « Imprimer » (feuille de style `@media print`, une page A4 pour le thème Voyage). Lien : `{ name: 'sheet', params: { themeId } }`.
-- Diagnostic du micro (`/diag-micro`, tout compte connecté, sans lien) : le verdict ✅ / ❌ de chaque essai en tête, une carte par essai avec le mot à dire et le bouton de l'étape suivante, puis le journal horodaté et « Copier le journal ».
+- Diagnostic du micro (`/diag-micro`, tout compte connecté, lien dans « Voix et micro ») : le verdict ✅ / ❌ de chaque essai en tête, une carte par essai avec le mot à dire et le bouton de l'étape suivante, puis le journal horodaté et « Copier le journal ».
   Avant les essais, « Réglages du micro » compare cinq prises de la même phrase (`components/diag/MicCompare.vue`) : une carte par réglage, « Enregistrer » / « Arrêter », les mesures, puis « Réécouter ».
-- Écoute des voix (`/ecoute`, admin, lien en bas des réglages) : chaque texte anglais des thèmes et du dictionnaire avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
+- Écoute des voix (`/ecoute`, admin, lien dans « Mon compte et l'app ») : chaque texte anglais des thèmes et du dictionnaire avec son fichier audio, par accent, avec un filtre ; chaque lecteur attend un geste, rien ne se lance seul.
   Un texte sans fichier est signalé.
-- Réglages : prénom, accord des titres, niveau, accent, vitesse, sons, thèmes actifs (tableau des départs), récompenses réelles, installation, mise à jour, place occupée, déconnexion.
-  Chaque changement s'enregistre tout de suite par `useProfileStore().save`.
+- Réglages (`/reglages`) : une page d'entrée, avec une ligne par sous-page (`SettingsRow`) qui rappelle la valeur courante, et une ligne vers l'onglet Thèmes.
+  Les sous-pages sont dans `views/settings/` :
+
+  | Sous-page | Route | Contenu |
+  |---|---|---|
+  | Toi | `settings-me` | Prénom, accord des titres, niveau, exigence de prononciation, indicatif radio (si un thème qui le dit est à bord) |
+  | Voix et micro | `settings-voice` | Accent, vitesse, essai de la voix, reconnaissance et où part la voix, diagnostic du micro |
+  | Affichage et sons | `settings-display` | Apparence, sons du jeu |
+  | Récompenses réelles | `settings-rewards` | Liste, ajout, retrait |
+  | Mon compte et l'app | `settings-account` | Mot de passe, autres appareils, déconnexion, suppression du compte, mise à jour, installation, place occupée, pages de l'admin, version |
+
+  Un réglage du profil s'enregistre tout de suite (`useProfileSettings`).
+  Un ancien lien vers une section (`/reglages#s-themes`) mène à la bonne page (`formerSection`, dans le routeur).
+- Où part la voix : une phrase sous le réglage « Reconnaissance de la voix », et la même à l'étape « Ton micro » de l'accueil (`voiceDestination()`).
+  Elle décrit le mode réellement actif sur l'appareil, pas le choix affiché.
+- Comptes (`/admin`, admin) : invitations en cours, puis comptes avec leur dernière activité ; « Gérer » ouvre une feuille (lien de mot de passe, désactivation, suppression).
+- Une action sans retour se confirme dans une feuille du bas, avec un bouton bordé de rouge : le mot de passe pour son propre compte, l'identifiant à recopier pour celui d'un autre.
 
 ## Icônes de l'app
 

@@ -1,6 +1,6 @@
 # TEC-020 — Mots de passe trop courants refusés
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `backend/schemas/auth.py`, `backend/services/auth.py`, fichier de la liste, `frontend/src/views/auth/`, `tests/test_auth.py`, `README.md`, `.env.example`
 
@@ -22,8 +22,8 @@ La limite d'essais de connexion (5 par compte et par adresse sur 15 minutes) fre
 
 ## Acceptance criteria
 
-- [ ] `12345678`, `password123` et un mot de passe égal à l'identifiant sont refusés (422), avec un motif lisible.
-- [ ] Un mot de passe de 10 caractères hors liste est accepté.
-- [ ] Les comptes existants se connectent toujours avec leur mot de passe actuel, même court.
-- [ ] Un `ADMIN_PASSWORD` trop courant empêche la création du premier admin, avec un message qui ne recopie pas le mot de passe.
-- [ ] Doc à jour : `README.md`, `.env.example`.
+- [x] `12345678`, `password123` et un mot de passe égal à l'identifiant sont refusés (422), avec un motif lisible.
+- [x] Un mot de passe de 10 caractères hors liste est accepté.
+- [x] Les comptes existants se connectent toujours avec leur mot de passe actuel, même court.
+- [x] Un `ADMIN_PASSWORD` trop courant empêche la création du premier admin, avec un message qui ne recopie pas le mot de passe.
+- [x] Doc à jour : `README.md`, `.env.example`.

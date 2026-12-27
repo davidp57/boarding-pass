@@ -18,8 +18,9 @@ Une session ouverte avant ce changement de nom, sous `bp_session`, reste valable
 Un envoi (`POST`, `PUT`, `PATCH`, `DELETE`) dont l'en-tête `Origin` désigne un autre site répond 403, sauf si ce site est dans `CORS_ALLOWED_ORIGINS`.
 Sans `Origin` (un script, `curl`), il passe.
 
-La déconnexion efface le cookie de l'appareil seulement.
-Une réinitialisation du mot de passe coupe toutes les sessions du compte.
+La déconnexion efface le cookie de l'appareil seulement : une copie de ce cookie reste valable.
+Une réinitialisation du mot de passe et une désactivation coupent toutes les sessions du compte.
+Un changement de mot de passe et `POST /auth/logout-others` les coupent aussi, et rendent un cookie neuf à l'appareil qui les demande.
 
 ## Comptes
 
@@ -32,9 +33,18 @@ Une réinitialisation du mot de passe coupe toutes les sessions du compte.
 | `GET /auth/invitations/{token}` | tous | Dit si l'invitation peut encore servir, sans la consommer : 204 si oui, 404 si elle est inconnue, expirée ou déjà utilisée, sans préciser |
 | `GET /auth/reset-links/{token}` | tous | Même réponse pour un lien de réinitialisation |
 | `POST /auth/reset` | tous | `{token, password}` ; consomme le lien, change le mot de passe et pose le cookie. 400 si le lien est invalide, expiré ou déjà utilisé |
-| `GET /admin/users` | admin | Liste des comptes |
+| `POST /auth/password` | connecté | `{currentPassword, newPassword}` ; change le mot de passe, coupe les autres sessions, retire le lien de réinitialisation en cours, pose un cookie neuf et renvoie le compte. 401 si le mot de passe actuel est faux, 422 si le nouveau est refusé, 429 comme la connexion |
+| `POST /auth/logout-others` | connecté | Coupe les autres sessions, pose un cookie neuf et renvoie le compte |
+| `DELETE /auth/me` | connecté | `{password}` ; supprime le compte et toutes ses données (204). 401 si le mot de passe est faux, 409 pour le dernier admin actif, 429 comme la connexion |
+| `GET /auth/accounts/{publicId}` | tous | `{exists}` : dit si ce compte existe encore. Sert à l'appareil dont la demande de suppression n'a pas reçu de réponse |
+| `GET /admin/users` | admin | Liste des comptes, avec `disabledAt` et `lastActivityAt` (arrivée du dernier événement, ou `null`) |
+| `POST /admin/users/{id}/disable` | admin | Désactive le compte (204) : ses sessions tombent, sa connexion est refusée, ses données restent. 409 pour le dernier admin actif ou pour son propre compte |
+| `POST /admin/users/{id}/enable` | admin | Réactive le compte (204) ; il doit se reconnecter |
+| `DELETE /admin/users/{id}` | admin | Supprime le compte et toutes ses données (204). Mêmes 409 |
+| `POST /admin/users/{id}/reset-link` | admin | Renvoie `{token, expiresAt}`, valable 24 heures ; remplace le lien précédent non utilisé. 409 pour un compte désactivé |
 | `POST /admin/invitations` | admin | `{role?}` (`learner` par défaut) ; renvoie `{token, expiresAt}`, valable 7 jours |
-| `POST /admin/users/{id}/reset-link` | admin | Renvoie `{token, expiresAt}`, valable 24 heures ; remplace le lien précédent non utilisé |
+| `GET /admin/invitations` | admin | Invitations ni utilisées ni expirées : `{id, role, createdAt, expiresAt}`, jamais le jeton |
+| `DELETE /admin/invitations/{id}` | admin | Retire une invitation en cours (204) ; 404 si elle est inconnue ou déjà utilisée |
 
 `publicId` est un UUID v4 tiré à la création du compte, qui ne change plus.
 Seul un retour de la base à une version d'avant la migration 0006 le perd : la remise à jour en tire un nouveau, et l'app reprend la base locale de l'ancien.
@@ -42,7 +52,18 @@ Le front en nomme la base locale du compte (voir [architecture.md](architecture.
 Un numéro (`id`) n'est jamais réutilisé, même après la suppression d'un compte.
 
 L'identifiant fait 3 à 32 caractères parmi lettres, chiffres, `.`, `-` et `_`, sans distinction de casse.
-Le mot de passe fait 8 caractères au moins et 72 octets au plus (limite de bcrypt).
+
+Un nouveau mot de passe fait 10 caractères au moins et 72 octets au plus (limite de bcrypt).
+Il n'est ni dans la liste des 10 000 plus courants (sans distinction de casse), ni égal à l'identifiant.
+La règle vaut à l'inscription, à la réinitialisation, au changement et pour `ADMIN_PASSWORD` ; un mot de passe déjà en place marche toujours, même court.
+Un refus répond 422, avec le motif dans `detail[].type` : `password_too_short`, `password_too_long`, `password_too_common` ou `password_is_username`.
+
+Sur une route qui a déjà une session, un 401 dit dans `detail` s'il s'agit du mot de passe (`mot de passe incorrect`) ou de la session (`session invalide`).
+Un compte désactivé répond à la connexion comme un mauvais mot de passe.
+
+Une suppression efface le compte, son profil, son journal et ses liens de réinitialisation (`ON DELETE CASCADE`).
+Les invitations déjà utilisées restent, sans lui.
+Un admin désactivé ou supprimé perd aussi les liens qu'il a pu garder pour revenir : ses invitations en cours, et tous les liens de réinitialisation en cours, car rien ne dit qui les a créés.
 
 Les jetons d'invitation et de réinitialisation ne sont montrés qu'une fois, à l'admin.
 La base n'en garde que l'empreinte SHA-256 ; c'est au front de construire le lien à transmettre.

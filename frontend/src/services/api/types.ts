@@ -18,6 +18,13 @@ export interface Account {
   createdAt: string
 }
 
+/** Compte vu par l'admin. */
+export interface AdminAccount extends Account {
+  disabledAt: string | null
+  /** Arrivée du dernier événement du journal ; nul : le compte n'a encore rien envoyé. */
+  lastActivityAt: string | null
+}
+
 export type Level = LevelId
 export type Voice = 'en-US' | 'en-GB'
 
@@ -52,6 +59,14 @@ export interface Profile {
 
 export interface Invitation {
   token: string
+  expiresAt: string
+}
+
+/** Invitation en cours, sans son lien : le serveur n'en garde que l'empreinte. */
+export interface PendingInvitation {
+  id: number
+  role: Role
+  createdAt: string
   expiresAt: string
 }
 

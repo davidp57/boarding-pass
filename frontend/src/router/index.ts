@@ -23,6 +23,20 @@ declare module 'vue-router' {
   }
 }
 
+/** Les réglages tenaient sur une page : où mènent maintenant les liens vers ses sections. */
+const FORMER_SECTIONS: Record<string, { name: string; hash?: string }> = {
+  '#indicatif': { name: 'settings-me', hash: '#indicatif' },
+  '#s-me': { name: 'settings-me' },
+  '#s-voice': { name: 'settings-voice' },
+  '#s-themes': { name: 'themes' },
+  '#s-rewards': { name: 'settings-rewards' },
+  '#s-app': { name: 'settings-account' },
+}
+
+export function formerSection(hash: string) {
+  return FORMER_SECTIONS[hash]
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -87,6 +101,36 @@ const router = createRouter({
           meta: { title: 'Réglages' },
         },
         {
+          path: 'reglages/toi',
+          name: 'settings-me',
+          component: () => import('@/views/settings/MeSettings.vue'),
+          meta: { title: 'Toi' },
+        },
+        {
+          path: 'reglages/voix',
+          name: 'settings-voice',
+          component: () => import('@/views/settings/VoiceSettings.vue'),
+          meta: { title: 'Voix et micro' },
+        },
+        {
+          path: 'reglages/affichage',
+          name: 'settings-display',
+          component: () => import('@/views/settings/DisplaySettings.vue'),
+          meta: { title: 'Affichage et sons' },
+        },
+        {
+          path: 'reglages/recompenses',
+          name: 'settings-rewards',
+          component: () => import('@/views/settings/RewardsSettings.vue'),
+          meta: { title: 'Récompenses réelles' },
+        },
+        {
+          path: 'reglages/compte',
+          name: 'settings-account',
+          component: () => import('@/views/settings/AccountSettings.vue'),
+          meta: { title: "Mon compte et l'app" },
+        },
+        {
           path: 'admin',
           name: 'admin',
           component: () => import('@/views/AdminView.vue'),
@@ -105,7 +149,7 @@ const router = createRouter({
           meta: { title: 'Écoute des voix', admin: true },
         },
         {
-          // Sans lien dans la navigation : on y vient par l'adresse, pour diagnostiquer le micro
+          // On y vient par « Voix et micro », dans les réglages
           path: 'diag-micro',
           name: 'diag-micro',
           component: () => import('@/views/DiagMicView.vue'),
@@ -159,7 +203,7 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
   ],
-  // Un lien vers une section (`#s-themes` des réglages) l'amène à l'écran ; sinon, haut de page
+  // Un lien vers une section (`#indicatif` des réglages) l'amène à l'écran ; sinon, haut de page
   scrollBehavior: (to) => (to.hash ? { el: to.hash, top: 16 } : { top: 0 }),
 })
 
@@ -203,6 +247,8 @@ router.beforeEach(async (to, from) => {
   if (!signedIn)
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
   if (to.meta.admin && !auth.isAdmin) return { name: 'home' }
+  const moved = to.name === 'settings' && formerSection(to.hash)
+  if (moved) return moved
   // Compte neuf : l'accueil serait vide, le parcours passe d'abord. Un profil déjà modifié n'y
   // entre jamais ; une fois dedans, chaque étape modifie le profil sans en faire sortir.
   const { untouched } = useProfileStore()

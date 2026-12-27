@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, nextTick, type App } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { NetworkError } from '@/services/api'
+import { ApiError, authApi, NetworkError } from '@/services/api'
 import {
   installErrorReporting,
   MAX_REPORT_BYTES,
@@ -147,5 +147,19 @@ describe('erreurs du front', () => {
     expect(scrub(`Cannot read properties of undefined (reading 'words')`)).toBe(
       `Cannot read properties of undefined (reading 'words')`,
     )
+  })
+
+  it("un mot de passe refusé n'est jamais dans l'erreur envoyée", async () => {
+    // FastAPI rend la valeur refusée dans `input` ; une page d'erreur de proxy, tout un texte
+    const detail = [{ type: 'password_too_common', input: 'motdepasse1', msg: 'trop courant' }]
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ detail }), { status: 422 }))
+    const refused = await authApi.changePassword('ancien-secret', 'motdepasse1').catch((e) => e)
+    expect(refused).toBeInstanceOf(ApiError)
+    fetchMock.mockClear()
+    reportError(refused, 'settings-account')
+    expect(bodies()).toHaveLength(1)
+    const sent = JSON.stringify(bodies())
+    expect(sent).toContain('HTTP 422')
+    expect(sent).not.toMatch(/ancien-secret|motdepasse1/)
   })
 })

@@ -53,6 +53,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
 .phone{max-width:420px;margin:0 auto 24px;background:var(--bg);min-height:min(860px,100svh);border-radius:var(--r-l);overflow:hidden;position:relative;display:flex;flex-direction:column}
 @media(max-width:480px){.phone{border-radius:0;margin:0;min-height:100svh}}
 .screen{display:none;flex:1;flex-direction:column}
+.rows{gap:10px}
+.set-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border:0;border-radius:var(--r-m);background:var(--sunk);color:var(--ink);text-align:left}
+.set-row span{flex:1;display:flex;flex-direction:column}
+.set-row b{font:800 22px/1.15 'Barlow Condensed',sans-serif}
+.set-row small,.set-row i{color:var(--muted);font-size:14px;font-style:normal}
+.set-row i{font-size:26px}
 .screen.on{display:flex}
 .top{display:flex;align-items:center;gap:12px;padding:14px 18px}
 .top h2{font-size:22px;flex:1}
@@ -246,6 +252,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
   <button data-go="scene">Scène</button>
   <button data-go="bilan">Bilan</button>
   <button data-go="destinations">Destinations</button>
+  <button data-go="reglages">Réglages</button>
   <button id="theme" aria-label="Basculer clair ou sombre">◐</button>
 </nav>
 
@@ -459,6 +466,19 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
   </nav>
 </section>
 
+<!-- 6. Réglages : page d'entrée, une ligne par sous-page avec la valeur courante -->
+<section class="screen" id="s-reglages" aria-label="Réglages">
+  <div class="top"><button class="icon-btn" data-go="accueil" aria-label="Retour">‹</button><h2>Réglages</h2></div>
+  <div class="body rows">
+    <button class="set-row"><span><b>Toi</b><small>Niveau débutant</small></span><i aria-hidden="true">›</i></button>
+    <button class="set-row"><span><b>Voix et micro</b><small>Voix britannique</small></span><i aria-hidden="true">›</i></button>
+    <button class="set-row"><span><b>Affichage et sons</b><small>Apparence automatique, sons du jeu activés</small></span><i aria-hidden="true">›</i></button>
+    <button class="set-row"><span><b>Récompenses réelles</b><small>2 récompenses</small></span><i aria-hidden="true">›</i></button>
+    <button class="set-row"><span><b>Mon compte et l'app</b><small>alex</small></span><i aria-hidden="true">›</i></button>
+    <button class="set-row" data-go="destinations"><span><b>Thèmes</b><small>3 thèmes à bord</small></span><i aria-hidden="true">›</i></button>
+  </div>
+</section>
+
 </main>
 <p class="note">Maquette statique : données d'exemple, aucune voix ni micro réels.</p>
 
@@ -529,7 +549,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
   document.querySelectorAll('[data-pick]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)[...g.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 
   // navigation
-  const names=['bienvenue','accueil','mot','scene','bilan','destinations'];
+  const names=['bienvenue','accueil','mot','scene','bilan','destinations','reglages'];
   const show=n=>{
     if(!names.includes(n))n='accueil';
     document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));

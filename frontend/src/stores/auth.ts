@@ -6,13 +6,46 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
-import { ApiError, authApi, isTransient, type Account } from '@/services/api'
-import { knownPublicId, prepareAccountDb, rememberLegacyOwner } from '@/services/sync'
+import {
+  ApiError,
+  NetworkError,
+  WRONG_PASSWORD,
+  authApi,
+  isTransient,
+  type Account,
+} from '@/services/api'
+import {
+  forgetAccount,
+  knownPublicId,
+  markDeletion,
+  pendingDeletions,
+  prepareAccountDb,
+  rememberLegacyOwner,
+  unmarkDeletion,
+  type PendingDeletion,
+} from '@/services/sync'
 
 import { useGameStore } from './game'
 import { useProfileStore } from './profile'
 
 const ACCOUNT_KEY = 'bp.account'
+
+/** Passé ce délai, une demande de suppression restée sans réponse n'est plus en route. */
+const DELETION_LOST_MS = 60_000
+
+/** Suppression demandée, réponse perdue, et le serveur n'a pas pu dire ce qu'il en est. */
+export class DeletionUnconfirmed extends Error {
+  constructor() {
+    super('Suppression du compte sans réponse du serveur')
+    this.name = 'DeletionUnconfirmed'
+  }
+}
+
+/** Le serveur a dit non : le compte existe toujours. */
+function refusesDeletion(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false
+  return error.detail === WRONG_PASSWORD || [409, 422, 429].includes(error.status)
+}
 
 /**
  * - `unknown` : pas encore vérifiée ;
@@ -46,8 +79,10 @@ function noteLegacyOwner(): void {
   if (cached) rememberLegacyOwner(cached)
 }
 
+type AccountIdentity = Pick<Account, 'id' | 'publicId' | 'createdAt'>
+
 /** Même compte sur le même serveur : deux serveurs donnent le même numéro à des comptes différents. */
-function sameAccount(a: Account, b: Account): boolean {
+function sameAccount(a: AccountIdentity, b: AccountIdentity): boolean {
   if (a.id !== b.id) return false
   if (a.publicId && b.publicId) return a.publicId === b.publicId
   return a.createdAt === b.createdAt
@@ -112,6 +147,7 @@ export const useAuthStore = defineStore('auth', () => {
    */
   async function init(): Promise<void> {
     window.addEventListener('online', refreshCachedAccount)
+    await settleDeletions()
     try {
       await startSession(await authApi.me())
     } catch (error) {
@@ -172,8 +208,70 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** Session perdue (401 sur une route protégée) : on referme tout sans appeler le serveur. */
   async function handleUnauthorized(): Promise<void> {
-    if (status.value === 'anonymous') return
-    await endSession()
+    if (status.value !== 'anonymous') await endSession()
+    // Session perdue parce que le compte n'existe plus ?
+    await settleDeletions()
+  }
+
+  /** Change le mot de passe ; les autres appareils sont déconnectés, pas celui-ci. */
+  async function changePassword(current: string, next: string): Promise<void> {
+    await authApi.changePassword(current, next)
+  }
+
+  async function logoutOthers(): Promise<void> {
+    await authApi.logoutOthers()
+  }
+
+  /**
+   * Supprime le compte sur le serveur, puis tout ce que l'appareil en garde. Demande le réseau.
+   * Si la réponse se perd, le serveur est interrogé ; sans réponse non plus, `DeletionUnconfirmed`,
+   * et `settleDeletions` finira le travail.
+   */
+  async function deleteAccount(password: string): Promise<void> {
+    if (!navigator.onLine) throw new NetworkError('hors ligne')
+    // Compte gardé sans `publicId` par une version précédente : il nomme ce qu'il faut effacer
+    const known = account.value?.publicId ? account.value : await authApi.me()
+    if (!known.publicId) throw new Error('Compte sans identifiant public')
+    const mark = markDeletion({ ...known, publicId: known.publicId })
+    try {
+      await authApi.deleteAccount(password)
+    } catch (error) {
+      if (refusesDeletion(error)) {
+        unmarkDeletion(mark.publicId)
+        throw error
+      }
+      const exists = await authApi.accountExists(mark.publicId).catch(() => null)
+      if (exists === null) throw new DeletionUnconfirmed()
+      if (exists) throw error
+    }
+    await forget(mark)
+  }
+
+  /** Referme la session de ce compte si elle est ouverte, puis efface ce que l'appareil en garde. */
+  async function forget(mark: PendingDeletion): Promise<boolean> {
+    const open = account.value !== null && sameAccount(account.value, mark)
+    if (open) await endSession()
+    const cached = readCachedAccount()
+    if (cached && sameAccount(cached, mark)) writeCachedAccount(null)
+    await forgetAccount(mark)
+    return open
+  }
+
+  /**
+   * Suppressions demandées sur cet appareil et restées sans réponse : redemande au serveur, et
+   * efface les comptes qui n'existent plus. Renvoie vrai si la session ouverte était de ceux-là.
+   */
+  async function settleDeletions(): Promise<boolean> {
+    let closed = false
+    for (const mark of pendingDeletions()) {
+      try {
+        if (!(await authApi.accountExists(mark.publicId))) closed = (await forget(mark)) || closed
+        else if (Date.now() - mark.askedAt > DELETION_LOST_MS) unmarkDeletion(mark.publicId)
+      } catch {
+        // Serveur injoignable : la note reste, on redemandera
+      }
+    }
+    return closed
   }
 
   return {
@@ -186,6 +284,10 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     resetPassword,
     logout,
+    changePassword,
+    logoutOthers,
+    deleteAccount,
+    settleDeletions,
     handleUnauthorized,
   }
 })

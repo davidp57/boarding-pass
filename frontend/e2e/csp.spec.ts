@@ -101,7 +101,7 @@ test('micro, réécoute, écran allumé, confettis et hors-ligne passent les en-
   expect(recording).toBeGreaterThan(0)
 
   // Place occupée, lue par l'API de stockage
-  await page.goto('/reglages')
+  await page.goto('/reglages/compte')
   await expect(page.getByText(/Place occupée sur cet appareil/)).toContainText(/\d+.(Ko|Mo)/)
 
   // Confettis

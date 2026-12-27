@@ -215,6 +215,56 @@ async def test_ancien_cookie_revoque_refuse(api: AsyncClient) -> None:
     assert (await api.get("/api/auth/me")).status_code == 401
 
 
+@pytest.mark.parametrize("name", [SECURE_SESSION_COOKIE, SESSION_COOKIE])
+async def test_compte_desactive_refuse_sous_les_deux_noms(api: AsyncClient, name: str) -> None:
+    user = await add_user("apprenant")
+    api.cookies.set(name, _session(user, days_left=80))
+    assert (await api.get("/api/auth/me")).status_code == 200
+    # La date seule, sans toucher au numéro de session : c'est elle qui doit suffire
+    async with get_session() as db:
+        await db.execute(update(User).where(User.id == user.id).values(disabled_at=utcnow()))
+    api.cookies.clear()
+    api.cookies.set(name, _session(user, days_left=80))
+    assert (await api.get("/api/auth/me")).status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        (
+            "/api/auth/password",
+            {"currentPassword": PASSWORD, "newPassword": "nouveau-mot-de-passe"},
+        ),
+        ("/api/auth/logout-others", None),
+    ],
+)
+async def test_fermer_les_sessions_retire_l_ancien_cookie_et_perime_ses_copies(
+    api: AsyncClient, make_client: MakeClient, path: str, body: dict[str, str] | None
+) -> None:
+    user = await add_user("apprenant")
+    copied = _session(user, days_left=80)
+    api.cookies.set(SESSION_COOKIE, copied, domain="test.local", path="/")
+    response = await api.post(path, json=body)
+    assert response.status_code == 200
+    # Seul le cookie neuf reste, et il ouvre la session
+    assert list(api.cookies) == [SECURE_SESSION_COOKIE]
+    assert (await api.get("/api/auth/me")).status_code == 200
+    for name in (SESSION_COOKIE, SECURE_SESSION_COOKIE):
+        async with await make_client() as thief:
+            thief.cookies.set(name, copied)
+            assert (await thief.get("/api/auth/me")).status_code == 401
+
+
+async def test_supprimer_son_compte_efface_les_deux_cookies(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    api.cookies.set(SESSION_COOKIE, _session(user, days_left=80), domain="test.local", path="/")
+    assert (await api.get("/api/auth/me")).status_code == 200
+    assert {SESSION_COOKIE, SECURE_SESSION_COOKIE} <= set(api.cookies)
+    response = await api.request("DELETE", "/api/auth/me", json={"password": PASSWORD})
+    assert response.status_code == 204
+    assert not api.cookies
+
+
 async def test_session_recente_refusee_sous_l_ancien_nom(api: AsyncClient) -> None:
     # Un sous-domaine voisin peut poser `bp_session` : une session d'aujourd'hui n'y vaut rien
     await add_user("intrus")

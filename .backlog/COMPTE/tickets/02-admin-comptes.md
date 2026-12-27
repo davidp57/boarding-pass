@@ -1,6 +1,6 @@
 # BIZ-050 — Écran « Comptes » de l'admin : invitations, activité, désactivation, suppression
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `backend/api/admin.py`, `backend/api/deps.py`, `backend/models/user.py`, `backend/alembic/versions/`, `backend/schemas/auth.py`, `frontend/src/views/AdminView.vue`, `tests/test_admin.py`, `docs/api.md`
 
@@ -28,11 +28,11 @@ L'écran « Comptes » montre la liste des comptes, un bouton « Créer un lien 
 
 ## Acceptance criteria
 
-- [ ] Une invitation retirée ne permet plus de s'inscrire (400, même message qu'une invitation expirée).
-- [ ] Un compte désactivé : connexion refusée avec le même message qu'un mauvais mot de passe, sessions ouvertes refusées.
-- [ ] Un compte réactivé se connecte de nouveau, sa progression intacte.
-- [ ] Suppression : mêmes contrôles que BIZ-049.
-- [ ] Les routes répondent 403 à un compte non admin.
-- [ ] Migration testée dans les deux sens.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre.
-- [ ] Doc à jour : `docs/api.md`.
+- [x] Une invitation retirée ne permet plus de s'inscrire (400, même message qu'une invitation expirée).
+- [x] Un compte désactivé : connexion refusée avec le même message qu'un mauvais mot de passe, sessions ouvertes refusées.
+- [x] Un compte réactivé se connecte de nouveau, sa progression intacte.
+- [x] Suppression : mêmes contrôles que BIZ-049.
+- [x] Les routes répondent 403 à un compte non admin.
+- [x] Migration testée dans les deux sens.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
+- [x] Doc à jour : `docs/api.md`.

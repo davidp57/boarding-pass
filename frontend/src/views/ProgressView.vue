@@ -10,6 +10,7 @@ import RewardList from '@/components/progress/RewardList.vue'
 import StreakCalendar from '@/components/progress/StreakCalendar.vue'
 import { BADGE_LABELS, plural, shortDate } from '@/components/progress/labels'
 import { useRewardReveal } from '@/components/progress/rewardReveal'
+import { exportProgress } from '@/components/settings/exportProgress'
 import {
   BpButton,
   IconButton,
@@ -173,26 +174,6 @@ const quests = computed(() =>
     }
   }),
 )
-
-function exportProgress(): void {
-  const data = {
-    format: 'boarding-pass-progression',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    profile: profileStore.profile,
-    events: game.events,
-  }
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `boarding-pass-progression-${game.today ?? 'export'}.json`
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-  toast(`Progression exportée : ${plural(game.events.length, 'action')}.`, { tone: 'ok' })
-}
 </script>
 
 <template>
@@ -253,7 +234,7 @@ function exportProgress(): void {
       />
       <p v-else class="empty">
         Fixez-vous une récompense à deux, une soirée resto à 1000 XP par exemple.
-        <RouterLink :to="{ name: 'settings' }">Ajouter une récompense</RouterLink>
+        <RouterLink :to="{ name: 'settings-rewards' }">Ajouter une récompense</RouterLink>
       </p>
     </section>
 

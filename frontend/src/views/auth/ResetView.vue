@@ -12,9 +12,8 @@ import { useAuthStore } from '@/stores/auth'
 
 import { authErrorMessage } from './authErrors'
 import DeadLink from './DeadLink.vue'
+import { MIN_PASSWORD, PASSWORD_HINT } from './passwordRule'
 import { useLinkCheck } from './useLinkCheck'
-
-const MIN_PASSWORD = 8
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -54,7 +53,7 @@ async function submit(): Promise<void> {
       label="Nouveau mot de passe"
       type="password"
       autocomplete="new-password"
-      :hint="`${MIN_PASSWORD} caractères au moins.`"
+      :hint="PASSWORD_HINT"
       required
     />
     <p v-if="error" class="error" role="alert">{{ error }}</p>

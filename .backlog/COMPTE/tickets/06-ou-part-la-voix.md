@@ -1,6 +1,6 @@
 # BIZ-051 — L'app dit où part la voix
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/views/SettingsView.vue`, `frontend/src/services/voice/strategy.ts`, `docs/design-system.md`
 
@@ -22,6 +22,6 @@ L'apprenant ne peut donc pas choisir en connaissance de cause.
 
 ## Acceptance criteria
 
-- [ ] Les trois modes (automatique, navigateur, serveur) affichent le texte du mode réellement actif sur l'appareil.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre.
-- [ ] Doc à jour : `docs/design-system.md`.
+- [x] Les trois modes (automatique, navigateur, serveur) affichent le texte du mode réellement actif sur l'appareil.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
+- [x] Doc à jour : `docs/design-system.md`.

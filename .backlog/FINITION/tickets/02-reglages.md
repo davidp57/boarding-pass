@@ -1,6 +1,6 @@
 # BIZ-053 — Réglages en sous-pages, apparence au choix
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/views/SettingsView.vue`, `frontend/src/views/` (sous-pages), `frontend/src/router/index.ts`, `frontend/src/design/base.css`, `frontend/index.html`, `frontend/src/components/themes/CallsignCard.vue`, `docs/design-system.md`
 
@@ -25,9 +25,9 @@ Constaté le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Chaque réglage existant se retrouve dans une sous-page ; aucun n'a disparu (liste comparée avant et après, dans la PR).
-- [ ] Le bouton retour du navigateur revient à la page d'entrée des réglages.
-- [ ] Apparence forcée en sombre sur un téléphone en clair : toute l'app est sombre, dès le premier affichage.
-- [ ] Sans le thème « Pilote de chasse » à bord, aucun réglage d'indicatif.
-- [ ] Vérifié au format mobile (375 × 667), dans les trois apparences.
-- [ ] Doc à jour : `docs/design-system.md`.
+- [x] Chaque réglage existant se retrouve dans une sous-page ; aucun n'a disparu (liste comparée avant et après, dans la PR).
+- [x] Le bouton retour du navigateur revient à la page d'entrée des réglages.
+- [x] Apparence forcée en sombre sur un téléphone en clair : toute l'app est sombre, dès le premier affichage.
+- [x] Sans le thème « Pilote de chasse » à bord, aucun réglage d'indicatif.
+- [x] Vérifié au format mobile (375 × 667), dans les trois apparences.
+- [x] Doc à jour : `docs/design-system.md`.
