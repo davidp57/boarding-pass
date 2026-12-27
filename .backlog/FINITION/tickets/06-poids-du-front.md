@@ -61,12 +61,14 @@ Médiane de 15 calculs.
 
 | Fichier | Avant (`034b5c1`) | Après |
 |---|---|---|
-| Fichier d'entrée | 683 Ko (221 Ko compressé) | 218 Ko (77 Ko compressé) |
+| Fichier d'entrée | 683 Ko (221 Ko compressé) | 224 Ko (80 Ko compressé) |
 | Index audio des thèmes | 556 Ko (217 Ko compressé) | dans chaque thème |
 | Un thème et son index audio | — | 54 à 76 Ko ; 217 Ko pour « Pilote de chasse » |
 | Dictionnaire | 257 Ko | 257 Ko |
 | Index audio du dictionnaire | 183 Ko | 184 Ko |
-| Tout le JavaScript | 1 941 Ko | 1 924 Ko |
+| Tout le JavaScript | 1 941 Ko | 1 947 Ko |
+
+La colonne « Après » compte aussi les PR #46 et #47, arrivées entre les deux mesures : le découpage seul donnait 216 Ko pour l'entrée.
 
 - Le sommaire porte aussi les identifiants des mots et des dialogues, les missions et le nombre de questions : `computeState` et l'accueil les lisent.
 - L'index audio est découpé par le front, à la construction ; `scripts/generate_audio.py` et `content/audio-index.json` n'ont pas changé.

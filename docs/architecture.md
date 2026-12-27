@@ -99,7 +99,7 @@ Le fichier d'entrée ne porte que l'app et le sommaire des thèmes.
 
 | Mesuré le 2026-12-27 | Avant | Après |
 |---|---|---|
-| Fichier d'entrée | 683 Ko (221 Ko compressé) | 218 Ko (77 Ko compressé) |
+| Fichier d'entrée | 683 Ko (221 Ko compressé) | 224 Ko (80 Ko compressé) |
 | Index audio des thèmes, chargé au démarrage | 556 Ko (217 Ko) | réparti dans les thèmes |
 | Un thème et son index audio | dans les deux lignes du dessus | 54 à 76 Ko ; 217 Ko pour « Pilote de chasse », avec ses neuf indicatifs |
 | Précache du service worker | 2 139 Kio | 2 123 Kio |
