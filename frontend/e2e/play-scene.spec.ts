@@ -45,9 +45,8 @@ test('joue la scène du check-in avec le repli « Je l’ai dit »', async ({
   await page.goto(`/invitation/${token}`)
   await page.getByLabel('Identifiant').fill('scene-player')
   await page.getByLabel('Mot de passe', { exact: true }).fill('long-enough-password')
-  await page.getByLabel('Mot de passe, encore une fois').fill('long-enough-password')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/bienvenue$/)
 
   await page.goto('/play/travel-airport-hotel/scene')
   await expect(page.getByText('Check-in à Séoul')).toBeVisible()

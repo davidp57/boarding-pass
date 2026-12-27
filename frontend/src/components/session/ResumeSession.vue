@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Séance en pause : où elle en est, et de quoi la reprendre. Rien à l'écran sans séance en pause.
+// « Reprendre » est alors le bouton principal : la page passe le sien en secondaire.
 import { computed } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
@@ -18,9 +19,7 @@ const place = computed(() =>
       <h2 id="h-resume">Ta séance est en pause</h2>
       <p>{{ place }}. Tu peux la reprendre jusqu’à ce soir.</p>
     </div>
-    <BpButton variant="sun" block :to="{ name: 'session', query: { reprise: '1' } }">
-      Reprendre ma séance
-    </BpButton>
+    <BpButton :to="{ name: 'session', query: { reprise: '1' } }"> Reprendre ma séance </BpButton>
   </section>
 </template>
 

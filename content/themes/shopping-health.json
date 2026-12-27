@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "shopping-health",
   "title": "Courses et santé",
+  "tagline": "Demander un prix, essayer un vêtement, décrire ses symptômes",
   "emoji": "🛍️",
   "tags": ["quotidien"],
   "levels": {

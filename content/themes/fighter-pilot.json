@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "id": "fighter-pilot",
   "title": "Pilote de chasse",
+  "tagline": "Parler à la tour de contrôle et à son ailier",
   "emoji": "🛩️",
   "tags": ["aviation", "jeu vidéo"],
   "speechFixes": [

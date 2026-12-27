@@ -6,7 +6,7 @@ import { parseSavedSession, type SavedSession } from '@/core/session'
 
 const KEY = 'boarding-pass-session-'
 
-export function readSavedSession(account: string | number): SavedSession | null {
+export function readSavedSession(account: string): SavedSession | null {
   try {
     const raw = localStorage.getItem(KEY + account)
     return raw === null ? null : parseSavedSession(JSON.parse(raw))
@@ -15,7 +15,7 @@ export function readSavedSession(account: string | number): SavedSession | null 
   }
 }
 
-export function writeSavedSession(account: string | number, session: SavedSession): void {
+export function writeSavedSession(account: string, session: SavedSession): void {
   try {
     localStorage.setItem(KEY + account, JSON.stringify(session))
   } catch {
@@ -23,7 +23,7 @@ export function writeSavedSession(account: string | number, session: SavedSessio
   }
 }
 
-export function forgetSavedSession(account: string | number): void {
+export function forgetSavedSession(account: string): void {
   try {
     localStorage.removeItem(KEY + account)
   } catch {

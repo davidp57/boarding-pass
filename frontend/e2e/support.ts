@@ -43,9 +43,8 @@ export async function register(page: Page, invite: () => Promise<string>, userna
   await page.goto(`/invitation/${await invite()}`)
   await page.getByLabel('Identifiant').fill(username)
   await page.getByLabel('Mot de passe', { exact: true }).fill('long-enough-password')
-  await page.getByLabel('Mot de passe, encore une fois').fill('long-enough-password')
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/bienvenue$/)
   const profile = await page.request.get('/api/profile')
   const current = (await profile.json()) as Record<string, unknown>
   const saved = await page.request.put('/api/profile', {

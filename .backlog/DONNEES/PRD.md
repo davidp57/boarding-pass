@@ -23,7 +23,7 @@ Six tickets, du plus simple au plus engageant.
 2. **TEC-018** : le journal a un rythme et un total limités par compte, et un contenu contrôlé par type.
 3. **TEC-019** : chaque compte reçoit un identifiant aléatoire, qui nomme la base locale.
 4. **CHR-003** : dépendances Python figées, Dependabot étendu, audits dans la CI.
-5. **CHR-004** : sauvegarde nocturne de la base, envoyée hors du serveur, avec un essai de restauration.
+5. **CHR-004** : restauration documentée et essayée ; la sauvegarde nocturne est celle de l'hôte.
 6. **CHR-005** : première release, et une image Docker par version.
 
 ## Décisions par défaut
@@ -39,7 +39,7 @@ Chaque décision s'applique telle quelle, sauf avis contraire de David.
 
 ## À décider par David
 
-- **Où envoyer les sauvegardes** (CHR-004) : le lot a besoin d'une destination hors du serveur, que seul David peut fournir.
+- **Les copies de la base** (CHR-004) : confirmer leur destination et leur durée de conservation.
 
 ## Hors champ
 

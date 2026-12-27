@@ -16,7 +16,7 @@ const venvPython =
     : join(root, '.venv', 'bin', 'python')
 const python = process.env.E2E_PYTHON ?? (existsSync(venvPython) ? venvPython : 'python')
 
-// `E2E_PORT` : un autre port, quand une autre session teste déjà sur cette machine
+/** `E2E_PORT` change de port quand un autre parcours tourne déjà sur la machine. */
 const PORT = Number(process.env.E2E_PORT ?? 8123)
 const database = join(tmpdir(), `boarding-pass-e2e-${process.pid}.db`).replaceAll('\\', '/')
 

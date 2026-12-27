@@ -4,11 +4,11 @@ from datetime import timedelta
 
 import jwt
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import delete, update
 
 from backend.config import get_settings
 from backend.database import get_session, utcnow
-from backend.models.user import Invitation, ResetLink, UserRole
+from backend.models.user import Invitation, ResetLink, User, UserRole
 from backend.services.auth import SESSION_COOKIE, hash_token
 from tests.conftest import PASSWORD, MakeClient, add_user, login
 
@@ -308,6 +308,65 @@ async def test_nouveau_lien_remplace_l_ancien(api: AsyncClient) -> None:
     assert (await api.post("/api/auth/reset", json={**body, "token": second})).status_code == 200
 
 
+# --- Vérification d'un lien avant le formulaire --------------------------------------------
+
+
+async def test_invitation_verifiee_dix_fois_sert_encore(api: AsyncClient) -> None:
+    token = await _invite(api)
+    for _ in range(10):
+        response = await api.get(f"/api/auth/invitations/{token}")
+        assert response.status_code == 204
+        assert response.content == b""
+    body = {"token": token, "username": "nouveau", "password": PASSWORD}
+    assert (await api.post("/api/auth/register", json=body)).status_code == 201
+    # Consommée par l'inscription
+    assert (await api.get(f"/api/auth/invitations/{token}")).status_code == 404
+
+
+async def test_invitation_expiree_ou_inconnue_meme_404(api: AsyncClient) -> None:
+    token = await _invite(api)
+    async with get_session() as db:
+        await db.execute(
+            update(Invitation)
+            .where(Invitation.token_hash == hash_token(token))
+            .values(expires_at=utcnow() - timedelta(seconds=1))
+        )
+    expired = await api.get(f"/api/auth/invitations/{token}")
+    unknown = await api.get(f"/api/auth/invitations/{'x' * 43}")
+    # Un jeton mal formé n'a pas droit à une autre réponse
+    malformed = await api.get("/api/auth/invitations/x")
+    assert expired.status_code == unknown.status_code == malformed.status_code == 404
+    assert expired.json() == unknown.json() == malformed.json()
+
+
+async def test_lien_de_reinitialisation_verifie_dix_fois_sert_encore(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    token = await _reset_token(api, user.id)
+    for _ in range(10):
+        assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 204
+    # Un jeton de réinitialisation n'est pas une invitation
+    assert (await api.get(f"/api/auth/invitations/{token}")).status_code == 404
+    body = {"token": token, "password": "nouveau-mot-de-passe"}
+    assert (await api.post("/api/auth/reset", json=body)).status_code == 200
+    assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 404
+
+
+async def test_lien_de_reinitialisation_expire_ou_inconnu_404(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    token = await _reset_token(api, user.id)
+    async with get_session() as db:
+        await db.execute(
+            update(ResetLink)
+            .where(ResetLink.token_hash == hash_token(token))
+            .values(expires_at=utcnow() - timedelta(seconds=1))
+        )
+    assert (await api.get(f"/api/auth/reset-links/{token}")).status_code == 404
+    assert (await api.get(f"/api/auth/reset-links/{'x' * 43}")).status_code == 404
+
+
+# --- Limiteur ----------------------------------------------------------------------------
+
+
 async def test_essais_simultanes_comptes_avant_la_verification(api: AsyncClient) -> None:
     import asyncio
 
@@ -337,3 +396,22 @@ def test_essais_refuses_ne_font_pas_grossir_le_limiteur() -> None:
     for i in range(1000):
         assert limiter.acquire("1.2.3.4", f"autre{i}") > 0
     assert len(limiter._by_pair) == get_settings().login_max_failures_per_ip
+
+
+async def test_numero_d_un_compte_supprime_jamais_reutilise(api: AsyncClient) -> None:
+    first = await add_user("premier")
+    last = await add_user("dernier")
+    async with get_session() as db:
+        await db.execute(delete(User).where(User.id == last.id))
+    created = await add_user("suivant")
+    assert created.id > last.id
+    assert len({first.public_id, last.public_id, created.public_id}) == 3
+
+
+async def test_public_id_renvoye_partout_le_meme(api: AsyncClient) -> None:
+    user = await add_user("apprenant")
+    response = await api.post(
+        "/api/auth/login", json={"username": "apprenant", "password": PASSWORD}
+    )
+    assert response.json()["publicId"] == user.public_id
+    assert (await api.get("/api/auth/me")).json()["publicId"] == user.public_id

@@ -1,0 +1,108 @@
+name: Release — un numéro de version sur l'image de develop
+
+# Rien ne se construit ici : une étiquette git `vX.Y.Z` donne son numéro, et `latest`, à l'image
+# `sha-…` que docker.yml a construite pour ce commit sur develop, une fois la CI de ce commit verte.
+# La reconstruire referait tout l'audio : les caches de develop ne se lisent pas depuis une
+# étiquette. La procédure est dans CLAUDE.md, « Publier une version ».
+on:
+  push:
+    tags: ['v*']
+
+# Deux releases ne déplacent pas `latest` en même temps
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/davidp57/boarding-pass
+  TAG_PREFIX: v
+  MAIN_REF: origin/main
+
+jobs:
+  release:
+    name: Étiqueter l'image
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      # Tout l'historique : il faut `main` et les autres étiquettes
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      # docker.yml pousse l'image sans attendre les tests : la release, elle, les exige
+      - name: La CI de ce commit est verte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$commit&event=push&status=success" --jq .total_count)
+          [[ "$green" -gt 0 ]] \
+            || { echo "::error::Aucune CI verte sur le commit ${commit::7} : la corriger, ou relancer ce workflow quand elle a fini."; exit 1; }
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Vérifier l'étiquette, puis l'image
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          version="${GITHUB_REF_NAME#"$TAG_PREFIX"}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || fail "L'étiquette $GITHUB_REF_NAME n'est pas de la forme ${TAG_PREFIX}X.Y.Z."
+
+          commit=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$commit" "$MAIN_REF" \
+            || fail "Le commit ${commit::7} n'est pas dans main : fusionner develop dans main avant d'étiqueter."
+
+          python_version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          front_version=$(python3 -c "import json; print(json.load(open('frontend/package.json'))['version'])")
+          [[ "$python_version" == "$version" && "$front_version" == "$version" ]] \
+            || fail "L'étiquette dit $version ; ce commit dit $python_version (pyproject.toml) et $front_version (frontend/package.json)."
+
+          source="$IMAGE:sha-${commit::7}"
+          docker buildx imagetools inspect "$source" \
+            || fail "Image $source introuvable. L'étiquette se pose sur un commit que docker.yml a construit sur develop (origin/main^2 après la fusion). Si la construction tourne encore, relancer ce workflow quand elle a fini."
+          echo "SOURCE=$source" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Donner le numéro à l'image
+        run: |
+          digest() { docker buildx imagetools inspect "$1" --format '{{.Manifest.Digest}}'; }
+          wanted=$(digest "$SOURCE")
+
+          # Un numéro déjà publié ne change pas de contenu. Seul « not found » dit qu'il est libre :
+          # sur une autre erreur du registre, rien ne s'écrit.
+          if published=$(digest "$IMAGE:$VERSION" 2>&1); then
+            if [[ "$published" != "$wanted" ]]; then
+              echo "::error::$IMAGE:$VERSION existe déjà avec une autre image ($published) : changer de numéro."
+              exit 1
+            fi
+          elif [[ "$published" != *"not found"* ]]; then
+            echo "::error::Impossible de savoir si $IMAGE:$VERSION existe : $published"
+            exit 1
+          fi
+
+          tags=(--tag "$IMAGE:$VERSION")
+          # `latest` ne recule pas : seule la plus haute version la prend
+          highest=$(git for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' "refs/tags/${TAG_PREFIX}*")
+          if [[ "$highest" == "$GITHUB_REF_NAME" ]]; then
+            tags+=(--tag "$IMAGE:latest")
+          else
+            echo "::warning::$highest est plus haute : latest ne bouge pas."
+          fi
+          docker buildx imagetools create "${tags[@]}" "$SOURCE"
+
+          for published in "${tags[@]}"; do
+            [[ "$published" == --tag ]] && continue
+            got=$(digest "$published")
+            echo "$published → $got"
+            [[ "$got" == "$wanted" ]] || { echo "::error::$published ne désigne pas l'image de $SOURCE."; exit 1; }
+          done

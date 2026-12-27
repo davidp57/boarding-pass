@@ -19,4 +19,4 @@ Les lots, PRD et tickets vivent en markdown sous `.backlog/`.
 
 Une branche et une PR par lot (pas par ticket), vers `develop`.
 La branche est nommée sur la ligne `Branch:` du PRD.
-`main` reçoit `develop` aux releases ; l'image `latest` ne bouge que sur `main`.
+`main` reçoit `develop` aux releases ; une étiquette `vX.Y.Z` publie alors l'image (CLAUDE.md, « Publier une version »).

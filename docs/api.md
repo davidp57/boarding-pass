@@ -21,12 +21,19 @@ Une réinitialisation du mot de passe coupe toutes les sessions du compte.
 |---|---|---|
 | `POST /auth/login` | tous | `{username, password}` ; pose le cookie, renvoie le compte. 401 si refusé, 429 (avec `Retry-After`) après trop d'essais |
 | `POST /auth/logout` | tous | Efface le cookie (204) |
-| `GET /auth/me` | connecté | Compte de la session : `{id, username, role, createdAt}` |
+| `GET /auth/me` | connecté | Compte de la session : `{id, publicId, username, role, createdAt}` |
 | `POST /auth/register` | tous | `{token, username, password}` ; consomme l'invitation, crée le compte et pose le cookie (201). 400 si l'invitation est invalide, expirée ou déjà utilisée, 409 si l'identifiant est pris |
+| `GET /auth/invitations/{token}` | tous | Dit si l'invitation peut encore servir, sans la consommer : 204 si oui, 404 si elle est inconnue, expirée ou déjà utilisée, sans préciser |
+| `GET /auth/reset-links/{token}` | tous | Même réponse pour un lien de réinitialisation |
 | `POST /auth/reset` | tous | `{token, password}` ; consomme le lien, change le mot de passe et pose le cookie. 400 si le lien est invalide, expiré ou déjà utilisé |
 | `GET /admin/users` | admin | Liste des comptes |
 | `POST /admin/invitations` | admin | `{role?}` (`learner` par défaut) ; renvoie `{token, expiresAt}`, valable 7 jours |
 | `POST /admin/users/{id}/reset-link` | admin | Renvoie `{token, expiresAt}`, valable 24 heures ; remplace le lien précédent non utilisé |
+
+`publicId` est un UUID v4 tiré à la création du compte, qui ne change plus.
+Seul un retour de la base à une version d'avant la migration 0006 le perd : la remise à jour en tire un nouveau, et l'app reprend la base locale de l'ancien.
+Le front en nomme la base locale du compte (voir [architecture.md](architecture.md#base-locale-dun-compte)).
+Un numéro (`id`) n'est jamais réutilisé, même après la suppression d'un compte.
 
 L'identifiant fait 3 à 32 caractères parmi lettres, chiffres, `.`, `-` et `_`, sans distinction de casse.
 Le mot de passe fait 8 caractères au moins et 72 octets au plus (limite de bcrypt).
@@ -67,11 +74,20 @@ Le format et son rôle sont décrits dans [architecture.md](architecture.md#jour
 
 - `id` est un UUID ; un `id` déjà reçu pour ce compte est ignoré, donc renvoyer un lot ne crée aucun doublon.
 - `ts` est une date ISO 8601 avec son décalage horaire ; elle est stockée telle quelle.
-- `type` fait partie des types du MVP, et `payload` est un objet de 4 Kio au plus.
+- `type` fait partie des types connus, et `payload` est un objet de 1 024 octets au plus.
+- Un champ connu du mauvais type fait refuser l'événement ; un champ inconnu ou absent est accepté, et le contenu est stocké tel quel.
+- La date n'est jamais un motif de refus, tant qu'elle est bien formée : une horloge déréglée ne fait rien perdre.
 
 La réponse liste les événements présents sur le serveur (`accepted`, reçus maintenant ou avant) et ceux refusés (`rejected`, avec `reason`).
 Le client peut oublier les uns comme les autres : renvoyer un événement refusé ne changera rien.
 Un lot mal formé (UUID ou date invalide, payload qui n'est pas un objet) est refusé en entier (422).
+
+Deux limites par compte protègent le disque du serveur ; dans les deux cas, rien n'est stocké et le client garde tout :
+
+- `429`, avec `Retry-After`, au-delà de 60 envois par minute (`EVENTS_PER_MINUTE`) ; un envoi refusé en 422 compte aussi, sauf un corps qui n'est pas du JSON.
+- `507` quand le lot ferait dépasser 200 000 événements stockés (`EVENTS_MAX_PER_USER`).
+  La requête entière est refusée, jamais par `rejected`, que le client efface de son appareil.
+  Un lot déjà stocké en entier reste accepté, et la lecture marche toujours.
 
 `GET /events?after=<seq>&limit=<n>` renvoie les événements du compte dont le `seq` dépasse `after`, dans l'ordre d'arrivée :
 

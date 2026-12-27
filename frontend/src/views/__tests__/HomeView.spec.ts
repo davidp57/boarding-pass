@@ -2,6 +2,8 @@ import { RouterLinkStub } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { celebrate } from '@/components/ui/confetti'
+import type { SessionPlan } from '@/core/session'
+import { writeSavedSession } from '@/services/savedSession'
 
 import HomeView from '../HomeView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
@@ -26,6 +28,34 @@ function fields(wrapper: ReturnType<typeof mountScreen>): Record<string, string>
 }
 
 describe('HomeView', () => {
+  it('séance en pause : « Reprendre » prend la place du bouton principal', () => {
+    const main = (wrapper: ReturnType<typeof mountScreen>) =>
+      wrapper.findAll('.bp-btn--primary').map((b) => b.text())
+    const { pinia } = setupGame({ activeThemes: [TRAVEL] })
+    expect(main(mountScreen(HomeView, pinia))).toEqual(['Lancer une séance de 10 minutes'])
+
+    const step = { kind: 'words', themeId: TRAVEL, wordIds: ['hello'], seconds: 60 }
+    writeSavedSession('7', {
+      version: 1,
+      day: TODAY,
+      plan: {
+        themeId: TRAVEL,
+        level: 'beginner',
+        exhausted: false,
+        seconds: 120,
+        steps: [step, step],
+      } as SessionPlan,
+      callsign: null,
+      silent: false,
+      done: ['1 mot dit'],
+      marks: [1, 2],
+      spans: [{ from: 1, to: 2 }],
+    })
+    const paused = mountScreen(HomeView, pinia)
+    expect(main(paused)).toEqual(['Reprendre ma séance'])
+    expect(paused.text()).toContain('Lancer une séance de 10 minutes')
+  })
+
   it('débutant à 0 XP : carte de niveau 1, série à zéro, joker disponible', () => {
     const { pinia } = setupGame()
     const wrapper = mountScreen(HomeView, pinia)
@@ -39,9 +69,8 @@ describe('HomeView', () => {
     expect(wrapper.text()).toContain('Joker de la semaine disponible')
     // Sans thème à bord, la carte part vers l'anglais en général
     expect(wrapper.text()).toContain('ENG')
-    // Missions génériques tirées au jour, aucune faite
-    expect(wrapper.findAll('.missions li').length).toBeGreaterThanOrEqual(3)
-    expect(wrapper.findAll('.missions li.done')).toHaveLength(0)
+    // Sans thème, pas de mission : aucune ne serait faisable
+    expect(wrapper.findAll('.missions li')).toHaveLength(0)
     expect(wrapper.find('#h-rewards').exists()).toBe(false)
   })
 
@@ -155,7 +184,7 @@ describe('HomeView', () => {
     expect(targets).toContainEqual({ name: 'theme', params: { themeId: TRAVEL } })
   })
 
-  it('Mes thèmes : sans thème à bord, renvoie aux réglages', () => {
+  it('Mes thèmes : sans thème à bord, renvoie à la liste des thèmes', () => {
     const { pinia } = setupGame()
     const wrapper = mountScreen(HomeView, pinia)
     const mine = wrapper.get('[aria-labelledby="h-mine"]')
@@ -163,14 +192,22 @@ describe('HomeView', () => {
     const targets = mine
       .findAllComponents(RouterLinkStub)
       .map((l: { props: (k: string) => unknown }) => l.props('to'))
-    expect(targets).toEqual([{ name: 'settings', hash: '#s-themes' }])
+    expect(targets).toEqual([{ name: 'themes' }])
   })
 
   it('mène à la séance et aux réglages', () => {
-    const { pinia } = setupGame()
+    const { pinia } = setupGame({ activeThemes: [TRAVEL] })
     const wrapper = mountScreen(HomeView, pinia)
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
     expect(targets).toContainEqual({ name: 'session' })
     expect(targets).toContainEqual({ name: 'settings' })
+  })
+
+  it('sans thème à bord, propose d’en choisir au lieu d’une séance vide', () => {
+    const { pinia } = setupGame()
+    const wrapper = mountScreen(HomeView, pinia)
+    const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
+    expect(targets).not.toContainEqual({ name: 'session' })
+    expect(wrapper.text()).toContain('Choisir mes thèmes')
   })
 })

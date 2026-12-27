@@ -1,11 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { destination, flightNumber, themeDepartures } from '@/components/themes/departures'
+import {
+  aboardFirst,
+  destination,
+  flightNumber,
+  themeDepartures,
+} from '@/components/themes/departures'
 
 import BottomSheet from '../BottomSheet.vue'
 import DepartureBoard from '../DepartureBoard.vue'
 import FlapText from '../FlapText.vue'
+import TextField from '../TextField.vue'
 import XpBar from '../XpBar.vue'
 import { dismissToast, toast, toastLayer, toasts } from '../toasts'
 
@@ -77,6 +83,27 @@ describe('DepartureBoard', () => {
   })
 })
 
+describe('TextField', () => {
+  it('un mot de passe s’affiche à la demande, puis se cache', async () => {
+    const field = mount(TextField, {
+      props: { label: 'Mot de passe', type: 'password', modelValue: 'secret' },
+    })
+    const button = field.get('button')
+    expect(field.get('input').attributes('type')).toBe('password')
+    expect(button.attributes()).toMatchObject({ type: 'button', 'aria-pressed': 'false' })
+    await button.trigger('click')
+    expect(field.get('input').attributes('type')).toBe('text')
+    expect(button.attributes('aria-pressed')).toBe('true')
+    await button.trigger('click')
+    expect(field.get('input').attributes('type')).toBe('password')
+  })
+
+  it('un champ ordinaire n’a pas ce bouton', () => {
+    const field = mount(TextField, { props: { label: 'Prénom', modelValue: '' } })
+    expect(field.find('button').exists()).toBe(false)
+  })
+})
+
 describe('themeDepartures', () => {
   it('tire la destination du titre et un numéro de vol stable', () => {
     expect(destination('Voyage : aéroport et hôtel')).toBe('Voyage')
@@ -85,7 +112,19 @@ describe('themeDepartures', () => {
     expect(Number(flightNumber('travel'))).toBeGreaterThanOrEqual(100)
     expect(Number(flightNumber('travel'))).toBeLessThan(1000)
     const rows = themeDepartures([{ id: 't', title: 'Sport : au stade' }], ['t'])
-    expect(rows[0]).toMatchObject({ id: 't', city: 'Sport', sub: 'Sport : au stade', on: true })
+    expect(rows[0]).toMatchObject({ id: 't', city: 'Sport', sub: 'au stade', on: true })
+    // Un titre sans détail ne se répète pas ; l'accroche passe devant
+    expect(themeDepartures([{ id: 'd', title: 'Diablo' }], [])[0]!.sub).toBe('')
+    const [tagged] = themeDepartures(
+      [{ id: 't', title: 'Sport : au stade', tagline: 'Courir' }],
+      [],
+    )
+    expect(tagged!.sub).toBe('Courir')
+  })
+
+  it('met les thèmes à bord en premier, dans l’ordre du profil', () => {
+    const all = ['a', 'b', 'c', 'd'].map((id) => ({ id }))
+    expect(aboardFirst(all, ['d', 'gone', 'b']).map((t) => t.id)).toEqual(['d', 'b', 'a', 'c'])
   })
 })
 

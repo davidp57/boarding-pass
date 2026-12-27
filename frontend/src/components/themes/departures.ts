@@ -16,19 +16,35 @@ export function destination(title: string): string {
   return title.split(':')[0]!.trim()
 }
 
+/** Ce que le titre ajoute à la destination (« aéroport et hôtel »), vide s'il n'y ajoute rien. */
+function titleDetail(title: string): string {
+  return title.split(':').slice(1).join(':').trim()
+}
+
+/** Les thèmes à bord d'abord, dans l'ordre du profil ; le reste garde l'ordre du catalogue. */
+export function aboardFirst<T extends { id: string }>(
+  themes: readonly T[],
+  active: readonly string[],
+): T[] {
+  const aboard = active.flatMap((id) => themes.find((theme) => theme.id === id) ?? [])
+  return [...aboard, ...themes.filter((theme) => !active.includes(theme.id))]
+}
+
 /**
  * Lignes du tableau des départs. Un thème qui porte ses niveaux (`levels`) les montre :
- * A1, A2, B1, ceux pas encore écrits en pointillés.
+ * A1, A2, B1, ceux pas encore écrits en pointillés. Sous la destination : l'accroche du thème,
+ * sinon la suite de son titre.
  */
 export function themeDepartures(
-  themes: readonly (Pick<ThemeFile, 'id' | 'title'> & Partial<Pick<ThemeFile, 'levels'>>)[],
+  themes: readonly (Pick<ThemeFile, 'id' | 'title'> &
+    Partial<Pick<ThemeFile, 'levels' | 'tagline'>>)[],
   active: readonly string[],
 ): DepartureRow[] {
   return themes.map((theme) => ({
     id: theme.id,
     code: flightNumber(theme.id),
     city: destination(theme.title),
-    sub: theme.title,
+    sub: theme.tagline ?? titleDetail(theme.title),
     on: active.includes(theme.id),
     ...(theme.levels
       ? {

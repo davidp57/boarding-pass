@@ -15,6 +15,7 @@ import { flightNumber, destination } from '@/components/themes/departures'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
 import ResumeSession from '@/components/session/ResumeSession.vue'
+import { useSavedSession } from '@/components/session/useSavedSession'
 import {
   BoardingPass,
   BpButton,
@@ -32,8 +33,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useGameStore } from '@/stores/game'
 import { useProfileStore } from '@/stores/profile'
 
-/** Section des réglages où l'on met un thème à bord. */
-const SETTINGS_THEMES = { name: 'settings', hash: '#s-themes' }
+/** Liste des thèmes : on met un thème à bord depuis sa page. */
+const THEMES = { name: 'themes' }
 
 const profileStore = useProfileStore()
 const auth = useAuthStore()
@@ -58,6 +59,9 @@ const myThemes = computed(() =>
 const dictionaryDue = computed(() =>
   state.value ? dueInJournal(state.value.words, state.value.today) : 0,
 )
+
+/** Séance en pause : la reprendre est alors le geste principal. */
+const { saved: paused } = useSavedSession()
 
 const { activeOffers } = useLevelUps()
 /** Une proposition de monter à la fois : la première des thèmes à bord. */
@@ -116,7 +120,7 @@ const missionsDone = computed(() => missions.value.filter((m) => m.done).length)
 const rewards = computed(() => state.value?.rewards)
 const fresh = useRewardReveal(
   rewards,
-  computed(() => auth.account?.id),
+  computed(() => auth.accountKey),
   toRef(() => game.today),
 )
 const showRewards = computed(() => (rewards.value ?? []).some((r) => !r.claimedOn))
@@ -158,14 +162,18 @@ async function claim(id: string): Promise<void> {
 
   <div class="body">
     <ResumeSession />
-    <BpButton :to="{ name: 'session' }">Lancer une séance de 10 minutes</BpButton>
+    <!-- Sans thème à bord, la séance serait vide : le bouton mène à ce qui manque -->
+    <BpButton v-if="profile && !myThemes.length" :to="THEMES">Choisir mes thèmes</BpButton>
+    <BpButton v-else :to="{ name: 'session' }" :variant="paused ? 'ghost' : 'primary'" block
+      >Lancer une séance de 10 minutes</BpButton
+    >
 
     <LevelUpCard v-if="offer" :offer="offer" />
 
     <section aria-labelledby="h-mine">
       <div class="head">
         <h2 id="h-mine">Mes thèmes</h2>
-        <RouterLink v-if="myThemes.length" class="more" :to="SETTINGS_THEMES">Changer</RouterLink>
+        <RouterLink v-if="myThemes.length" class="more" :to="THEMES">Changer</RouterLink>
       </div>
       <ul v-if="myThemes.length" class="mine">
         <li v-for="theme in myThemes" :key="theme.id">
@@ -181,7 +189,7 @@ async function claim(id: string): Promise<void> {
       </ul>
       <p v-else class="empty">
         Aucun thème à bord : tes séances n’ont rien à piocher.
-        <RouterLink :to="SETTINGS_THEMES">Choisis tes thèmes dans les réglages</RouterLink>
+        <RouterLink :to="THEMES">Choisis tes thèmes</RouterLink>
       </p>
     </section>
 
@@ -207,7 +215,7 @@ async function claim(id: string): Promise<void> {
       <MissionList v-if="missions.length" :missions="missions" />
       <p v-else class="empty">
         Tes missions arrivent avec tes thèmes.
-        <RouterLink :to="SETTINGS_THEMES">Choisis une destination</RouterLink>
+        <RouterLink :to="THEMES">Choisis une destination</RouterLink>
       </p>
     </section>
 

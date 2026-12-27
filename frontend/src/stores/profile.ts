@@ -3,7 +3,7 @@
 // s'ouvre hors ligne avec le dernier profil connu, et une modification faite hors ligne part
 // au retour du réseau.
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { isTransient, profileApi, type Profile } from '@/services/api'
@@ -23,6 +23,20 @@ export const useProfileStore = defineStore('profile', () => {
   const profile = ref<Profile | null>(null)
   /** Une modification attend d'être envoyée au serveur. */
   const dirty = ref(false)
+  /** Le serveur a répondu depuis l'ouverture : le profil n'est pas un simple cache. */
+  const confirmed = ref(false)
+
+  /**
+   * Profil jamais modifié, d'après le serveur (`updatedAt` à sa valeur d'origine, 1970) : c'est un
+   * compte neuf, et le parcours d'accueil l'attend. Faux tant que le serveur n'a pas répondu.
+   */
+  const untouched = computed(
+    () =>
+      confirmed.value &&
+      !dirty.value &&
+      profile.value !== null &&
+      Date.parse(profile.value.updatedAt) <= 0,
+  )
 
   let db: UserDb | null = null
   // Numéro d'ouverture : une fermeture pendant `open` l'invalide
@@ -39,13 +53,13 @@ export const useProfileStore = defineStore('profile', () => {
     if (dirty.value) void push()
   }
 
-  /** Ouvre le profil du compte : le cache d'abord, puis le serveur s'il répond. */
-  async function open(userId: number): Promise<void> {
+  /** Ouvre le profil du compte (`dbName` : sa base locale) : le cache d'abord, puis le serveur s'il répond. */
+  async function open(dbName: string): Promise<void> {
     // `close` incrémente `session` avant sa première attente : le numéro se lit juste après
     const closing = close()
     const mine = session
     await closing
-    const opened = await openUserDb(userId)
+    const opened = await openUserDb(dbName)
     if (mine !== session) {
       // Fermé pendant l'ouverture (401 pendant le démarrage) : on n'ouvre rien
       opened.close()
@@ -69,6 +83,7 @@ export const useProfileStore = defineStore('profile', () => {
     db = null
     profile.value = null
     dirty.value = false
+    confirmed.value = false
   }
 
   /** Relit le profil du serveur ; envoie d'abord une modification en attente. Silencieux hors ligne. */
@@ -81,6 +96,7 @@ export const useProfileStore = defineStore('profile', () => {
       // Modifié sur l'appareil pendant la lecture : la modification locale part d'abord
       if (dirty.value) return push()
       profile.value = fetched
+      confirmed.value = true
       await writeCache()
     } catch (error) {
       // Serveur injoignable ou indisponible : on garde le profil en cache
@@ -108,6 +124,7 @@ export const useProfileStore = defineStore('profile', () => {
       if (mine !== session || profile.value?.updatedAt !== sent.updatedAt) return
       profile.value = saved
       dirty.value = false
+      confirmed.value = true
       await writeCache()
     } catch (error) {
       // Hors ligne ou serveur indisponible : on réessaiera au retour du réseau
@@ -115,5 +132,5 @@ export const useProfileStore = defineStore('profile', () => {
     }
   }
 
-  return { profile, dirty, open, close, refresh, save }
+  return { profile, dirty, untouched, open, close, refresh, save }
 })

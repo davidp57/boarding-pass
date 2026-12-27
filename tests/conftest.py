@@ -7,7 +7,17 @@ import tempfile
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
 
-# Avant tout import de `backend` : la configuration est lue une fois puis mise en cache
+# Avant tout import de `backend` : la configuration est lue une fois puis mise en cache.
+# Rien ne vient du poste : ni son `.env`, ni une variable d'environnement qui porte le nom
+# d'un réglage. Un réglage absent d'ici garde donc la valeur par défaut du code.
+os.environ["BOARDING_PASS_ENV_FILE"] = ""
+
+from backend.config import Settings  # noqa: E402
+
+for _name in list(os.environ):
+    if _name.lower() in Settings.model_fields:
+        del os.environ[_name]
+
 _TMP = Path(tempfile.mkdtemp(prefix="bp-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["JWT_SECRET_KEY"] = "test-secret-" + "x" * 32
@@ -24,7 +34,7 @@ from backend.database import Base, get_session  # noqa: E402
 from backend.main import create_app  # noqa: E402
 from backend.models.user import User, UserRole  # noqa: E402
 from backend.services.accounts import create_user  # noqa: E402
-from backend.services.rate_limit import login_limiter  # noqa: E402
+from backend.services.rate_limit import events_limiter, login_limiter  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 PASSWORD = "correct-horse-battery"
@@ -54,6 +64,7 @@ def migrated_db() -> None:
 @pytest.fixture(autouse=True)
 async def clean_db() -> AsyncGenerator[None]:
     login_limiter.reset()
+    events_limiter.reset()
     yield
     async with get_session() as db:
         for table in reversed(Base.metadata.sorted_tables):

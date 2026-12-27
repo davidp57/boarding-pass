@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.deps import CurrentUser, DbSession, clear_session_cookie, set_session_cookie
 from backend.database import utcnow
@@ -23,6 +24,20 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 _INVALID_INVITATION = "invitation invalide, expirée ou déjà utilisée"
 _INVALID_RESET = "lien de réinitialisation invalide, expiré ou déjà utilisé"
+
+
+async def _usable_link[L: (Invitation, ResetLink)](
+    db: AsyncSession, model: type[L], token: str
+) -> L | None:
+    """Le lien à usage unique de ce jeton, ou None s'il est inconnu, expiré ou déjà utilisé."""
+    link = await db.scalar(select(model).where(model.token_hash == hash_token(token)))
+    if (
+        link is None
+        or not token_matches(token, link.token_hash)
+        or not is_usable(link.expires_at, link.used_at)
+    ):
+        return None
+    return link
 
 
 def _client_ip(request: Request) -> str:
@@ -70,16 +85,24 @@ async def me(user: CurrentUser) -> UserRead:
     return UserRead.model_validate(user, from_attributes=True)
 
 
+@router.get("/invitations/{token}", status_code=status.HTTP_204_NO_CONTENT)
+async def check_invitation(token: str, db: DbSession) -> None:
+    """Dit si l'invitation peut encore servir, sans la consommer ni rien dire de plus."""
+    if await _usable_link(db, Invitation, token) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+
+@router.get("/reset-links/{token}", status_code=status.HTTP_204_NO_CONTENT)
+async def check_reset_link(token: str, db: DbSession) -> None:
+    """Dit si le lien de réinitialisation peut encore servir, sans le consommer."""
+    if await _usable_link(db, ResetLink, token) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(body: RegisterRequest, response: Response, db: DbSession) -> UserRead:
-    invitation = await db.scalar(
-        select(Invitation).where(Invitation.token_hash == hash_token(body.token))
-    )
-    if (
-        invitation is None
-        or not token_matches(body.token, invitation.token_hash)
-        or not is_usable(invitation.expires_at, invitation.used_at)
-    ):
+    invitation = await _usable_link(db, Invitation, body.token)
+    if invitation is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=_INVALID_INVITATION)
     if await db.scalar(select(User.id).where(User.username == body.username)) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="identifiant déjà pris")
@@ -115,12 +138,8 @@ async def register(body: RegisterRequest, response: Response, db: DbSession) -> 
 
 @router.post("/reset")
 async def reset_password(body: ResetRequest, response: Response, db: DbSession) -> UserRead:
-    link = await db.scalar(select(ResetLink).where(ResetLink.token_hash == hash_token(body.token)))
-    if (
-        link is None
-        or not token_matches(body.token, link.token_hash)
-        or not is_usable(link.expires_at, link.used_at)
-    ):
+    link = await _usable_link(db, ResetLink, body.token)
+    if link is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=_INVALID_RESET)
     now = utcnow()
     consumed = await db.execute(

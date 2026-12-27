@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Lancement autonome d'une activité : `/play/:themeId/:activity`, avec `?dialogue=<id>` pour
 // `gaps` et `scene` (par défaut, la première scène du thème) et pour `quest` (par défaut, la
-// première quête), `?chat=<id>` pour `chat` (par défaut, le premier chat du thème). Charge le thème, lance l'activité
+// première quête), `?chat=<id>` pour `chat` (par défaut, le premier chat du thème), `?review=1` pour
+// `words` (les mots à revoir au lieu des mots nouveaux). Charge le thème, lance l'activité
 // en plein écran et montre une petite fin : le bilan de l'activité et l'XP gagnée.
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
@@ -26,8 +27,11 @@ import IconButton from '@/components/ui/IconButton.vue'
 import { useMicHold } from '@/components/voice'
 import StepsBar from '@/components/ui/StepsBar.vue'
 import { useRouteTheme } from '@/components/themes/useRouteTheme'
+import { dueWords, wordsToSay } from '@/core/theme-progress'
 import { useScreenAwake } from '@/services/pwa/wakeLock'
 import { isAsrAvailable } from '@/services/voice/asr'
+import { useGameStore } from '@/stores/game'
+import type { Word } from '@/types/generated/theme'
 
 import ActivityEnd from './play/ActivityEnd.vue'
 import { useXpGain } from './play/useXpGain'
@@ -36,7 +40,8 @@ const route = useRoute()
 
 const kind = computed(() => String(route.params.activity))
 // Le niveau vient de `?level=` (onglet de la page du thème), sinon du profil
-const { theme } = useRouteTheme({ freeze: true })
+const { theme, levelQuery } = useRouteTheme({ freeze: true })
+const game = useGameStore()
 
 const dialogue = computed(() => {
   const dialogues = theme.value?.dialogues ?? []
@@ -117,6 +122,27 @@ const result = ref<ActivityResult | null>(null)
 // Rejouer remonte l'activité avec un tirage neuf
 const round = ref(0)
 const xp = useXpGain()
+
+// Mots de l'activité Mots, tirés une fois par manche : ceux qu'on dit changent l'état du jeu, et la
+// liste ne doit pas bouger en route. Une adresse ouverte directement précède le journal : la manche
+// repart quand il arrive.
+const deckKey = computed(
+  () => `${theme.value?.id}/${theme.value?.level}/${round.value}/${game.state !== null}`,
+)
+const deck = shallowRef<{ words: Word[]; review: boolean }>()
+watch(
+  deckKey,
+  () => {
+    const state = game.state
+    if (kind.value !== 'words' || !theme.value || !state) return
+    const due = route.query.review ? dueWords(theme.value, state.words, state.today) : []
+    deck.value =
+      due.length > 0
+        ? { words: due, review: true }
+        : { words: wordsToSay(theme.value, state.words, game.events), review: false }
+  },
+  { immediate: true },
+)
 // Le flux du micro reste ouvert d'une étape et d'une manche à l'autre, jusqu'au bilan
 useMicHold(() => !problem.value && !result.value)
 useScreenAwake(() => !problem.value && !result.value)
@@ -159,14 +185,20 @@ function replay(): void {
       :place="stampPlace"
       @replay="replay"
     >
-      <BpButton variant="ghost" :to="{ name: 'themes' }">Retour aux thèmes</BpButton>
+      <BpButton
+        variant="ghost"
+        :to="{ name: 'theme', params: { themeId: theme!.id }, query: levelQuery }"
+        >Retour au thème</BpButton
+      >
     </ActivityEnd>
 
     <div v-else class="body">
       <WordCards
         v-if="kind === 'words'"
-        :key="round"
+        :key="deckKey"
         :theme="theme!"
+        :words="deck?.words"
+        :review="deck?.review"
         @progress="onProgress"
         @done="onDone"
       />

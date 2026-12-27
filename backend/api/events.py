@@ -1,43 +1,53 @@
 """Journal d'événements : envoi idempotent, lecture depuis un curseur."""
 
-import json
 from typing import Annotated
 
-from fastapi import APIRouter, Query
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert
 
 from backend.api.deps import CurrentUser, DbSession
+from backend.config import get_settings
 from backend.models.event import Event
 from backend.schemas.events import (
-    EVENT_TYPES,
     MAX_PAGE,
-    MAX_PAYLOAD_BYTES,
     EventOut,
     EventsAccepted,
     EventsBatch,
     EventsPage,
     RejectedEvent,
+    payload_error,
 )
+from backend.services.rate_limit import events_limiter
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-def _payload_size(payload: object) -> int:
-    return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
+def _limit_rate(user: CurrentUser) -> None:
+    """Compte chaque envoi du compte, même refusé en 422, sauf un corps qui n'est pas du JSON."""
+    wait = events_limiter.acquire(user.id, get_settings().events_per_minute)
+    if wait:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "trop de requêtes, réessaie dans un instant",
+            headers={"Retry-After": str(wait)},
+        )
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(_limit_rate)])
 async def post_events(body: EventsBatch, user: CurrentUser, db: DbSession) -> EventsAccepted:
-    """Stocke un lot d'événements. Un `id` déjà reçu pour ce compte est ignoré."""
+    """Stocke un lot d'événements. Un `id` déjà reçu pour ce compte est ignoré.
+
+    Un journal plein refuse la requête entière (507), jamais par `rejected` : le client retire
+    de son appareil ce que `rejected` contient, et perdrait sa progression.
+    """
     rows: dict[str, dict[str, object]] = {}
     rejected: list[RejectedEvent] = []
     for event in body.events:
         event_id = event.id
-        if event.type not in EVENT_TYPES:
-            rejected.append(RejectedEvent(id=event_id, reason="type inconnu"))
-        elif _payload_size(event.payload) > MAX_PAYLOAD_BYTES:
-            rejected.append(RejectedEvent(id=event_id, reason="payload trop gros"))
+        reason = payload_error(event.type, event.payload)
+        if reason is not None:
+            rejected.append(RejectedEvent(id=event_id, reason=reason))
         else:
             # Un id présent deux fois dans le lot n'est gardé qu'une fois
             rows.setdefault(
@@ -51,11 +61,20 @@ async def post_events(body: EventsBatch, user: CurrentUser, db: DbSession) -> Ev
                 },
             )
     if rows:
-        await db.execute(
+        inserted = await db.execute(
             insert(Event)
             .values(list(rows.values()))
             .on_conflict_do_nothing(index_elements=["user_id", "id"])
         )
+        # Compté après l'écriture, dans sa transaction : deux envois simultanés ne passent pas
+        # tous les deux. Un lot sans rien de nouveau est accepté, même quand le journal est plein.
+        if inserted.rowcount > 0:  # type: ignore[attr-defined]
+            total = await db.scalar(
+                select(func.count()).select_from(Event).where(Event.user_id == user.id)
+            )
+            if (total or 0) > get_settings().events_max_per_user:
+                await db.rollback()
+                raise HTTPException(status.HTTP_507_INSUFFICIENT_STORAGE, "journal plein")
         await db.commit()
     return EventsAccepted(accepted=list(rows), rejected=rejected)
 

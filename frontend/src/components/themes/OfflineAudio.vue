@@ -149,8 +149,8 @@ const percent = computed(() =>
         >.
       </p>
       <div class="row">
-        <BpButton @click="download">Télécharger</BpButton>
-        <BpButton variant="ghost" @click="check">Pas maintenant</BpButton>
+        <BpButton variant="ghost" @click="download">Télécharger</BpButton>
+        <BpButton variant="link" @click="check">Pas maintenant</BpButton>
       </div>
     </template>
     <template v-else-if="phase === 'loading'">

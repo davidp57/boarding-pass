@@ -1,6 +1,6 @@
 # CHR-003 — Dépendances figées, Dependabot étendu, audits dans la CI
 
-Status: ⬜ ready
+Status: ✅ done
 Type: maintenance · P2
 Files: `pyproject.toml`, fichier de verrouillage Python, `Dockerfile`, `.github/dependabot.yml`, `.github/workflows/ci.yml`, `CLAUDE.md`, `README.md`
 
@@ -23,13 +23,19 @@ Relevé le 2026-12-27 : `pip-audit` ne trouve rien ; `npm audit` trouve 7 alerte
   Une alerte sur une dépendance de production fait échouer le job.
 - Les commandes de `CLAUDE.md` et du `README.md` suivent.
 
+## Réalisé (2026-12-27)
+
+- Verrouillage par `uv lock` (`uv.lock`), qui vaut pour toutes les plateformes ; l'image et la CI installent l'export avec ses empreintes.
+- Dependabot suit l'écosystème `uv`, et non `pip` : c'est lui qui sait mettre à jour `uv.lock`.
+- Dependabot lit sa configuration sur `main` : elle ne prend effet qu'après la première fusion de `develop` dans `main`.
+
 ## Acceptance criteria
 
-- [ ] Deux constructions de l'image à partir du même commit installent les mêmes versions Python.
-- [ ] La CI échoue si le fichier de verrouillage ne correspond plus à `pyproject.toml`.
-- [ ] Les jobs d'audit tournent, et sont verts sur le commit du lot.
-- [ ] `dependabot.yml` couvre les quatre écosystèmes.
-- [ ] Doc à jour : `CLAUDE.md`, `README.md`.
+- [x] Deux constructions de l'image à partir du même commit installent les mêmes versions Python.
+- [x] La CI échoue si le fichier de verrouillage ne correspond plus à `pyproject.toml`.
+- [x] Les jobs d'audit tournent, et sont verts sur le commit du lot.
+- [x] `dependabot.yml` couvre les quatre écosystèmes.
+- [x] Doc à jour : `CLAUDE.md`, `README.md`.
 
 ## Hors champ
 

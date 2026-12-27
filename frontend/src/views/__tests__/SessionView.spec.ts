@@ -1,11 +1,13 @@
 import { flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getActivePinia } from 'pinia'
 import { reactive } from 'vue'
 
 import { GapDialogue, ListeningQuiz, PlayScene, WordCards } from '@/activities'
 import { MicButton } from '@/components/voice'
 import type { EventType, GameEvent, PayloadByType } from '@/core/events'
+import { useAuthStore } from '@/stores/auth'
 import * as recorder from '@/services/voice/recorder'
 
 import SessionView from '../SessionView.vue'
@@ -98,7 +100,7 @@ describe('SessionView', () => {
     const { wrapper } = setup([], [])
     expect(wrapper.get('h1').text()).toBe('Choisis une destination')
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
-    expect(targets).toContainEqual({ name: 'settings', hash: '#s-themes' })
+    expect(targets).toContainEqual({ name: 'themes' })
   })
 
   it('montre le programme du jour, avec les révisions dues en tête', () => {
@@ -246,6 +248,41 @@ describe('SessionView', () => {
       expect(localStorage.getItem(KEY)).toBeNull()
     })
 
+    it('reprendre au milieu des mots nouveaux garde les mêmes mots', async () => {
+      const { wrapper, game } = setup()
+      await embark(wrapper)
+      const words = wrapper.findComponent(WordCards).props('words')!
+      // Un mot de l'étape est dit : ailleurs, l'activité Mots le mettrait à la fin
+      await game.record('word_said', { themeId: TRAVEL, wordId: words[0]!.id, ok: true })
+      wrapper.unmount()
+
+      const pinia = getActivePinia()!
+      route.query = { reprise: '1' }
+      const again = mountScreen(SessionView, pinia)
+      await flushPromises()
+      expect(again.findComponent(WordCards).props('words')).toEqual(words)
+    })
+
+    it('la séance se range sous l’identifiant public du compte', async () => {
+      const { wrapper, game } = setup()
+      const auth = useAuthStore()
+      auth.account = { ...auth.account!, publicId: 'public-7' }
+      await embark(wrapper)
+      await game.record('word_said', { themeId: TRAVEL, wordId: 'hello', ok: true })
+      await flushPromises()
+      expect(localStorage.getItem('boarding-pass-session-public-7')).not.toBeNull()
+      expect(localStorage.getItem(KEY)).toBeNull()
+    })
+
+    it('« Reprendre » est le seul bouton principal du programme', async () => {
+      const { wrapper, pinia } = await twoSteps()
+      wrapper.unmount()
+      const board = mountScreen(SessionView, pinia)
+      expect(board.findAll('.bp-btn--primary').map((b) => b.text())).toEqual([
+        'Reprendre ma séance',
+      ])
+    })
+
     it('une page fermée sans prévenir garde la séance ; un autre compte ne la voit pas', async () => {
       await twoSteps()
       // Rien n'est démonté : la page est tuée
@@ -254,7 +291,6 @@ describe('SessionView', () => {
 
       route.query = { reprise: '1' }
       const { pinia } = setupGame({ activeThemes: [TRAVEL] })
-      const { useAuthStore } = await import('@/stores/auth')
       useAuthStore().account = { id: 8, username: 'other', role: 'learner', createdAt: '' }
       const other = mountScreen(SessionView, pinia)
       await flushPromises()

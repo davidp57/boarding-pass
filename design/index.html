@@ -219,6 +219,18 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
 .chosen p{margin:0;color:var(--muted);font-size:14px}
 .note{font-size:13px;color:#BDB3D6;text-align:center;margin:0 0 16px;padding:0 16px}
 
+.w-step{display:flex;flex-direction:column;gap:14px}
+.w-step[hidden],#w-back[hidden]{display:none}
+.w-later{min-height:44px;border:0;background:transparent;color:var(--lagoon);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.w-field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.w-field input{min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:var(--r-m);background:transparent}
+.w-levels{display:flex;flex-direction:column;gap:10px}
+.w-levels button{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:var(--r-m);background:transparent;text-align:start}
+.w-levels button[aria-pressed=true]{border-color:var(--visa)}
+.w-levels strong{font-family:var(--f-display);font-size:22px}
+.w-levels small{color:var(--muted);font-size:14px}
+#w-next{margin-top:auto}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -228,6 +240,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
 
 <nav class="demo" aria-label="Écrans de la maquette">
   <span>Maquette</span>
+  <button data-go="bienvenue">Bienvenue</button>
   <button data-go="accueil">Accueil</button>
   <button data-go="mot">Mot</button>
   <button data-go="scene">Scène</button>
@@ -237,6 +250,46 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
 </nav>
 
 <main class="phone">
+
+<!-- 0. Parcours d'accueil : un compte neuf, une fois -->
+<section class="screen" id="s-bienvenue" aria-label="Parcours d'accueil">
+  <div class="top">
+    <button class="icon-btn" id="w-back" aria-label="Étape précédente">‹</button>
+    <div class="steps" id="w-steps" role="img" aria-label="Étape 1 sur 4"><i></i><i></i><i></i><i></i></div>
+    <button class="w-later" data-go="accueil">Plus tard</button>
+  </div>
+  <div class="body">
+    <div class="w-step">
+      <h2>Bienvenue à bord !</h2>
+      <p class="legend">Quatre petites étapes, et ta première séance commence.</p>
+      <label class="w-field">Ton prénom dans l'app<input value="Alex" autocomplete="off"></label>
+      <p class="legend">Accord des titres : Voyageuse, Voyageur ou Voyageur·se, à toi de choisir.</p>
+      <div class="seg" data-pick><button aria-pressed="true">Au féminin</button><button aria-pressed="false">Au masculin</button><button aria-pressed="false">Neutre</button></div>
+    </div>
+    <div class="w-step" hidden>
+      <h2>Ton niveau</h2>
+      <p class="legend">Quelle phrase pourrais-tu dire ? Tu peux changer quand tu veux.</p>
+      <div class="w-levels" data-pick>
+        <button aria-pressed="true"><strong>Débutant</strong><span lang="en">I'd like a coffee, please.</span><small>Je voudrais un café, s'il vous plaît.</small></button>
+        <button aria-pressed="false"><strong>Intermédiaire</strong><span lang="en">How long does it take to get there?</span><small>Combien de temps faut-il pour y aller ?</small></button>
+        <button aria-pressed="false"><strong>Avancé</strong><span lang="en">I was about to leave when it started pouring.</span><small>J'allais partir quand il s'est mis à pleuvoir à verse.</small></button>
+      </div>
+    </div>
+    <div class="w-step" hidden>
+      <h2>Tes destinations</h2>
+      <p class="legend">Mets un à trois thèmes à bord : tes séances piocheront dedans. Le tableau est celui de l'écran Destinations.</p>
+      <div class="board"><button class="dep" aria-pressed="true"><span class="flap">175</span><span class="dest"><span class="flap">VOYAGE</span><small>Prendre l'avion, arriver à l'hôtel, régler un problème</small></span><span class="status st-board">À bord</span></button><button class="dep" aria-pressed="false"><span class="flap">148</span><span class="dest"><span class="flap">PILOTE DE CHASSE</span><small>Parler à la tour de contrôle et à son ailier</small></span><span class="status st-on">Disponible</span></button></div>
+    </div>
+    <div class="w-step" hidden>
+      <h2>Ton micro</h2>
+      <p class="legend">Ici, on apprend en parlant : l'app écoute tes phrases et te répond.</p>
+      <p class="legend">Ton navigateur va te demander l'accès au micro. Accepte, puis on fait un essai avec « Nice to meet you! ».</p>
+      <button class="cta alt">Autoriser le micro</button>
+      <p class="legend">Micro refusé ou absent : l'étape explique « Je l'ai dit », et ne bloque jamais.</p>
+    </div>
+    <button class="cta" id="w-next">Continuer</button>
+  </div>
+</section>
 
 <!-- 1. Accueil -->
 <section class="screen" id="s-accueil" aria-label="Accueil">
@@ -460,14 +513,30 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.05;margin:0;
   };
   document.getElementById('replay').addEventListener('click',recap);
 
+  // parcours d'accueil
+  let wStep=0;
+  const wSteps=[...document.querySelectorAll('.w-step')],wBar=document.getElementById('w-steps'),wNext=document.getElementById('w-next'),wBack=document.getElementById('w-back');
+  const welcome=n=>{
+    wStep=n;
+    wSteps.forEach((s,i)=>s.hidden=i!==n);
+    [...wBar.children].forEach((s,i)=>s.className=i<n?'done':i===n?'now':'');
+    wBar.setAttribute('aria-label',`Étape ${n+1} sur 4`);
+    wBack.hidden=n===0;
+    wNext.textContent=n===3?'Embarquer':'Continuer';
+  };
+  wNext.addEventListener('click',()=>{if(wStep<3)welcome(wStep+1);else location.hash='mot'});
+  wBack.addEventListener('click',()=>welcome(wStep-1));
+  document.querySelectorAll('[data-pick]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)[...g.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+
   // navigation
-  const names=['accueil','mot','scene','bilan','destinations'];
+  const names=['bienvenue','accueil','mot','scene','bilan','destinations'];
   const show=n=>{
     if(!names.includes(n))n='accueil';
     document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
     document.querySelectorAll('.demo [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===n));
     if(n==='mot')card.setAttribute('aria-pressed','false');
     if(n==='scene')setMic('listen');
+    if(n==='bienvenue')welcome(0);
     if(n==='bilan')recap();
     if(n==='destinations'){board.classList.add('flap-anim');drawDeps()}
     if(n==='accueil'){const b=document.querySelector('#s-accueil .bar i');if(!reduce.matches){b.style.setProperty('--w','0%');requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.setProperty('--w','60%')))}}

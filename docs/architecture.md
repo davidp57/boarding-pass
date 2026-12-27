@@ -48,6 +48,30 @@ Le reverse proxy du serveur (Caddy) fournit le HTTPS.
 - Aucun secret commité : clés et jetons passent par des variables d'environnement (`.env.example` documente les noms).
 - Les récompenses réelles sont des données de profil, jamais du contenu du dépôt.
 
+## Livraison
+
+### Dépendances
+
+`uv.lock` fige les versions Python et leurs empreintes.
+L'image et la CI installent depuis ce fichier, et la construction s'arrête s'il ne suit plus `pyproject.toml`.
+`npm ci` fait de même pour le front.
+La CI cherche les failles connues des dépendances de production (`pip-audit`, `npm audit --omit=dev`).
+L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio ».
+
+### Versions et images
+
+`docker.yml` construit l'image à chaque fusion dans `develop`, sous les étiquettes `develop` et `sha-…`.
+Une release ne la reconstruit pas : sur une étiquette git `vX.Y.Z`, `release.yml` donne à l'image `sha-…` du commit étiqueté son numéro, et `latest`.
+Elle exige que la CI de ce commit soit verte ; le test de fumée construit sa propre image, à partir du même commit.
+La reconstruire referait aussi tout l'audio : GitHub ne laisse lire un cache qu'à la branche qui l'a écrit, à ses PR et, pour la branche par défaut, à tous ([doc](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)).
+Les caches audio sont ceux de `develop` : ni `main` ni une étiquette ne les lit.
+Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni sur les PR vers `main`.
+
+### Sauvegarde
+
+Le dépôt n'embarque ni script ni planification de sauvegarde : elle revient à l'hébergeur, qui a ses outils.
+Le [README](../README.md#sauvegarder-et-restaurer) donne la copie par l'API de SQLite, cohérente pendant les écritures, et la restauration ; la CI les rejoue sur l'image.
+
 ## Journal d'événements
 
 Chaque action de l'apprenant produit un événement :
@@ -66,7 +90,7 @@ Chaque action de l'apprenant produit un événement :
 
 Les réglages du profil (voix, vitesse, niveau, thèmes actifs, récompenses, genre) ne passent pas par le journal : ce sont des données de profil, en dernier qui écrit gagne.
 
-Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serveur accepte la même liste (`backend/schemas/events.py`), et un test vérifie qu'elles restent identiques :
+Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serveur accepte la même liste (`backend/schemas/events.py`), et un test vérifie que types et champs restent identiques :
 
 | Type | Payload |
 |---|---|
@@ -92,21 +116,56 @@ Les sept derniers viennent des activités bonus (lot BONUS).
 `computeState` trie le journal par instant puis par `id`, et ne garde qu'un événement par `id` : l'ordre d'arrivée ne change pas l'état.
 Un événement au `ts` illisible ou au type inconnu est ignoré.
 
+Le serveur limite le journal de chaque compte : 60 envois par minute, 200 000 événements, 1 024 octets par contenu (voir [api.md](api.md#journal-dévénements)).
+La plus grosse charge légitime relevée fait 308 octets : une mission canapé qui citerait les 26 mots du thème le plus long, alors qu'une vraie carte en tire 5.
+Le client efface un événement refusé : le serveur ne refuse donc que ce qui ne servira jamais, soit un type inconnu, un contenu trop gros ou un champ connu du mauvais type.
+Une date étrange, un champ inconnu ou un champ absent passent : ils viennent d'une horloge déréglée ou d'une autre version de l'app.
+
 ### Côté client
 
 La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/services/sync/) :
 
-- Chaque compte a sa base IndexedDB (`boarding-pass-user-<id>`) : deux personnes sur un même appareil ne mélangent pas leurs journaux.
+- Chaque compte a sa base IndexedDB (`boarding-pass-account-<publicId>`) : deux personnes sur un même appareil ne mélangent pas leurs journaux.
 - Une action est écrite dans le journal local et dans la file d'envoi avant tout appel réseau.
 - La synchro part au démarrage, au retour du réseau, au retour au premier plan et toutes les minutes.
 - Elle envoie la file par lots de 500, puis récupère depuis le curseur `after` ce que les autres appareils ont envoyé.
 - Un événement ne quitte la file qu'une fois accepté par le serveur ; après un échec, la reprise attend 2 s, puis 4 s, 8 s… jusqu'à 5 min.
 - Un événement refusé par le serveur sort de la file et du journal local : il ne compterait sur aucun autre appareil.
-- Un lot mal formé (422) est renvoyé événement par événement : seul le fautif est écarté, la file ne se bloque pas.
+- Un lot mal formé (422) est renvoyé par moitiés, jusqu'à isoler le fautif : lui seul est écarté, la file ne se bloque pas, et une vingtaine d'envois suffit pour un lot de 500.
+- Un 429 suspend les envois pendant `Retry-After` ; un journal plein (507) les suspend 5 min, et le bandeau dit de prévenir la personne qui gère l'app.
+  Dans les deux cas, rien ne quitte l'appareil, et les événements des autres appareils arrivent toujours.
 
 Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState`.
 Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
 Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
+
+#### Base locale d'un compte
+
+La base porte le `publicId` du compte, un UUID tiré par le serveur, et non son numéro.
+Deux serveurs donnent le même numéro à des comptes différents : une base nommée par le numéro montrait à un compte neuf la progression d'un autre.
+
+Un appareil en service avant ce changement a une base `boarding-pass-user-<id>`.
+`prepareAccountDb` ([accountDb.ts](../frontend/src/services/sync/accountDb.ts)) la reprend à l'ouverture de la session, avant que les stores ouvrent la leur :
+
+1. Il lit l'ancienne base et fusionne journal, file d'envoi et profil dans la nouvelle, en une transaction.
+2. Il relit la nouvelle base et vérifie que tout y est.
+3. Il demande un accès exclusif à l'ancienne, vérifie qu'elle ne contient rien de plus que la copie, puis la vide et la supprime.
+
+La reprise n'a pas d'état : tant que l'ancienne base existe, chaque ouverture recommence, et renvoyer un événement déjà accepté est sans effet.
+Une coupure à n'importe quelle étape ne perd donc rien.
+Si un autre onglet tient encore l'ancienne base, elle n'est pas supprimée, et ce qu'il y écrit est repris au lancement suivant.
+Si la copie échoue, l'app s'ouvre sur l'ancienne base et réessaie au lancement suivant.
+Le curseur n'est pas repris : l'app relit une fois tout le journal du serveur.
+
+Face à un serveur qui ne donne pas de `publicId`, l'app garde l'ancienne base ; si elle connaît déjà le `publicId` du compte, elle garde la nouvelle.
+Si le serveur revient ensuite à jour, il tire un autre `publicId` : l'app reconnaît le compte à son numéro et à sa date de création, et reprend la base de l'ancien `publicId` de la même façon.
+Un compte gardé pour le mode avion sans `publicId` est complété au retour du réseau, et la base change au lancement suivant, jamais pendant une activité.
+
+L'ancienne base ne dit pas de quel serveur elle vient.
+L'app la compare au dernier compte connu de l'appareil : même numéro mais autre date de création, elle n'est ni reprise ni supprimée.
+Si l'appareil n'a plus trace de ce compte (déconnexion avant la mise à jour), le premier compte de ce numéro la reprend : dans le doute, mieux vaut une progression en trop qu'une progression perdue.
+
+#### Mode avion et mises à jour
 
 Le service worker (`vite-plugin-pwa`) précache l'app, donc les thèmes, qui sont dans le bundle.
 Les routes `/api/` ne passent jamais par son cache.
@@ -126,6 +185,7 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
   "schemaVersion": 2,
   "id": "travel-airport-hotel",
   "title": "Voyage : aéroport et hôtel",
+  "tagline": "Prendre l'avion, arriver à l'hôtel, régler un problème",
   "emoji": "🛫",
   "tags": ["voyage"],
   "speechFixes": [ { "match": "check-out", "say": "check out" } ],
@@ -171,7 +231,10 @@ Un fichier porte un thème et ses trois niveaux ; un niveau pas encore écrit s'
 ```
 
 Un niveau (`levels.beginner`, `levels.intermediate`, `levels.advanced`) porte le contenu jouable : `words` (au moins un), `dialogues`, `challenge` et `missions` (obligatoires, vides permis), et les activités bonus facultatives `chains`, `chats`, `slang`, `couchMission`.
-L'identité du thème (`id`, `title`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
+`tagline`, facultatif, est l'accroche du thème : ce qu'on saura faire, en une phrase courte (80 caractères au plus), sans groupe d'accord ni `{callsign}`.
+Le tableau des départs l'affiche sous la destination ; sans elle, il montre ce que le titre ajoute après les deux-points, ou rien.
+La voix ne la lit jamais.
+L'identité du thème (`id`, `title`, `tagline`, `emoji`, `tags`) et les corrections de prononciation du générateur audio (`speechFixes`) restent à la racine : elles valent pour tous les niveaux.
 
 ### Niveaux du contenu
 
@@ -562,6 +625,7 @@ Un refus est définitif pour ce niveau ; la proposition revient quand le niveau 
   Le joker ne sert qu'à une série en cours, pas avant la première activité.
   Aujourd'hui sans activité ne casse pas la série : la journée n'est pas finie.
 - Missions du jour : 3 à 5, tirées de façon déterministe (graine = profil + jour) parmi les missions génériques et celles des thèmes actifs.
+  Sans aucun thème du catalogue à bord, il n'y a pas de mission.
   Les missions génériques sont dans `frontend/src/core/state/rules.ts`.
   L'avancement ne compte que les événements du jour : mots différents dits juste, en activité Mots ou en révision (`words_said`), mots différents révisés, réussis ou non (`words_reviewed`), quiz, dialogues, scènes ou défis différents terminés, XP du jour (`xp_earned`).
   Une mission de thème ne compte que les événements de son thème, et de son dialogue si elle porte un `dialogueId`.
@@ -691,11 +755,13 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Les workflows `docker.yml` et `ci.yml` (test de fumée) le font tous les deux.
   GitHub efface un cache inutilisé pendant 7 jours : la construction suivante refait alors tout l'audio.
 - **Durées mesurées** (test de fumée de la CI, 702 fichiers) : la construction de l'image prenait 42 s avec les MP3 dans le dépôt.
-  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub) ; à 12 248 fichiers, compter environ 2 h 30.
+  À froid, sans aucun cache, elle prend 10 min 10 s, dont 520 s de génération (0,74 s par fichier sur un runner GitHub).
+  Une phrase longue coûte plus cher : les 1 926 fichiers avec indicatif (40,8 Mo) ont pris 58 min 34 s en CI, soit 1,82 s par fichier et 86 s par Mo.
+  À froid, pour les 12 248 fichiers (environ 155 Mo), compter donc près de 3 h 45 : c'est une estimation au volume, pas une mesure.
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
-- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
+- **Générer** : `python scripts/generate_audio.py` (dépendances : `uv sync --locked --extra dev --extra voice`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
   En local, Vite sert ce dossier : c'est le moyen d'entendre les voix avec `npm run dev`.
   `--dry-run` dit ce qu'il ferait ; `--index-only` réécrit seulement l'index, sans modèle.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.
@@ -731,6 +797,7 @@ L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non
   Rien ne part tout seul.
 - **Taille** : de 0,6 à 1,5 Mo par thème, pour un niveau et une voix ; 1,1 Mo en moyenne.
   Mesuré le 2026-12-27 sur les 72 combinaisons des 12 thèmes sans indicatif, de 65 à 112 fichiers chacune.
+  « Pilote de chasse » est le plus lourd : 0,9 Mo en débutant, 1,6 Mo en intermédiaire, 1,8 Mo en avancé, à peu près pareil pour les deux voix et les neuf indicatifs (fichiers de l'image `develop`).
 - **Où** : les fichiers vont dans le cache `audio`, celui que le service worker lit déjà.
   La page les y range elle-même : cela marche aussi à la toute première visite, avant que le service worker ne prenne la main.
 - **État** : ce que montre le bouton se relit toujours dans le cache.
@@ -1061,6 +1128,39 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
   Avec « Je l'ai dit », la roue se touche.
   La fin atteinte s'affiche avec son nom, nouvelle ou déjà connue, et le compte des fins découvertes ; `quest_completed` porte la ligne de fin.
 
+### Continuer un thème
+
+La page d'un thème conseille une activité et montre l'avancement de chacune.
+Tout se calcule dans `core/theme-progress.ts`, fonctions pures et testées ; `ThemeView` n'a aucune règle de jeu.
+
+- `themeProgress(thème, mots, journal)` : « nouveau », « en cours » ou « fait » pour chaque activité du niveau affiché, avec un chiffre quand il existe (mots dits, meilleur score d'un quiz, fins d'une quête).
+  Un événement de quiz ne porte pas son niveau : c'est celui de la dernière question répondue qui compte.
+  Un quiz de moins de 5 questions, comme la fin d'une séance, laisse le quiz « en cours ».
+  Un dialogue est fait quand sa scène a été jouée, et en cours quand seuls ses trous sont remplis.
+  Le Défi à deux n'a pas d'avancement : le journal n'en garde pas le niveau.
+- `nextActivity` : dans l'ordre, les mots jamais dits, le quiz, le quiz inversé, chaque dialogue (ses trous, puis sa scène), et enfin les révisions dues.
+  Les bonus ne se conseillent pas.
+  Quand il ne reste rien, la page dit « Tout est fait à ce niveau ».
+- L'activité Mots tire 5 mots par manche (`wordsToSay`) : les jamais dits d'abord, dans l'ordre du thème, puis ceux dits il y a le plus longtemps, d'après le journal.
+  `?review=1` prend à la place les mots à revoir de ce niveau (`dueWords`, 8 au plus) ; sans mot à revoir, la manche est ordinaire.
+
+## Parcours d'accueil
+
+Un compte neuf passe par `/bienvenue` (`WelcomeView`) avant son premier accueil : prénom et accord des titres, niveau, un à trois thèmes, essai du micro, puis la première séance.
+
+- **Compte neuf** : le profil n'a jamais été modifié (`updatedAt` à sa valeur d'origine, 1970), et c'est le serveur qui l'a dit (`profile.untouched`).
+  Un profil lu dans le cache ne suffit pas : le compte a pu servir sur un autre appareil depuis.
+- **Entrée** : la garde du routeur renvoie `home` vers `welcome` pour un compte neuf, et `welcome` vers `home` pour les autres.
+  Au démarrage, l'accueil s'affiche avant l'arrivée du profil ; `leadNewcomers` le remplace alors par le parcours.
+  Une autre adresse ouverte directement n'est pas détournée.
+- **Enregistrement** : chaque étape écrit dans le profil par `save`, sans attendre le réseau.
+  La toute première écriture relit d'abord le profil (2 secondes au plus) : s'il a été réglé entre-temps sur un autre appareil, le parcours s'efface au lieu de l'écraser.
+  Le profil est donc modifié dès la première étape : fermer l'app en route, ou toucher « Plus tard », termine le parcours pour de bon.
+- **Étape** : elle est dans l'adresse (`?etape=2`), et le bouton retour du téléphone revient d'une étape.
+- **Micro** : la demande d'autorisation part d'un bouton, par le même `startRecording` que les exercices ; l'essai utilise `MicButton`.
+  L'essai n'écrit rien dans le journal.
+- **Indicatif** : le parcours n'en parle pas ; la page « Pilote de chasse » le propose à sa première ouverture, même si le thème a été mis à bord ici.
+
 ## Séance de 10 minutes
 
 Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), dans cet ordre :
@@ -1096,11 +1196,12 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
   Un appel, un rechargement ou une page tuée ne la perdent donc pas.
 - `SavedSession` (`core/session.ts`) contient le programme figé, le bilan des étapes finies, l'indicatif du départ, le choix « sans micro » et les moments joués.
   Aucun événement n'y est : ils sont au journal.
-- Elle vit dans `localStorage`, sous une clé par compte (`services/savedSession.ts`) : l'écriture y est immédiate, donc sûre quand la page se ferme.
+- Elle vit dans `localStorage`, sous une clé par compte (`accountKey` du store `auth`, `services/savedSession.ts`) : l'écriture y est immédiate, donc sûre quand la page se ferme.
   Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
 - L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
   Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
-- La reprise repart du début de l'étape atteinte.
+  Tant qu'une séance attend, « Reprendre » est le bouton principal de ces deux écrans, et celui d'une nouvelle séance passe en secondaire.
+- La reprise repart du début de l'étape atteinte, avec les mêmes mots : ils sont dans le programme figé, pas retirés du journal.
   Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).
 - `resumeSession` décide ce qui peut reprendre :
   - passé minuit dans le fuseau du profil, la séance est oubliée, et la feuille ne propose plus la pause ;

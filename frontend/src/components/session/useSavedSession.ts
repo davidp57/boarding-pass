@@ -13,8 +13,7 @@ export function useSavedSession() {
   const game = useGameStore()
   const profileStore = useProfileStore()
 
-  // La clé du compte ; quand `Account.publicId` existera, le prendre ici, et nulle part ailleurs
-  const account = computed(() => auth.account?.id)
+  const account = computed(() => auth.accountKey)
   const stored = shallowRef<SavedSession | null>(null)
   watch(account, (id) => (stored.value = id === undefined ? null : readSavedSession(id)), {
     immediate: true,
