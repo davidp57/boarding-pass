@@ -1101,6 +1101,37 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
   Avec « Je l'ai dit », la roue se touche.
   La fin atteinte s'affiche avec son nom, nouvelle ou déjà connue, et le compte des fins découvertes ; `quest_completed` porte la ligne de fin.
 
+### Continuer un thème
+
+La page d'un thème conseille une activité et montre l'avancement de chacune.
+Tout se calcule dans `core/theme-progress.ts`, fonctions pures et testées ; `ThemeView` n'a aucune règle de jeu.
+
+- `themeProgress(thème, mots, journal)` : « nouveau », « en cours » ou « fait » pour chaque activité du niveau affiché, avec un chiffre quand il existe (mots dits, meilleur score d'un quiz, fins d'une quête).
+  Un événement de quiz ne porte pas son niveau : c'est celui de la dernière question répondue qui compte.
+  Un dialogue est fait quand sa scène a été jouée, et en cours quand seuls ses trous sont remplis.
+  Le Défi à deux n'a pas d'avancement : le journal n'en garde pas le niveau.
+- `nextActivity` : dans l'ordre, les mots jamais dits, le quiz, le quiz inversé, chaque dialogue (ses trous, puis sa scène), et enfin les révisions dues.
+  Les bonus ne se conseillent pas.
+  Quand il ne reste rien, la page dit « Tout est fait à ce niveau ».
+- L'activité Mots tire 5 mots par manche (`wordsToSay`) : les jamais dits d'abord, dans l'ordre du thème, puis ceux vus il y a le plus longtemps.
+  `?review=1` prend à la place les mots à revoir de ce niveau (`dueWords`, 8 au plus) ; sans mot à revoir, la manche est ordinaire.
+
+## Parcours d'accueil
+
+Un compte neuf passe par `/bienvenue` (`WelcomeView`) avant son premier accueil : prénom et accord des titres, niveau, un à trois thèmes, essai du micro, puis la première séance.
+
+- **Compte neuf** : le profil n'a jamais été modifié (`updatedAt` à sa valeur d'origine, 1970), et c'est le serveur qui l'a dit (`profile.untouched`).
+  Un profil lu dans le cache ne suffit pas : le compte a pu servir sur un autre appareil depuis.
+- **Entrée** : la garde du routeur renvoie `home` vers `welcome` pour un compte neuf, et `welcome` vers `home` pour les autres.
+  Au démarrage, l'accueil s'affiche avant l'arrivée du profil ; `leadNewcomers` le remplace alors par le parcours.
+  Une autre adresse ouverte directement n'est pas détournée.
+- **Enregistrement** : chaque étape écrit dans le profil par `save`, sans attendre le réseau.
+  Le profil est donc modifié dès la première étape : fermer l'app en route, ou toucher « Plus tard », termine le parcours pour de bon.
+- **Étape** : elle est dans l'adresse (`?etape=2`), et le bouton retour du téléphone revient d'une étape.
+- **Micro** : la demande d'autorisation part d'un bouton, par le même `startRecording` que les exercices ; l'essai utilise `MicButton`.
+  L'essai n'écrit rien dans le journal.
+- **Indicatif** : le parcours n'en parle pas ; la page « Pilote de chasse » le propose à sa première ouverture, même si le thème a été mis à bord ici.
+
 ## Séance de 10 minutes
 
 Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), dans cet ordre :

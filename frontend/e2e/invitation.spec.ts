@@ -1,53 +1,174 @@
-// Parcours complet : l'admin crée une invitation par l'API, la personne invitée s'inscrit
-// avec le lien, puis arrive sur l'accueil, connectée, avec la navigation basse.
+// Du lien d'invitation à la première séance : l'admin crée une invitation par l'API, la personne
+// invitée s'inscrit, passe les quatre étapes du parcours d'accueil et arrive sur le départ de sa
+// séance. Puis les chemins de côté : « Plus tard », micro refusé, compte déjà réglé.
+// Aucun son : Chromium muet, synthèse vocale retirée.
 
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { E2E_ADMIN } from '../playwright.config'
 
-test("invitation créée par l'admin, inscription, accueil", async ({
-  page,
-  playwright,
-  baseURL,
-}) => {
-  // L'admin a sa propre session, séparée de celle du navigateur
-  const admin = await playwright.request.newContext({ baseURL })
-  const login = await admin.post('/api/auth/login', { data: E2E_ADMIN })
-  expect(login.ok()).toBe(true)
-  const invitation = await admin.post('/api/admin/invitations', { data: { role: 'learner' } })
-  expect(invitation.status()).toBe(201)
-  const { token } = (await invitation.json()) as { token: string }
-  await admin.dispose()
+test.use({ launchOptions: { args: ['--mute-audio'] } })
 
+let invite: () => Promise<string>
+
+test.beforeEach(async ({ page, playwright, baseURL }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
+    // Micro accordé, et muet : la machine de test n'en a pas toujours un
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.resolve(new AudioContext().createMediaStreamDestination().stream)
+  })
+  invite = async () => {
+    // L'admin a sa propre session, séparée de celle du navigateur
+    const admin = await playwright.request.newContext({ baseURL })
+    expect((await admin.post('/api/auth/login', { data: E2E_ADMIN })).ok()).toBe(true)
+    const invitation = await admin.post('/api/admin/invitations', { data: { role: 'learner' } })
+    expect(invitation.status()).toBe(201)
+    const { token } = (await invitation.json()) as { token: string }
+    await admin.dispose()
+    return token
+  }
+})
+
+/** S'inscrit avec un lien neuf, et arrive sur le parcours d'accueil. */
+async function register(page: Page, username: string): Promise<string> {
+  const token = await invite()
+  await page.goto(`/invitation/${token}`)
+  await expect(page.getByRole('heading', { name: "Ta carte d'embarquement" })).toBeVisible()
+  await page.getByLabel('Identifiant').fill(username)
+  // Un seul champ, que l'on peut relire
+  await expect(page.locator('input[type="password"]')).toHaveCount(1)
+  await page.getByLabel('Mot de passe', { exact: true }).fill('long-enough-password')
+  await page.getByRole('button', { name: 'Afficher le mot de passe' }).click()
+  await expect(page.locator('input[type="password"]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  await expect(page).toHaveURL(/\/bienvenue$/)
+  await expect(page.getByRole('heading', { name: 'Bienvenue à bord' })).toBeVisible()
+  return token
+}
+
+const proceed = (page: Page) => page.getByRole('button', { name: 'Continuer' }).click()
+const title = (page: Page) => page.getByRole('heading', { level: 1 })
+
+/** Le profil tel que le serveur l'a reçu. */
+async function serverProfile(page: Page): Promise<Record<string, unknown>> {
+  return (await (await page.request.get('/api/profile')).json()) as Record<string, unknown>
+}
+
+test('invitation, inscription, parcours d’accueil, départ de la première séance', async ({
+  page,
+}) => {
   // Sans session, l'app demande la connexion
   await page.goto('/')
   await expect(page).toHaveURL(/\/connexion$/)
+  const token = await register(page, 'you')
 
-  // Le lien d'invitation ouvre l'inscription
-  await page.goto(`/invitation/${token}`)
-  await expect(page.getByRole('heading', { name: "Ta carte d'embarquement" })).toBeVisible()
-  await page.getByLabel('Identifiant').fill('you')
-  await page.getByLabel('Mot de passe', { exact: true }).fill('long-enough-password')
-  await page.getByLabel('Mot de passe, encore une fois').fill('long-enough-password')
-  await page.getByRole('button', { name: 'Créer mon compte' }).click()
+  await page.getByLabel("Ton prénom dans l'app").fill('Passager')
+  await page.getByRole('button', { name: 'Au féminin' }).click()
+  await proceed(page)
+  await expect(title(page)).toHaveText('Ton niveau')
 
-  // Accueil, connecté
-  await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hello/)
+  // Le bouton retour du navigateur revient d'une étape, la saisie est gardée
+  await page.goBack()
+  await expect(page.getByLabel("Ton prénom dans l'app")).toHaveValue('Passager')
+  await proceed(page)
+  await page.getByRole('button', { name: /^Débutant/ }).click()
+  await proceed(page)
+
+  await expect(title(page)).toHaveText('Tes destinations')
+  await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled()
+  await page.getByRole('button', { name: /Voyage/ }).click()
+  await proceed(page)
+
+  await expect(title(page)).toHaveText('Ton micro')
+  await page.getByRole('button', { name: 'Autoriser le micro' }).click()
+  await expect(page.getByRole('button', { name: 'Parler dans le micro' })).toBeVisible()
+  await page.getByRole('button', { name: 'Embarquer' }).click()
+
+  // Le départ de la séance, avec un programme
+  await expect(page).toHaveURL(/\/session$/)
+  await expect(page.getByRole('heading', { name: /^Ta séance de [1-9]\d* min$/ })).toBeVisible()
+  await expect(page.getByText('Mots nouveaux', { exact: true })).toBeVisible()
+  await expect
+    .poll(() => serverProfile(page))
+    .toMatchObject({
+      displayName: 'Passager',
+      genre: 'f',
+      level: 'beginner',
+      activeThemes: ['travel-airport-hotel'],
+    })
+
+  // Le parcours ne revient plus ; la navigation mène aux autres écrans
+  await page.goto('/')
+  await expect(title(page)).toHaveText('Hello, Passager')
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
   await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Thèmes', 'Défi à deux', 'Progrès'])
-
-  // La navigation mène aux autres écrans, et la session tient au rechargement
   await nav.getByRole('link', { name: 'Thèmes' }).click()
   await expect(page.getByRole('heading', { name: 'Thèmes' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Thèmes' })).toBeVisible()
 
-  // Le lien d'invitation ne sert qu'une fois
+  // Le lien ne sert qu'une fois : un message, et aucun formulaire
   await page.goto(`/invitation/${token}`)
-  await page.getByLabel('Identifiant').fill('someone')
-  await page.getByLabel('Mot de passe', { exact: true }).fill('long-enough-password')
-  await page.getByLabel('Mot de passe, encore une fois').fill('long-enough-password')
-  await page.getByRole('button', { name: 'Créer mon compte' }).click()
-  await expect(page.getByRole('alert')).toContainText("n'est plus valable")
+  await expect(page.getByRole('alert')).toContainText('a expiré ou a déjà servi')
+  await expect(page.getByLabel('Identifiant')).toHaveCount(0)
+
+  // Un lien neuf avec cette session ouverte : l'app prévient d'abord
+  await page.goto(`/invitation/${await invite()}`)
+  await expect(page.getByText('en tant que you')).toBeVisible()
+  await expect(page.getByLabel('Identifiant')).toHaveCount(0)
+})
+
+test('« Plus tard » à l’étape 2 garde le prénom, et le parcours ne revient plus', async ({
+  page,
+}) => {
+  await register(page, 'later')
+  await page.getByLabel("Ton prénom dans l'app").fill('Passager')
+  await proceed(page)
+  await page.getByRole('button', { name: 'Plus tard' }).click()
+  await expect(title(page)).toHaveText('Hello, Passager')
+  await expect.poll(() => serverProfile(page)).toMatchObject({ displayName: 'Passager' })
+  // Sans thème, le bouton principal mène au choix des thèmes
+  await expect(page.getByRole('link', { name: 'Choisir mes thèmes' })).toBeVisible()
+  await page.goto('/bienvenue')
+  await expect(title(page)).toHaveText('Hello, Passager')
+})
+
+test('micro refusé : l’étape 4 l’explique et laisse terminer', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('refusé', 'NotAllowedError'))
+  })
+  await register(page, 'no-mic')
+  await proceed(page)
+  await proceed(page)
+  await page.getByRole('button', { name: /Voyage/ }).click()
+  await proceed(page)
+  await page.getByRole('button', { name: 'Autoriser le micro' }).click()
+  await expect(page.getByText('Le micro est refusé.')).toBeVisible()
+  await expect(page.getByText(/Je l'ai\s+dit/)).toBeVisible()
+  await page.getByRole('button', { name: 'Embarquer' }).click()
+  await expect(page.getByRole('heading', { name: /^Ta séance de/ })).toBeVisible()
+})
+
+test('un compte déjà réglé n’entre jamais dans le parcours', async ({ page }) => {
+  await register(page, 'settled')
+  const saved = await page.request.put('/api/profile', {
+    data: { ...(await serverProfile(page)), updatedAt: new Date().toISOString() },
+  })
+  expect(saved.ok()).toBe(true)
+  // Le profil arrive en retard : l'accueil reste l'accueil, avant comme après
+  await page.route('**/api/profile', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  const visited: string[] = []
+  page.on('framenavigated', (frame) => visited.push(new URL(frame.url()).pathname))
+  const arrived = page.waitForResponse('**/api/profile')
+  await page.goto('/')
+  await arrived
+  await expect(title(page)).toHaveText(/^Hello/)
+  expect(visited).not.toContain('/bienvenue')
+  await page.goto('/bienvenue')
+  await expect(page).toHaveURL(/\/$/)
 })

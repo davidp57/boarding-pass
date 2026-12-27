@@ -1,6 +1,6 @@
 # BIZ-046 — Mettre un thème à bord depuis la liste et depuis sa page
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P1
 Files: `frontend/src/views/ThemesView.vue`, `frontend/src/views/ThemeView.vue`, `frontend/src/views/HomeView.vue`, `frontend/src/components/ui/DepartureBoard.vue`, `frontend/src/components/themes/departures.ts`, `content/themes/*.json`, `backend/content/schema.py`, `docs/architecture.md`
 
@@ -28,9 +28,9 @@ Constaté le 2026-12-27.
 
 ## Acceptance criteria
 
-- [ ] Mettre à bord depuis la page d'un thème : il apparaît dans « Mes thèmes » de l'accueil, et la séance le propose.
-- [ ] Le retirer : il disparaît de l'accueil, sa progression reste.
-- [ ] Les 13 thèmes ont leur `tagline` ; le validateur de contenu passe.
-- [ ] Test de `computeState` : un profil sans thème n'a aucune mission.
-- [ ] Vérifié au format mobile (375 × 667), en clair et en sombre.
-- [ ] Doc à jour : `docs/architecture.md` (schéma d'un thème).
+- [x] Mettre à bord depuis la page d'un thème : il apparaît dans « Mes thèmes » de l'accueil, et la séance le propose.
+- [x] Le retirer : il disparaît de l'accueil, sa progression reste.
+- [x] Les 13 thèmes ont leur `tagline` ; le validateur de contenu passe.
+- [x] Test de `computeState` : un profil sans thème n'a aucune mission.
+- [x] Vérifié au format mobile (375 × 667), en clair et en sombre.
+- [x] Doc à jour : `docs/architecture.md` (schéma d'un thème).

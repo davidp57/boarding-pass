@@ -420,7 +420,7 @@ const bonusCount = computed(() => games.value.length + voiceBonus.value.length)
 .go-on {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .all-done {

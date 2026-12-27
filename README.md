@@ -88,7 +88,8 @@ L'API est décrite dans [docs/api.md](docs/api.md).
 Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
 
 Test de bout en bout (Playwright, Chromium au format mobile) : `npm run test:e2e` dans `frontend/`.
-Il construit le front, démarre le backend sur une base SQLite jetable, puis joue le parcours invitation, inscription, accueil.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours : invitation et accueil, scène, séance.
+`E2E_PORT` change le port du backend (8123 par défaut), quand un autre test tourne déjà sur la machine.
 La première fois : `npx playwright install chromium`.
 
 ### Fichiers audio
