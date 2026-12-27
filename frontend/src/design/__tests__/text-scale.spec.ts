@@ -22,7 +22,7 @@ const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter(
 
 describe('échelle de texte', () => {
   it('le contrôle reconnaît les écritures interdites', () => {
-    for (const bad of [
+    const bad = [
       'p { font-size: 14px; }',
       'p { font-size: 1.2rem }',
       'p { font-size: clamp(var(--text-22), 7vw, 28px); }',
@@ -30,10 +30,10 @@ describe('échelle de texte', () => {
       '<p style="font-size: 14px">',
       '<text font-size="14px">',
       ':style="{ fontSize: \'14px\' }"',
-    ])
-      expect(fixedSizes(bad), bad).toHaveLength(1)
-    for (const good of ['p { font-size: var(--text-14); }', 'p { font-size: 0.9em; }'])
-      expect(fixedSizes(good), good).toEqual([])
+    ]
+    expect(bad.filter((css) => fixedSizes(css).length !== 1)).toEqual([])
+    const good = ['p { font-size: var(--text-14); }', 'p { font-size: 0.9em; }']
+    expect(good.flatMap(fixedSizes)).toEqual([])
   })
 
   it('aucune taille de texte en px ni en rem dans src', () => {
