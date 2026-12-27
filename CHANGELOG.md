@@ -19,6 +19,6 @@ Première version étiquetée.
 
 ### Exploitation
 
-- Sauvegarde de la base à chaud, avec rotation, et procédure de restauration.
+- Procédures de sauvegarde de la base à chaud et de restauration.
 - Dépendances Python figées, audits de sécurité dans la CI, Dependabot étendu.
-- Une image Docker par version.
+- Une image Docker par version, sans reconstruction à la release.

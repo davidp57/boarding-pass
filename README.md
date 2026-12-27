@@ -162,7 +162,7 @@ Les commandes se lancent depuis le dossier du `docker-compose.yml`.
 
 Pour mettre à jour :
 
-1. Sauvegarder : `docker compose exec -u boarding boarding-pass python scripts/backup_db.py --no-rotate`.
+1. [Sauvegarder](#sauvegarder) la base.
 2. Dans `docker-compose.yml`, changer le numéro sur la ligne `image:`.
 3. Lancer `docker compose up -d`.
 
@@ -180,43 +180,52 @@ Avant `0.2.0`, aucune version n'est étiquetée : le point de retour est l'étiq
 
 Toute la progression tient dans `data/boarding-pass.db`.
 La base est en mode WAL : copier ce seul fichier pendant que le serveur tourne peut donner une base incomplète.
+Les copies contiennent les empreintes des mots de passe : elles sont aussi sensibles que la base.
 
 ### Sauvegarder
 
+Le dépôt ne planifie aucune sauvegarde : c'est à l'hébergeur de le faire, et d'envoyer les copies hors du serveur.
+La copie passe par l'API de sauvegarde de SQLite, cohérente même pendant que le serveur écrit.
 Depuis le dossier du `docker-compose.yml`, serveur en marche :
 
 ```bash
-docker compose exec -u boarding boarding-pass python scripts/backup_db.py
+docker compose exec -u boarding boarding-pass python -c "
+import sqlite3, sys
+source = sqlite3.connect('file:data/boarding-pass.db?mode=rw', uri=True)
+copy = sqlite3.connect(sys.argv[1])
+source.backup(copy)
+copy.execute('PRAGMA journal_mode=DELETE')
+result = copy.execute('PRAGMA integrity_check').fetchone()[0]
+print(result)
+sys.exit(result != 'ok')
+" data/sauvegarde-$(date +%F-%H%M).db
 ```
 
-Le script écrit `data/backups/boarding-pass-<date UTC>.db.gz`, après un `PRAGMA integrity_check` de la copie.
-Il garde la dernière sauvegarde de chacun des 7 derniers jours et des 4 dernières semaines, et supprime les autres (`--keep-daily`, `--keep-weekly`).
-`--no-rotate` n'en supprime aucune : à prendre avant une mise à jour ou une restauration.
-En cas d'échec, il sort avec un code non nul et ne supprime rien.
-Les sauvegardes contiennent les empreintes des mots de passe : elles sont aussi sensibles que la base.
-
-**Le script ne planifie rien et n'envoie rien hors du serveur** : les deux sont à mettre en place sur l'hôte.
+La commande affiche `ok` quand la copie est intègre, et sort avec un code non nul sinon.
+Dans une tâche planifiée, sans terminal, ajouter `-T` après `exec`.
 
 ### Restaurer
 
-1. Choisir la sauvegarde : `sudo ls data/backups`.
-2. Arrêter le serveur : `docker compose stop`.
-3. Mettre de côté la base actuelle, avec ses fichiers `-wal` et `-shm` :
+Il faut une copie de la base en un seul fichier (la décompresser au besoin).
+
+1. Arrêter le serveur : `docker compose stop`.
+2. Mettre de côté la base actuelle, avec ses fichiers `-wal` et `-shm` :
 
    ```bash
-   sudo mkdir -p data/avant-restauration
-   sudo sh -c 'mv data/boarding-pass.db* data/avant-restauration/'
+   sudo sh -c 'd=data/avant-restauration-$(date +%F-%H%M%S) && mkdir "$d" && mv data/boarding-pass.db* "$d"/'
    ```
 
-4. Décompresser la sauvegarde à sa place (remplacer la date) :
+   Un `-wal` laissé à côté de la copie serait rejoué sur elle et pourrait l'abîmer.
+
+3. Mettre la copie à sa place (remplacer le chemin) :
 
    ```bash
-   sudo sh -c 'gunzip -c data/backups/boarding-pass-20270101T030000Z.db.gz > data/boarding-pass.db'
+   sudo cp chemin/vers/la-copie.db data/boarding-pass.db
    ```
 
-5. Redémarrer : `docker compose up -d`.
-   Le conteneur rétablit les droits des fichiers et applique les migrations.
-6. Se connecter et vérifier que la progression est là, puis supprimer `data/avant-restauration`.
+4. Redémarrer : `docker compose up -d`.
+   Au démarrage, le conteneur redonne les fichiers de `data/` à son utilisateur (quel que soit leur propriétaire après la copie), puis applique les migrations.
+5. Se connecter et vérifier que la progression est là, puis supprimer le dossier `data/avant-restauration-…`.
 
 ## Licence
 

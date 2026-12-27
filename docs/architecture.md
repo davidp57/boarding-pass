@@ -62,17 +62,15 @@ L'étape audio du Dockerfile garde ses propres versions : voir « Fichiers audio
 
 `docker.yml` construit l'image à chaque fusion dans `develop`, sous les étiquettes `develop` et `sha-…`.
 Une release ne la reconstruit pas : sur une étiquette git `vX.Y.Z`, `release.yml` donne à l'image `sha-…` du commit étiqueté son numéro, et `latest`.
-La version servie est donc exactement l'image testée.
+Elle exige que la CI de ce commit soit verte ; le test de fumée construit sa propre image, à partir du même commit.
 La reconstruire referait aussi tout l'audio : GitHub ne laisse lire un cache qu'à la branche qui l'a écrit, à ses PR et, pour la branche par défaut, à tous ([doc](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)).
 Les caches audio sont ceux de `develop` : ni `main` ni une étiquette ne les lit.
 Pour la même raison, le test de fumée de l'image ne tourne pas sur `main` ni sur les PR vers `main`.
 
 ### Sauvegarde
 
-`scripts/backup_db.py` copie la base par l'API de sauvegarde de SQLite, cohérente pendant les écritures, puis vérifie, compresse, horodate et fait la rotation.
-Il est dans l'image et n'utilise que la bibliothèque standard.
-La planification et l'envoi hors du serveur ne sont pas dans le dépôt.
-La restauration est dans le [README](../README.md#sauvegarder-et-restaurer) ; la CI la rejoue sur l'image.
+Le dépôt n'embarque ni script ni planification de sauvegarde : elle revient à l'hébergeur, qui a ses outils.
+Le [README](../README.md#sauvegarder-et-restaurer) donne la copie par l'API de SQLite, cohérente pendant les écritures, et la restauration ; la CI les rejoue sur l'image.
 
 ## Journal d'événements
 
@@ -723,7 +721,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   À chaud, sans changement de texte, elle prend 45 s : la couche audio vient du cache, rien ne se génère.
 - **Reproductible** : versions de Kokoro, du phonémiseur et de l'encodeur figées dans le Dockerfile, modèle vérifié par son empreinte SHA-256 (`ADD --checksum`, et le script en local).
   Un fichier refait après une perte de cache sonne donc comme celui qu'on a écouté.
-- **Générer** : `python scripts/generate_audio.py` (dépendances : `pip install -e ".[voice]"`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
+- **Générer** : `python scripts/generate_audio.py` (dépendances : `uv sync --locked --extra dev --extra voice`) génère ce qui manque dans `frontend/public/audio/` (ignoré par git), supprime les orphelins et réécrit l'index.
   En local, Vite sert ce dossier : c'est le moyen d'entendre les voix avec `npm run dev`.
   `--dry-run` dit ce qu'il ferait ; `--index-only` réécrit seulement l'index, sans modèle.
   Le modèle se télécharge au premier lancement dans `~/.cache/boarding-pass/kokoro`, hors du dépôt.

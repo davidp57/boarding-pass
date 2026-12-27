@@ -65,10 +65,10 @@ Image Docker : `docker compose up --build`, puis `http://localhost:8000` (ajoute
 
 ## Publier une version
 
-Une release ne construit rien : elle donne un numéro, et `latest`, à l'image que `develop` a déjà construite et testée (`.github/workflows/release.yml`).
+Une release ne construit rien : elle donne un numéro, et `latest`, à l'image que `develop` a déjà construite, d'un commit dont la CI est verte (`.github/workflows/release.yml`).
 
 1. **Préparer**, dans une PR vers `develop` : le numéro dans `pyproject.toml` et `frontend/package.json` (`npm version X.Y.Z --no-git-tag-version`), `uv lock`, la ligne `image:` de `docker-compose.yml`, les exemples du `README.md`, et la section de `CHANGELOG.md`.
-2. **Fusionner `develop` dans `main`** par une PR, avec un commit de fusion (ni squash ni rebase), une fois le workflow « Docker — build et push » vert sur `develop`.
+2. **Fusionner `develop` dans `main`** par une PR, avec un commit de fusion (ni squash ni rebase), une fois les workflows « CI » et « Docker — build et push » verts sur `develop`.
 3. **Étiqueter le commit de `develop` qui vient d'être fusionné**, pas le commit de fusion : lui seul a son image `sha-…`.
 
    ```powershell
@@ -79,8 +79,11 @@ Une release ne construit rien : elle donne un numéro, et `latest`, à l'image q
 
 4. **Attendre** le workflow « Release », puis changer le numéro sur le serveur ([README](README.md#mettre-à-jour-revenir-en-arrière)).
 
-Le workflow échoue avec un message si l'image manque, si le commit n'est pas dans `main`, ou si le numéro ne correspond pas aux fichiers.
+Le workflow échoue avec un message si la CI du commit n'est pas verte, si l'image manque, si le commit n'est pas dans `main`, ou si le numéro ne correspond pas aux fichiers.
 Une étiquette refusée se supprime (`git push --delete origin vX.Y.Z`, puis `git tag -d vX.Y.Z`) : tant qu'elle reste, elle compte pour décider qui prend `latest`.
+
+Une mise à jour de sécurité de Dependabot vise `main` : changer sa base pour `develop`.
+Fusionnée dans `main`, elle n'aurait ni test de fumée ni image.
 
 ## Règles du dépôt public
 

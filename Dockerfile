@@ -101,8 +101,6 @@ ENV ASR_MODEL=/app/models/whisper \
 COPY --from=audio /audio ./frontend/dist/audio
 COPY backend/ ./backend/
 COPY alembic.ini entrypoint.sh ./
-# Sauvegarde de la base, lancée par `docker compose exec` (README)
-COPY scripts/backup_db.py ./scripts/
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 # Le même commit, rendu par /api/health. En dernier : il change à chaque construction

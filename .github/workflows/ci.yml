@@ -287,11 +287,21 @@ jobs:
       # Les commandes du README, jouées sur le conteneur au volume monté
       - name: Sauvegarde dans l'image, puis restauration
         run: |
-          docker exec -u boarding bp-vol python scripts/backup_db.py
+          docker exec -u boarding bp-vol python -c "
+          import sqlite3, sys
+          source = sqlite3.connect('file:data/boarding-pass.db?mode=rw', uri=True)
+          copy = sqlite3.connect(sys.argv[1])
+          source.backup(copy)
+          copy.execute('PRAGMA journal_mode=DELETE')
+          result = copy.execute('PRAGMA integrity_check').fetchone()[0]
+          print(result)
+          sys.exit(result != 'ok')
+          " data/sauvegarde.db | tee check.txt
+          grep -qx ok check.txt
           docker stop bp-vol
           sudo mkdir /tmp/bp-data/avant-restauration
           sudo sh -c 'mv /tmp/bp-data/boarding-pass.db* /tmp/bp-data/avant-restauration/'
-          sudo sh -c 'gunzip -c /tmp/bp-data/backups/boarding-pass-*.db.gz > /tmp/bp-data/boarding-pass.db'
+          sudo cp /tmp/bp-data/sauvegarde.db /tmp/bp-data/boarding-pass.db
           docker start bp-vol
           for i in $(seq 1 30); do
             curl -fsS http://localhost:8001/api/health && break
