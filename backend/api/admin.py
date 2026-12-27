@@ -5,13 +5,13 @@ from datetime import timedelta
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import delete, select, update
 
-from backend.api.deps import AdminUser, DbSession
+from backend.api.deps import AdminUser, DbSession, unauthorized
 from backend.config import get_settings
 from backend.database import utcnow
 from backend.models.event import Event
 from backend.models.user import Invitation, ResetLink, User
 from backend.schemas.auth import AdminUserRead, InvitationCreate, InvitationRead, OneTimeLink
-from backend.services.accounts import LAST_ADMIN, delete_account, disable_account
+from backend.services.accounts import LAST_ADMIN, delete_account, disable_account, hold_admin
 from backend.services.auth import new_token
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -105,6 +105,8 @@ async def delete_invitation(invitation_id: int, _admin: AdminUser, db: DbSession
 async def create_invitation(
     admin: AdminUser, db: DbSession, body: InvitationCreate | None = None
 ) -> OneTimeLink:
+    if not await hold_admin(db, admin):
+        raise unauthorized()
     role = (body or InvitationCreate()).role
     token, token_hash = new_token()
     expires_at = utcnow() + timedelta(days=get_settings().invitation_days)
@@ -114,7 +116,9 @@ async def create_invitation(
 
 
 @router.post("/users/{user_id}/reset-link", status_code=status.HTTP_201_CREATED)
-async def create_reset_link(user_id: int, _admin: AdminUser, db: DbSession) -> OneTimeLink:
+async def create_reset_link(user_id: int, admin: AdminUser, db: DbSession) -> OneTimeLink:
+    if not await hold_admin(db, admin):
+        raise unauthorized()
     user = await db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="compte inconnu")

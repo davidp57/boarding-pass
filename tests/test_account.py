@@ -9,7 +9,9 @@ from uuid import uuid4
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.api import admin as admin_api
 from backend.api import auth as auth_api
 from backend.config import get_settings
 from backend.database import Base, get_session, utcnow
@@ -351,6 +353,30 @@ async def test_un_admin_ecarte_ne_revient_pas_par_un_lien(remove: Any) -> None:
     # Y compris celui d'un autre compte, qu'il a pu créer et garder
     assert links == 0
     assert kept.id != gone.id
+
+
+@pytest.mark.parametrize("remove", [disable_account, delete_account])
+@pytest.mark.parametrize("target", ["invitations", "users/{id}/reset-link"])
+async def test_un_admin_ecarte_pendant_sa_requete_ne_cree_rien(
+    api: AsyncClient, monkeypatch: pytest.MonkeyPatch, remove: Any, target: str
+) -> None:
+    await add_user("chef", UserRole.ADMIN)
+    gone = await add_user("ancien", UserRole.ADMIN)
+    learner = await add_user("lou")
+    await login(api, "ancien")
+    hold = admin_api.hold_admin
+
+    async def removed_first(db: AsyncSession, admin: User) -> bool:
+        # Sa session a été vérifiée : il est écarté juste avant d'écrire
+        async with get_session() as other:
+            assert await remove(other, gone.id)
+        return await hold(db, admin)
+
+    monkeypatch.setattr(admin_api, "hold_admin", removed_first)
+    response = await api.post(f"/api/admin/{target.format(id=learner.id)}")
+    assert response.status_code == 401
+    after = await dump()
+    assert after["invitations"] == after["reset_links"] == []
 
 
 @pytest.mark.parametrize("remove", [disable_account, delete_account])

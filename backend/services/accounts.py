@@ -72,6 +72,25 @@ async def renew_sessions(db: AsyncSession, user: User, **values: Any) -> bool:
     return True
 
 
+async def hold_admin(db: AsyncSession, admin: User) -> bool:
+    """Prend l'écriture si la session de cet admin vaut encore ; faux sinon.
+
+    À appeler avant de créer un lien, dans la même transaction. Un admin écarté pendant sa
+    requête ne crée alors rien, ou crée un lien que `_drop_issued_links` retire ensuite.
+    """
+    held = await db.execute(
+        update(User)
+        .where(
+            User.id == admin.id,
+            User.session_version == admin.session_version,
+            User.disabled_at.is_(None),
+        )
+        .values(session_version=User.session_version)
+        .execution_options(synchronize_session=False)
+    )
+    return bool(held.rowcount == 1)  # type: ignore[attr-defined]
+
+
 async def _drop_reset_links(db: AsyncSession, user_id: int) -> None:
     await db.execute(
         delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
