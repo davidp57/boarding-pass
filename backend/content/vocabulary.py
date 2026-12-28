@@ -24,6 +24,7 @@ from backend.content.schema import (
     Identifier,
     Issue,
     NonEmpty,
+    SpeechFix,
     WordForm,
     form_issues,
 )
@@ -89,6 +90,11 @@ class VocabularyWord(_Model):
 class Vocabulary(_Model):
     schema_version: Literal[1]
     sources: list[Source] = Field(min_length=1)
+    speech_fixes: list[SpeechFix] = Field(
+        default_factory=list,
+        description="Mots que la voix dit mal quand ils sont seuls. `match` est le mot entier, tel "
+        "que l'écrit `en` ; ses phrases ne changent pas.",
+    )
     words: list[VocabularyWord] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -137,6 +143,16 @@ def vocabulary_issues(vocabulary: Vocabulary) -> list[Issue]:
                 issues.append(
                     (f"{path}.{name}", f"{name} vaut null pour un mot {word.register_} (familier)")
                 )
+
+    entries = {word.en for word in vocabulary.words}
+    fixed: set[str] = set()
+    for i, fix in enumerate(vocabulary.speech_fixes):
+        path = f"speechFixes[{i}].match"
+        if fix.match not in entries:
+            issues.append((path, f"« {fix.match} » n'est pas un mot du dictionnaire"))
+        if fix.match in fixed:
+            issues.append((path, f"« {fix.match} » est déjà corrigé"))
+        fixed.add(fix.match)
     return issues
 
 

@@ -914,7 +914,6 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
   La construction y ajoute les mots du dictionnaire que seul l'index des thèmes connaît.
   La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
-  Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
 - **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 248 fichiers et environ 155 Mo : 8 264 pour les thèmes, dont 1 926 avec un indicatif, et 3 984 pour le dictionnaire).
   L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
   Le serveur les sert comme le reste du front.
@@ -955,6 +954,9 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
+  Le dictionnaire a le même champ, à la racine de `content/vocabulary.json`, mais il ne vaut que pour le mot dit seul : `match` est le mot entier, tel que l'écrit `en`, et ses phrases gardent leur fichier.
+  Un mot dit seul perd parfois son « h » : la voix britannique disait « vospital ».
+  Le mettre entre guillemets dans `say` suffit souvent à le rendre.
 
 ## Hors ligne
 

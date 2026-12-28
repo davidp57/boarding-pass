@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 # Clés du JSON d'un thème qui portent un texte anglais lu à voix haute.
@@ -81,7 +81,7 @@ def apply_fixes(text: str, fixes: Sequence[tuple[str, str]]) -> str:
 
 
 def theme_fixes(theme: Mapping[str, Any]) -> list[tuple[str, str]]:
-    """Corrections de prononciation d'un thème, dans l'ordre du fichier."""
+    """Corrections de prononciation d'un thème ou du dictionnaire, dans l'ordre du fichier."""
     return [(fix["match"], fix["say"]) for fix in theme.get("speechFixes", [])]
 
 
@@ -164,9 +164,16 @@ def vocabulary_items(
     """Fichiers du dictionnaire, sans les textes déjà lus par un thème.
 
     Un mot commun aux deux garde le fichier du thème, donc ses corrections de prononciation.
+    Les corrections du dictionnaire ne valent que pour un texte entier, donc pour le mot dit seul :
+    c'est là que la voix trébuche, et les phrases qui le portent gardent leur fichier.
     """
     known = {item.key for item in theme_items}
-    return [item for item in speech_items([vocabulary], voices) if item.key not in known]
+    fixes = dict(theme_fixes(vocabulary))
+    return [
+        replace(item, spoken=fixes.get(item.key, item.spoken))
+        for item in speech_items([{**vocabulary, "speechFixes": []}], voices)
+        if item.key not in known
+    ]
 
 
 def audio_index(items: Iterable[SpeechItem]) -> dict[str, Any]:
