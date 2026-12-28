@@ -49,6 +49,7 @@ async function submit(): Promise<void> {
       Me connecter
     </BpButton>
     <p class="help">Mot de passe oublié ? Demande un lien à la personne qui gère l'app.</p>
+    <p class="help">Tu gères l'app ? La commande de secours est dans le README du dépôt.</p>
     <p class="help">
       Pas encore de compte ? Demande un lien d'invitation à la personne qui gère l'app.
     </p>

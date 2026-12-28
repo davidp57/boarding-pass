@@ -1,6 +1,6 @@
 # Lot RETOURS — Corrections après les essais de la 0.2.0
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement

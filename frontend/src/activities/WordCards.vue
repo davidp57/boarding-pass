@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // Activité Mots (BIZ-003, BIZ-043) : une carte par mot, avec sa phrase d'exemple et leurs
-// traductions. L'apprenant dit la phrase, refusée si le mot appris n'y est pas. Le micro est prêt à
+// traductions. L'apprenant dit la phrase, entière : le mot appris doit y être. Le micro est prêt à
 // être maintenu, et reste le même d'un mot à l'autre (il est remis au départ, pas recréé) : en mode
 // serveur, son flux gardé ne se rouvre pas à chaque mot.
 // Un mot réussi (micro ou « Je l'ai dit ») produit `word_said`. En révision (`review`), chaque
-// mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro.
+// mot produit un `word_reviewed`, réussi seulement s'il a été dit sans échec au micro
+// (le mot dit seul n'en est pas un).
 // Le dictionnaire mêle les deux : `reviewIds` désigne alors les mots en révision.
 import { computed, nextTick, ref } from 'vue'
 
 import { spokenAnswerOk } from '@/core/answers'
-import type { MatchResult } from '@/core/match'
+import { isMicFailure, type MatchResult } from '@/core/match'
 import type { DeckWord, WordDeck } from '@/core/sentence'
 
 import SentenceCard from './SentenceCard.vue'
@@ -52,6 +53,7 @@ const level = computed(() => pronLevel(props.theme, word.value.id))
 const reviewing = computed(() => props.review || (props.reviewIds?.has(word.value.id) ?? false))
 const badge = computed(() => props.badges?.[word.value.id])
 const said = ref(false)
+const missing = ref<readonly number[]>([])
 const mic = ref<InstanceType<typeof SentenceMic> | null>(null)
 // Échecs au micro sur le mot en cours : en révision, un échec et le mot n'est pas su
 let failures = 0
@@ -80,7 +82,7 @@ async function success(selfAssessed: boolean): Promise<void> {
 
 function onResult(result: MatchResult): void {
   if (result.ok) void success(false)
-  else failures += 1
+  else if (isMicFailure(result)) failures += 1
 }
 
 async function next(): Promise<void> {
@@ -106,7 +108,7 @@ async function next(): Promise<void> {
 <template>
   <div class="words">
     <p class="kicker">{{ kicker }}</p>
-    <SentenceCard :key="word.id" :word="word" :level="level" :badge="badge">
+    <SentenceCard :key="word.id" :word="word" :level="level" :badge="badge" :missing="missing">
       <template v-if="$slots['card-action']" #action>
         <slot name="card-action" :word="word" />
       </template>
@@ -114,6 +116,7 @@ async function next(): Promise<void> {
     <div class="say thumb-foot thumb-foot--tall">
       <SentenceMic
         ref="mic"
+        v-model:missing="missing"
         :word="word"
         :next="said ? (last ? 'Terminer' : 'Mot suivant') : undefined"
         @result="onResult"

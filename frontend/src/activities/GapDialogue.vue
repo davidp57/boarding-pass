@@ -16,6 +16,7 @@ import { prefersReducedMotion } from '@/design/motion'
 import type { Dialogue, Line } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
+import MarkedText from './MarkedText.vue'
 import { useActivity, type ActivityResult } from './shared'
 import { freshSeed, plain, segments, shuffled } from './text'
 
@@ -72,6 +73,7 @@ const learnerLines = lines.filter((line) => line.role === learner)
 const readIndex = ref(0)
 const readLine = computed(() => learnerLines[readIndex.value]!)
 const readDone = ref(false)
+const missing = ref<readonly number[]>([])
 let ended = false
 
 function speaker(line: Line): string {
@@ -226,12 +228,13 @@ emit('progress', 1, 2)
       </p>
       <div :key="readLine.id" class="bubble me read">
         <small>Toi</small>
-        <p lang="en">{{ plain(readLine.en) }}</p>
+        <p lang="en"><MarkedText :parts="[{ text: plain(readLine.en) }]" :missing="missing" /></p>
         <em>{{ fr(readLine.fr) }}</em>
         <SpeakButton :text="plain(readLine.en)" variant="pill" label="Écouter" />
       </div>
       <div class="say thumb-foot thumb-foot--tall">
         <MicButton
+          v-model:missing="missing"
           :expected="plain(readLine.en)"
           :next="
             readDone

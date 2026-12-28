@@ -9,9 +9,16 @@ from backend.api.deps import AdminUser, DbSession, unauthorized
 from backend.config import get_settings
 from backend.database import utcnow
 from backend.models.event import Event
-from backend.models.user import Invitation, ResetLink, User
+from backend.models.user import Invitation, User
 from backend.schemas.auth import AdminUserRead, InvitationCreate, InvitationRead, OneTimeLink
-from backend.services.accounts import LAST_ADMIN, delete_account, disable_account, hold_admin
+from backend.services.accounts import (
+    LAST_ADMIN,
+    DisabledAccountError,
+    delete_account,
+    disable_account,
+    hold_admin,
+    issue_reset_link,
+)
 from backend.services.auth import new_token
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -122,14 +129,9 @@ async def create_reset_link(user_id: int, admin: AdminUser, db: DbSession) -> On
     user = await db.get(User, user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="compte inconnu")
-    if user.disabled_at is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="compte désactivé")
-    # Un seul lien en cours par compte : le nouveau remplace les précédents non utilisés
-    await db.execute(
-        delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
-    )
-    token, token_hash = new_token()
-    expires_at = utcnow() + timedelta(hours=get_settings().reset_link_hours)
-    db.add(ResetLink(token_hash=token_hash, user_id=user_id, expires_at=expires_at))
-    await db.commit()
-    return OneTimeLink(token=token, expires_at=expires_at)
+    try:
+        return await issue_reset_link(db, user)
+    except DisabledAccountError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="compte désactivé"
+        ) from None

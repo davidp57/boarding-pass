@@ -278,9 +278,59 @@ describe('SessionView', () => {
       const { wrapper, pinia } = await twoSteps()
       wrapper.unmount()
       const board = mountScreen(SessionView, pinia)
-      expect(board.findAll('.bp-btn--primary').map((b) => b.text())).toEqual([
+      expect(board.findAll('.board .bp-btn--primary').map((b) => b.text())).toEqual([
         'Reprendre ma séance',
       ])
+    })
+
+    it('une nouvelle séance ne remplace celle en pause qu’après confirmation', async () => {
+      const first = setup()
+      await embark(first.wrapper)
+      await first.game.record('word_said', { themeId: TRAVEL, wordId: 'passport', ok: true })
+      await finishStep(first.wrapper, 'Mots')
+      await leave(first.wrapper, 'Mettre en pause')
+      first.wrapper.unmount()
+      const kept = () => localStorage.getItem(localStorage.key(0)!)
+      const paused = kept()
+
+      const wrapper = mountScreen(SessionView, first.pinia)
+      const sheet = () => wrapper.findAll('dialog')[1]!
+      const choose = async (choice: string) => {
+        await embark(wrapper)
+        await flushPromises()
+        expect(sheet().attributes('open')).toBeDefined()
+        await sheet()
+          .findAll('button')
+          .find((b) => b.text() === choice)!
+          .trigger('click')
+        await flushPromises()
+        expect(sheet().attributes('open')).toBeUndefined()
+      }
+      await choose('Annuler')
+      expect(wrapper.find('.flight').exists()).toBe(false)
+      expect(kept()).toBe(paused)
+
+      await choose('Commencer une nouvelle séance')
+      expect(stepText(wrapper)).toContain('Étape 1 sur')
+      // Rien de fait : celle en pause attend encore
+      expect(kept()).toBe(paused)
+      wrapper.unmount()
+
+      const again = mountScreen(SessionView, first.pinia)
+      await embark(again)
+      await flushPromises()
+      await again
+        .findAll('dialog button')
+        .find((b) => b.text() === 'Reprendre ma séance')!
+        .trigger('click')
+      await flushPromises()
+      expect(stepText(again)).toContain('Étape 2 sur')
+    })
+
+    it('sans séance en pause, « Embarquer » part tout de suite', async () => {
+      const { wrapper } = setup()
+      await embark(wrapper)
+      expect(stepText(wrapper)).toContain('Étape 1 sur')
     })
 
     it('une page fermée sans prévenir garde la séance ; un autre compte ne la voit pas', async () => {
@@ -295,7 +345,7 @@ describe('SessionView', () => {
       const other = mountScreen(SessionView, pinia)
       await flushPromises()
       expect(other.find('.plan').exists()).toBe(true)
-      expect(other.text()).not.toContain('en pause')
+      expect(other.get('.board').text()).not.toContain('en pause')
     })
 
     it('abandonner oublie la séance ; une séance sans action ne se garde pas', async () => {

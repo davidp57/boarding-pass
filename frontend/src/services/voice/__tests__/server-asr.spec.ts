@@ -275,7 +275,7 @@ describe('repli sur « Je l’ai dit »', () => {
   it('hors ligne : erreur réseau, « Je l’ai dit » tout de suite', async () => {
     const error = await failWith(() => Promise.reject(new TypeError('Failed to fetch')))
     expect(error.code).toBe('network')
-    expect(getVoiceState().networkError).toBe(true)
+    expect(getVoiceState().offline).toBe(true)
     expect(needsSelfAssessment()).toBe(true)
   })
 

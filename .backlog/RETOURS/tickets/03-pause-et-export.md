@@ -1,6 +1,6 @@
 # BIZ-058 — Séance en pause protégée, export dans les réglages
 
-Status: ⬜ ready
+Status: ✅ done
 Type: fix · P2
 Files: `frontend/src/views/HomeView.vue`, `frontend/src/views/SessionView.vue`, `frontend/src/services/savedSession.ts`, `frontend/src/views/settings/AccountSettings.vue`
 
@@ -18,6 +18,6 @@ Files: `frontend/src/views/HomeView.vue`, `frontend/src/views/SessionView.vue`, 
 
 ## Acceptance criteria
 
-- [ ] Aucun chemin ne remplace une séance en pause sans confirmation.
-- [ ] Sans séance en pause, rien ne change : pas d'étape en plus.
-- [ ] Le bouton d'export est dans « Mon compte et l'app », hors de la suppression du compte.
+- [x] Aucun chemin ne remplace une séance en pause sans confirmation.
+- [x] Sans séance en pause, rien ne change : pas d'étape en plus.
+- [x] Le bouton d'export est dans « Mon compte et l'app », hors de la suppression du compte.

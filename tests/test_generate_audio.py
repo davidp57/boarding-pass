@@ -248,6 +248,27 @@ def test_dictionary_word_shared_with_a_theme_keeps_its_fix() -> None:
     assert vocabulary_items(_vocabulary(("Hello!", "Hello!")), items) == []
 
 
+def test_dictionary_fix_only_changes_the_word_said_alone() -> None:
+    vocabulary = _vocabulary(("quid", "Ten quid."), ("daft", "Quid."))
+    plain = vocabulary_items(vocabulary, [])
+    fixed = vocabulary_items(
+        {**vocabulary, "speechFixes": [{"match": "quid", "say": "“quid”"}]}, []
+    )
+    assert [item.key for item in fixed] == [item.key for item in plain]
+    changed = [item for item, before in zip(fixed, plain, strict=True) if item != before]
+    assert [(item.key, item.spoken) for item in changed] == [("quid", "“quid”")] * len(VOICES)
+
+
+def test_every_dictionary_fix_applies() -> None:
+    """Un mot corrigé, mais lu aussi par un thème, garderait le fichier du thème."""
+    vocabulary = gen.load_vocabulary()
+    indexes = gen.catalog(gen.load_themes(), vocabulary, gen.load_flights(), gen.INDEX_FILE)
+    items = indexes[gen.vocabulary_index_file(gen.INDEX_FILE)]
+    said = {item.key: item.spoken for item in items}
+    for fix in vocabulary["speechFixes"]:
+        assert said.get(fix["match"]) == fix["say"]
+
+
 def test_committed_indexes_follow_the_content() -> None:
     """Les index commités suivent le contenu : sinon `generate_audio.py --index-only`, puis commit.
 

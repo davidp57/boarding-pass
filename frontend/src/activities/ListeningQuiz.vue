@@ -15,7 +15,7 @@ import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton } from '@/components/voice'
 import { quizQuestions, spokenAnswerOk } from '@/core/answers'
-import type { MatchResult } from '@/core/match'
+import { isMicFailure, type MatchResult } from '@/core/match'
 import { cloze, utterance } from '@/core/sentence'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
@@ -23,6 +23,7 @@ import type { Word } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { QUIZ_IDS } from './constants'
+import MarkedText from './MarkedText.vue'
 import SentenceCard from './SentenceCard.vue'
 import SentenceMic from './SentenceMic.vue'
 import { pronLevel, useActivity, type ActivityResult } from './shared'
@@ -63,6 +64,7 @@ const pieces = computed(() => cloze(question.value.word.en, saying.value.parts?.
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
 const picked = ref<string | null>(null)
 const answered = ref(false)
+const missing = ref<readonly number[]>([])
 const correct = ref(0)
 const missed: Word[] = []
 // Échecs au micro sur la question en cours (variante inverse)
@@ -117,7 +119,7 @@ function choose(option: string): void {
 function onResult(result: MatchResult): void {
   if (answered.value) return
   if (result.ok) void answer(spokenAnswerOk(failures))
-  else failures += 1
+  else if (isMicFailure(result)) failures += 1
 }
 
 function onSaid(): void {
@@ -209,19 +211,27 @@ function optionState(option: string): string | undefined {
           {{ question.answer }}
         </p>
         <p v-if="answered" class="reveal" lang="en">
-          {{ question.word.en }}
+          <template v-if="saying.parts">{{ question.word.en }}</template>
+          <MarkedText v-else :parts="[{ text: saying.text }]" :missing="missing" />
           <small
             ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"
           /></small>
         </p>
         <p v-if="saying.parts" class="prompt-sentence" lang="en">
-          {{ saying.parts[0] }}<mark v-if="answered">{{ saying.parts[1] }}</mark
-          ><template v-for="(piece, n) in answered ? [] : pieces" :key="n"
-            ><template v-if="piece.hidden"
-              ><span class="gap" role="img" aria-label="mot à trouver" lang="fr"></span
-              >{{ n < pieces.length - 1 ? ' ' : '' }}</template
-            ><template v-else>{{ piece.text }}</template></template
-          >{{ saying.parts[2] }}
+          <MarkedText
+            v-if="answered"
+            :parts="saying.parts.map((text, n) => ({ text, strong: n === 1 }))"
+            :missing="missing"
+          />
+          <template v-else
+            >{{ saying.parts[0]
+            }}<template v-for="(piece, n) in pieces" :key="n"
+              ><template v-if="piece.hidden"
+                ><span class="gap" role="img" aria-label="mot à trouver" lang="fr"></span
+                >{{ n < pieces.length - 1 ? ' ' : '' }}</template
+              ><template v-else>{{ piece.text }}</template></template
+            >{{ saying.parts[2] }}</template
+          >
         </p>
         <p v-if="answered && saying.parts" class="prompt-sub">{{ fr(question.word.example.fr) }}</p>
       </section>
@@ -250,11 +260,13 @@ function optionState(option: string): string | undefined {
         />
         <MicButton
           ref="mic"
+          v-model:missing="missing"
+          secret
           :expected="saying.text"
           :required="saying.required"
           :idle-help="
             saying.parts
-              ? 'Garde le doigt sur le micro et dis la phrase entière, avec le mot qui manque.'
+              ? 'Garde le doigt sur le micro et dis toute la phrase, avec le mot qui manque.'
               : 'Garde le doigt sur le micro et dis-le en anglais.'
           "
           :model="answered ? undefined : ''"
@@ -274,9 +286,10 @@ function optionState(option: string): string | undefined {
 
     <template v-else>
       <p class="kicker">Pour finir · à toi de le dire</p>
-      <SentenceCard :word="finalWord" :level="pronLevel(theme, finalWord.id)" />
+      <SentenceCard :word="finalWord" :level="pronLevel(theme, finalWord.id)" :missing="missing" />
       <div class="say thumb-foot thumb-foot--tall">
         <SentenceMic
+          v-model:missing="missing"
           :word="finalWord"
           @result="(result) => result.ok && complete()"
           @said="complete"
@@ -311,6 +324,8 @@ function optionState(option: string): string | undefined {
   padding: 16px 18px;
   background: var(--lagoon);
   color: var(--on-lagoon);
+  --missing-ink: var(--lagoon);
+  --missing-ground: var(--on-lagoon);
   box-shadow: var(--shadow-ticket);
   display: flex;
   flex-direction: column;
@@ -360,7 +375,7 @@ function optionState(option: string): string | undefined {
   line-height: 1.3;
 }
 
-.prompt-sentence mark {
+.prompt-sentence :deep(mark) {
   background: none;
   color: inherit;
   text-decoration: underline 3px;

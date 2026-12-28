@@ -157,8 +157,16 @@ function stepLine(s: SessionStep): string {
   }
 }
 
+/** « Embarquer » : seul départ d'une nouvelle séance, d'où que l'on vienne. */
+function embark(): void {
+  // Une seule séance se garde : celle en pause ne se remplace pas sans le demander
+  if (saved.value) replacing.value = true
+  else start()
+}
+
 function start(): void {
   if (!preview.value || preview.value.steps.length === 0) return
+  replacing.value = false
   plan.value = preview.value
   callsign.value = profileStore.profile?.callsign
   index.value = 0
@@ -175,6 +183,8 @@ function start(): void {
 // La pause et la reprise
 
 const { saved, save, forget } = useSavedSession()
+/** La feuille « Tu as une séance en pause ». */
+const replacing = ref(false)
 
 /** Moments joués, celui en cours compris. */
 function spans(): SessionSpan[] {
@@ -217,6 +227,7 @@ onBeforeUnmount(() => {
 function resume(): void {
   const session = saved.value
   if (!session) return
+  replacing.value = false
   plan.value = session.plan
   callsign.value = session.callsign
   // « Je ne peux pas parler » peut aussi se choisir sur l'écran du programme, juste avant de reprendre
@@ -437,7 +448,9 @@ async function leave(): Promise<void> {
             label="Je ne peux pas parler"
             hint="Tu écoutes, puis tu touches « Je l’ai dit ». Sans micro."
           />
-          <BpButton :variant="saved ? 'ghost' : 'primary'" block @click="start">Embarquer</BpButton>
+          <BpButton :variant="saved ? 'ghost' : 'primary'" block @click="embark"
+            >Embarquer</BpButton
+          >
         </div>
       </template>
     </div>
@@ -499,6 +512,16 @@ async function leave(): Promise<void> {
       </p>
       <BpButton variant="ghost" @click="abandon">Abandonner</BpButton>
     </BottomSheet>
+
+    <BottomSheet v-model:open="replacing" title="Tu as une séance en pause">
+      <p class="lead">
+        Si tu en commences une nouvelle, tu ne pourras plus la reprendre. Ce que tu as déjà fait
+        reste gagné.
+      </p>
+      <BpButton @click="resume">Reprendre ma séance</BpButton>
+      <BpButton variant="ghost" @click="start">Commencer une nouvelle séance</BpButton>
+      <BpButton variant="ghost" @click="replacing = false">Annuler</BpButton>
+    </BottomSheet>
   </div>
 </template>
 
@@ -506,8 +529,8 @@ async function leave(): Promise<void> {
 .session {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  min-height: 100dvh;
+  /* La coquille (`AppLayout`) fait déjà la hauteur de l'écran, bandeau hors ligne compris */
+  flex: 1;
 }
 
 .top {

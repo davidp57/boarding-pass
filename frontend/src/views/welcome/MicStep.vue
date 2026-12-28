@@ -4,6 +4,7 @@
 // navigateur, l'étape explique « Je l'ai dit ». Rien n'est inscrit au journal : c'est un essai.
 import { onBeforeUnmount, ref, watch } from 'vue'
 
+import MarkedText from '@/activities/MarkedText.vue'
 import { announce, BpButton, BpCard } from '@/components/ui'
 import { MicButton, SpeakButton, useVoiceState } from '@/components/voice'
 import { ASR_MESSAGES, usesServerRecognition } from '@/services/voice/asr'
@@ -25,6 +26,7 @@ function firstPhase(): Phase {
 }
 const phase = ref<Phase>(firstPhase())
 const asking = ref(false)
+const missing = ref<readonly number[]>([])
 /** Essai validé par « Je l'ai dit » : le micro, lui, ne dit rien de plus. */
 const said = ref(false)
 
@@ -74,10 +76,11 @@ onBeforeUnmount(() => void cancelRecording())
 
   <template v-else-if="phase === 'try'">
     <BpCard tone="sunk" class="phrase">
-      <p class="en" lang="en">{{ PHRASE }}</p>
+      <p class="en" lang="en"><MarkedText :parts="[{ text: PHRASE }]" :missing="missing" /></p>
       <p class="fr">C'est un plaisir de te rencontrer&nbsp;!</p>
     </BpCard>
     <MicButton
+      v-model:missing="missing"
       :expected="PHRASE"
       success-help="Ton micro marche. Tu peux embarquer."
       @said="onSaid"

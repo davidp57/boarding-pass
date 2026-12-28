@@ -275,6 +275,21 @@ jobs:
           if docker exec boarding-pass touch /app/interdit; then exit 1; fi
           docker exec -u boarding boarding-pass sh -c 'touch /tmp/ok data/ok && rm data/ok'
 
+      - name: Admin sans mot de passe — la commande du README rend un lien qui marche
+        run: |
+          link=$(docker compose exec -T -u boarding boarding-pass \
+            python -m backend.reset_link ci-admin --site http://localhost:8000 | grep -o 'http://.*')
+          token=${link##*/reinitialisation/}
+          echo "::add-mask::$token"
+          curl -fsS "http://localhost:8000/api/auth/reset-links/$token"
+          # Le même mot de passe : l'étape suivante s'en sert
+          curl -fsS -H 'Content-Type: application/json' \
+            -d "{\"token\":\"$token\",\"password\":\"ci-password-123\"}" \
+            http://localhost:8000/api/auth/reset | grep -q ci-admin
+          if docker compose logs | grep -F "$token"; then exit 1; fi
+          if docker compose exec -T boarding-pass python -m backend.reset_link ci-admin; then exit 1; fi
+          if docker compose exec -T -u boarding boarding-pass python -m backend.reset_link inconnu; then exit 1; fi
+
       - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée
         run: |
           echo "Mémoire au repos : $(docker stats --no-stream --format '{{.MemUsage}}' boarding-pass)"

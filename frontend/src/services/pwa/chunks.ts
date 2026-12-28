@@ -4,22 +4,14 @@
 import { getCurrentScope, onScopeDispose, ref } from 'vue'
 import type { Router } from 'vue-router'
 
+import { serverReachable } from '@/services/reachable'
+
 /** L'écran demandé n'a pas pu se charger, et aucun autre n'est affiché : `App.vue` le dit. */
 export const screenLost = ref(false)
 
 /** Deux rechargements automatiques plus proches que ça : recharger ne sert à rien. */
 const RELOAD_GAP_MS = 60_000
 const RELOAD_KEY = 'boarding-pass-chunk-reload'
-
-/** Le serveur répond : `/api/` ne passe jamais par le cache du service worker. */
-async function serverReachable(): Promise<boolean> {
-  try {
-    const signal = AbortSignal.timeout(5000)
-    return (await fetch('/api/health', { cache: 'no-store', signal })).ok
-  } catch {
-    return false
-  }
-}
 
 /** Pour les tests : jsdom ne sait pas naviguer. */
 export const page = {

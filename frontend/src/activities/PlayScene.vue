@@ -26,6 +26,7 @@ import type { Choice, Dialogue, Line } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from './constants'
+import MarkedText from './MarkedText.vue'
 import { useActivity, type ActivityResult } from './shared'
 import { plain, segments } from './text'
 import { useFollowBottom } from './useFollowBottom'
@@ -55,6 +56,7 @@ const history = ref<Spoken[]>([])
 const toSay = ref<Spoken | null>(null)
 const choices = ref<Choice[]>([])
 const said = ref(false)
+const missing = ref<readonly number[]>([])
 let learnerDone = 0
 // Chaque lancement de la boucle a son numéro : un démontage ou une relance invalide l'ancien
 let run = 0
@@ -229,10 +231,10 @@ onBeforeUnmount(() => {
         <li v-if="toSay" :key="toSay.id" class="bubble me now">
           <small>À toi</small>
           <p lang="en">
-            <template v-for="(part, n) in segments(toSay.en)" :key="n">
-              <mark v-if="part.gap">{{ part.text }}</mark>
-              <template v-else>{{ part.text }}</template>
-            </template>
+            <MarkedText
+              :parts="segments(toSay.en).map(({ text, gap }) => ({ text, strong: gap }))"
+              :missing="missing"
+            />
           </p>
           <em>{{ fr(toSay.fr) }}</em>
         </li>
@@ -248,7 +250,12 @@ onBeforeUnmount(() => {
       </ul>
 
       <div v-if="toSay" class="say thumb-foot thumb-foot--tall">
-        <MicButton :expected="expected" @result="onResult" @said="success" />
+        <MicButton
+          v-model:missing="missing"
+          :expected="expected"
+          @result="onResult"
+          @said="success"
+        />
       </div>
       <p v-else-if="phase === 'playing' && choices.length === 0" class="wait">
         <span class="dots" aria-hidden="true"><i /><i /><i /></span>
@@ -354,7 +361,8 @@ onBeforeUnmount(() => {
   border-color: var(--ok);
 }
 
-.me mark {
+.me :deep(mark) {
+  --missing-ink: currentColor;
   background: var(--sun);
   color: var(--on-bright);
   border-radius: 6px;

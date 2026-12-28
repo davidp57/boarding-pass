@@ -1,6 +1,6 @@
 # BIZ-057 — Exercice au micro hors ligne
 
-Status: ⬜ ready
+Status: ✅ done
 Type: fix · P1
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/services/voice/state.ts`, `frontend/src/components/shell/OfflineIndicator.vue`, `docs/architecture.md`
 
@@ -21,6 +21,6 @@ La pastille « Hors ligne » recouvre la barre de progression de l'activité.
 
 ## Acceptance criteria
 
-- [ ] Un parcours de bout en bout coupe le réseau, valide un mot, rétablit le réseau et retrouve la vérification.
-- [ ] Les points et les révisions suivent la règle actuelle de « Je l'ai dit ».
-- [ ] Les activités sans « Je l'ai dit » (`allowSaid` faux) disent clairement ce qui n'est pas possible hors ligne.
+- [x] Un parcours de bout en bout coupe le réseau, valide un mot, rétablit le réseau et retrouve la vérification.
+- [x] Les points et les révisions suivent la règle actuelle de « Je l'ai dit ».
+- [x] Les activités sans « Je l'ai dit » (`allowSaid` faux) disent clairement ce qui n'est pas possible hors ligne.

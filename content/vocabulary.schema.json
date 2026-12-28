@@ -74,6 +74,28 @@
       "title": "Source",
       "type": "object"
     },
+    "SpeechFix": {
+      "additionalProperties": false,
+      "description": "Correction de prononciation pour le générateur audio ; le texte affiché ne change pas.",
+      "properties": {
+        "match": {
+          "description": "Mot ou expression à corriger, entier, sans tenir compte de la casse.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "say": {
+          "description": "Ce que la voix doit dire à la place : orthographe phonétique en anglais.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "match",
+        "say"
+      ],
+      "title": "SpeechFix",
+      "type": "object"
+    },
     "VocabularyWord": {
       "additionalProperties": false,
       "properties": {
@@ -197,6 +219,13 @@
         "$ref": "#/$defs/Source"
       },
       "minItems": 1,
+      "type": "array"
+    },
+    "speechFixes": {
+      "description": "Mots que la voix dit mal quand ils sont seuls. `match` est le mot entier, tel que l'écrit `en` ; ses phrases ne changent pas.",
+      "items": {
+        "$ref": "#/$defs/SpeechFix"
+      },
       "type": "array"
     },
     "words": {

@@ -853,7 +853,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,93 et passe même en stricte.
   Deux mots écorchés et un manquant (« skews me is this sit three ») : 0,67, souple seulement.
 - **Validé, mais imparfait** : une phrase acceptée avec des mots écorchés affiche « Validé ! J'ai entendu : *walkout* », les mots écorchés en couleur.
-  Un mot attendu qui manque est nommé dans l'aide (« Il manquait « two » »).
+  Un mot attendu qui manque est nommé dans l'aide (« Il manquait « two » », voir [Ce qui manquait](#ce-qui-manquait)).
   Une phrase parfaite affiche « Parfait ! » ; l'XP et la répétition espacée ne font pas la différence (validé = réussi).
 - `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
   `can't`, `cannot` et `can not` donnent tous `can not`.
@@ -871,7 +871,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   - Limite : « eleven » et « one one » s'écrivent tous deux « 11 » ; les deux passent.
     C'est pourquoi l'indicatif n'a qu'un chiffre (« Ninja one »).
   - Le score ordinaire tolère toujours un nombre faux dans une phrase longue, comme n'importe quel autre mot.
-- Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
+- Sans API, micro refusé ou hors ligne : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 - Les alternatives viennent de la reconnaissance du navigateur ou du serveur (voir « Reconnaissance sur le serveur ») : le comparateur et les juges ne voient pas la différence.
 - `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».
   `listenAndMatch` s'appuie dessus avec le comparateur ; une activité qui juge autrement (mots-clés, roue de choix) passe son propre juge.
@@ -914,7 +914,6 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Dictionnaire** : ses textes ont leur propre index, `content/audio-index-vocabulary.json`, que le front ne charge qu'avec le dictionnaire.
   La construction y ajoute les mots du dictionnaire que seul l'index des thèmes connaît.
   La même commande écrit les deux index, et un texte déjà lu dans un thème garde le fichier du thème.
-  Le dictionnaire n'a pas de `speechFixes` : un mot que la voix prononce mal n'a pas encore de correction.
 - **Où** : les fichiers ne sont pas dans le dépôt ; l'étape `audio` du Dockerfile les génère à la construction de l'image (12 248 fichiers et environ 155 Mo : 8 264 pour les thèmes, dont 1 926 avec un indicatif, et 3 984 pour le dictionnaire).
   L'image finale ne reçoit que les MP3, dans `frontend/dist/audio/` : ni Kokoro, ni son modèle, ni `onnxruntime`.
   Le serveur les sert comme le reste du front.
@@ -955,6 +954,9 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
   Le générateur remplace `match` (mot ou expression entière, casse ignorée) par `say`, une orthographe que la voix prononce bien, avant de synthétiser.
   Le texte affiché ne change pas, ni la clé du fichier ; le validateur refuse une correction qui ne s'applique à aucun texte du thème.
+  Le dictionnaire a le même champ, à la racine de `content/vocabulary.json`, mais il ne vaut que pour le mot dit seul : `match` est le mot entier, tel que l'écrit `en`, et ses phrases gardent leur fichier.
+  Un mot dit seul perd parfois son « h » : la voix britannique disait « vospital ».
+  Le mettre entre guillemets dans `say` suffit souvent à le rendre.
 
 ## Hors ligne
 
@@ -979,6 +981,26 @@ L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non
   Sans lui, le navigateur peut effacer la base locale quand la place manque, et avec elle les actions pas encore envoyées.
   Les réglages affichent la place occupée (`navigator.storage.estimate()`), et si elle est protégée.
 - Un navigateur sans ces API garde tout le reste : aucune ne lève d'erreur.
+- **Micro** : il ne fait plus qu'enregistrer (voir « Micro hors ligne »).
+- **Bandeau** (`OfflineIndicator`) : il est dans le flux, au-dessus de l'écran, et pousse le contenu vers le bas.
+  Il ne recouvre donc ni la progression ni un bouton, texte agrandi compris ; il défile avec la page.
+  Un écran plein cadre prend la place qui reste (`flex: 1`), pas toute la hauteur de l'appareil : sinon le bas de l'exercice sortirait de l'écran.
+
+## Micro hors ligne
+
+Hors ligne, personne ne peut vérifier la voix : ni notre serveur, ni celui du navigateur.
+L'app le dit dès le départ, au lieu de laisser parler pour rien.
+
+- **Le micro ne fait qu'enregistrer** : l'apprenant compare « Moi » et le modèle, puis touche « Je l'ai dit », un vrai bouton, présent dès le premier mot.
+  Les points et les révisions suivent la règle habituelle de « Je l'ai dit » (`selfAssessed`).
+- **Savoir qu'on est hors ligne** (`services/voice/network.ts`) : le navigateur prévient quand le réseau tombe.
+  Il se trompe parfois dans l'autre sens, et se dit en ligne sur un réseau qui ne mène nulle part : un envoi au serveur qui échoue vaut donc aussi « hors ligne ».
+- **Retour** : tant qu'un micro est affiché, l'app interroge `/api/health` au retour du réseau, puis toutes les 5 s.
+  Dès que le serveur répond, la vérification revient, sans recharger ni attendre un essai réussi.
+- **Réseau perdu pendant l'analyse** : l'enregistrement reste, et l'écran passe à la comparaison ; la tentative ne compte pas comme un échec.
+- **Une tentative garde son mode jusqu'au bout** : le réseau qui revient pendant un enregistrement n'en fait pas une vérification.
+- **Reconnaissance en panne, mais en ligne** (`networkError` : serveur en erreur, service de Google injoignable) : le micro reste actif, pour réessayer, et « Je l'ai dit » apparaît.
+- **Sans « Je l'ai dit »** (la phrase la plus rapide mesure un temps au micro) : l'activité dit qu'elle demande le réseau, et propose de passer la phrase.
 
 ## Se réécouter
 
@@ -1036,7 +1058,8 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   Le téléphone ne cherche pas la fin de la parole : la détection au niveau sonore, essayée d'abord, ne se déclenchait pas sur iPhone.
   Le contexte audio de la jauge est relancé dans le geste (iOS laisse muet un contexte créé hors geste).
   L'écran passe de « Je t'écoute… » à « J'analyse… » pendant l'envoi.
-- **Repli** : hors ligne, serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme pour une erreur réseau de Chrome.
+- **Repli** : serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme quand le service de Chrome ne répond pas.
+  Serveur injoignable : voir « Micro hors ligne ».
   Rien de reconnu (silence) compte comme un échec ordinaire.
 - **Route** : `POST /api/asr` (voir [api.md](api.md#reconnaissance-vocale)), réservée aux comptes connectés.
   Le corps est l'audio brut : WebM/Opus (Chrome), MP4/AAC (Safari), Ogg/Opus (Firefox), 1 Mo et 15 s au plus.
@@ -1085,6 +1108,25 @@ La règle : `en` compte au moins trois mots écrits (« I'm sorry » n'en a que 
 « I need a potion » se dit donc seul, car son exemple est « Help! I need a potion! ».
 La carte ne montre alors pas l'exemple, et il n'y a pas de mot obligatoire : toute la phrase compte, à l'exigence choisie.
 Aucun champ ne le dit dans le contenu : la règle suffit.
+
+**Le mot appris dit seul** n'est pas accepté : la phrase entraîne mieux l'oral.
+L'app répond « Oui pour « close call » ! Maintenant, dis toute la phrase. ».
+L'essai ne compte pas comme un échec : ni pour la révision, ni pour le quiz inversé, ni pour le repli « Je l'ai dit ».
+`matchUtterance` le reconnaît (`alone`), et `isMicFailure` porte la règle.
+Un article devant le mot (« a close call »), un homophone et la forme apprise (« lip » pour « lips ») valent le mot seul.
+
+### Ce qui manquait
+
+Les règles sont dans [`frontend/src/core/missing.ts`](../frontend/src/core/missing.ts).
+Elles valent pour toute phrase comparée mot à mot, refusée ou validée avec des défauts : exemple d'un mot, réplique de dialogue ou de quête.
+
+- **Un ou deux mots qui se suivent** : le message les cite, comme la phrase les écrit (« they'd », jamais « they would »).
+- **Davantage, ou des mots séparés** : « Il manquait une partie de la phrase. », et ces mots sont marqués dans la phrase affichée, en couleur et en pointillés (`MarkedText`).
+  Le micro donne leurs places à l'activité (`v-model:missing`).
+- **Rien de reconnu** : le message demande de réessayer, sans marquer toute la phrase.
+- **Lecteur d'écran** : l'annonce du résultat cite les mots marqués, puisque la couleur ne s'entend pas.
+- **Quiz inversé** : la phrase est à trouver (`secret`).
+  Jusqu'à la bonne réponse, aucun message ne cite un de ses mots, et rien n'est marqué.
 
 ## Mot obligatoire
 
@@ -1372,6 +1414,8 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
   Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
 - L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
   Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
+  Tous les chemins vers une nouvelle séance passent par « Embarquer », sur l'écran du programme : avec une séance en pause, ce bouton ouvre une feuille, « Reprendre ma séance », « Commencer une nouvelle séance » ou « Annuler ».
+  Sans séance en pause, il part tout de suite.
   Tant qu'une séance attend, « Reprendre » est le bouton principal de ces deux écrans, et celui d'une nouvelle séance passe en secondaire.
 - La reprise repart du début de l'étape atteinte, avec les mêmes mots : ils sont dans le programme figé, pas retirés du journal.
   Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).

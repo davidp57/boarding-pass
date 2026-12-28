@@ -287,8 +287,8 @@ function replay(): void {
 .play {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  min-height: 100dvh;
+  /* La coquille (`AppLayout`) fait déjà la hauteur de l'écran, bandeau hors ligne compris */
+  flex: 1;
 }
 
 .top {

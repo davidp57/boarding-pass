@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Page d'écoute des fichiers audio (réservée à l'admin) : chaque texte anglais du catalogue avec
 // son fichier, pour repérer un mot mal prononcé. Rien ne se lance seul : chaque lecteur attend
-// un geste. Un mot raté d'un thème se corrige par `speechFixes` (docs/architecture.md) ; le
-// dictionnaire n'a pas encore de correction.
+// un geste. Un mot raté se corrige par `speechFixes`, dans son thème ou dans le dictionnaire
+// (docs/architecture.md, « Fichiers audio »).
 import { computed, onMounted, ref } from 'vue'
 
 import BpCard from '@/components/ui/BpCard.vue'
@@ -95,8 +95,8 @@ const missing = computed(() =>
       <BpCard tone="sunk" class="howto">
         <p>
           Chaque texte anglais des thèmes et du dictionnaire, avec le fichier audio généré par
-          Kokoro. Un mot de thème mal prononcé se corrige par <code>speechFixes</code>, puis en
-          relançant <code>scripts/generate_audio.py</code>.
+          Kokoro. Un mot mal prononcé se corrige par <code>speechFixes</code>, puis en relançant
+          <code>scripts/generate_audio.py</code>.
         </p>
       </BpCard>
       <SegmentedControl

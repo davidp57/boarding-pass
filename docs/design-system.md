@@ -144,7 +144,7 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 
 ### `MicButton`
 
-Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
+Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `alone` (le mot appris dit sans sa phrase), `error` et `recorded`.
 Il se maintient pour parler : le doigt posé enregistre, le relâcher envoie ; un appui court garde l'ancien mode (un appui pour commencer, un pour envoyer), glisser hors du bouton puis relâcher annule, Espace et Entrée maintenus font la même chose ([détails](architecture.md#maintenir-pour-parler)).
 Pendant l'appui, le bouton grossit ; tant que le micro ne capte pas encore, il reste éteint et dit « Une seconde… », puis il passe au lagon avec « Parle ! », et son anneau suit le niveau de la voix.
 Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
@@ -160,7 +160,9 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 | `successHelp` | Texte sous « Parfait ! » ou « Validé ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
 | `required` | Mot à dire absolument dans `expected` ; absent, la phrase est refusée et l'aide dit ce qui a été entendu à la place ([détails](architecture.md#mot-obligatoire)) |
-| `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
+| `secret` | La phrase est à trouver : tant qu'elle n'est pas validée, aucun message n'en cite un mot |
+| `v-model:missing` | Places des mots à marquer dans la phrase affichée, à passer à `MarkedText`, `SentenceText` ou `SentenceCard` ([détails](architecture.md#ce-qui-manquait)) |
+| `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut ; hors ligne, le micro est alors désactivé et l'aide dit que l'exercice demande le réseau |
 | `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |
 | `model` | Phrase lue par « Modèle » ; par défaut `expected`, sauf avec `judge` ; vide, le bouton est masqué |
 | `record` | Faux pour ne pas enregistrer la voix ; vrai par défaut |
@@ -177,11 +179,13 @@ Une activité qui parle du micro dans ses textes lit `useSilentMode()`.
 Pendant l'écoute, la voix est aussi enregistrée, en mémoire seulement (voir [architecture.md](architecture.md#se-réécouter)).
 Après la tentative, deux boutons côte à côte : « Moi » rejoue l'enregistrement, « Modèle » lit la phrase.
 Le slot `listen` pose les boutons d'écoute de l'activité sur cette même rangée, dès le départ, et remplace « Modèle » : une rangée de moins sur un petit écran.
-Sans reconnaissance vocale, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer, maintenu comme pour la reconnaissance ou par deux appuis courts (état `recorded`), puis « Je l'ai dit ».
-« Je l'ai dit » se place à droite du micro et disparaît quand le bouton suivant arrive.
+Sans reconnaissance vocale, hors ligne, ou quand l'enregistrement en prive la reconnaissance, le micro ne fait qu'enregistrer, maintenu comme pour la reconnaissance ou par deux appuis courts (état `recorded`), puis « Je l'ai dit ».
+« Je l'ai dit » est un bouton plein, soleil, à droite du micro ; il disparaît quand le bouton suivant arrive.
+Hors ligne, l'aide le dit avant le premier appui, et la vérification revient seule avec le réseau ([détails](architecture.md#micro-hors-ligne)).
 Sous « animations réduites », le micro change de place sans mouvement.
 
-« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, enregistrement qui gêne la reconnaissance (`recordingConflict`), ou deux échecs sur la même phrase.
+« Je l'ai dit » apparaît quand `needsSelfAssessment()` le demande : pas de reconnaissance vocale, micro refusé ou absent, réseau absent, reconnaissance en panne, enregistrement qui gêne la reconnaissance (`recordingConflict`), ou deux échecs sur la même phrase.
+Il reste aussi après un enregistrement que personne n'a jugé, même si le réseau revient entre-temps.
 L'activité décide ce que vaut chaque issue et enregistre l'événement ; le bouton n'attribue rien.
 `ref` expose `reset(forgetFailures?)` pour rejouer une phrase de zéro.
 
@@ -197,7 +201,8 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings-me', hash: '#indicatif' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
-- `AppLayout` porte la colonne mobile (420 px au plus), l'indicateur « Hors ligne, N actions en attente » et la navigation basse.
+- `AppLayout` porte la colonne mobile (420 px au plus), le bandeau « Hors ligne, N actions en attente », au-dessus de l'écran, et la navigation basse.
+  Un écran plein cadre s'étire avec `flex: 1`, jamais `min-height: 100dvh` : le bandeau a besoin de sa place.
   Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
 - Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, séance en pause à reprendre, bouton de séance (secondaire tant qu'une séance attend), « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Parcours d'accueil (`WelcomeView`, `views/welcome/MicStep.vue`) : quatre étapes sous `StepsBar`, un lien « Plus tard » à chacune, le bouton « Continuer » en `.thumb-foot` ; voir [architecture.md](architecture.md#parcours-daccueil).
@@ -215,7 +220,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`).
-  La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
+  La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; avec une séance en pause, « Embarquer » demande d'abord s'il faut la remplacer ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.
 - Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding` ; le dernier thème ne se retire pas).
   Au bout de chaque ligne, `ProgressTag` dit « Nouveau », « En cours » ou « Fait », avec un chiffre quand il existe ; voir [architecture.md](architecture.md#continuer-un-thème).
@@ -239,7 +244,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   | Voix et micro | `settings-voice` | Accent, vitesse, essai de la voix, reconnaissance et où part la voix, diagnostic du micro |
   | Affichage et sons | `settings-display` | Apparence, sons du jeu |
   | Récompenses réelles | `settings-rewards` | Liste, ajout, retrait |
-  | Mon compte et l'app | `settings-account` | Mot de passe, autres appareils, déconnexion, suppression du compte, mise à jour, installation, place occupée, pages de l'admin, version |
+  | Mon compte et l'app | `settings-account` | Mot de passe, autres appareils, export de la progression, déconnexion, suppression du compte, mise à jour, installation, place occupée, pages de l'admin, version |
 
   Un réglage du profil s'enregistre tout de suite (`useProfileSettings`).
   Un ancien lien vers une section (`/reglages#s-themes`) mène à la bonne page (`formerSection`, dans le routeur).

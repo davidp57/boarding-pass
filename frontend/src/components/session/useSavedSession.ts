@@ -22,7 +22,13 @@ export function useSavedSession() {
 
   // Savoir ce qui reste jouable demande le contenu : un thème pas encore là passerait pour retiré
   const themeIds = computed(() => stored.value?.plan.steps.map((step) => step.themeId) ?? [])
-  const content = useThemeContent(() => themeIds.value)
+  useThemeContent(() => themeIds.value)
+  // Un thème qui n'est plus à bord ne se joue plus : la reprise ne l'attend pas. Quand le programme
+  // du jour est prêt, la séance en pause est donc connue elle aussi, et se protège (`SessionView`)
+  const content = useThemeContent(() => {
+    const aboard = profileStore.profile?.activeThemes ?? []
+    return themeIds.value.filter((id) => aboard.includes(id))
+  })
 
   /**
    * La séance à reprendre, ou `null` : rien en pause, journée finie, thèmes retirés, ou contenu pas

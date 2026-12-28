@@ -111,6 +111,18 @@ CASES: list[tuple[str, Callable[[Data], None], str, str]] = [
     ),
     ("accord mal formé", _word(0, fr="{prêt|prête}"), "words[0].fr", "trois formes"),
     ("trou dans un mot", _word(0, en="[thorough]"), "words[0].en", "trous"),
+    (
+        "correction d'un mot absent",
+        lambda d: d.update(speechFixes=[{"match": "Quid", "say": "“quid”"}]),
+        "speechFixes[0].match",
+        "pas un mot du dictionnaire",
+    ),
+    (
+        "mot corrigé deux fois",
+        lambda d: d.update(speechFixes=[{"match": "quid", "say": "“quid”"}] * 2),
+        "speechFixes[1].match",
+        "déjà corrigé",
+    ),
     ("aucun mot", lambda d: d["words"].clear(), "words", "at least 1"),
     ("version inconnue", lambda d: d.update(schemaVersion=2), "schemaVersion", "Input should be"),
     *[

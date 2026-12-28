@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Micro d'un mot à dire dans sa phrase d'exemple (`utterance`, `core/sentence.ts`) : la phrase est
-// refusée si le mot appris n'y est pas. Les boutons « La phrase » et « Lentement » la font écouter.
+// refusée si le mot appris n'y est pas, et redemandée s'il est dit seul. Les boutons « La phrase »
+// et « Lentement » la font écouter.
 import { computed, ref } from 'vue'
 
 import { MicButton, SpeakButton } from '@/components/voice'
@@ -15,10 +16,12 @@ const props = withDefaults(
     /** Libellé du bouton suivant ; présent, il prend la place du micro. */
     next?: string
   }>(),
-  { idleHelp: 'Garde le doigt sur le micro et dis la phrase.', next: undefined },
+  { idleHelp: 'Garde le doigt sur le micro et dis toute la phrase.', next: undefined },
 )
 
 const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>()
+/** Mots manquants à marquer dans la phrase affichée (voir `MicButton`). */
+const missing = defineModel<readonly number[]>('missing', { default: () => [] })
 
 const saying = computed(() => utterance(props.word))
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
@@ -29,6 +32,7 @@ defineExpose({ reset: (forgetFailures?: boolean) => mic.value?.reset(forgetFailu
 <template>
   <MicButton
     ref="mic"
+    v-model:missing="missing"
     :expected="saying.text"
     :required="saying.required"
     :idle-help="idleHelp"

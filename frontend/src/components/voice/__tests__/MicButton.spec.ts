@@ -79,7 +79,7 @@ describe('MicButton avec la reconnaissance vocale', () => {
     FakeRecognition.last.final('I have')
     await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
-    expect(wrapper.text()).toContain('Il manquait « a reservation »')
+    expect(wrapper.text()).toContain('Il manquait «\u00a0a reservation\u00a0». Réessaie.')
     expect(wrapper.text()).not.toContain("Je l'ai dit")
 
     await wrapper.get('.mic').trigger('click')
@@ -492,7 +492,7 @@ describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
     expect(wrapper.get('.mic-zone').attributes('data-capture')).toBe('on')
   })
 
-  it('hors ligne : « Je l’ai dit » apparaît tout de suite', async () => {
+  it('réseau perdu pendant l’analyse : la voix reste à comparer, « Je l’ai dit » valide', async () => {
     const wrapper = mountMic()
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
@@ -500,9 +500,95 @@ describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
     await flushPromises()
     respond(null, 0)
     await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "Je n'ai pas pu envoyer ta voix. Compare avec le modèle, puis touche « Je l'ai dit ».",
+    )
+    expect(wrapper.findAll('.cmp').map((b) => b.text())).toEqual(['Moi', 'Modèle'])
+    expect(getVoiceState().offline).toBe(true)
+
+    // Le serveur répond de nouveau : la vérification revient seule, la tentative reste à valider
+    vi.mocked(fetch).mockImplementation(async () => new Response('{}'))
+    window.dispatchEvent(new Event('online'))
+    await flushPromises()
+    expect(getVoiceState().offline).toBe(false)
+    await wrapper.get('.said').trigger('click')
+    expect(wrapper.emitted('said')).toHaveLength(1)
+  })
+
+  it('serveur en erreur : le micro reste, pour réessayer', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    respond({ detail: 'serveur occupé' }, 503)
+    await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('error')
     expect(wrapper.find('.said').exists()).toBe(true)
-    expect(getVoiceState().networkError).toBe(true)
+    expect(getVoiceState()).toMatchObject({ offline: false, networkError: true })
+  })
+
+  describe('hors ligne', () => {
+    const go = async (online: boolean) => {
+      Object.assign(navigator, { onLine: online })
+      window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+      await flushPromises()
+    }
+    const HELP =
+      "Hors ligne, je ne peux pas vérifier ta voix. Enregistre-toi, compare, puis touche « Je l'ai dit »."
+
+    it('dès le premier mot : consigne, « Je l’ai dit », et le micro ne fait qu’enregistrer', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      expect(wrapper.get('.mic-help').text()).toBe(HELP)
+      expect(wrapper.find('.said').exists()).toBe(true)
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+      expect(wrapper.find('.cmp').text()).toBe('Moi')
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(wrapper.emitted('result')).toBeUndefined()
+    })
+
+    it('la vérification revient avec le réseau, une fois le serveur joint', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      // Le navigateur se dit en ligne, mais rien ne répond
+      fetchMock.mockImplementation(async () => new Response('', { status: 502 }))
+      await go(true)
+      expect(wrapper.get('.mic-help').text()).toBe(HELP)
+      fetchMock.mockImplementation(async () => new Response('{}'))
+      await go(true)
+      expect(wrapper.get('.mic-help').text()).toContain('Garde le doigt sur le micro')
+      expect(wrapper.find('.said').exists()).toBe(false)
+    })
+
+    it('un enregistrement commencé hors ligne se termine comme tel, réseau revenu ou non', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      fetchMock.mockImplementation(async () => new Response('{}'))
+      await go(true)
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+      expect(wrapper.find('.said').exists()).toBe(true)
+    })
+
+    it('sans « Je l’ai dit » : dit que l’exercice demande le réseau', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      await wrapper.setProps({ allowSaid: false })
+      expect(wrapper.get('.mic-help').text()).toBe(
+        'Hors ligne, je ne peux pas vérifier ta voix. Cet exercice demande le réseau.',
+      )
+      expect(wrapper.get('.mic').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.said').exists()).toBe(false)
+    })
   })
 })
 
@@ -823,8 +909,46 @@ describe('MicButton : exigence de prononciation', () => {
     await say(wrapper, 'I have a reservation for tree nice')
     expect(wrapper.get('.mic-state').text()).toBe('Validé !')
     expect(wrapper.get('.mic-help').text()).toBe(
-      'Il manquait « two » ; écoute le modèle pour les mots en couleur.',
+      'Il manquait «\u00a0two\u00a0» ; écoute le modèle pour les mots en couleur.',
     )
+  })
+
+  it('des mots séparés manquent : le message ne les recolle pas, l’activité les marque', async () => {
+    vi.useFakeTimers()
+    const phrase = "That was a close call. One more second and they'd have caught us."
+    const wrapper = mountWith(phrase, {})
+    await say(wrapper, 'That was a close call and they would')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(wrapper.get('.mic-help').text()).toBe('Il manquait une partie de la phrase. Réessaie.')
+    // « One more second », puis « have caught us. »
+    expect(wrapper.emitted('update:missing')?.slice(-1)[0]).toEqual([[5, 6, 7, 10, 11, 12]])
+    // La couleur ne s'entend pas : l'annonce cite les mots, une seule fois
+    vi.advanceTimersByTime(ANNOUNCE_DELAY_MS)
+    expect(announcement.value).toEqual([
+      'Presque !',
+      'Il manquait une partie de la phrase. Réessaie.',
+      'Mots manquants :',
+      { en: 'One more second, have caught us' },
+      "J'ai entendu :",
+      { en: 'That was a close call and they would' },
+    ])
+    // Une nouvelle tentative efface les marques
+    await wrapper.get('.mic').trigger('click')
+    expect(wrapper.emitted('update:missing')?.slice(-1)[0]).toEqual([[]])
+    vi.useRealTimers()
+  })
+
+  it('une contraction manquante est citée comme la phrase l’écrit', async () => {
+    const wrapper = mountWith("One more second and they'd have caught us.", {})
+    await say(wrapper, 'One more second and have caught us')
+    expect(wrapper.get('.mic-help').text()).toBe("Il manquait «\u00a0they'd\u00a0».")
+  })
+
+  it('rien de reconnu : pas de « il manquait », ni de phrase entière en couleur', async () => {
+    const wrapper = mountWith('I have a reservation', {})
+    await say(wrapper, 'banana')
+    expect(wrapper.get('.mic-help').text()).toBe('Réessaie, un peu plus lentement.')
+    expect(wrapper.emitted('update:missing')).toBeUndefined()
   })
 
   it('une phrase parfaite reste « Parfait ! », sans « J’ai entendu »', async () => {

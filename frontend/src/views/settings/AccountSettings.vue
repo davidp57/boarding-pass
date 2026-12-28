@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Réglages « Mon compte et l'app » : mot de passe, autres appareils, suppression, puis l'app
+// Réglages « Mon compte et l'app » : mot de passe, autres appareils, export, suppression, puis l'app
 // (mise à jour, installation, pages de l'admin, déconnexion).
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -30,6 +30,8 @@ const current = ref('')
 const next = ref('')
 const passwordError = ref<string | null>(null)
 const changing = ref(false)
+/** Changé pendant cette visite : le conseil reste affiché, un message qui passe se rate. */
+const changed = ref(false)
 const passwordReady = computed(() => current.value !== '' && next.value.length >= MIN_PASSWORD)
 
 function openPassword(): void {
@@ -45,6 +47,7 @@ async function changePassword(): Promise<void> {
   try {
     await auth.changePassword(current.value, next.value)
     passwordSheet.value = false
+    changed.value = true
     toast('Mot de passe changé. Tes autres appareils sont déconnectés.', { tone: 'ok' })
   } catch (error) {
     passwordError.value = accountErrorMessage(error, 'password')
@@ -132,12 +135,22 @@ async function logout(): Promise<void> {
     <section aria-labelledby="s-account">
       <h2 id="s-account">Mon compte</h2>
       <p class="hint">Connecté en tant que {{ auth.account?.username }}.</p>
-      <BpButton variant="ghost" block @click="openPassword">Changer mon mot de passe</BpButton>
+      <div class="setting">
+        <BpButton variant="ghost" block @click="openPassword">Changer mon mot de passe</BpButton>
+        <p v-if="changed" class="hint" role="status">
+          <strong>Avant de te déconnecter</strong>, vérifie que ton nouveau mot de passe est bien
+          gardé, dans ton gestionnaire ou par écrit.
+        </p>
+      </div>
       <div class="setting">
         <BpButton variant="ghost" block :loading="closingOthers" @click="logoutOthers">
           Déconnecter mes autres appareils
         </BpButton>
         <p class="hint">Pour un téléphone perdu ou prêté. Celui-ci reste connecté.</p>
+      </div>
+      <div class="setting">
+        <BpButton variant="ghost" block @click="exportProgress">Exporter ma progression</BpButton>
+        <p class="hint">Un fichier avec ton profil et tout ce que tu as fait.</p>
       </div>
       <BpButton variant="ghost" block :loading="leaving" @click="logout">Me déconnecter</BpButton>
       <BpButton variant="ghost" block class="danger" @click="openDelete">

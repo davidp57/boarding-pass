@@ -17,6 +17,7 @@ import { useGameStore } from '@/stores/game'
 import type { Word } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
+import MarkedText from '../MarkedText.vue'
 import SentenceMic from '../SentenceMic.vue'
 import SentenceText from '../SentenceText.vue'
 import { pronLevel, useActivity, type ActivityResult } from '../shared'
@@ -49,6 +50,7 @@ const alreadyDone = computed(() => game.state?.bonus.couchDoneToday.includes(pro
 const phase = ref<'intro' | 'review' | 'live' | 'check' | 'ended'>('intro')
 /** Phrase en cours de révision. */
 const index = ref(0)
+const missing = ref<readonly number[]>([])
 const heard = ref<string[]>([])
 const current = computed(() => card.value[index.value])
 
@@ -107,7 +109,12 @@ onBeforeUnmount(() => wake.release())
             done: phase === 'review' && n < index,
           }"
         >
-          <span class="en" lang="en">{{ word.en }}</span>
+          <!-- Une expression qui se dit seule n'a pas d'exemple dessous : elle se marque ici -->
+          <span class="en" lang="en"
+            ><MarkedText
+              :parts="[{ text: word.en }]"
+              :missing="word === current && !utterance(word).parts ? missing : []"
+          /></span>
           <span class="fr">{{ fr(word.fr) }}</span>
           <PronText v-if="phase === 'live'" :text="word.pron" :level="pronLevel(theme, word.id)" />
         </li>
@@ -128,11 +135,16 @@ onBeforeUnmount(() => wake.release())
     <div v-else-if="phase === 'review' && current" class="panel say thumb-foot thumb-foot--tall">
       <p v-if="!utterance(current).parts" class="step">Dis-la une fois, à voix haute.</p>
       <div v-else class="example">
-        <p class="step">Dis-la une fois, dans un exemple :</p>
-        <SentenceText class="example-en" :word="current" />
+        <p class="step">Dis toute la phrase d'exemple, une fois :</p>
+        <SentenceText class="example-en" :word="current" :missing="missing" />
         <p class="example-fr">{{ fr(current.example.fr) }}</p>
       </div>
-      <SentenceMic :word="current" @result="(r) => r.ok && nextPhrase()" @said="nextPhrase" />
+      <SentenceMic
+        v-model:missing="missing"
+        :word="current"
+        @result="(r) => r.ok && nextPhrase()"
+        @said="nextPhrase"
+      />
     </div>
 
     <div v-else-if="phase === 'live'" class="panel thumb-foot">

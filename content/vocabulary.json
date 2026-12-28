@@ -20,6 +20,24 @@
       "url": "https://github.com/cmusphinx/cmudict"
     }
   ],
+  "speechFixes": [
+    {
+      "match": "hero",
+      "say": "\"hero\""
+    },
+    {
+      "match": "hoover",
+      "say": "\"hoover\""
+    },
+    {
+      "match": "hospital",
+      "say": "“hospital”"
+    },
+    {
+      "match": "hubby",
+      "say": "“hubby”"
+    }
+  ],
   "words": [
     {
       "id": "dico-people",

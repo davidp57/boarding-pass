@@ -1,6 +1,6 @@
 # CHR-006 — Retour d'un admin qui a perdu son mot de passe
 
-Status: ⬜ ready
+Status: ✅ done
 Type: chore · P1
 Files: `backend/`, `README.md`, `frontend/src/views/auth/LoginView.vue`, `frontend/src/views/settings/`
 
@@ -20,6 +20,11 @@ Il est revenu par un script écrit pour l'occasion.
 
 ## Acceptance criteria
 
-- [ ] Tests : compte trouvé, compte inconnu, compte désactivé, ancien lien remplacé.
-- [ ] Le jeton n'est écrit dans aucun journal.
-- [ ] La commande est essayée dans l'image Docker, sur une base d'essai.
+- [x] Tests : compte trouvé, compte inconnu, compte désactivé, ancien lien remplacé.
+- [x] Le jeton n'est écrit dans aucun journal.
+- [x] La commande est essayée dans l'image Docker, sur une base d'essai.
+
+## Fait
+
+- Commande `python -m backend.reset_link`, décrite dans le README, « Admin sans mot de passe ».
+- L'essai dans l'image est un pas du test de fumée de la CI (`docker-smoke`) : lien créé sur une base d'essai, mot de passe changé, jeton absent des journaux, root et compte inconnu refusés.

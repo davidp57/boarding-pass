@@ -1,6 +1,6 @@
 # BIZ-056 — Dire toute la phrase, et un message d'erreur juste
 
-Status: ⬜ ready
+Status: ✅ done
 Type: fix · P1
 Files: `frontend/src/components/voice/MicButton.vue`, `frontend/src/activities/`, `frontend/src/core/match.ts`, `docs/architecture.md`
 
@@ -26,7 +26,7 @@ L'app l'entend bien, puis répond : « Il manquait « that was a one more second
 
 ## Acceptance criteria
 
-- [ ] La règle « mot dit seul » et le choix des mots cités vivent dans `src/core/`, avec leurs tests.
-- [ ] Aucun message n'affiche une forme normalisée ni une suite de mots absente de la phrase.
-- [ ] Le quiz inversé ne montre pas la réponse avant l'heure par ces messages ou ces couleurs.
-- [ ] L'annonce au lecteur d'écran dit la même chose que l'écran, une seule fois.
+- [x] La règle « mot dit seul » et le choix des mots cités vivent dans `src/core/`, avec leurs tests.
+- [x] Aucun message n'affiche une forme normalisée ni une suite de mots absente de la phrase.
+- [x] Le quiz inversé ne montre pas la réponse avant l'heure par ces messages ou ces couleurs.
+- [x] L'annonce au lecteur d'écran dit la même chose que l'écran, une seule fois.
