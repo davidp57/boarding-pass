@@ -1,0 +1,41 @@
+services:
+  boarding-pass:
+    # Une version fixe : mettre à jour et revenir en arrière se font sur cette ligne (README)
+    image: ghcr.io/davidp57/boarding-pass:0.2.0
+    build:
+      context: .
+    container_name: boarding-pass
+    restart: unless-stopped
+    # Le modèle Whisper de la reconnaissance vocale porte le conteneur jusqu'à 330 Mo (README)
+    mem_limit: 512m
+    # Conteneur bridé (README, « Brider le conteneur ») : il n'écrit que dans ./data et /tmp
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    cap_add:
+      # Au démarrage, entrypoint.sh donne ./data à l'utilisateur `boarding` puis prend son identité.
+      # Il n'a ensuite plus aucune de ces capacités.
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    # Le journal du conteneur porte les erreurs de l'app : 5 fichiers de 10 Mo au plus
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    # Pas de port publié : le reverse proxy (Caddy) joint le conteneur par son réseau Docker.
+    expose:
+      - "8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      TZ: "Europe/Paris"

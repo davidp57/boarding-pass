@@ -11,7 +11,13 @@ htmlcov/
 # Node
 node_modules/
 frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/coverage/
 frontend/src/types/generated/
+# Audio des thèmes : généré (scripts/generate_audio.py, étape audio du Dockerfile)
+frontend/public/audio/
 
 # Données locales
 data/
@@ -24,3 +30,7 @@ data/
 .vscode/
 .idea/
 .DS_Store
+
+# Caches des outils
+.eslintcache
+*.tsbuildinfo

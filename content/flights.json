@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "default": "ninja",
+  "flights": [
+    { "id": "archer", "name": "Archer" },
+    { "id": "arctic", "name": "Arctic" },
+    { "id": "astro", "name": "Astro", "homophones": ["astra"] },
+    { "id": "nickel", "name": "Nickel", "homophones": ["nickle", "nikko", "nicole"] },
+    { "id": "nitro", "name": "Nitro", "homophones": ["night true", "night through"] },
+    { "id": "ninja", "name": "Ninja" },
+    { "id": "bengal", "name": "Bengal", "homophones": ["bingo", "bangal", "bang all"] },
+    { "id": "blade", "name": "Blade" },
+    { "id": "gordon", "name": "Gordon" }
+  ]
+}

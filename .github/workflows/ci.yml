@@ -1,0 +1,362 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  backend:
+    name: Backend — lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # Les versions de uv.lock, celles de l'image : une mise à jour se teste avant d'entrer
+      - name: Installer les dépendances
+        run: |
+          pip install uv==0.14.0
+          uv export --locked --extra dev --no-emit-project -o /tmp/requirements.txt
+          pip install --require-hashes -r /tmp/requirements.txt
+          pip install --no-deps -e .
+
+      - name: Ruff — lint
+        run: ruff check backend/ tests/ scripts/
+
+      - name: Ruff — format
+        run: ruff format --check backend/ tests/ scripts/
+
+      - name: mypy
+        run: mypy backend/ tests/ scripts/
+
+      # Sous le seuil de couverture de pyproject.toml, le travail échoue
+      - name: pytest, avec la couverture
+        run: pytest -q --cov
+
+      - name: Valider les thèmes, le dictionnaire et les patrouilles
+        run: python -m backend.content.validate content/themes/ content/vocabulary.json content/flights.json
+
+  audit:
+    name: Dépendances — verrouillage et failles connues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Installer uv et pip-audit
+        run: pip install uv==0.14.0 pip-audit==2.10.1
+
+      - name: uv.lock suit pyproject.toml
+        run: uv lock --check
+
+      # Les seules dépendances de production, celles qui partent dans l'image
+      - name: pip-audit
+        run: |
+          uv export --locked --no-dev --no-emit-project -o /tmp/requirements.txt
+          pip-audit --require-hashes --disable-pip -r /tmp/requirements.txt
+
+      - name: npm audit
+        working-directory: frontend
+        run: npm audit --omit=dev
+
+  frontend:
+    name: Frontend — lint, types, tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: oxlint
+        run: npx oxlint .
+
+      - name: ESLint
+        run: npx eslint .
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: vue-tsc
+        run: npm run type-check
+
+      # Sous les seuils de couverture de vitest.config.ts, le travail échoue
+      - name: Vitest, avec la couverture
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build-only && npm run size
+
+  # Un travail par moteur, menés de front : les deux à la suite doubleraient l'attente
+  e2e:
+    name: Bout en bout — ${{ matrix.browser }} (Playwright)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Installer le backend
+        run: |
+          pip install uv==0.14.0
+          uv export --locked --no-dev --no-emit-project -o /tmp/requirements.txt
+          pip install --require-hashes -r /tmp/requirements.txt
+          pip install --no-deps -e .
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer le front et le navigateur
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Playwright
+        working-directory: frontend
+        env:
+          E2E_PYTHON: python
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
+
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: frontend/playwright-report/
+          retention-days: 7
+
+  docker-smoke:
+    name: Image Docker — démarre, répond sur /api/health et transcrit
+    # Pas pour main : un push sur main, ou une PR vers main, ne peut pas lire les caches de
+    # develop et referait tout l'audio (des heures). Ce code a déjà passé ce test sur develop.
+    if: github.ref != 'refs/heads/main' && github.base_ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        id: buildx
+
+      # Cache des fichiers audio (`RUN --mount=type=cache` de l'étape audio du Dockerfile) :
+      # BuildKit ne le garde pas d'un runner à l'autre, la danse le sort et le remet. La clé suit
+      # l'index : sans changement de texte, rien ne se génère ni ne se réenregistre.
+      - name: Cache des fichiers audio
+        id: audio-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: audio-cache
+          key: audio-${{ hashFiles('content/audio-index*.json') }}
+          restore-keys: audio-
+
+      - name: Cache des fichiers audio, injecté dans BuildKit
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          cache-map: |
+            { "audio-cache": "/cache/audio" }
+          skip-extraction: ${{ steps.audio-cache.outputs.cache-hit }}
+
+      # Le cache de couches de docker.yml sert aussi ici : sans changement, rien ne se refait
+      - name: Construire l'image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          load: true
+          tags: boarding-pass:ci
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Démarrer et interroger
+        run: |
+          docker run -d --name bp -p 8000:8000 \
+            -e JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
+            boarding-pass:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/api/health | grep -q '"commit":"${{ github.sha }}"'
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          curl -fsS http://localhost:8000/api/health | grep -q "\"version\":\"$version\""
+          curl -fsS http://localhost:8000/ | grep -q "Boarding Pass"
+          curl -fsSI http://localhost:8000/ | grep -i "cache-control: no-store"
+
+      - name: Audio des thèmes et du dictionnaire — généré à la construction et servi
+        run: |
+          # Un fichier de chaque index commité, pris au hasard : il doit être dans l'image
+          for index in content/audio-index.json content/audio-index-vocabulary.json; do
+            f=$(python3 -c "import json, random, sys; v = json.load(open(sys.argv[1]))['voices']; print(random.choice(list(v['en-US'].values())))" "$index")
+            echo "Fichier vérifié : $f ($index)"
+            curl -fsSI "http://localhost:8000/audio/$f" | tee headers.txt
+            grep -i "content-type: audio/mpeg" headers.txt
+            grep -i "immutable" headers.txt
+          done
+          test "$(docker exec bp sh -c 'ls /app/frontend/dist/audio | wc -l')" -eq \
+            "$(python3 -c "import glob, json; print(len({f for i in glob.glob('content/audio-index*.json') for a in json.load(open(i))['voices'].values() for f in a.values()}))")"
+
+      - name: PWA — manifest et service worker servis, jamais en cache HTTP
+        run: |
+          curl -fsS http://localhost:8000/manifest.webmanifest | grep -q '"name":"Boarding Pass"'
+          curl -fsSI http://localhost:8000/manifest.webmanifest | grep -i "content-type: application/manifest+json"
+          curl -fsS http://localhost:8000/sw.js | grep -q "precacheAndRoute"
+          curl -fsSI http://localhost:8000/sw.js | grep -i "cache-control: no-store"
+          curl -fsS http://localhost:8000/ | grep -q 'rel="manifest"'
+          curl -fsSI http://localhost:8000/pwa-512x512.png | grep -i "content-type: image/png"
+
+      # Le premier conteneur tourne sans aucune option, comme sur un serveur dont le compose est plus
+      # ancien que l'image. La suite passe par le docker-compose.yml du dépôt, donc bridée.
+      - name: Le serveur ne tourne pas en root, même sans les options du compose
+        run: |
+          docker exec bp grep -E '^(Uid|CapEff|NoNewPrivs):' /proc/1/status | tee status.txt
+          # Pas de `! commande` ici : `bash -e` ignore son échec quand une autre ligne suit
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
+          grep -P '^CapEff:\t0+$' status.txt
+          grep -P '^NoNewPrivs:\t1$' status.txt
+          docker rm -f bp
+
+      - name: Conteneur bridé, dossier des données créé par root
+        run: |
+          printf '%s\n' JWT_SECRET_KEY=ci-secret-ci-secret-ci-secret-ci-secret \
+            ADMIN_USERNAME=ci-admin ADMIN_PASSWORD=ci-password-123 COOKIE_SECURE=false > .env
+          cat > docker-compose.override.yml <<'EOF'
+          services:
+            boarding-pass:
+              image: boarding-pass:ci
+              ports: ["8000:8000"]
+          EOF
+          sudo mkdir data
+          docker compose up -d --no-build
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/api/health
+          test -f data/boarding-pass.db
+          docker exec boarding-pass grep -E '^(Uid|CapBnd|NoNewPrivs):' /proc/1/status | tee status.txt
+          if grep -P '^Uid:\t0\t' status.txt; then exit 1; fi
+          # Rien ne s'écrit hors de ./data et de /tmp
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' boarding-pass)" = true
+          if docker exec boarding-pass touch /app/interdit; then exit 1; fi
+          docker exec -u boarding boarding-pass sh -c 'touch /tmp/ok data/ok && rm data/ok'
+
+      - name: Admin sans mot de passe — la commande du README rend un lien qui marche
+        run: |
+          link=$(docker compose exec -T -u boarding boarding-pass \
+            python -m backend.reset_link ci-admin --site http://localhost:8000 | grep -o 'http://.*')
+          token=${link##*/reinitialisation/}
+          echo "::add-mask::$token"
+          curl -fsS "http://localhost:8000/api/auth/reset-links/$token"
+          # Le même mot de passe : l'étape suivante s'en sert
+          curl -fsS -H 'Content-Type: application/json' \
+            -d "{\"token\":\"$token\",\"password\":\"ci-password-123\"}" \
+            http://localhost:8000/api/auth/reset | grep -q ci-admin
+          if docker compose logs | grep -F "$token"; then exit 1; fi
+          if docker compose exec -T boarding-pass python -m backend.reset_link ci-admin; then exit 1; fi
+          if docker compose exec -T -u boarding boarding-pass python -m backend.reset_link inconnu; then exit 1; fi
+
+      - name: Reconnaissance vocale — un vrai enregistrement transcrit, mémoire relevée
+        run: |
+          echo "Mémoire au repos : $(docker stats --no-stream --format '{{.MemUsage}}' boarding-pass)"
+          curl -fsS -c jar -H 'Content-Type: application/json' \
+            -d '{"username":"ci-admin","password":"ci-password-123"}' \
+            http://localhost:8000/api/auth/login > /dev/null
+          # Sans session : refusé
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: audio/webm' \
+            --data-binary @tests/fixtures/asr/phrase.webm http://localhost:8000/api/asr)" = 401
+          # Relevé de la mémoire pendant les transcriptions
+          (while true; do docker stats --no-stream --format '{{.MemUsage}} {{.PIDs}} processus' boarding-pass >> mem.txt; done) &
+          # Sous la limite de mémoire du docker-compose.yml (README) : dix transcriptions de suite
+          for f in $(for i in 1 2 3 4 5; do echo phrase.webm:audio/webm phrase.mp4:audio/mp4; done); do
+            curl -fsS -b jar -H "Content-Type: ${f#*:}" -w ' %{time_total}s\n' \
+              --data-binary "@tests/fixtures/asr/${f%%:*}" http://localhost:8000/api/asr | tee -a asr.txt
+          done
+          kill %1
+          grep -c 'seat free' asr.txt | grep -qx 10
+          test "$(docker inspect -f '{{.State.OOMKilled}}' boarding-pass)" = false
+          echo "Mémoire relevée pendant les transcriptions :"; sort -u mem.txt
+          echo "Mémoire après : $(docker stats --no-stream --format '{{.MemUsage}}' boarding-pass)"
+
+      # Les commandes du README, jouées sur le conteneur bridé
+      - name: Sauvegarde dans l'image, puis restauration
+        run: |
+          docker compose exec -T -u boarding boarding-pass python -c "
+          import sqlite3, sys
+          source = sqlite3.connect('file:data/boarding-pass.db?mode=rw', uri=True)
+          copy = sqlite3.connect(sys.argv[1])
+          source.backup(copy)
+          copy.execute('PRAGMA journal_mode=DELETE')
+          result = copy.execute('PRAGMA integrity_check').fetchone()[0]
+          print(result)
+          sys.exit(result != 'ok')
+          " data/sauvegarde.db | tee check.txt
+          grep -qx ok check.txt
+          docker compose stop
+          sudo mkdir data/avant-restauration
+          sudo sh -c 'mv data/boarding-pass.db* data/avant-restauration/'
+          sudo cp data/sauvegarde.db data/boarding-pass.db
+          docker compose up -d --no-build
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/api/health
+          # Le serveur a rouvert la base restaurée, sous son utilisateur
+          sudo test "$(sudo stat -c %u data/boarding-pass.db)" != 0
+
+      - name: Base illisible — la santé répond 503
+        run: |
+          sudo sh -c 'head -c 8192 /dev/urandom > data/boarding-pass.db; rm -f data/boarding-pass.db-*'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/health)" = 503
+
+      # Bloque sur les failles critiques qui ont un correctif : celles-là se règlent en montant une
+      # image de base ou une dépendance. Les autres ne feraient que bloquer sans rien à faire.
+      - name: Trivy — failles critiques corrigibles de l'image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: boarding-pass:ci
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Journal des conteneurs (en cas d'échec)
+        if: failure()
+        run: |
+          docker logs bp || true
+          docker logs boarding-pass || true

@@ -1,6 +1,6 @@
 # BIZ-002 — Thème « Voyage : aéroport et hôtel »
 
-Status: ⬜ ready
+Status: ✅ done
 Type: content · P1
 Files: `content/themes/travel-airport-hotel.json`
 
@@ -18,5 +18,8 @@ La prononciation approchée reste lisible par un francophone sans notion de phon
 ## Acceptance criteria
 
 - [ ] Le fichier passe la validation de TEC-003.
-- [ ] Chaque mot a une prononciation approchée et un exemple.
-- [ ] Aucun prénom réel dans le contenu.
+- [x] Chaque mot a une prononciation approchée et un exemple.
+- [x] Aucun prénom réel dans le contenu.
+
+Le modèle de TEC-003 n'existe pas encore : le fichier suit l'esquisse de `docs/architecture.md` et a été vérifié comme JSON valide.
+Le premier critère se coche quand la validation de TEC-003 passe.

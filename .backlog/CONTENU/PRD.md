@@ -1,6 +1,6 @@
 # Lot CONTENU — Thèmes Sport, Diablo 4 et K-dramas
 
-Status: ⬜ ready
+Status: ✅ done
 Branch: feature/contenu → develop
 
 ## Problem Statement

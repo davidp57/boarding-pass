@@ -1,0 +1,18 @@
+.git
+.github
+.venv
+.env
+.backlog
+.claude
+design
+docs
+data
+tests
+**/node_modules
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+frontend/dist
+# Générés par l'étape audio du Dockerfile, pas copiés depuis le poste
+frontend/public/audio

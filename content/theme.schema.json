@@ -1,0 +1,730 @@
+{
+  "$defs": {
+    "Chain": {
+      "additionalProperties": false,
+      "description": "Chaîne question-réponse (BIZ-014) : les questions se suivent dans l'ordre.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/ChainStep"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "steps"
+      ],
+      "title": "Chain",
+      "type": "object"
+    },
+    "ChainStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "speaker": {
+          "description": "Personnage qui pose la question, nom affiché.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "en": {
+          "description": "Question lue à voix haute.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reply": {
+          "$ref": "#/$defs/ExpectedReply"
+        }
+      },
+      "required": [
+        "id",
+        "speaker",
+        "en",
+        "fr",
+        "reply"
+      ],
+      "title": "ChainStep",
+      "type": "object"
+    },
+    "ChallengeQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hints": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "ChallengeQuestion",
+      "type": "object"
+    },
+    "ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "player": {
+          "description": "Coéquipier qui envoie le message.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "delayMs": {
+          "description": "Attente avant ce message, après le message ou la réponse précédente.",
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reply": {
+          "$ref": "#/$defs/ExpectedReply"
+        }
+      },
+      "required": [
+        "id",
+        "player",
+        "en",
+        "fr",
+        "delayMs"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "ChatPlayer": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "Pseudo fictif du coéquipier.",
+          "maxLength": 20,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ChatPlayer",
+      "type": "object"
+    },
+    "ChatScenario": {
+      "additionalProperties": false,
+      "description": "Scénario de chat de jeu (BIZ-015) : les messages arrivent dans l'ordre du tableau.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "players": {
+          "items": {
+            "$ref": "#/$defs/ChatPlayer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/ChatMessage"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "players",
+        "messages"
+      ],
+      "title": "ChatScenario",
+      "type": "object"
+    },
+    "Choice": {
+      "additionalProperties": false,
+      "description": "Réplique que l'apprenant choisit et dit, puis saut vers la ligne `next`.",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "next": {
+          "description": "Identifiant de la ligne qui suit ce choix.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr",
+        "next"
+      ],
+      "title": "Choice",
+      "type": "object"
+    },
+    "CouchMission": {
+      "additionalProperties": false,
+      "description": "Mission canapé (BIZ-013) : la carte tire ses phrases dans `phrases`.",
+      "properties": {
+        "activity": {
+          "description": "Activité à deux pendant laquelle placer les phrases.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "phrases": {
+          "description": "Identifiants de mots du thème.",
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 5,
+          "type": "array"
+        }
+      },
+      "required": [
+        "activity",
+        "phrases"
+      ],
+      "title": "CouchMission",
+      "type": "object"
+    },
+    "Dialogue": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "kind": {
+          "default": "scene",
+          "description": "`scene` : dialogue à trous ou scène jouée ; `quest` : dialogue de RPG, roue de trois répliques et fins nommées.",
+          "enum": [
+            "scene",
+            "quest"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "setting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "setting",
+        "roles",
+        "lines"
+      ],
+      "title": "Dialogue",
+      "type": "object"
+    },
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "ExpectedReply": {
+      "additionalProperties": false,
+      "description": "Réponse libre de l'apprenant, acceptée par mots-clés plutôt que mot pour mot.",
+      "properties": {
+        "keywords": {
+          "description": "Groupes de mots-clés : la réponse est acceptée si elle contient une variante de chaque groupe.",
+          "items": {
+            "items": {
+              "pattern": "^[a-z]+( [a-z]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "sample": {
+          "$ref": "#/$defs/Sample"
+        }
+      },
+      "required": [
+        "keywords",
+        "sample"
+      ],
+      "title": "ExpectedReply",
+      "type": "object"
+    },
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "en": {
+          "description": "Texte anglais ; un trou se marque `[mot]`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "choices": {
+          "description": "Embranchement : après cette ligne, l'apprenant choisit une réplique.",
+          "items": {
+            "$ref": "#/$defs/Choice"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "next": {
+          "description": "Saut vers cette ligne au lieu de la suivante du tableau.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "end": {
+          "default": false,
+          "description": "Le dialogue se termine après cette ligne.",
+          "type": "boolean"
+        },
+        "ending": {
+          "description": "Quête : nom de la fin atteinte, sur chaque ligne qui termine la quête.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "en",
+        "fr"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Mission": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "words_said",
+            "quiz_completed",
+            "dialogue_completed",
+            "scene_played",
+            "challenge_completed"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "dialogueId": {
+          "description": "Pour `dialogue_completed` et `scene_played` : le dialogue visé ; absent, n'importe quel dialogue du thème compte.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "type",
+        "target"
+      ],
+      "title": "Mission",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "Nom affiché ; absent pour l'apprenant (prénom du profil).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "learner": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Role",
+      "type": "object"
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "description": "Réponse modèle : aide affichée, et phrase à dire avec « Je l'ai dit ».",
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Sample",
+      "type": "object"
+    },
+    "Slang": {
+      "additionalProperties": false,
+      "description": "Jargon de jeu, avec sa forme longue : `gg` pour `good game`.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "short": {
+          "pattern": "^[a-z]+$",
+          "type": "string"
+        },
+        "long": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pron": {
+          "description": "Prononciation approchée de la forme courte.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "short",
+        "long",
+        "fr",
+        "pron"
+      ],
+      "title": "Slang",
+      "type": "object"
+    },
+    "SpeechFix": {
+      "additionalProperties": false,
+      "description": "Correction de prononciation pour le générateur audio ; le texte affiché ne change pas.",
+      "properties": {
+        "match": {
+          "description": "Mot ou expression à corriger, entier, sans tenir compte de la casse.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "say": {
+          "description": "Ce que la voix doit dire à la place : orthographe phonétique en anglais.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "match",
+        "say"
+      ],
+      "title": "SpeechFix",
+      "type": "object"
+    },
+    "ThemeLevel": {
+      "additionalProperties": false,
+      "description": "Contenu d'un niveau d'un thème : mots, dialogues, défi, missions, activités bonus.",
+      "properties": {
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "dialogues": {
+          "items": {
+            "$ref": "#/$defs/Dialogue"
+          },
+          "type": "array"
+        },
+        "challenge": {
+          "items": {
+            "$ref": "#/$defs/ChallengeQuestion"
+          },
+          "type": "array"
+        },
+        "missions": {
+          "items": {
+            "$ref": "#/$defs/Mission"
+          },
+          "type": "array"
+        },
+        "chains": {
+          "items": {
+            "$ref": "#/$defs/Chain"
+          },
+          "type": "array"
+        },
+        "chats": {
+          "items": {
+            "$ref": "#/$defs/ChatScenario"
+          },
+          "type": "array"
+        },
+        "slang": {
+          "items": {
+            "$ref": "#/$defs/Slang"
+          },
+          "type": "array"
+        },
+        "couchMission": {
+          "$ref": "#/$defs/CouchMission"
+        }
+      },
+      "required": [
+        "words",
+        "dialogues",
+        "challenge",
+        "missions"
+      ],
+      "title": "ThemeLevel",
+      "type": "object"
+    },
+    "ThemeLevels": {
+      "additionalProperties": false,
+      "description": "Un bloc par niveau ; un niveau pas encore écrit s'omet.",
+      "properties": {
+        "beginner": {
+          "$ref": "#/$defs/ThemeLevel"
+        },
+        "intermediate": {
+          "$ref": "#/$defs/ThemeLevel"
+        },
+        "advanced": {
+          "$ref": "#/$defs/ThemeLevel"
+        }
+      },
+      "title": "ThemeLevels",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`word` pour un mot seul, `phrase` pour une expression de plusieurs mots.",
+          "enum": [
+            "word",
+            "phrase"
+          ],
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "pron": {
+          "description": "Prononciation approchée, écrite pour l'accent américain ; obligatoire en débutant et en intermédiaire.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "example": {
+          "$ref": "#/$defs/Example"
+        },
+        "form": {
+          "description": "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "homophones": {
+          "description": "Homophones et autres écritures de la forme employée dans l'exemple.",
+          "items": {
+            "pattern": "^[a-z0-9']+( [a-z0-9']+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "en",
+        "fr",
+        "example"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 2,
+      "description": "Version du format ; voir SCHEMA_VERSION.",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "tagline": {
+      "description": "Accroche en français : ce qu'on saura faire, en une phrase courte.",
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
+    "emoji": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "tags": {
+      "description": "Étiquettes libres, pour filtrer le catalogue.",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "levels": {
+      "$ref": "#/$defs/ThemeLevels",
+      "description": "Contenu par niveau ; au moins un niveau."
+    },
+    "speechFixes": {
+      "description": "Corrections de prononciation, lues seulement par le générateur audio (scripts/generate_audio.py) ; elles valent pour tous les niveaux.",
+      "items": {
+        "$ref": "#/$defs/SpeechFix"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "emoji",
+    "tags",
+    "levels"
+  ],
+  "title": "Theme",
+  "type": "object"
+}

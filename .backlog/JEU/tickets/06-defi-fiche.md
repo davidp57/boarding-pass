@@ -1,6 +1,6 @@
 # BIZ-005 — Défi à deux et Fiche conversation
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/screens/ChallengeScreen.vue`, `frontend/src/screens/ConversationSheet.vue`
 

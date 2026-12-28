@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "en",
+        "fr"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "Pronunciation": {
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "description": "Difficulté pour un francophone, de 0 (facile) à 1 (difficile).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "pitfalls": {
+          "description": "Pièges du mot : `th`, `silent-letters`…",
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "score",
+        "pitfalls"
+      ],
+      "title": "Pronunciation",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Liste d'où viennent des mots, avec sa licence.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "license": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "url": {
+          "pattern": "^https?://\\S+$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "license",
+        "url"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SpeechFix": {
+      "additionalProperties": false,
+      "description": "Correction de prononciation pour le générateur audio ; le texte affiché ne change pas.",
+      "properties": {
+        "match": {
+          "description": "Mot ou expression à corriger, entier, sans tenir compte de la casse.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "say": {
+          "description": "Ce que la voix doit dire à la place : orthographe phonétique en anglais.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "match",
+        "say"
+      ],
+      "title": "SpeechFix",
+      "type": "object"
+    },
+    "VocabularyWord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^dico-[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fr": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "phonetic": {
+          "description": "Prononciation figurée, écrite pour l'accent américain, comme dans les thèmes.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "example": {
+          "$ref": "#/$defs/Example"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "description": "Forme du mot dans `example.en`, quand elle diffère de `en` : `lips` pour `lip`.",
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "homophones": {
+          "anyOf": [
+            {
+              "description": "Homophones et autres écritures de la forme employée dans l'exemple.",
+              "items": {
+                "pattern": "^[a-z0-9']+( [a-z0-9']+)*$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "description": "Identifiant d'une source de `sources`.",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "register": {
+          "enum": [
+            "standard",
+            "informal",
+            "uk",
+            "us"
+          ],
+          "type": "string"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Rang de fréquence ; `null` pour un mot familier."
+        },
+        "rarity": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Palier de rareté, de 1 (courant) à 5 (rare) ; `null` pour un mot familier."
+        },
+        "pronunciation": {
+          "$ref": "#/$defs/Pronunciation"
+        }
+      },
+      "required": [
+        "id",
+        "en",
+        "fr",
+        "phonetic",
+        "example",
+        "source",
+        "register",
+        "rank",
+        "rarity",
+        "pronunciation"
+      ],
+      "title": "VocabularyWord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "speechFixes": {
+      "description": "Mots que la voix dit mal quand ils sont seuls. `match` est le mot entier, tel que l'écrit `en` ; ses phrases ne changent pas.",
+      "items": {
+        "$ref": "#/$defs/SpeechFix"
+      },
+      "type": "array"
+    },
+    "words": {
+      "items": {
+        "$ref": "#/$defs/VocabularyWord"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "words"
+  ],
+  "title": "Vocabulary",
+  "type": "object"
+}
