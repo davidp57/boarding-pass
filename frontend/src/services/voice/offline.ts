@@ -1,6 +1,6 @@
-// Audio d'un thème, ou du dictionnaire, téléchargé d'avance (voir docs/architecture.md, « Hors ligne »). Les fichiers vont
-// dans le cache que le service worker lit déjà (`vite.config.ts`, cache `audio`) : une fois rangés,
-// ils se jouent sans réseau, sans rien changer à la lecture.
+// Audio d'un thème, ou du dictionnaire, téléchargé d'avance (voir docs/architecture.md, « Hors
+// ligne »). Les fichiers vont dans le cache que le service worker lit déjà (`vite.config.ts`, cache
+// `audio`) : une fois rangés, ils se jouent sans réseau, sans rien changer à la lecture.
 
 import { audioUrl, themeSpeechKeys } from './audio'
 
