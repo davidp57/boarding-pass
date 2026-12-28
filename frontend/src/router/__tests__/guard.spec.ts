@@ -7,6 +7,8 @@ import { useProfileStore } from '@/stores/profile'
 
 import router, { leadNewcomers, redirectTarget } from '../index'
 
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => vi.fn() }))
+
 function signIn(role: 'admin' | 'learner' = 'learner') {
   const auth = useAuthStore()
   auth.account = { id: 1, username: 'you', role, createdAt: '2026-12-20T00:00:00Z' }

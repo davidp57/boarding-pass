@@ -11,6 +11,7 @@ import HomeView from '../HomeView.vue'
 import ProgressView from '../ProgressView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TODAY } from './gameFixture'
 
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => vi.fn() }))
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 vi.mock('@/components/ui/sounds', () => ({
   useSounds: () => ({ play: vi.fn() }),

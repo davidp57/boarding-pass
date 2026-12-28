@@ -3,7 +3,8 @@
 // titre, XP, joker), lancement de la séance, mes thèmes (accès direct à leurs exercices),
 // dictionnaire (mots hors thème, hors séance),
 // missions du jour, récompenses à portée. Un thème maîtrisé à son niveau propose d'en monter
-// (une proposition à la fois, BIZ-024).
+// (une proposition à la fois, BIZ-024). Une nouvelle version de l'app ne s'annonce qu'ici
+// (`UpdateSheet`).
 // Tout vient de `useGameStore().state` : l'écran n'a aucune règle de jeu.
 import { computed, toRef } from 'vue'
 
@@ -12,6 +13,7 @@ import RewardList from '@/components/progress/RewardList.vue'
 import { destinationCode, plural } from '@/components/progress/labels'
 import { useRewardReveal } from '@/components/progress/rewardReveal'
 import { flightNumber, destination } from '@/components/themes/departures'
+import UpdateSheet from '@/components/shell/UpdateSheet.vue'
 import LevelUpCard from '@/components/themes/LevelUpCard.vue'
 import { useLevelUps } from '@/components/themes/levelUp'
 import ResumeSession from '@/components/session/ResumeSession.vue'
@@ -227,6 +229,8 @@ async function claim(id: string): Promise<void> {
       <RewardList compact :rewards="rewards ?? []" :xp="xp.total" :fresh="fresh" @claim="claim" />
     </section>
   </div>
+
+  <UpdateSheet />
 </template>
 
 <style scoped>

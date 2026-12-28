@@ -1,7 +1,7 @@
 # Lot RETOURS — Corrections après les essais de la 0.2.0
 
 Status: ✅ done
-Branch: une branche → develop
+Branch: une branche par PR → develop
 
 ## Problem Statement
 
@@ -11,13 +11,14 @@ Rien n'a été essayé sur Android.
 
 ## Solution
 
-Cinq tickets, dans une seule PR.
+Six tickets : les cinq premiers dans une seule PR, le sixième dans la sienne.
 
 1. **BIZ-056** : dire toute la phrase, et un message d'erreur juste.
 2. **BIZ-057** : exercice au micro hors ligne.
 3. **BIZ-058** : confirmation avant de remplacer une séance en pause, export dans « Mon compte et l'app ».
 4. **TEC-026** : « hospital » prononcé « vospital ».
 5. **CHR-006** : retour d'un admin qui a perdu son mot de passe.
+6. **BIZ-059** : une nouvelle version s'annonce sur l'accueil.
 
 ## Décisions
 

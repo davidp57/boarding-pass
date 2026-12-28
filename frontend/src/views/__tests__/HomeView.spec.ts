@@ -8,6 +8,7 @@ import { writeSavedSession } from '@/services/savedSession'
 import HomeView from '../HomeView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
 
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => vi.fn() }))
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 
 beforeEach(() => {
@@ -30,7 +31,7 @@ function fields(wrapper: ReturnType<typeof mountScreen>): Record<string, string>
 describe('HomeView', () => {
   it('séance en pause : « Reprendre » prend la place du bouton principal', () => {
     const main = (wrapper: ReturnType<typeof mountScreen>) =>
-      wrapper.findAll('.bp-btn--primary').map((b) => b.text())
+      wrapper.findAll('.body .bp-btn--primary').map((b) => b.text())
     const { pinia } = setupGame({ activeThemes: [TRAVEL] })
     expect(main(mountScreen(HomeView, pinia))).toEqual(['Lancer une séance de 10 minutes'])
 

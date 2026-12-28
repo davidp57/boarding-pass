@@ -33,7 +33,7 @@ import {
   type SessionStep,
 } from '@/core/session'
 import { accorder, computeState, type GameState } from '@/core/state'
-import { applyUpdate, updateAvailable } from '@/services/pwa/register'
+import { applyUpdate, updateAvailable, updating } from '@/services/pwa/register'
 import { requestDurableStorage } from '@/services/pwa/storage'
 import { useScreenAwake } from '@/services/pwa/wakeLock'
 import { useAuthStore } from '@/stores/auth'
@@ -381,11 +381,16 @@ function abandon(): void {
   showSummary()
 }
 
+let gone = false
+onBeforeUnmount(() => (gone = true))
+
 async function leave(): Promise<void> {
   // Fin de séance : un moment calme pour installer une nouvelle version de l'app
   if (phase.value === 'summary' && updateAvailable.value) {
     await applyUpdate()
-    return
+    // Toujours là : le rechargement n'est pas venu, et le bouton mène quand même à l'accueil. Sauf
+    // si l'apprenant est déjà parti ailleurs
+    if (gone) return
   }
   await router.push({ name: 'home' })
 }
@@ -496,6 +501,7 @@ async function leave(): Promise<void> {
       :words-said="saidCount"
       :place="place"
       :subtitle="subtitle"
+      :updating="updating"
       @leave="leave"
     />
 

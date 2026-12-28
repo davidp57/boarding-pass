@@ -1,7 +1,7 @@
 // Toasts : messages courts en bas de l'écran, au-dessus de la navigation.
 // `toast('Profil enregistré')` depuis n'importe où ; `<ToastHost />` (dans App.vue) les affiche.
 
-import { shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 
 export type ToastTone = 'info' | 'ok' | 'bad' | 'xp'
 
@@ -32,6 +32,9 @@ const layers = shallowRef<readonly HTMLElement[]>([])
 export function toastLayer(): HTMLElement | 'body' {
   return layers.value[layers.value.length - 1] ?? 'body'
 }
+
+/** Une feuille modale est ouverte : une autre attend son tour. */
+export const sheetOpen = computed(() => layers.value.length > 0)
 
 export function addToastLayer(el: HTMLElement): void {
   layers.value = [...layers.value.filter((l) => l !== el), el]
