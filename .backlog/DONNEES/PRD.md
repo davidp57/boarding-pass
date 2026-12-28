@@ -1,6 +1,6 @@
 # Lot DONNEES — Protéger la progression et la chaîne de livraison
 
-Status: 🧑 waiting-human — reste la publication de 0.2.0 (CHR-005)
+Status: ✅ done
 Branch: une branche → develop
 
 ## Problem Statement
@@ -36,10 +36,6 @@ Chaque décision s'applique telle quelle, sauf avis contraire de David.
   Même raison : une app plus récente que le serveur ne doit pas perdre ses événements.
 - **La première version s'appelle `0.2.0`.**
   `0.1.0` désigne tout ce qui a tourné jusqu'ici.
-
-## À décider par David
-
-- **Les copies de la base** (CHR-004) : confirmer leur destination et leur durée de conservation.
 
 ## Hors champ
 

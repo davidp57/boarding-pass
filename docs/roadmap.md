@@ -17,10 +17,10 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 12. **ACCUEIL** : parcours d'accueil d'un compte neuf, thèmes à bord depuis leur page.
 13. **COMPTE** : compte de l'apprenant, écran de l'admin, durcissement du serveur. Démarre après TEC-019 (lot DONNEES).
 14. **FINITION** : confort d'usage, accessibilité, poids du front, tests. Démarre après BIZ-046 (lot ACCUEIL).
-15. **RETOURS** : corrections après les essais de la 0.2.0 sur iPhone. Livré ; la 0.2.0 se publie ensuite.
+15. **RETOURS** : corrections après les essais de la 0.2.0 sur iPhone. Livré dans la 0.2.0.
 
 Les lots 11 à 14 viennent de la revue du 2026-12-27.
-Ils sont livrés, sauf un point du lot DONNEES : la publication de 0.2.0.
+Ils sont livrés, et la 0.2.0 est publiée depuis le 2026-12-28.
 COMMS est en attente.
 
 CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.

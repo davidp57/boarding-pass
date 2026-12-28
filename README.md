@@ -262,7 +262,7 @@ Pour mettre à jour :
 2. Dans `docker-compose.yml`, changer le numéro sur la ligne `image:`.
 3. Lancer `docker compose up -d`.
 
-En venant de la `0.2.0` ou d'avant, ajouter `FORWARDED_ALLOW_IPS` au `.env` avant l'étape 3 ([adresse des visiteurs](#adresse-des-visiteurs)) ; l'ancienne version l'ignore.
+En venant d'une image d'avant la `0.2.0`, ajouter `FORWARDED_ALLOW_IPS` au `.env` avant l'étape 3 ([adresse des visiteurs](#adresse-des-visiteurs)) ; l'ancienne version l'ignore.
 
 Pour revenir à la version précédente :
 
