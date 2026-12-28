@@ -9,7 +9,8 @@
 // (« Validé ! »), ces mots mis en valeur. Le mot appris dit seul n'est ni validé ni refusé : l'app
 // demande toute la phrase. Un ou deux mots manquants qui se suivent sont cités ; sinon, `missing`
 // donne leurs places à l'activité, qui les marque dans la phrase affichée. Le seuil suit l'exigence
-// de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
+// de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que `needsSelfAssessment()` le
+// demande : API absente, micro refusé ou absent, réseau absent, reconnaissance en panne,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
@@ -1052,7 +1053,7 @@ defineExpose({ reset, status })
   color: var(--on-bright);
   box-shadow: 0 4px 0 var(--sun-deep);
   font-weight: 800;
-  font-size: min(var(--text-17), 26px);
+  font-size: min(var(--text-17), 6.5vw);
   line-height: 1.15;
 }
 

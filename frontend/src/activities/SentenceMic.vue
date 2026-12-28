@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Micro d'un mot à dire dans sa phrase d'exemple (`utterance`, `core/sentence.ts`) : la phrase est
-// refusée si le mot appris n'y est pas, et redemandée s'il est dit seul. Les boutons « La phrase » et « Lentement » la font écouter.
+// refusée si le mot appris n'y est pas, et redemandée s'il est dit seul. Les boutons « La phrase »
+// et « Lentement » la font écouter.
 import { computed, ref } from 'vue'
 
 import { MicButton, SpeakButton } from '@/components/voice'
