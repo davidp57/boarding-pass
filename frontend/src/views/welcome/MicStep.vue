@@ -6,7 +6,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 
 import MarkedText from '@/activities/MarkedText.vue'
 import { announce, BpButton, BpCard } from '@/components/ui'
-import { MicButton, SpeakButton, useVoiceState } from '@/components/voice'
+import { MicButton, provideAudioHome, SpeakButton, useVoiceState } from '@/components/voice'
 import { ASR_MESSAGES, usesServerRecognition } from '@/services/voice/asr'
 import { cancelRecording, lastStartError, startRecording } from '@/services/voice/recorder'
 import { recordMicUnavailable, recordPermissionDenied } from '@/services/voice/state'
@@ -19,6 +19,7 @@ const PHRASE = 'Nice to meet you!'
 type Phase = 'ask' | 'try' | 'denied' | 'missing' | 'unsupported'
 
 const voice = useVoiceState()
+provideAudioHome('nowhere')
 
 function firstPhase(): Phase {
   if (activeStrategy() === 'none') return 'unsupported'

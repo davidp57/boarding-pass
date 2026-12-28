@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { expect, test } from './fixtures'
-import { createInvitation, register, theme, TRAVEL } from './support'
+import { createInvitation, register, silentMp3, theme, TRAVEL } from './support'
 
 /** Fichier de chaque texte, pour l'accent d'un profil neuf. */
 const VOICE = (
@@ -16,13 +16,6 @@ const VOICE = (
 ).voices['en-US']!
 
 test.use({ serviceWorkers: 'allow' })
-
-/** MP3 silencieux d'environ une demi-seconde : trames MPEG-2, 24 kHz, 48 kbit/s, mono, vides. */
-function silence(): Buffer {
-  const frame = Buffer.alloc(144)
-  frame.set([0xff, 0xf3, 0x64, 0xc4])
-  return Buffer.concat(Array.from({ length: 20 }, () => frame))
-}
 
 test('thème téléchargé, réseau coupé : l’audio de l’activité Mots vient du cache', async ({
   page,
@@ -46,8 +39,8 @@ test('thème téléchargé, réseau coupé : l’audio de l’activité Mots vie
     return route.fulfill({
       status: 200,
       contentType: 'audio/mpeg',
-      headers: { 'Content-Length': String(silence().length) },
-      body: route.request().method() === 'HEAD' ? '' : silence(),
+      headers: { 'Content-Length': String(silentMp3().length) },
+      body: route.request().method() === 'HEAD' ? '' : silentMp3(),
     })
   })
   await page.addInitScript(() => {

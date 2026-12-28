@@ -117,7 +117,13 @@ test('invitation, inscription, parcours d’accueil, départ de la première sé
   await page.goto('/')
   await expect(title(page)).toHaveText('Hello, Passager')
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
-  await expect(nav.getByRole('link')).toHaveText(['Accueil', 'Thèmes', 'Défi à deux', 'Progrès'])
+  await expect(nav.getByRole('link')).toHaveText([
+    'Accueil',
+    'Thèmes',
+    'Dico : dictionnaire',
+    'Défi à deux',
+    'Progrès',
+  ])
   await nav.getByRole('link', { name: 'Thèmes' }).click()
   await expect(page.getByRole('heading', { name: 'Thèmes' })).toBeVisible()
   await page.reload()

@@ -17,8 +17,8 @@ Première version étiquetée.
 - Activités bonus : phrase la plus rapide, shadowing, mission canapé, chaîne question-réponse, chat de jeu, dialogue de RPG.
 - Accueil d'un nouveau compte, de l'essai du micro à la première phrase ; thèmes mis à bord depuis leur page.
 - Séance à mettre en pause et à reprendre, ou à faire sans parler ; une séance en pause ne se remplace pas sans confirmation ; écran allumé pendant l'exercice.
-- Recherche et carnet de mots dans le dictionnaire.
-- Audio d'un thème à télécharger pour l'écouter hors ligne.
+- Recherche et carnet de mots dans le dictionnaire, qui a son onglet, avec le nombre de mots à revoir.
+- Audio d'un thème ou du dictionnaire à télécharger pour l'écouter hors ligne ; un audio absent de l'appareil le dit, au lieu de rester muet.
 - Hors ligne, le micro enregistre l'apprenant, qui se compare au modèle ; la vérification revient seule avec le réseau.
 - Un mot s'apprend dans sa phrase : le mot dit seul ne compte pas comme un échec, et les mots oubliés se voient dans la phrase.
 - Une nouvelle version s'annonce sur l'accueil, avec le choix de l'installer tout de suite ou plus tard ; l'app la cherche à chaque retour au premier plan.

@@ -559,7 +559,7 @@ Les voix sont synthétiques : elles ne prédisent pas ce que donnera un vrai fra
 ## Dictionnaire
 
 Un vocabulaire hors thème, classé par difficulté, dans un seul fichier : `content/vocabulary.json`.
-Il alimente l'exercice « Dictionnaire », ouvert depuis l'accueil et hors de la séance de 10 minutes.
+Il alimente l'exercice « Dictionnaire », ouvert par l'onglet « Dico » et hors de la séance de 10 minutes.
 
 ### Format
 
@@ -665,7 +665,14 @@ L'exercice n'a donc pas de type d'événement à lui ; seul le [carnet](#carnet)
 | Missions sans thème (« Dis 5 mots ») | Missions liées à un thème |
 | Boîtes Leitner, dans le filtre « Dictionnaire » des Progrès | Maîtrise des niveaux et tampon « thème complet » |
 
-L'accueil et l'écran de choix annoncent les mots à revoir du dictionnaire, puisque la séance ne les propose pas.
+La pastille de l'onglet « Dico » et l'écran de choix annoncent les mots à revoir du dictionnaire, puisque la séance ne les propose pas.
+
+### Adresses
+
+Le choix des mots, la recherche et le carnet sont sur `/dictionnaire`, avec la navigation basse.
+Un tirage passe sur `/dictionnaire/exercice`, le même écran en plein cadre.
+La croix et le retour du navigateur ramènent au choix : le tirage s'arrête, et chaque mot dit est déjà dans le journal.
+Cette adresse, ouverte sans tirage en cours, ramène aussi au choix.
 
 L'avancement (« 132 mots dits sur 1 000 ») compte les mots de la liste qui ont une boîte Leitner (`countSaid`).
 Chaque palier, et « Familier », donne le sien ; avec le filtre « Prononciation difficile », il porte sur les mots filtrés.
@@ -703,7 +710,7 @@ Les mots des thèmes n'ont pas d'étoile ; `themeId` est dans l'événement pour
 Le fichier de mots et son index audio sont deux morceaux de l'app, chargés à l'ouverture de l'exercice.
 Progrès charge les mots seulement si le journal contient un mot du dictionnaire, et `/ecoute` charge les deux.
 Le service worker les précache : l'exercice marche hors ligne.
-L'accueil compte les mots à revoir d'après le journal seul, sans charger la liste.
+La pastille compte les mots à revoir d'après le journal seul (`dueInJournal`), sans charger la liste.
 
 Ces mesures datent d'avant le découpage par thème ; les tailles actuelles sont dans [Poids du front](#poids-du-front).
 
@@ -945,7 +952,8 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   `play()` part dans le geste de l'apprenant, sans attente avant : c'est la contrainte d'iOS.
   Un seul élément `<audio>` sert toutes les lectures ; iOS le débloque au premier geste, puis le laisse jouer les répliques qui s'enchaînent seules.
   La vitesse lente règle `playbackRate` à 0,7, hauteur préservée (`preservesPitch`).
-  Un fichier illisible, ou qui ne démarre pas en 4 s, bascule sur la synthèse du navigateur.
+  En ligne, un fichier illisible, ou qui ne démarre pas en 4 s, bascule sur la synthèse du navigateur.
+  Hors ligne, un fichier absent de l'appareil donne un message (voir [Hors ligne](#hors-ligne)).
   Une pause imposée par le système (appel, verrouillage d'iOS) termine la lecture : une scène qui enchaîne ses répliques ne reste pas bloquée.
 - **Cache** : les fichiers ne sont pas précachés.
   Le service worker range chacun à sa première lecture (`CacheFirst`, cache `audio`) et sert depuis lui les requêtes partielles de Safari.
@@ -953,7 +961,7 @@ Chaque texte anglais des thèmes a un fichier audio par accent, généré à l'a
   Le serveur les envoie avec un cache long (`immutable`) : leur nom change avec leur contenu.
   Pour un fichier absent, le serveur répond 200 avec `index.html` : le cache n'accepte donc que le type `audio/mpeg`.
   Sa limite d'entrées suit le contenu : `vite.config.ts` compte les fichiers des deux index et ajoute 2 000 places pour ceux d'anciens textes.
-  Tout l'audio y tient, donc un thème téléchargé n'en chasse jamais un autre.
+  Tout l'audio y tient, dictionnaire et deux voix compris : un téléchargement n'en chasse jamais un autre.
 - **Écouter** : la page `/ecoute`, réservée à l'admin, liste chaque texte avec son fichier, par accent, pour repérer un mot raté.
   Un test vérifie que chaque texte lu par le front a son fichier dans l'index, pour les deux accents.
 - **Corriger une prononciation** : champ facultatif `speechFixes` d'un thème, une liste `{ "match": "…", "say": "…" }`.
@@ -969,9 +977,21 @@ L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non
 
 - **Audio d'un thème** : sur la page d'un thème à bord, « Disponible hors ligne » télécharge ses voix (`components/themes/OfflineAudio.vue`, `services/voice/offline.ts`).
   Il ne prend que le niveau joué par l'apprenant, sa voix et son indicatif, quel que soit l'onglet affiché.
-  Une révision d'un mot d'un autre niveau, jamais écouté sur l'appareil, passe donc par la voix du navigateur.
+  Une révision d'un mot d'un autre niveau, jamais écouté sur l'appareil, reste donc sans voix hors ligne, et le message le dit.
+- **Audio du dictionnaire** : le même bouton, sur `/dictionnaire`, prend tous les mots et toutes leurs phrases, pour la voix du profil (`components/dictionary/OfflineDictionary.vue`).
+  Cela fait 2 000 fichiers par voix, soit environ 16 Mo (16,3 Mo pour 1 992 d'entre eux, mesurés en production le 2026-12-28).
+  Une recherche ou le carnet ne coupent pas le téléchargement ; quitter l'écran ou lancer un tirage l'arrête, et il reprend où il en était.
+- **Audio absent** : `speak()` cherche le fichier dans le cache en même temps qu'il lance la lecture.
+  Sans fichier et sans réseau, il échoue tout de suite, et l'app dit où télécharger l'audio (`components/voice/useAudioNotice.ts`).
+  Un bouton le dit à chaque appui ; une lecture lancée par l'app, une fois par activité, qui continue ensuite.
+  Le quiz d'écoute écrit alors le mot, sinon la question n'aurait pas de sens.
+  La synthèse du navigateur n'est pas essayée : mesuré le 2026-12-28 sous Chromium et WebKit, une synthèse qui se tait sans erreur laissait 6 s de silence, sans message.
+  C'est ce qui explique le mieux le silence constaté sur iPhone ; la raison pour laquelle iOS se tait n'est pas établie.
+- **Réseau trompeur** : quand le navigateur se croit en ligne et qu'un fichier ne vient pas, l'app interroge le serveur, 2 s au plus.
+  Sans réponse, elle se met hors ligne, et les lectures suivantes le savent d'emblée.
 - **Deux gestes** : le premier demande au serveur la taille exacte de ce qui manque (`HEAD` sur chaque fichier), le second télécharge.
   Rien ne part tout seul.
+  Au-delà de 250 fichiers, donc pour le dictionnaire, 100 fichiers répartis sur la liste donnent une estimation, annoncée par « environ ».
 - **Taille** : de 0,6 à 1,5 Mo par thème, pour un niveau et une voix ; 1,1 Mo en moyenne.
   Mesuré le 2026-12-27 sur les 72 combinaisons des 12 thèmes sans indicatif, de 65 à 112 fichiers chacune.
   « Pilote de chasse » est le plus lourd : 0,9 Mo en débutant, 1,6 Mo en intermédiaire, 1,8 Mo en avancé, à peu près pareil pour les deux voix et les neuf indicatifs (fichiers de l'image `develop`).

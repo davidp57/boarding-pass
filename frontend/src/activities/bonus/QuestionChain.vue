@@ -9,7 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
-import { MicButton, SpeakButton, usePronunciation } from '@/components/voice'
+import { MicButton, SpeakButton, useAudioNotice, usePronunciation } from '@/components/voice'
 import {
   answerStep,
   confirmStep,
@@ -38,6 +38,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale } = useActivity()
 const profile = useProfileStore()
+const notice = useAudioNotice()
 // Seuil de l'exigence de prononciation : un mot-clé écorché passe selon lui
 const { threshold } = usePronunciation()
 
@@ -74,7 +75,8 @@ async function ask(): Promise<void> {
       accent: profile.profile?.voice ?? 'en-US',
       speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
     })
-  } catch {
+  } catch (error) {
+    notice.tellOnce(error)
     // Le bouton « Écouter » reste là, et le lecteur d'écran dit la question
     announce({ en: current.en })
   }

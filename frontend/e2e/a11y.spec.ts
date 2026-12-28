@@ -59,6 +59,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('button', { name: 'Disponible hors ligne' })).toBeVisible()
     await audit(page, 'page d’un thème')
 
+    await page.goto('/dictionnaire')
+    await expect(page.getByRole('button', { name: 'Disponible hors ligne' })).toBeVisible()
+    await audit(page, 'dictionnaire')
+
     await page.goto('/session')
     await expect(page.getByRole('button', { name: 'Embarquer' })).toBeVisible()
     await audit(page, 'programme de la séance')

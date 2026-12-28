@@ -9,7 +9,7 @@ import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
-import { MicButton, SpeakButton, useSilentMode } from '@/components/voice'
+import { MicButton, SpeakButton, useAudioNotice, useSilentMode } from '@/components/voice'
 import type { MatchResult } from '@/core/match'
 import {
   advance,
@@ -36,6 +36,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale } = useActivity()
 const profile = useProfileStore()
+const notice = useAudioNotice()
 const silent = useSilentMode()
 
 interface Spoken {
@@ -78,7 +79,8 @@ async function voice(text: string): Promise<void> {
       accent: profile.profile?.voice ?? 'en-US',
       speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
     })
-  } catch {
+  } catch (error) {
+    notice.tellOnce(error)
     // Personne ne la lit : au lecteur d'écran de la dire
     announce({ en: text })
     await wait(1200 + text.length * 40)

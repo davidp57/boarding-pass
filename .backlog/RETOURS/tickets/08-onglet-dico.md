@@ -1,6 +1,6 @@
 # BIZ-061 — Onglet « Dico » dans la barre du bas
 
-Status: ⬜ ready
+Status: ✅ done
 Type: feature · P2
 Files: `frontend/src/components/shell/TabBar.vue`, `frontend/src/router/index.ts`, `frontend/src/views/DictionaryView.vue`, `frontend/src/views/HomeView.vue`, `docs/design-system.md`, `docs/architecture.md`
 
@@ -21,7 +21,17 @@ Demandé par le mainteneur le 2026-12-28, qui a choisi cinq onglets plutôt que 
 
 ## Acceptance criteria
 
-- [ ] Les cinq libellés tiennent à 320 px de large, et avec un texte à 200 %.
-- [ ] Aucun bouton ni résultat n'est caché par la barre, clavier ouvert compris.
-- [ ] Le nombre de la pastille est celui que l'accueil affichait, sans charger le dictionnaire à l'ouverture de l'app.
-- [ ] Le retour du navigateur, pendant un exercice, ne perd pas les mots déjà dits.
+- [x] Les cinq libellés tiennent à 320 px de large, et avec un texte à 200 %.
+- [x] Aucun bouton ni résultat n'est caché par la barre, clavier ouvert compris.
+- [x] Le nombre de la pastille est celui que l'accueil affichait, sans charger le dictionnaire à l'ouverture de l'app.
+- [x] Le retour du navigateur, pendant un exercice, ne perd pas les mots déjà dits.
+
+## Fait
+
+- L'exercice a sa propre adresse, `/dictionnaire/exercice` : c'est elle qui cache la barre, et le retour du navigateur ramène au choix des mots.
+- Au-delà de 99 mots à revoir, la pastille affiche « 99+ » ; un lecteur d'écran entend le nombre exact.
+
+## Reste à faire
+
+- [ ] Essai sur iPhone, clavier ouvert : les résultats de la recherche et la barre.
+  Playwright n'ouvre pas de clavier.

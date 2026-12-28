@@ -8,6 +8,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BpButton from '@/components/ui/BpButton.vue'
+import { useAudioNotice } from '@/components/voice'
 import {
   isAutomaticPass,
   nextShadowingPass,
@@ -42,6 +43,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { record, cheer, finale } = useActivity()
 const profile = useProfileStore()
+const notice = useAudioNotice()
 
 /** Des expressions d'abord (le rythme s'y travaille mieux), complétées par des mots seuls. */
 function pick() {
@@ -84,7 +86,8 @@ function wait(ms: number): Promise<void> {
 async function readAloud(speed: 'slow' | 'normal'): Promise<void> {
   try {
     await speak(utterance(word.value).text, { accent: profile.profile?.voice ?? 'en-US', speed })
-  } catch {
+  } catch (error) {
+    notice.tellOnce(error)
     // La phrase reste à l'écran et le bouton « La phrase » du passage final reste disponible
   }
 }

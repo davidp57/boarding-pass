@@ -1,17 +1,47 @@
 <script setup lang="ts">
-// Navigation basse : Accueil, Thèmes, Défi à deux, Progrès. L'onglet courant passe en mandarine
-// (teinte foncée en clair, pour tenir le contraste AA du libellé).
+// Navigation basse : Accueil, Thèmes, Dico, Défi, Progrès. L'onglet courant passe en mandarine
+// (teinte foncée en clair, pour tenir le contraste AA du libellé). Deux libellés sont raccourcis pour
+// tenir à cinq ; un lecteur d'écran entend le nom entier, et le nombre de mots à revoir.
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { plural } from '@/components/progress/labels'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import type { IconName } from '@/components/ui/icons'
+import { dueInJournal } from '@/core/dictionary'
+import { useGameStore } from '@/stores/game'
 
-const tabs: { name: string; label: string; icon: IconName }[] = [
+interface Tab {
+  name: string
+  label: string
+  icon: IconName
+  /**
+   * Suite du libellé raccourci, pour un lecteur d'écran seulement. Le libellé reste dans le nom : une
+   * commande vocale (« touche Dico ») le trouve.
+   */
+  spoken?: string
+  /** Pastille ; rien à zéro. */
+  count?: number
+}
+
+const game = useGameStore()
+
+/** Mots du dictionnaire à revoir, d'après le journal seul : la séance ne les propose pas. */
+const due = computed(() => (game.state ? dueInJournal(game.state.words, game.state.today) : 0))
+
+const tabs = computed<Tab[]>(() => [
   { name: 'home', label: 'Accueil', icon: 'home' },
   { name: 'themes', label: 'Thèmes', icon: 'globe' },
-  { name: 'duo', label: 'Défi à deux', icon: 'duo' },
+  {
+    name: 'dictionary',
+    label: 'Dico',
+    icon: 'book',
+    spoken: due.value ? ` : dictionnaire, ${plural(due.value, 'mot')} à revoir` : ' : dictionnaire',
+    count: due.value,
+  },
+  { name: 'duo', label: 'Défi', icon: 'duo', spoken: ' à deux' },
   { name: 'progress', label: 'Progrès', icon: 'passport' },
-]
+])
 </script>
 
 <template>
@@ -23,8 +53,15 @@ const tabs: { name: string; label: string; icon: IconName }[] = [
       class="tab"
       exact-active-class="tab--on"
     >
-      <BpIcon :name="tab.icon" />
-      <span>{{ tab.label }}</span>
+      <span class="icon">
+        <BpIcon :name="tab.icon" />
+        <span v-if="tab.count" class="badge" aria-hidden="true">{{
+          tab.count > 99 ? '99+' : tab.count
+        }}</span>
+      </span>
+      <span
+        >{{ tab.label }}<span v-if="tab.spoken" class="sr-only">{{ tab.spoken }}</span></span
+      >
     </RouterLink>
   </nav>
 </template>
@@ -38,7 +75,7 @@ const tabs: { name: string; label: string; icon: IconName }[] = [
   transform: translateX(-50%);
   width: min(var(--column), 100%);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   background: var(--surface);
   padding-bottom: env(safe-area-inset-bottom);
@@ -57,6 +94,24 @@ const tabs: { name: string; label: string; icon: IconName }[] = [
   text-decoration: none;
   text-align: center;
   line-height: 1.2;
+}
+
+.icon {
+  position: relative;
+  display: grid;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  border-radius: var(--r-pill);
+  background: var(--tangerine);
+  color: var(--on-bright);
+  font-size: 0.8em;
+  line-height: 1.5;
 }
 
 .tab--on {
