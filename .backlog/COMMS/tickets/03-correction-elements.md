@@ -1,6 +1,6 @@
 # BIZ-038 — Correction par éléments
 
-Status: ⬜ ready
+Status: 🚫 wontfix — lot clos, voir le [PRD](../PRD.md)
 Type: feature · P2
 Files: `frontend/src/core/`
 

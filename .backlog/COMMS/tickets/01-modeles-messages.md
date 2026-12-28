@@ -1,6 +1,6 @@
 # TEC-015 — Modèles de messages et tirage
 
-Status: ⬜ ready
+Status: 🚫 wontfix — lot clos, voir le [PRD](../PRD.md)
 Type: feature · P2
 Files: `content/`, `backend/content/`, `frontend/src/core/`
 

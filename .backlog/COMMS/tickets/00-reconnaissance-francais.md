@@ -1,6 +1,6 @@
 # TEC-017 — Reconnaître le français radio, termes anglais compris
 
-Status: ⬜ ready
+Status: 🚫 wontfix — lot clos, voir le [PRD](../PRD.md)
 Type: spike · P1
 Files: `scripts/` ou `spikes/`, ce ticket
 
