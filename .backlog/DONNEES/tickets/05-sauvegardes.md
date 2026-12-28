@@ -1,6 +1,6 @@
 # CHR-004 — Sauvegarde de la base et essai de restauration
 
-Status: 🧑 waiting-human — restent à confirmer la destination et la durée de conservation des copies
+Status: ✅ done
 Type: maintenance · P1
 Files: `README.md`, `docs/architecture.md`, `.github/workflows/ci.yml`
 
@@ -14,9 +14,11 @@ La base est en mode WAL : une copie du fichier seul peut être incohérente.
 Une sauvegarde nocturne de l'hôte couvre déjà la base, et sa dernière exécution a réussi.
 Un second mécanisme dans le dépôt ferait doublon.
 
-## À confirmer par David
+## Confirmé le 2026-12-28
 
-- Où partent les copies, et combien de temps elles sont gardées.
+- Les copies partent hors du serveur, dans un dépôt que le serveur ne peut pas effacer.
+- Elles sont gardées 7 jours, 4 semaines et 6 mois ; un échec envoie une alerte.
+- La copie de la nuit a été restaurée à part : base intègre, 3 comptes, 3 profils, 311 événements.
 
 ## What to build
 
