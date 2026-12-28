@@ -103,3 +103,23 @@ Fusionnée dans `main`, elle n'aurait ni test de fumée ni image.
   Dans un dialogue, l'apprenant s'appelle `you`.
 - Les récompenses réelles sont des données de profil, jamais du contenu du dépôt.
 - Les fichiers `data/`, `*.db` et `.env` ne sont jamais commités.
+
+## Wiki des projets
+
+Règles du wiki, version 2026-12-28c.
+Le mainteneur suit tous ses projets dans un wiki, dépôt privé `davidp57/wiki-projets`, cloné à côté du clone principal de ce dépôt.
+Les règles complètes sont dans son `CLAUDE.md`, section « Règles de gestion imposées aux sessions de projet ».
+**Ce dépôt est public : ne rien y recopier du wiki, ni dans un fichier, ni dans un commit, une PR ou une issue.**
+
+- **Trouver ses pages** : dans le wiki, `grep -rl "davidp57/boarding-pass" wiki/projets`, puis garder celles qui le déclarent dans leur en-tête `depots:` (il peut y en avoir plusieurs).
+  S'il n'y en a aucune, le dire dès le début et proposer d'en créer une depuis `wiki/projets/_modele/index.md`, `depots:` renseigné ; ne la créer qu'avec l'accord du mainteneur.
+- **Au début** : `git pull` sur le wiki ; si ses règles sont plus récentes que la version notée ici, le dire et proposer la mise à jour.
+  Lire les pages du projet ; une doc ou une page de `wiki/sujets/` seulement si son `resume:` touche au travail du jour.
+  Rappeler ce qui, dans « À faire », est en retard, bloqué ou lié à la demande.
+- **À la fin**, seulement si une décision a été prise, si quelque chose de réutilisable a été appris ou si « À faire » a changé : mettre à jour la page, une doc ou une règle de `sujets/`, ajouter une ligne à `log.md`, `git pull --rebase`, pousser sur `main`. Sinon, ne rien écrire.
+- **Ici** : lots, tickets et leurs essais dans `.backlog/`, leur ordre dans `docs/roadmap.md`, décisions techniques dans `docs/architecture.md`, installation et exploitation dans le `README.md`.
+- **Dans le wiki** : ce que le mainteneur doit faire lui-même (essayer, écouter, relire, décider, donner un accès), les décisions sur le projet, et ce qui touche à son serveur. Ce qui est déjà suivi ici y tient en une ligne de renvoi.
+- **Forme** : `type:` et `resume:` (une phrase) sur toute page ; page d'entrée d'environ 100 lignes, détail dans `docs/` ; « À faire » sans numéro ni date ; « État » sans version, nombre de tickets ni date de release ; `index.md` à la racine est généré, ne pas le modifier.
+  Avant de committer le retrait d'une ligne de « À faire », dire pourquoi (fait, ticket, obsolète), et créer le ticket manquant si l'idée est à garder.
+- **Fond** : le code, le README et les tickets font référence, le wiki n'en recopie rien ; aucun secret, pas de journal de session brut.
+  Une règle DCS non évidente porte un statut (`etabli`, `suppose`, `contredit`), sa vérification, la version de DCS et la date.
