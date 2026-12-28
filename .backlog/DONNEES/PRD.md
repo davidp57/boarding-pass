@@ -1,6 +1,6 @@
 # Lot DONNEES — Protéger la progression et la chaîne de livraison
 
-Status: 🧑 waiting-human — restent la destination des sauvegardes (CHR-004) et la publication de 0.2.0 (CHR-005)
+Status: 🧑 waiting-human — reste la publication de 0.2.0 (CHR-005)
 Branch: une branche → develop
 
 ## Problem Statement

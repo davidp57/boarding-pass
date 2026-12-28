@@ -20,7 +20,7 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 15. **RETOURS** : corrections après les essais de la 0.2.0 sur iPhone. Livré ; la 0.2.0 se publie ensuite.
 
 Les lots 11 à 14 viennent de la revue du 2026-12-27.
-Ils sont livrés, sauf deux points du lot DONNEES : la destination des sauvegardes et la publication de 0.2.0.
+Ils sont livrés, sauf un point du lot DONNEES : la publication de 0.2.0.
 COMMS est en attente.
 
 CONTENU peut démarrer dès que le schéma des thèmes (TEC-003) est mergé, en parallèle de JEU.
