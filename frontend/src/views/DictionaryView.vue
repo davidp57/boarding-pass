@@ -4,12 +4,15 @@
 // l'activité Mots. Le tirage se fait aussi sur son carnet, les mots qu'il a mis de côté. En tête, une
 // recherche dans tout le dictionnaire (BIZ-055). Le dictionnaire se charge à l'ouverture de l'écran,
 // pas au démarrage de l'app.
+// L'exercice a sa propre adresse, en plein cadre : partout ailleurs, la navigation basse reste.
 // Les règles (tirage, recherche, avancement) sont dans `core/dictionary.ts`.
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { WordCards, type ActivityResult } from '@/activities'
 import { freshSeed } from '@/activities/text'
 import NotebookStar from '@/components/dictionary/NotebookStar.vue'
+import OfflineDictionary from '@/components/dictionary/OfflineDictionary.vue'
 import WordList from '@/components/dictionary/WordList.vue'
 import WordSheet from '@/components/dictionary/WordSheet.vue'
 import { plural } from '@/components/progress/labels'
@@ -21,7 +24,7 @@ import StepsBar from '@/components/ui/StepsBar.vue'
 import SwitchToggle from '@/components/ui/SwitchToggle.vue'
 import TextField from '@/components/ui/TextField.vue'
 import XpBar from '@/components/ui/XpBar.vue'
-import { useMicHold } from '@/components/voice'
+import { provideAudioHome, useMicHold } from '@/components/voice'
 import { useScreenAwake } from '@/services/pwa/wakeLock'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import {
@@ -56,10 +59,15 @@ const CHOICES: Record<DictionaryChoice, { title: string; hint: string }> = {
   slang: { title: 'Familier', hint: 'Langage de tous les jours, UK et US' },
 }
 
+/** Route de l'exercice. */
+const EXERCISE = 'dictionary-exercise'
 /** Résultats affichés, au plus : une ou deux lettres en donnent des centaines. */
 const MAX_RESULTS = 50
 
 const game = useGameStore()
+const route = useRoute()
+const router = useRouter()
+provideAudioHome('dictionary')
 
 const failed = ref(false)
 async function load(): Promise<boolean> {
@@ -190,6 +198,7 @@ function draw(): void {
   round.value += 1
   xp.start()
   deck.value = { ...dictionaryDeck(drawn), reviewIds, badges }
+  if (route.name !== EXERCISE) void router.push({ name: EXERCISE })
 }
 
 function onDone(summary: ActivityResult): void {
@@ -197,20 +206,34 @@ function onDone(summary: ActivityResult): void {
   result.value = summary
 }
 
-function chooseAgain(): void {
+function clear(): void {
   deck.value = null
   result.value = null
 }
+
+/** Retour au choix des mots ; chaque mot dit est déjà dans le journal. */
+function chooseAgain(): void {
+  clear()
+  // On n'arrive à l'exercice que depuis le choix : c'est l'entrée d'avant dans l'historique
+  router.back()
+}
+
+watch(
+  () => route.name,
+  (name) => {
+    // Retour du navigateur : le tirage s'arrête
+    if (name !== EXERCISE) clear()
+    // Page rechargée, ou « avancer » du navigateur : plus de tirage à montrer
+    else if (!deck.value) void router.replace({ name: 'dictionary' })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <div ref="root" class="dictionary">
     <template v-if="!deck">
-      <ScreenHeader
-        :title="DICTIONARY_TITLE"
-        :back="{ name: 'home' }"
-        back-label="Retour à l'accueil"
-      />
+      <ScreenHeader :title="DICTIONARY_TITLE" />
       <div class="body">
         <template v-if="failed">
           <p class="lead" role="alert">
@@ -281,15 +304,19 @@ function chooseAgain(): void {
               retrouver ici.
             </p>
             <WordList v-else :words="notebook" label="Mots du carnet" @open="openCard" />
-            <div v-if="source === 'all' || notebook.length > 0" class="thumb-foot">
-              <p v-if="pool.length === 0" class="empty" role="status">
-                Aucun mot ici avec ce filtre. Change de choix ou retire le filtre.
-              </p>
-              <BpButton :disabled="pool.length === 0" @click="draw">
-                {{ startLabel }}
-              </BpButton>
-            </div>
           </template>
+          <!-- Caché plutôt que retiré : une recherche ne coupe pas un téléchargement -->
+          <div v-show="!found && source === 'all'" class="offline-slot">
+            <OfflineDictionary :words="words" />
+          </div>
+          <div v-if="!found && (source === 'all' || notebook.length > 0)" class="thumb-foot">
+            <p v-if="pool.length === 0" class="empty" role="status">
+              Aucun mot ici avec ce filtre. Change de choix ou retire le filtre.
+            </p>
+            <BpButton :disabled="pool.length === 0" @click="draw">
+              {{ startLabel }}
+            </BpButton>
+          </div>
           <WordSheet v-model:open="sheetOpen" :word="opened" />
         </template>
       </div>
@@ -297,7 +324,7 @@ function chooseAgain(): void {
 
     <template v-else>
       <header class="top">
-        <IconButton icon="close" label="Quitter l'activité" :to="{ name: 'home' }" />
+        <IconButton icon="close" label="Quitter l'activité" @click="chooseAgain" />
         <StepsBar v-if="!result" :total="step.total" :current="step.current" />
       </header>
       <ActivityEnd
@@ -354,6 +381,11 @@ function chooseAgain(): void {
 .empty {
   margin: 0;
   color: var(--muted);
+}
+
+/* Rien à télécharger (app construite sans audio) : pas d'espace en trop */
+.offline-slot:empty {
+  display: none;
 }
 
 .choices {

@@ -116,6 +116,12 @@ p {
   background: linear-gradient(to bottom, transparent, var(--bg) 18px);
 }
 
+/* Sous la navigation basse, le pied s'arrête au-dessus d'elle, qui tient déjà la marge du bas */
+.app--tabs .thumb-foot {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
+}
+
 /*
  * Pied qui contient aussi du texte. Au-delà de 22 px de texte (environ 137 %), il couvrirait
  * l'écran : `bottom` devient alors très négatif, le pied ne colle plus et défile avec la page.

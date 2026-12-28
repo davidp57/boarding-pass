@@ -13,7 +13,7 @@ import PronText from '@/components/themes/PronText.vue'
 import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
-import { MicButton, SpeakButton } from '@/components/voice'
+import { MicButton, SpeakButton, useAudioNotice } from '@/components/voice'
 import { quizQuestions, spokenAnswerOk } from '@/core/answers'
 import { isMicFailure, type MatchResult } from '@/core/match'
 import { cloze, utterance } from '@/core/sentence'
@@ -46,6 +46,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { fr, record, cheer, finale, sounds } = useActivity()
 const profile = useProfileStore()
+const notice = useAudioNotice()
 
 const questions = quizQuestions({
   pool: props.theme.words,
@@ -64,6 +65,9 @@ const pieces = computed(() => cloze(question.value.word.en, saying.value.parts?.
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
 const picked = ref<string | null>(null)
 const answered = ref(false)
+/** Mot que l'app n'a pas pu lire, faute de réseau : il s'écrit, pour que la question ait un sens. */
+const unheard = ref<string | null>(null)
+const written = computed(() => unheard.value === question.value.word.id)
 const missing = ref<readonly number[]>([])
 const correct = ref(0)
 const missed: Word[] = []
@@ -80,7 +84,11 @@ function say(word: Word): void {
   speak(word.en, {
     accent: profile.profile?.voice ?? 'en-US',
     speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
-  }).catch(() => {
+  }).catch((error: unknown) => {
+    if (notice.tellOnce(error)) {
+      unheard.value = word.id
+      announce({ en: word.en })
+    }
     // Sans synthèse, le bouton « Écouter » le dit déjà ; rien à ajouter ici
   })
 }
@@ -187,12 +195,14 @@ function optionState(option: string): string | undefined {
         class="prompt"
         aria-label="Mot à écouter"
       >
-        <p class="prompt-tag">Écoute, puis choisis le sens</p>
+        <p class="prompt-tag">
+          {{ written ? 'Lis le mot, puis choisis le sens' : 'Écoute, puis choisis le sens' }}
+        </p>
         <div class="prompt-play">
           <SpeakButton :text="question.word.en" />
           <SpeakButton :text="question.word.en" speed="slow" />
         </div>
-        <p v-if="answered" class="reveal" lang="en">
+        <p v-if="answered || written" class="reveal" lang="en">
           {{ question.word.en }}
           <small
             ><PronText :text="question.word.pron" :level="pronLevel(theme, question.word.id)"

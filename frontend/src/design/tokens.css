@@ -104,8 +104,8 @@
   --text-48: calc(var(--text-unit) * 1.25 + 28px);
   --text-76: calc(var(--text-unit) * 1.25 + 56px);
   --text-88: calc(var(--text-unit) * 1.25 + 68px);
-  /* Onglets du bas : plafonnés, comme ceux d'iOS, pour que les quatre libellés tiennent */
-  --text-tab: min(var(--text-13), 17px);
+  /* Onglets du bas : plafonnés, comme ceux d'iOS, pour que les cinq libellés tiennent */
+  --text-tab: min(var(--text-13), 17px, 4.6vw);
 
   /* Espacements et cibles */
   --gutter: 18px;

@@ -1,4 +1,4 @@
-// Audio d'un thème téléchargé d'avance (voir docs/architecture.md, « Hors ligne »). Les fichiers vont
+// Audio d'un thème, ou du dictionnaire, téléchargé d'avance (voir docs/architecture.md, « Hors ligne »). Les fichiers vont
 // dans le cache que le service worker lit déjà (`vite.config.ts`, cache `audio`) : une fois rangés,
 // ils se jouent sans réseau, sans rien changer à la lecture.
 
@@ -8,15 +8,25 @@ import { audioUrl, themeSpeechKeys } from './audio'
 export const AUDIO_CACHE = 'audio'
 /** Téléchargements menés de front : assez pour aller vite, sans gêner une lecture en cours. */
 const PARALLEL = 6
+/**
+ * Fichiers dont la taille se demande un par un, au plus. Un thème en a moins ; le dictionnaire en a
+ * 2 000, et autant de questions au serveur prendraient presque le temps du téléchargement.
+ */
+export const MAX_SIZED = 250
+/** Fichiers interrogés au-delà : la taille est alors une estimation. */
+const SAMPLE = 100
 
 /** Ce navigateur sait garder des fichiers. */
 export function canStoreAudio(): boolean {
   return typeof globalThis.caches !== 'undefined'
 }
 
-/** Adresses des fichiers audio de `theme` (un thème à un niveau) pour `accent`, sans doublon. */
-export function themeAudioUrls(theme: unknown, accent: string): string[] {
-  const urls = themeSpeechKeys(theme).flatMap((key) => audioUrl(key, accent) ?? [])
+/**
+ * Adresses des fichiers audio de `content` (un thème à un niveau, ou les mots du dictionnaire) pour
+ * `accent`, sans doublon.
+ */
+export function contentAudioUrls(content: unknown, accent: string): string[] {
+  const urls = themeSpeechKeys(content).flatMap((key) => audioUrl(key, accent) ?? [])
   return [...new Set(urls)]
 }
 
@@ -47,6 +57,16 @@ async function each<T>(items: readonly T[], work: (item: T) => Promise<void>): P
   await Promise.all(Array.from({ length: PARALLEL }, worker))
 }
 
+/** Le fichier est sur l'appareil. Un cache illisible compte comme vide. */
+export async function isAudioStored(url: string): Promise<boolean> {
+  if (!canStoreAudio()) return false
+  try {
+    return isAudio(await (await caches.open(AUDIO_CACHE)).match(url))
+  } catch {
+    return false
+  }
+}
+
 /** Les adresses de `urls` qui ne sont pas encore dans le cache. */
 export async function missingAudio(urls: readonly string[]): Promise<string[]> {
   const cache = await caches.open(AUDIO_CACHE)
@@ -54,16 +74,29 @@ export async function missingAudio(urls: readonly string[]): Promise<string[]> {
   return urls.filter((_, n) => !present[n])
 }
 
-/** Taille totale de `urls`, demandée au serveur sans rien télécharger. */
+/**
+ * Échantillon réparti sur toute la liste. Le pas suit le nombre d'or : un pas régulier tomberait sur
+ * les mots seuls, ou sur leurs phrases, qui alternent et n'ont pas le même poids.
+ */
+function sample(urls: readonly string[]): string[] {
+  const at = (n: number) => Math.floor(((n * 0.6180339887) % 1) * urls.length)
+  return [...new Set(Array.from({ length: SAMPLE }, (_, n) => urls[at(n)]!))]
+}
+
+/**
+ * Taille totale de `urls`, demandée au serveur sans rien télécharger ; une estimation au-delà de
+ * `MAX_SIZED` fichiers.
+ */
 export async function audioSize(urls: readonly string[], signal: AbortSignal): Promise<number> {
+  const asked = urls.length > MAX_SIZED ? sample(urls) : urls
   let bytes = 0
-  await each(urls, async (url) => {
+  await each(asked, async (url) => {
     const response = await fetch(url, { method: 'HEAD', signal })
     const length = Number(response.headers.get('Content-Length'))
     if (!isAudio(response) || !(length > 0)) throw new Error(`Taille inconnue : ${url}`)
     bytes += length
   })
-  return bytes
+  return (bytes / (asked.length || 1)) * urls.length
 }
 
 /**

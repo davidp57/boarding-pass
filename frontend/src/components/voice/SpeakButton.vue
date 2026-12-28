@@ -2,7 +2,8 @@
 // Bouton « Écouter » : lit `text` en anglais avec l'accent du profil (américain ou britannique),
 // depuis le fichier audio généré s'il existe, sinon par la synthèse du navigateur.
 // Sans `speed`, il suit le réglage « voix lente » du profil ; `speed="slow"` force la lecture
-// lente (bouton « Lentement »). Un second appui pendant la lecture l'arrête.
+// lente (bouton « Lentement »). Hors ligne, un audio absent de l'appareil donne un message.
+// Un second appui pendant la lecture l'arrête.
 // Formes : `tile` (case de 72 px des actions d'une carte), `pill` (« Réécouter » sous une bulle),
 // `icon` (rond de 44 px, le libellé n'est lu que par un lecteur d'écran).
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -13,6 +14,7 @@ import { canSpeak } from '@/services/voice/state'
 import { speak, stopSpeaking, type SpeechSpeed } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
+import { useAudioNotice } from './useAudioNotice'
 import { useVoiceState } from './useVoiceState'
 
 const props = withDefaults(
@@ -31,6 +33,7 @@ const emit = defineEmits<{ played: [] }>()
 
 const profile = useProfileStore()
 const voice = useVoiceState()
+const notice = useAudioNotice()
 const playing = ref(false)
 
 const effectiveSpeed = computed<SpeechSpeed>(
@@ -53,6 +56,7 @@ async function onClick(): Promise<void> {
     })
     emit('played')
   } catch (error) {
+    if (notice.tell(error)) return
     toast(error instanceof Error ? error.message : 'La lecture a échoué.', { tone: 'bad' })
   } finally {
     playing.value = false

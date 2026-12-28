@@ -59,7 +59,16 @@ export function withRecognition(): void {
   FakeRecognition.instances = []
   resetListening()
   resetVoiceState()
+  withServer()
   vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+}
+
+/** Serveur joignable : sinon, un audio que jsdom ne sait pas lire passerait pour « hors ligne ». */
+function withServer(): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{}')),
+  )
 }
 
 /** Navigateur sans reconnaissance : « Je l'ai dit » s'affiche d'emblée. */
@@ -94,7 +103,11 @@ export function withServerRecognition(): ServerVoice {
   let pending: ((response: Response) => void) | null = null
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => new Promise<Response>((resolve) => (pending = resolve))),
+    vi.fn((url: string) =>
+      String(url).includes('/api/asr')
+        ? new Promise<Response>((resolve) => (pending = resolve))
+        : Promise.resolve(new Response('{}')),
+    ),
   )
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:moi')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)

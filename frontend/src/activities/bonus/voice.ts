@@ -2,6 +2,7 @@
 // de lire à l'écran (même règle que la scène jouée).
 
 import { announce } from '@/components/ui/announcer'
+import { useAudioNotice } from '@/components/voice'
 import { speak } from '@/services/voice/tts'
 import { useProfileStore } from '@/stores/profile'
 
@@ -16,6 +17,7 @@ export function readingTimeMs(text: string): number {
 
 export function useLineVoice() {
   const profile = useProfileStore()
+  const notice = useAudioNotice()
 
   /** Lit la réplique ; sans synthèse, le lecteur d'écran la dit, et on attend. */
   async function voice(text: string): Promise<void> {
@@ -24,7 +26,8 @@ export function useLineVoice() {
         accent: profile.profile?.voice ?? 'en-US',
         speed: profile.profile?.slowSpeech ? 'slow' : 'normal',
       })
-    } catch {
+    } catch (error) {
+      notice.tellOnce(error)
       announce({ en: text })
       await wait(readingTimeMs(text))
     }

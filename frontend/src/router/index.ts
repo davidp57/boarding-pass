@@ -74,6 +74,14 @@ const router = createRouter({
           path: 'dictionnaire',
           name: 'dictionary',
           component: () => import('@/views/DictionaryView.vue'),
+          meta: { title: 'Dictionnaire' },
+        },
+        {
+          // Le même écran, en plein cadre le temps d'un tirage : le retour du navigateur ramène au
+          // choix des mots. Sans tirage en cours, `DictionaryView` y ramène aussi.
+          path: 'dictionnaire/exercice',
+          name: 'dictionary-exercise',
+          component: () => import('@/views/DictionaryView.vue'),
           meta: { title: 'Dictionnaire', fullscreen: true },
         },
         {

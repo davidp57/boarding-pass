@@ -1,13 +1,15 @@
-import { flushPromises, RouterLinkStub } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { withoutRecognition } from '@/activities/__tests__/helpers'
+import TabBar from '@/components/shell/TabBar.vue'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import { DICTIONARY_ID, type VocabularyWord } from '@/core/dictionary'
 import { useGameStore } from '@/stores/game'
 
+import { useRoute, useRouter } from 'vue-router'
+
 import DictionaryView from '../DictionaryView.vue'
-import HomeView from '../HomeView.vue'
 import ProgressView from '../ProgressView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TODAY } from './gameFixture'
 
@@ -17,10 +19,18 @@ vi.mock('@/components/ui/sounds', () => ({
   useSounds: () => ({ play: vi.fn() }),
   playSound: vi.fn(),
 }))
-vi.mock('vue-router', async (original) => ({
-  ...(await original<typeof import('vue-router')>()),
-  useRoute: () => ({ hash: '' }),
-}))
+// Un routeur réduit au nom de la route : le choix des mots, et l'exercice en plein cadre
+vi.mock('vue-router', async (original) => {
+  const { reactive } = await import('vue')
+  const route = reactive({ name: 'dictionary', hash: '' })
+  const go = ({ name }: { name: string }) => void (route.name = name)
+  const router = { push: vi.fn(go), replace: vi.fn(go), back: () => go({ name: 'dictionary' }) }
+  return {
+    ...(await original<typeof import('vue-router')>()),
+    useRoute: () => route,
+    useRouter: () => router,
+  }
+})
 // Dictionnaire de test : le vrai fichier grandit sans toucher à ces tests
 vi.mock('@/content/dictionary', async () => {
   const { shallowRef } = await import('vue')
@@ -53,10 +63,14 @@ const WORDS = [
   ...Array.from({ length: 12 }, (_, n) => word(`rare${n}`, { rarity: 5 })),
 ]
 
+// Un écran resté monté suivrait encore la route partagée
+enableAutoUnmount(afterEach)
+
 beforeEach(() => {
   withoutRecognition()
   vi.stubGlobal('localStorage', memoryStorage())
   dictionaryWords.value = null
+  useRouter().back()
   vi.mocked(loadDictionary)
     .mockReset()
     .mockImplementation(async () => (dictionaryWords.value = WORDS))
@@ -125,6 +139,31 @@ describe('DictionaryView', () => {
     expect(wrapper.text()).toContain('2 mots dits')
 
     await button(wrapper, 'Choisir d’autres mots').trigger('click')
+    expect(wrapper.findAll('.choices li')).toHaveLength(6)
+  })
+
+  it('l’exercice a son adresse ; le quitter ramène au choix, où le mot dit compte', async () => {
+    const { wrapper, record } = await open()
+    expect(wrapper.find('[aria-label^="Retour"]').exists()).toBe(false)
+    await button(wrapper, 'Tirer').trigger('click')
+    expect(useRoute().name).toBe('dictionary-exercise')
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    expect(record).toHaveBeenCalledTimes(1)
+    await wrapper.get('[aria-label="Quitter l\'activité"]').trigger('click')
+    expect(useRoute().name).toBe('dictionary')
+    expect(wrapper.findAll('.choices li')).toHaveLength(6)
+  })
+
+  it('le retour du navigateur ramène au choix ; « avancer » ne montre pas un exercice vide', async () => {
+    const { wrapper } = await open()
+    await button(wrapper, 'Tirer').trigger('click')
+    useRouter().back()
+    await flushPromises()
+    expect(wrapper.findAll('.choices li')).toHaveLength(6)
+    void useRouter().push({ name: 'dictionary-exercise' })
+    await flushPromises()
+    expect(useRoute().name).toBe('dictionary')
     expect(wrapper.findAll('.choices li')).toHaveLength(6)
   })
 
@@ -236,16 +275,40 @@ describe('carnet', () => {
 })
 
 describe('le dictionnaire sur les autres écrans', () => {
-  it('accueil : un lien, avec le nombre de mots à revoir, sans charger la liste', () => {
-    const { pinia } = setupGame({}, [
+  it('navigation basse : une pastille avec les mots à revoir, sans charger la liste', () => {
+    const { pinia, game } = setupGame({}, [
       said(TODAY, 'dico-house', DICTIONARY_ID),
       said(TODAY, 'dico-quid', DICTIONARY_ID),
+      said(TODAY, 'hello'),
     ])
-    const wrapper = mountScreen(HomeView, pinia)
-    const section = wrapper.get('[aria-labelledby="h-dictionary"]')
-    expect(section.text()).toContain('2 mots à revoir')
-    expect(section.findComponent(RouterLinkStub).props('to')).toEqual({ name: 'dictionary' })
+    const wrapper = mountScreen(TabBar, pinia)
+    const tab = wrapper.findAll('.tab')[2]!
+    expect(wrapper.findAll('.tab').map((t) => t.get('.icon + span').text())).toEqual([
+      'Accueil',
+      'Thèmes',
+      'Dico',
+      'Défi',
+      'Progrès',
+    ])
+    expect(tab.get('.badge').text()).toBe('2')
+    expect(tab.attributes('aria-label')).toBe('Dictionnaire, 2 mots à revoir')
+    expect(wrapper.findAll('.tab')[3]!.attributes('aria-label')).toBe('Défi à deux')
     expect(loadDictionary).not.toHaveBeenCalled()
+
+    game.events = Array.from({ length: 120 }, (_, n) =>
+      said(TODAY, `dico-w${n}`, DICTIONARY_ID),
+    ) as typeof game.events
+    return flushPromises().then(() => {
+      expect(tab.get('.badge').text()).toBe('99+')
+      expect(tab.attributes('aria-label')).toBe('Dictionnaire, 120 mots à revoir')
+    })
+  })
+
+  it('navigation basse : sans mot à revoir, pas de pastille', () => {
+    const { pinia } = setupGame({}, [said(TODAY, 'hello')])
+    const wrapper = mountScreen(TabBar, pinia)
+    expect(wrapper.find('.badge').exists()).toBe(false)
+    expect(wrapper.findAll('.tab')[2]!.attributes('aria-label')).toBe('Dictionnaire')
   })
 
   it('progrès : les mots du dictionnaire ont leur filtre, et leur mot anglais', async () => {

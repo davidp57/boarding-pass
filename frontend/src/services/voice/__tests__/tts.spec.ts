@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  isAudioMissing,
   isTtsAvailable,
   loadVoices,
   pickVoice,
@@ -12,6 +13,7 @@ import {
   VOICES_TIMEOUT_MS,
 } from '../tts'
 import { resetAudioPlayer, setAudioIndex } from '../audio'
+import { getVoiceState, resetVoiceState, setOffline } from '../state'
 import { FakeAudio, FakeSynthesis, FakeUtterance, voice } from './fakes'
 
 let synth: FakeSynthesis
@@ -243,6 +245,67 @@ describe('speak avec les fichiers audio', () => {
     expect(synth.spoken[0]!.text).toBe('Hello!')
     synth.finish()
     await done
+  })
+
+  describe('sans réseau', () => {
+    const url = '/audio/us-hello.mp3'
+    const mp3 = () => new Response('mp3', { headers: { 'Content-Type': 'audio/mpeg' } })
+    const store = (stored: boolean) =>
+      vi.stubGlobal('caches', {
+        open: async () => ({
+          match: async (u: string) => (stored && u === url ? mp3() : undefined),
+        }),
+      })
+    const cutOff = () => {
+      vi.stubGlobal('navigator', { onLine: false })
+      vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+    }
+    beforeEach(() => store(false))
+    afterEach(resetVoiceState)
+
+    it('fichier absent : le dit tout de suite, sans attendre l’échec, ni passer par la synthèse', async () => {
+      cutOff()
+      const error = await speak('Hello!', { accent: 'en-US' }).catch((e: unknown) => e)
+      expect(isAudioMissing(error)).toBe(true)
+      expect(audio().paused).toBe(true)
+      expect(synth.spoken).toHaveLength(0)
+    })
+
+    it('fichier téléchargé : il se lit', async () => {
+      store(true)
+      cutOff()
+      const done = speak('Hello!', { accent: 'en-US' })
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(audio().paused).toBe(false)
+      audio().end()
+      await expect(done).resolves.toBeUndefined()
+    })
+
+    it('le navigateur se croit en ligne : le serveur tranche, et la fois d’après est immédiate', async () => {
+      vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+      const first = speak('Hello!', { accent: 'en-US' })
+      audio().fail()
+      expect(isAudioMissing(await first.catch((e: unknown) => e))).toBe(true)
+      expect(getVoiceState().offline).toBe(true)
+      const second = await speak('Hello!', { accent: 'en-US' }).catch((e: unknown) => e)
+      expect(isAudioMissing(second)).toBe(true)
+    })
+
+    it('réseau revenu sans que l’app le sache : la synthèse reprend son rôle', async () => {
+      setOffline(true)
+      const done = speak('Hello!', { accent: 'en-US' })
+      audio().fail()
+      await vi.waitFor(() => expect(synth.spoken).toHaveLength(1))
+      synth.finish()
+      await done
+    })
+
+    it('une autre lecture demandée entre-temps : la première se tait', async () => {
+      cutOff()
+      const first = speak('Hello!', { accent: 'en-US' })
+      stopSpeaking()
+      await expect(first).resolves.toBeUndefined()
+    })
   })
 
   it("ne lance pas la synthèse d'une lecture arrêtée entre-temps", async () => {

@@ -72,6 +72,7 @@ import { useProfileStore } from '@/stores/profile'
 
 import { usePronunciation } from './usePronunciation'
 import { useSilentMode } from './useSilentMode'
+import { useAudioNotice } from './useAudioNotice'
 import { useVoiceState } from './useVoiceState'
 
 /** `alone` : le mot appris a été dit sans sa phrase. */
@@ -140,6 +141,7 @@ const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>(
 const marked = defineModel<readonly number[]>('missing', { default: () => [] })
 
 const voice = useVoiceState()
+const notice = useAudioNotice()
 const silent = useSilentMode()
 const sounds = useSounds()
 const profile = useProfileStore()
@@ -694,6 +696,7 @@ async function playModel(): Promise<void> {
   try {
     await speak(modelText.value, { accent: profile.profile?.voice ?? 'en-US' })
   } catch (error) {
+    if (notice.tell(error)) return
     toast(error instanceof Error ? error.message : 'La lecture a échoué.', { tone: 'bad' })
   } finally {
     if (comparing.value === 'model') comparing.value = null

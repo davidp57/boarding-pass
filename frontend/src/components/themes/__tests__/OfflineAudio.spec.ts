@@ -6,7 +6,7 @@ import '@/content/__tests__/loaded'
 import { getTheme } from '@/content/themes'
 import type { Profile } from '@/services/api'
 import { audioUrl, setAudioIndex, themeSpeechKeys } from '@/services/voice/audio'
-import { themeAudioUrls } from '@/services/voice/offline'
+import { contentAudioUrls } from '@/services/voice/offline'
 import { resetVoiceState, setAudioFiles } from '@/services/voice/state'
 import { useProfileStore } from '@/stores/profile'
 import { baseProfile } from '@/views/__tests__/gameFixture'
@@ -82,7 +82,7 @@ async function setup(profile: Partial<Profile> = {}, themeId = TRAVEL) {
 }
 
 const urlsOf = (themeId: string, choice: Partial<Profile> = {}) =>
-  themeAudioUrls(getTheme(themeId, choice), choice.voice ?? 'en-US')
+  contentAudioUrls(getTheme(themeId, choice), choice.voice ?? 'en-US')
 
 describe('OfflineAudio', () => {
   it('annonce la taille, télécharge au second geste, et le dit', async () => {
@@ -145,6 +145,20 @@ describe('OfflineAudio', () => {
     await tap('Télécharger')
     expect(fetched.filter((f) => f.method === 'GET')).toHaveLength(urls.length - 10)
     expect(wrapper.text()).toContain('Audio disponible hors ligne')
+  })
+
+  it('plus de place : le dit, et garde ce qui est arrivé', async () => {
+    const { wrapper, tap } = await setup()
+    await tap('Disponible hors ligne')
+    const put = store.set.bind(store)
+    store.set = (url, response) => {
+      if (store.size === 10) throw new DOMException('plein', 'QuotaExceededError')
+      return put(url, response)
+    }
+    await tap('Télécharger')
+    expect(wrapper.get('[role="alert"]').text()).toContain('plus assez de place')
+    expect(wrapper.text()).toContain('Il te manque')
+    expect(store.size).toBe(10)
   })
 
   it('sans réseau, le dit et laisse le bouton', async () => {

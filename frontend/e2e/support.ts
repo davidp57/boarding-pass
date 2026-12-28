@@ -130,3 +130,10 @@ export async function playUntil(page: Page, mode: Mode, done: () => Promise<bool
     if (!(await act(page, mode))) await page.waitForTimeout(150)
   }
 }
+
+/** MP3 silencieux d'environ une demi-seconde : trames MPEG-2, 24 kHz, 48 kbit/s, mono, vides. */
+export function silentMp3(): Buffer {
+  const frame = Buffer.alloc(144)
+  frame.set([0xff, 0xf3, 0x64, 0xc4])
+  return Buffer.concat(Array.from({ length: 20 }, () => frame))
+}
