@@ -1,6 +1,6 @@
 # Lot RETOURS — Corrections après les essais de la 0.2.0
 
-Status: 🔄 in-progress
+Status: ✅ done
 Branch: une branche par PR → develop
 
 ## Problem Statement
@@ -11,7 +11,7 @@ Rien n'a été essayé sur Android.
 
 ## Solution
 
-Six tickets : les cinq premiers dans une seule PR, le sixième dans la sienne.
+Huit tickets en trois PR : les cinq premiers, le sixième, puis les deux derniers.
 
 1. **BIZ-056** : dire toute la phrase, et un message d'erreur juste.
 2. **BIZ-057** : exercice au micro hors ligne.

@@ -2,9 +2,11 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { withoutRecognition } from '@/activities/__tests__/helpers'
+import OfflineDictionary from '@/components/dictionary/OfflineDictionary.vue'
 import TabBar from '@/components/shell/TabBar.vue'
 import { dictionaryWords, loadDictionary } from '@/content/dictionary'
 import { DICTIONARY_ID, type VocabularyWord } from '@/core/dictionary'
+import { loadVocabularyAudioIndex } from '@/services/voice/audio'
 import { useGameStore } from '@/stores/game'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -176,6 +178,20 @@ describe('DictionaryView', () => {
     expect(wrapper.get('.sentence-en').text()).toBe('I say quid.')
   })
 
+  it('la liste des fichiers à télécharger attend l’index audio, même si les mots sont déjà là', async () => {
+    let arrive = () => {}
+    vi.mocked(loadVocabularyAudioIndex).mockReturnValueOnce(
+      new Promise((resolve) => (arrive = resolve)),
+    )
+    dictionaryWords.value = WORDS
+    const { wrapper } = await open()
+    expect(wrapper.findAll('.choices li')).toHaveLength(6)
+    expect(wrapper.findComponent(OfflineDictionary).exists()).toBe(false)
+    arrive()
+    await flushPromises()
+    expect(wrapper.findComponent(OfflineDictionary).exists()).toBe(true)
+  })
+
   it('un chargement raté se réessaie', async () => {
     vi.mocked(loadDictionary).mockRejectedValueOnce(new Error('hors ligne'))
     const { wrapper } = await open()
@@ -286,13 +302,12 @@ describe('le dictionnaire sur les autres écrans', () => {
     expect(wrapper.findAll('.tab').map((t) => t.get('.icon + span').text())).toEqual([
       'Accueil',
       'Thèmes',
-      'Dico',
-      'Défi',
+      'Dico : dictionnaire, 2 mots à revoir',
+      'Défi à deux',
       'Progrès',
     ])
     expect(tab.get('.badge').text()).toBe('2')
-    expect(tab.attributes('aria-label')).toBe('Dictionnaire, 2 mots à revoir')
-    expect(wrapper.findAll('.tab')[3]!.attributes('aria-label')).toBe('Défi à deux')
+    expect(tab.get('.badge').attributes('aria-hidden')).toBe('true')
     expect(loadDictionary).not.toHaveBeenCalled()
 
     game.events = Array.from({ length: 120 }, (_, n) =>
@@ -300,7 +315,7 @@ describe('le dictionnaire sur les autres écrans', () => {
     ) as typeof game.events
     return flushPromises().then(() => {
       expect(tab.get('.badge').text()).toBe('99+')
-      expect(tab.attributes('aria-label')).toBe('Dictionnaire, 120 mots à revoir')
+      expect(tab.get('.sr-only').text()).toBe(': dictionnaire, 120 mots à revoir')
     })
   })
 
@@ -308,7 +323,7 @@ describe('le dictionnaire sur les autres écrans', () => {
     const { pinia } = setupGame({}, [said(TODAY, 'hello')])
     const wrapper = mountScreen(TabBar, pinia)
     expect(wrapper.find('.badge').exists()).toBe(false)
-    expect(wrapper.findAll('.tab')[2]!.attributes('aria-label')).toBe('Dictionnaire')
+    expect(wrapper.findAll('.tab')[2]!.text()).toBe('Dico : dictionnaire')
   })
 
   it('progrès : les mots du dictionnaire ont leur filtre, et leur mot anglais', async () => {

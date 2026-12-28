@@ -15,7 +15,10 @@ interface Tab {
   name: string
   label: string
   icon: IconName
-  /** Nom entier, quand le libellé est raccourci. */
+  /**
+   * Suite du libellé raccourci, pour un lecteur d'écran seulement. Le libellé reste dans le nom : une
+   * commande vocale (« touche Dico ») le trouve.
+   */
   spoken?: string
   /** Pastille ; rien à zéro. */
   count?: number
@@ -33,10 +36,10 @@ const tabs = computed<Tab[]>(() => [
     name: 'dictionary',
     label: 'Dico',
     icon: 'book',
-    spoken: due.value ? `Dictionnaire, ${plural(due.value, 'mot')} à revoir` : 'Dictionnaire',
+    spoken: due.value ? ` : dictionnaire, ${plural(due.value, 'mot')} à revoir` : ' : dictionnaire',
     count: due.value,
   },
-  { name: 'duo', label: 'Défi', icon: 'duo', spoken: 'Défi à deux' },
+  { name: 'duo', label: 'Défi', icon: 'duo', spoken: ' à deux' },
   { name: 'progress', label: 'Progrès', icon: 'passport' },
 ])
 </script>
@@ -49,13 +52,16 @@ const tabs = computed<Tab[]>(() => [
       :to="{ name: tab.name }"
       class="tab"
       exact-active-class="tab--on"
-      :aria-label="tab.spoken"
     >
       <span class="icon">
         <BpIcon :name="tab.icon" />
-        <span v-if="tab.count" class="badge">{{ tab.count > 99 ? '99+' : tab.count }}</span>
+        <span v-if="tab.count" class="badge" aria-hidden="true">{{
+          tab.count > 99 ? '99+' : tab.count
+        }}</span>
       </span>
-      <span>{{ tab.label }}</span>
+      <span
+        >{{ tab.label }}<span v-if="tab.spoken" class="sr-only">{{ tab.spoken }}</span></span
+      >
     </RouterLink>
   </nav>
 </template>

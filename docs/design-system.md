@@ -48,7 +48,7 @@ L'app suit la taille de texte choisie sur le téléphone, de 100 à 200 %.
   Elle ne descend pas sous 16 px : Safari agrandit la page quand un champ y passe.
 - `--text-grow` est ce que le réglage ajoute à 16 px : 0 par défaut, 16 px à 200 %.
   L'ajouter à la largeur d'une boîte qui contient du texte, comme un numéro dans un rond ou la base d'un élément `flex` qui doit passer à la ligne.
-- `--text-tab` plafonne les onglets du bas à 17 px, pour que les quatre libellés tiennent.
+- `--text-tab` plafonne les onglets du bas à 17 px, et à 4,6 % de la largeur, pour que les cinq libellés tiennent dès 320 px.
 - Une boîte qui contient du texte a une hauteur minimale, jamais une hauteur fixe.
   Une rangée passe à la ligne (`flex-wrap`, ou `@container` avec une largeur en `em`).
 
@@ -120,7 +120,7 @@ Composants de thème (`@/components/themes`) :
 |---|---|---|
 | `PronText` | `text`, `level`, `sep` | Prononciation figurée selon le niveau du contenu : affichée en débutant ; en intermédiaire, un bouton « Prononciation » l'affiche (elle se recache au mot suivant) ; rien en avancé |
 | `LevelUpCard` | `offer` (`LevelUpOffer`) | Proposition de monter de niveau : « Passer ce thème en … », « Passer tout mon profil en … » quand le niveau maîtrisé est celui du profil, « Pas maintenant » |
-| `OfflineAudio` | `themeId` | « Disponible hors ligne » : taille, avancement, annulation ; rien pour un thème qui n'est pas à bord ([détails](architecture.md#hors-ligne)) |
+| `OfflineAudio` | `themeId` | « Disponible hors ligne » pour un thème, par `AudioDownload` ; rien pour un thème qui n'est pas à bord ([détails](architecture.md#hors-ligne)) |
 
 - `useLevelUps()` : propositions en cours pour les thèmes actifs, et les gestes qui y répondent (monter le thème, monter le profil, refuser), enregistrés dans le profil.
 - `useRouteTheme()` : le thème de la route au niveau demandé par `?level=`, ou au niveau joué du profil ; `content` dit où en est son chargement.
@@ -141,6 +141,13 @@ Lit une phrase anglaise avec l'accent du profil : le fichier audio généré s'i
 
 Événement `played` en fin de lecture.
 Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le bouton se désactive.
+Hors ligne, un audio absent de l'appareil donne un message qui dit où le télécharger.
+
+### `useAudioNotice` et `AudioDownload`
+
+- `useAudioNotice()` affiche ce message : `tell(erreur)` après un geste, `tellOnce(erreur)` pour une lecture que l'app lance seule.
+  Il renvoie à la page du thème ; un écran qui tient son audio d'ailleurs l'annonce avec `provideAudioHome('dictionary')`, ou `'nowhere'`.
+- `AudioDownload` (`urls`, `pitch`, `done`, `purpose`, `scope`) télécharge une liste de fichiers : taille, avancement, annulation, reprise.
 
 ### `MicButton`
 
@@ -197,14 +204,17 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
 
 ## Coquille
 
-- Routes : `home` (`/`), `welcome` (`/bienvenue`, parcours d'accueil, plein écran), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
+- Routes : `home` (`/`), `welcome` (`/bienvenue`, parcours d'accueil, plein écran), `session` (`/session`, plein écran), `themes`, `theme` (`/themes/:themeId`), `duo` (`/defi`), `progress` (`/progres`), `settings` (`/reglages`), `admin`, `showcase` (`/vitrine`), `listen` (`/ecoute`, écoute des fichiers audio), `dictionary` (`/dictionnaire`), `dictionary-exercise` (`/dictionnaire/exercice`, plein écran), `diag-micro` (`/diag-micro`, diagnostic du micro), `play` (`/play/:themeId/:activity`, plein écran, voir [architecture.md](architecture.md#activités)), `challenge` (`/challenge/:themeId`, plein cadre), `sheet` (`/themes/:themeId/sheet`, plein cadre, imprimable) ; publiques : `login` (`/connexion`), `register` (`/invitation/:token`), `reset` (`/reinitialisation/:token`).
 - Toute route de la coquille demande une session ; la garde attend la fin de `auth.init()`, puis renvoie vers `login` avec `?redirect=`.
 - `meta.admin` réserve une route à l'admin ; `meta.fullscreen` cache la navigation basse (séance, activité) ; `meta.title` nomme l'onglet.
 - Un lien avec un `hash` (`{ name: 'settings-me', hash: '#indicatif' }`) amène sa section à l'écran ; sinon, la page s'ouvre en haut.
 - `AppLayout` porte la colonne mobile (420 px au plus), le bandeau « Hors ligne, N actions en attente », au-dessus de l'écran, et la navigation basse.
   Un écran plein cadre s'étire avec `flex: 1`, jamais `min-height: 100dvh` : le bandeau a besoin de sa place.
-  Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation.
-- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, séance en pause à reprendre, bouton de séance (secondaire tant qu'une séance attend), « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), « Hors thème » (le Dictionnaire, avec ses mots à revoir), missions du jour, récompenses à réclamer et la prochaine à venir.
+  Un écran y ajoute sa propre barre du haut (`ScreenHeader`) ; le bas de page est déjà réservé à la navigation, et un `.thumb-foot` s'y arrête au-dessus d'elle.
+- Navigation basse (`TabBar`) : Accueil, Thèmes, Dico, Défi, Progrès.
+  Un lecteur d'écran entend « Dico : dictionnaire » et « Défi à deux » : le libellé affiché reste dans le nom, pour la commande vocale.
+  La pastille de « Dico » compte les mots à revoir (« 99+ » au-delà de 99, le nombre exact pour un lecteur d'écran) ; à zéro, elle disparaît.
+- Accueil : carte d'embarquement (niveau, titre accordé, barre d'XP, joker de la semaine), série, séance en pause à reprendre, bouton de séance (secondaire tant qu'une séance attend), « Mes thèmes » (chaque thème à bord mène à ses exercices ; sans thème à bord, un lien vers la liste des thèmes, et le bouton de séance devient « Choisir mes thèmes »), missions du jour, récompenses à réclamer et la prochaine à venir.
 - Parcours d'accueil (`WelcomeView`, `views/welcome/MicStep.vue`) : quatre étapes sous `StepsBar`, un lien « Plus tard » à chacune, le bouton « Continuer » en `.thumb-foot` ; voir [architecture.md](architecture.md#parcours-daccueil).
   Le choix du niveau montre une phrase d'exemple et sa traduction ; les thèmes se choisissent sur `DepartureBoard`, trois au plus.
 - Dictionnaire (`/dictionnaire`, `DictionaryView`) : en tête, un champ de recherche ; dès la première lettre, les résultats prennent la place du reste de l'écran.
@@ -212,7 +222,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   Sous la recherche, l'avancement, puis le choix entre « Tous les mots » et « Mon carnet ».
   L'étoile (`NotebookStar`) est vide ou pleine, et son libellé dit ce que fait l'appui ; elle se place à côté de la traduction.
   « Mon carnet » liste les mots mis de côté, et son bouton tire parmi eux.
-  « Tous les mots » montre une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots, ceux déjà dits et ceux à revoir), l'interrupteur « Prononciation difficile », puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
+  « Tous les mots » montre une liste de choix (cinq paliers et « Familier », chacun avec son nombre de mots, ceux déjà dits et ceux à revoir), l'interrupteur « Prononciation difficile », « Audio hors ligne » (`OfflineDictionary`), puis le bouton « Tirer 10 mots », qui annonce le vrai nombre.
   L'exercice reprend l'activité Mots, avec la même carte et la même phrase à dire.
   Sa carte montre tout d'un coup : le mot, sa prononciation, son étiquette « UK », « US » ou « Familier » (`badges`), sa traduction, puis la phrase et sa traduction.
   Le mot appris est en mandarine et souligné dans la phrase.

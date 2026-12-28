@@ -39,7 +39,7 @@ test('pastille, exercice en plein cadre, et retour sans perdre les mots dits', a
   await saidLastMonth(page, ['people', 'eye'])
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
-  await nav.getByRole('link', { name: 'Dictionnaire, 2 mots à revoir' }).click()
+  await nav.getByRole('link', { name: 'Dico : dictionnaire, 2 mots à revoir' }).click()
   await expect(page).toHaveURL(/\/dictionnaire$/)
   await expect(page.getByText('2 mots dits sur')).toBeVisible()
 
@@ -99,10 +99,10 @@ test('à 320 px, les libellés tiennent et rien ne passe sous la barre', async (
     const wrong = await nav.locator('.tab').evaluateAll((tabs) =>
       tabs.flatMap((tab) => {
         const box = tab.getBoundingClientRect()
-        return [...tab.querySelectorAll<HTMLElement>('span')]
+        return [...tab.querySelectorAll<HTMLElement>('span:not(.sr-only)')]
           .filter((el) => {
             const range = document.createRange()
-            range.selectNodeContents(el)
+            range.selectNode(el.firstChild!) // sans la suite, masquée, du libellé
             const text = range.getBoundingClientRect()
             return text.left < box.left || text.right > box.right || text.top < 0
           })

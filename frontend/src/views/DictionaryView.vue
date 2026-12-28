@@ -70,10 +70,13 @@ const router = useRouter()
 provideAudioHome('dictionary')
 
 const failed = ref(false)
+/** Les mots et leur index audio sont là ; les mots seuls peuvent l'être avant (Progrès les charge). */
+const audioReady = ref(false)
 async function load(): Promise<boolean> {
   failed.value = false
   try {
     await Promise.all([loadDictionary(), loadVocabularyAudioIndex()])
+    audioReady.value = true
   } catch (error) {
     console.warn('Dictionnaire non chargé', error)
     failed.value = true
@@ -307,7 +310,7 @@ watch(
           </template>
           <!-- Caché plutôt que retiré : une recherche ne coupe pas un téléchargement -->
           <div v-show="!found && source === 'all'" class="offline-slot">
-            <OfflineDictionary :words="words" />
+            <OfflineDictionary v-if="audioReady" :words="words" />
           </div>
           <div v-if="!found && (source === 'all' || notebook.length > 0)" class="thumb-foot">
             <p v-if="pool.length === 0" class="empty" role="status">

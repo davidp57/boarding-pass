@@ -17,7 +17,7 @@ Les séances durent 10 minutes au plus, sur téléphone, avec une ambiance de je
 - XP, niveaux, série de jours, missions, badges en tampons de passeport, récompenses réelles.
 - Plusieurs comptes, chacun avec ses thèmes, son niveau et ses réglages.
 - Une séance se met en pause et se reprend le jour même ; elle peut aussi se faire sans micro.
-- Fonctionne hors ligne, avec les voix des thèmes téléchargés d'avance ; la progression se synchronise au retour du réseau.
+- Fonctionne hors ligne, avec les voix des thèmes et du dictionnaire téléchargées d'avance ; la progression se synchronise au retour du réseau.
 - Le contenu vit dans des fichiers de thème JSON : ajouter un thème ne demande pas de toucher au code.
 
 ## Stack
@@ -31,7 +31,7 @@ Les choix et leurs raisons sont dans [docs/architecture.md](docs/architecture.md
 ## Navigateurs, voix et micro
 
 La voix des phrases anglaises vient de fichiers audio générés à l'avance par un modèle libre, Kokoro, pour l'accent américain et l'accent britannique ([détails](docs/architecture.md#fichiers-audio)).
-Sans fichier (hors ligne, phrase jamais écoutée), l'app prend la voix du navigateur.
+Sans fichier, l'app prend la voix du navigateur ; hors ligne, elle dit que l'audio n'est pas sur l'appareil et où le télécharger.
 La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, l'app envoie la phrase enregistrée à son propre serveur, qui la transcrit avec Whisper, un modèle libre qui tourne en local ([détails](docs/architecture.md#reconnaissance-sur-le-serveur)).
 
 | Navigateur | Lecture à voix haute | Reconnaissance vocale |
@@ -91,7 +91,7 @@ L'API est décrite dans [docs/api.md](docs/api.md).
 Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
 
 Tests de bout en bout (Playwright) : `npm run test:e2e` dans `frontend/`.
-Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours sur un Android émulé (Chromium) et un iPhone émulé (WebKit) : invitation et accueil, scène, séance, thèmes hors ligne et après une mise à jour du serveur, carnet, compte et réglages, hors ligne, micro sans réseau, accessibilité.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours sur un Android émulé (Chromium) et un iPhone émulé (WebKit) : invitation et accueil, scène, séance, thèmes hors ligne et après une mise à jour du serveur, carnet, onglet du dictionnaire, compte et réglages, audio et jeu hors ligne, micro sans réseau, accessibilité.
 WebKit émulé n'est pas Safari sur iOS : il voit les écarts du moteur, pas ceux du micro ni de l'audio d'un vrai téléphone.
 `E2E_PORT` change les ports des serveurs (8123 et 8124 par défaut), quand un autre test tourne déjà sur la machine.
 Un parcours échoue aussi quand le navigateur refuse une ressource au nom de la CSP.
