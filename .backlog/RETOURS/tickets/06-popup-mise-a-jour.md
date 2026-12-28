@@ -35,6 +35,6 @@ Une nouvelle version n'est annoncée que dans « Mon compte et l'app », où per
 - **Fin de séance** : « Retour à l'accueil » installe aussi la version en attente.
   Si le rechargement ne vient pas, le bouton mène maintenant à l'accueil au lieu de rester sans effet.
 
-## Reste à faire
+## Essai sur iPhone
 
-- [ ] Essai sur iPhone, app installée sur l'écran d'accueil : l'annonce au retour au premier plan, puis « Mettre à jour ».
+- [x] Vérifié par David le 2026-12-28, au passage de la production à la 0.2.0 : la feuille de mise à jour fonctionne.
