@@ -1,6 +1,6 @@
 # Lot RETOURS — Corrections après les essais de la 0.2.0
 
-Status: ✅ done
+Status: 🔄 in-progress
 Branch: une branche par PR → develop
 
 ## Problem Statement
@@ -19,6 +19,12 @@ Six tickets : les cinq premiers dans une seule PR, le sixième dans la sienne.
 4. **TEC-026** : « hospital » prononcé « vospital ».
 5. **CHR-006** : retour d'un admin qui a perdu son mot de passe.
 6. **BIZ-059** : une nouvelle version s'annonce sur l'accueil.
+
+Seconds essais, le même jour : les corrections marchent sur iPhone.
+Deux tickets s'y ajoutent, dans une seule PR :
+
+- **BIZ-060** : prévenir quand un audio manque hors ligne, télécharger le dictionnaire.
+- **BIZ-061** : onglet « Dico » dans la barre du bas.
 
 ## Décisions
 
