@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     # Durée de validité des liens à usage unique
     invitation_days: int = 7
     reset_link_hours: int = 24
+    # Adresse publique du site (`https://…`), pour écrire en entier le lien que donne
+    # `python -m backend.reset_link`. L'app n'en a pas besoin : elle connaît la sienne.
+    site_url: str = ""
 
     # Limitation des échecs de connexion, sur une fenêtre glissante
     login_window_minutes: int = 15

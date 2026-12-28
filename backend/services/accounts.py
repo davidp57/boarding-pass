@@ -1,6 +1,7 @@
 """Création, désactivation et suppression des comptes ; premier admin."""
 
 import logging
+from datetime import timedelta
 from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
@@ -13,13 +14,17 @@ from backend.config import get_settings
 from backend.database import get_session, utcnow
 from backend.models.profile import Profile
 from backend.models.user import Invitation, ResetLink, User, UserRole
-from backend.schemas.auth import NewPassword, Username
-from backend.services.auth import hash_password
+from backend.schemas.auth import NewPassword, OneTimeLink, Username
+from backend.services.auth import hash_password, new_token
 from backend.services.passwords import USERNAME_REFUSED_MESSAGE, is_username
 
 logger = logging.getLogger(__name__)
 
 LAST_ADMIN = "dernier admin du serveur"
+
+
+class DisabledAccountError(Exception):
+    """Un compte désactivé ne reçoit pas de lien de mot de passe : il ouvrirait une session."""
 
 
 async def create_user(db: AsyncSession, username: str, password: str, role: UserRole) -> User:
@@ -95,6 +100,24 @@ async def _drop_reset_links(db: AsyncSession, user_id: int) -> None:
     await db.execute(
         delete(ResetLink).where(ResetLink.user_id == user_id, ResetLink.used_at.is_(None))
     )
+
+
+async def issue_reset_link(db: AsyncSession, user: User) -> OneTimeLink:
+    """Crée un lien de mot de passe pour ce compte ; `DisabledAccountError` s'il est désactivé.
+
+    Un seul lien en cours par compte : le nouveau remplace les précédents non utilisés.
+    """
+    await _drop_reset_links(db, user.id)
+    # Relu maintenant que cette requête tient l'écriture : le compte a pu être désactivé depuis
+    await db.refresh(user)
+    if user.disabled_at is not None:
+        await db.rollback()
+        raise DisabledAccountError
+    token, token_hash = new_token()
+    expires_at = utcnow() + timedelta(hours=get_settings().reset_link_hours)
+    db.add(ResetLink(token_hash=token_hash, user_id=user.id, expires_at=expires_at))
+    await db.commit()
+    return OneTimeLink(token=token, expires_at=expires_at)
 
 
 async def _drop_issued_links(db: AsyncSession, user_id: int) -> None:

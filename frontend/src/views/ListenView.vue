@@ -95,8 +95,8 @@ const missing = computed(() =>
       <BpCard tone="sunk" class="howto">
         <p>
           Chaque texte anglais des thèmes et du dictionnaire, avec le fichier audio généré par
-          Kokoro. Un mot mal prononcé se corrige par <code>speechFixes</code>, puis en
-          relançant <code>scripts/generate_audio.py</code>.
+          Kokoro. Un mot mal prononcé se corrige par <code>speechFixes</code>, puis en relançant
+          <code>scripts/generate_audio.py</code>.
         </p>
       </BpCard>
       <SegmentedControl

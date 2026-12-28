@@ -112,6 +112,23 @@ describe('mon compte', () => {
     expect(form.get('[role="alert"]').text()).toContain(message)
   })
 
+  it('mot de passe changé : conseille de vérifier qu’il est gardé, et le conseil reste', async () => {
+    const { wrapper } = open()
+    const advice = () =>
+      wrapper
+        .findAll('[role="status"]')
+        .map((s) => s.text())
+        .join(' ')
+    expect(advice()).not.toContain('Avant de te déconnecter')
+    const form = sheet(wrapper, 0)
+    const fields = form.findAll('input[type="password"]')
+    await fields[0]!.setValue('ancien')
+    await fields[1]!.setValue('dix-caract')
+    await form.get('form').trigger('submit')
+    await flushPromises()
+    expect(advice()).toContain('Avant de te déconnecter')
+  })
+
   it('exporte la progression sans passer par la suppression du compte', async () => {
     vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)

@@ -144,6 +144,23 @@ Chacun peut changer son mot de passe, déconnecter ses autres appareils et suppr
 Un compte supprimé ne revient que par la [restauration](#restaurer) d'une sauvegarde de la base.
 Un nouveau mot de passe fait 10 caractères au moins, et les plus courants sont refusés ; ceux déjà en place marchent toujours.
 
+### Admin sans mot de passe
+
+Un admin qui a perdu son mot de passe demande un lien à un autre admin.
+S'il est le seul, il crée ce lien lui-même, sur le serveur, dans le dossier du `docker-compose.yml` :
+
+```bash
+docker compose exec -u boarding boarding-pass \
+  python -m backend.reset_link mon-identifiant --site https://boarding.example.org
+```
+
+- La commande affiche le lien une seule fois, et ne l'écrit dans aucun journal.
+- Le lien suit les règles de l'écran « Comptes » : il sert une fois, pendant 24 heures (`RESET_LINK_HOURS`), et remplace le précédent.
+  Un compte désactivé est refusé.
+- `SITE_URL`, dans `.env`, évite d'écrire `--site`.
+  Sans l'un ni l'autre, la commande donne la fin du lien, à mettre derrière l'adresse du site.
+- Garder `-u boarding` : la commande refuse de tourner en root, qui laisserait des fichiers que le serveur ne pourrait plus écrire.
+
 Le conteneur n'ouvre aucun port sur l'extérieur : un reverse proxy fournit le HTTPS, indispensable au micro et au service worker.
 Si Caddy tourne aussi dans Docker, mettre les deux conteneurs sur un même réseau et écrire dans le `Caddyfile` :
 
