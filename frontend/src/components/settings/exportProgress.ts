@@ -1,5 +1,5 @@
-// Export de la progression (journal brut et profil) dans un fichier JSON, depuis Progrès et avant
-// la suppression du compte.
+// Export de la progression (journal brut et profil) dans un fichier JSON, depuis Progrès, les réglages
+// du compte et sa suppression.
 import { plural } from '@/components/progress/labels'
 import { toast } from '@/components/ui/toasts'
 import { useGameStore } from '@/stores/game'

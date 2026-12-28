@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Réglages « Mon compte et l'app » : mot de passe, autres appareils, suppression, puis l'app
+// Réglages « Mon compte et l'app » : mot de passe, autres appareils, export, suppression, puis l'app
 // (mise à jour, installation, pages de l'admin, déconnexion).
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -138,6 +138,10 @@ async function logout(): Promise<void> {
           Déconnecter mes autres appareils
         </BpButton>
         <p class="hint">Pour un téléphone perdu ou prêté. Celui-ci reste connecté.</p>
+      </div>
+      <div class="setting">
+        <BpButton variant="ghost" block @click="exportProgress">Exporter ma progression</BpButton>
+        <p class="hint">Un fichier avec ton profil et tout ce que tu as fait.</p>
       </div>
       <BpButton variant="ghost" block :loading="leaving" @click="logout">Me déconnecter</BpButton>
       <BpButton variant="ghost" block class="danger" @click="openDelete">

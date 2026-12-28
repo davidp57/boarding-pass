@@ -56,8 +56,14 @@ test('pause, reprise à la quatrième étape, rechargement, puis bilan, sans tou
   await page.getByRole('link', { name: 'Reprendre ma séance' }).click()
   await expect.poll(() => progress(page)).toMatch(/^Étape 4 /)
 
-  // Coupée net : l'accueil la propose encore
+  // Coupée net : l'accueil la propose encore, et une nouvelle séance ne la remplace pas sans demander
   await page.reload()
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Lancer une séance' }).click()
+  await page.getByRole('button', { name: 'Embarquer' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Tu as une séance en pause' })
+  await sheet.getByRole('button', { name: 'Annuler' }).click()
+  await expect(sheet).toBeHidden()
   await page.goto('/')
   await page.getByRole('link', { name: 'Reprendre ma séance' }).click()
   const summary = page.getByRole('heading', { name: 'Séance bouclée !' })

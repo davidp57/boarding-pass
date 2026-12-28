@@ -112,6 +112,17 @@ describe('mon compte', () => {
     expect(form.get('[role="alert"]').text()).toContain(message)
   })
 
+  it('exporte la progression sans passer par la suppression du compte', async () => {
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    const { wrapper } = open()
+    await wrapper
+      .findAll('section button')
+      .find((b) => b.text() === 'Exporter ma progression')!
+      .trigger('click')
+    expect(click).toHaveBeenCalledTimes(1)
+  })
+
   it('supprime avec le mot de passe, puis mène à la connexion', async () => {
     const { auth, wrapper } = open()
     const form = sheet(wrapper, 1)

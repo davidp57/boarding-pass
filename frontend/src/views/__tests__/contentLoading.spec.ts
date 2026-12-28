@@ -164,4 +164,35 @@ describe('accueil', () => {
     expect(wrapper.findAllComponents(RouterLinkStub).length).toBeGreaterThan(0)
     wrapper.unmount()
   })
+
+  it('séance en pause : un thème retiré des thèmes à bord ne la retient pas', async () => {
+    const { files } = await import('@/content/__tests__/files')
+    const wordOf = (id: string) => files.find((f) => f.id === id)!.levels.beginner!.words[0]!.id
+    const steps = ['kdramas', TRAVEL].map(
+      (themeId): SessionStep => ({
+        kind: 'review',
+        themeId,
+        wordIds: [wordOf(themeId)],
+        seconds: 20,
+      }),
+    )
+    const { pinia } = setupGame({ activeThemes: [TRAVEL] })
+    writeSavedSession(useAuthStore().accountKey!, {
+      version: 1,
+      day: TODAY,
+      plan: { themeId: 'kdramas', level: 'beginner', exhausted: false, steps, seconds: 40 },
+      callsign: null,
+      silent: false,
+      done: [],
+      marks: [0],
+      spans: [{ from: 0, to: 1 }],
+    })
+    net.online = true
+    await loadTheme(TRAVEL)
+    net.online = false
+    const wrapper = mountScreen(HomeView, pinia)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Étape 1 sur 1')
+    wrapper.unmount()
+  })
 })

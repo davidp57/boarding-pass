@@ -220,7 +220,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`).
-  La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
+  La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; avec une séance en pause, « Embarquer » demande d'abord s'il faut la remplacer ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.
 - Page d'un thème : en tête, le bouton « Continuer », qui nomme l'activité conseillée, puis « Mettre à bord » ou « Retirer de mes séances » (`useBoarding` ; le dernier thème ne se retire pas).
   Au bout de chaque ligne, `ProgressTag` dit « Nouveau », « En cours » ou « Fait », avec un chiffre quand il existe ; voir [architecture.md](architecture.md#continuer-un-thème).
@@ -244,7 +244,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   | Voix et micro | `settings-voice` | Accent, vitesse, essai de la voix, reconnaissance et où part la voix, diagnostic du micro |
   | Affichage et sons | `settings-display` | Apparence, sons du jeu |
   | Récompenses réelles | `settings-rewards` | Liste, ajout, retrait |
-  | Mon compte et l'app | `settings-account` | Mot de passe, autres appareils, déconnexion, suppression du compte, mise à jour, installation, place occupée, pages de l'admin, version |
+  | Mon compte et l'app | `settings-account` | Mot de passe, autres appareils, export de la progression, déconnexion, suppression du compte, mise à jour, installation, place occupée, pages de l'admin, version |
 
   Un réglage du profil s'enregistre tout de suite (`useProfileSettings`).
   Un ancien lien vers une section (`/reglages#s-themes`) mène à la bonne page (`formerSection`, dans le routeur).

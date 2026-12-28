@@ -1412,6 +1412,8 @@ Composée automatiquement par `buildSession` (`frontend/src/core/session.ts`), d
   Un autre compte du même téléphone ne la voit pas, et elle ne passe pas d'un appareil à l'autre.
 - L'accueil et l'écran du programme proposent « Reprendre ma séance » (`components/session/ResumeSession.vue`), qui mène à `/session?reprise=1`.
   Il n'y a qu'une séance gardée par compte : une nouvelle séance remplace celle en pause dès sa première action.
+  Tous les chemins vers une nouvelle séance passent par « Embarquer », sur l'écran du programme : avec une séance en pause, ce bouton ouvre une feuille, « Reprendre ma séance », « Commencer une nouvelle séance » ou « Annuler ».
+  Sans séance en pause, il part tout de suite.
   Tant qu'une séance attend, « Reprendre » est le bouton principal de ces deux écrans, et celui d'une nouvelle séance passe en secondaire.
 - La reprise repart du début de l'étape atteinte, avec les mêmes mots : ils sont dans le programme figé, pas retirés du journal.
   Ce qui est refait ne rapporte rien de plus : chaque gain a une clé par jour (voir [Gamification](#gamification)).
