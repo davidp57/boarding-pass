@@ -39,8 +39,11 @@ export interface MatchResult {
   /** Proximité de la meilleure alternative, entre 0 et 1 (1 : tous les mots exacts). */
   score: number
   ok: boolean
-  /** Mots attendus (normalisés) absents de la meilleure alternative, pour les surligner. */
-  missing: string[]
+  /**
+   * Mots attendus absents de la meilleure alternative : leurs places dans la phrase écrite, coupée
+   * aux espaces (`missing.ts` les cite et les marque).
+   */
+  missing: number[]
   /** La meilleure alternative, mot à mot ; absente quand un juge ne compare pas de phrase. */
   heard?: HeardWord[]
   /**
@@ -48,6 +51,16 @@ export interface MatchResult {
    * que soit son score. `heard` est ce qui a été entendu à sa place, `null` quand rien n'y répond.
    */
   lacking?: { form: string; heard: string | null }
+  /**
+   * La phrase est refusée, mais son mot obligatoire a été dit, seul : ce mot, comme la phrase
+   * l'écrit ou comme on l'apprend. L'essai ne compte pas comme un échec (`isMicFailure`).
+   */
+  alone?: string
+}
+
+/** Un essai refusé est un échec, sauf si l'apprenant a dit le mot appris sans sa phrase. */
+export function isMicFailure(result: { ok: boolean; alone?: string }): boolean {
+  return !result.ok && result.alone === undefined
 }
 
 /** Exigence de prononciation : à quel point un mot écorché passe encore. */
@@ -580,6 +593,22 @@ function scoreRadio(
     : null
 }
 
+/** Mots qu'on peut dire devant le mot appris sans que ce soit déjà la phrase (« a close call »). */
+const LEADING = new Set(['a', 'an', 'the', 'to'])
+
+/** Le mot obligatoire dit seul, comme la phrase l'écrit ou comme on l'apprend ; sinon `undefined`. */
+function saidAlone(word: RequiredWord, alternatives: readonly string[]): string | undefined {
+  const forms = [word.form, ...(word.homophones ?? [])].map(glue)
+  for (const alternative of alternatives) {
+    const words = normalize(alternative)
+    const said = [words.join('')]
+    if (words.length > 1 && LEADING.has(words[0]!)) said.push(words.slice(1).join(''))
+    if (said.some((text) => forms.includes(text))) return word.form
+    if (word.base && said.includes(glue(word.base))) return word.base
+  }
+  return undefined
+}
+
 /**
  * Compare la phrase attendue aux alternatives reconnues et garde la meilleure.
  * Chaque alternative a une seconde lecture quand les nombres s'y prêtent (voir `scoreRadio`).
@@ -595,7 +624,9 @@ export function matchUtterance(
   threshold: number = DEFAULT_THRESHOLD,
   required?: RequiredWord,
 ): MatchResult {
-  const target = normalize(expected)
+  const { tokens } = tokenize(expected)
+  const target = tokens.map((token) => token.word)
+  const written = tokens.map((token) => token.raw)
   if (target.length === 0) return { score: 0, ok: false, missing: [] }
   // La première alternative sert de départ : même sans aucun mot retrouvé, l'apprenant voit ce
   // que l'app a entendu
@@ -619,11 +650,15 @@ export function matchUtterance(
     heard: [],
     lacking: places[0] && { form: places[0].form, heard: null },
   }
+  const ok = passes(kept)
+  const alone = ok || !required ? undefined : saidAlone(required, alternatives)
   return {
     score: rounded(kept.score),
-    ok: passes(kept),
-    missing: target.filter((_, index) => kept.scores[index] === 0),
+    ok,
+    // Une contraction (« they'd ») donne deux mots attendus : un seul mot écrit
+    missing: [...new Set(written.filter((_, index) => kept.scores[index] === 0))],
     heard: kept.heard,
     ...(kept.lacking ? { lacking: kept.lacking } : {}),
+    ...(alone === undefined ? {} : { alone }),
   }
 }

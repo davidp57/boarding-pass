@@ -853,7 +853,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   Dans une phrase, un mot écorché pèse peu : « Excuse me, is this sit free? » vaut 0,93 et passe même en stricte.
   Deux mots écorchés et un manquant (« skews me is this sit three ») : 0,67, souple seulement.
 - **Validé, mais imparfait** : une phrase acceptée avec des mots écorchés affiche « Validé ! J'ai entendu : *walkout* », les mots écorchés en couleur.
-  Un mot attendu qui manque est nommé dans l'aide (« Il manquait « two » »).
+  Un mot attendu qui manque est nommé dans l'aide (« Il manquait « two » », voir [Ce qui manquait](#ce-qui-manquait)).
   Une phrase parfaite affiche « Parfait ! » ; l'XP et la répétition espacée ne font pas la différence (validé = réussi).
 - `'s` ne se déplie en `is` qu'après un pronom ou un mot interrogatif (`it's`, `what's`) : ailleurs, c'est un possessif.
   `can't`, `cannot` et `can not` donnent tous `can not`.
@@ -1085,6 +1085,25 @@ La règle : `en` compte au moins trois mots écrits (« I'm sorry » n'en a que 
 « I need a potion » se dit donc seul, car son exemple est « Help! I need a potion! ».
 La carte ne montre alors pas l'exemple, et il n'y a pas de mot obligatoire : toute la phrase compte, à l'exigence choisie.
 Aucun champ ne le dit dans le contenu : la règle suffit.
+
+**Le mot appris dit seul** n'est pas accepté : la phrase entraîne mieux l'oral.
+L'app répond « Oui pour « close call » ! Maintenant, dis toute la phrase. ».
+L'essai ne compte pas comme un échec : ni pour la révision, ni pour le quiz inversé, ni pour le repli « Je l'ai dit ».
+`matchUtterance` le reconnaît (`alone`), et `isMicFailure` porte la règle.
+Un article devant le mot (« a close call »), un homophone et la forme apprise (« lip » pour « lips ») valent le mot seul.
+
+### Ce qui manquait
+
+Les règles sont dans [`frontend/src/core/missing.ts`](../frontend/src/core/missing.ts).
+Elles valent pour toute phrase comparée mot à mot, refusée ou validée avec des défauts : exemple d'un mot, réplique de dialogue ou de quête.
+
+- **Un ou deux mots qui se suivent** : le message les cite, comme la phrase les écrit (« they'd », jamais « they would »).
+- **Davantage, ou des mots séparés** : « Il manquait une partie de la phrase. », et ces mots sont marqués dans la phrase affichée, en couleur et en pointillés (`MarkedText`).
+  Le micro donne leurs places à l'activité (`v-model:missing`).
+- **Rien de reconnu** : le message demande de réessayer, sans marquer toute la phrase.
+- **Lecteur d'écran** : l'annonce du résultat cite les mots marqués, puisque la couleur ne s'entend pas.
+- **Quiz inversé** : la phrase est à trouver (`secret`).
+  Jusqu'à la bonne réponse, aucun message ne cite un de ses mots, et rien n'est marqué.
 
 ## Mot obligatoire
 

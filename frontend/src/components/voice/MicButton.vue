@@ -6,8 +6,10 @@
 // Espace et Entrée maintenus font la même chose. Pendant l'appui, le bouton grossit et une jauge
 // suit le niveau de la voix. Le bouton passe par les états écoute → analyse → réussi ou à refaire ;
 // une phrase refusée montre ce que l'app a entendu, une phrase validée avec des mots écorchés aussi
-// (« Validé ! »), ces mots mis en valeur. Le seuil suit l'exigence de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que
-// `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
+// (« Validé ! »), ces mots mis en valeur. Le mot appris dit seul n'est ni validé ni refusé : l'app
+// demande toute la phrase. Un ou deux mots manquants qui se suivent sont cités ; sinon, `missing`
+// donne leurs places à l'activité, qui les marque dans la phrase affichée. Le seuil suit l'exigence
+// de prononciation du profil. Le repli « Je l'ai dit » apparaît dès que `needsSelfAssessment()` le demande : API absente, micro refusé ou absent, réseau absent,
 // enregistrement qui gêne la reconnaissance, ou deux échecs d'affilée sur la phrase.
 // Pendant l'écoute, la voix est aussi enregistrée (en mémoire) : après la tentative, « Moi » la
 // rejoue et « Modèle » lit la phrase, pour comparer. Quand la reconnaissance passe par le serveur,
@@ -30,7 +32,14 @@ import { announce, type AnnouncementPart } from '@/components/ui/announcer'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { useSounds } from '@/components/ui/sounds'
 import { toast } from '@/components/ui/toasts'
-import { matchUtterance, type HeardWord, type MatchResult, type RequiredWord } from '@/core/match'
+import {
+  isMicFailure,
+  matchUtterance,
+  type HeardWord,
+  type MatchResult,
+  type RequiredWord,
+} from '@/core/match'
+import { missingGroups, missingHint } from '@/core/missing'
 import {
   ASR_MESSAGES,
   AsrError,
@@ -62,7 +71,16 @@ import { usePronunciation } from './usePronunciation'
 import { useSilentMode } from './useSilentMode'
 import { useVoiceState } from './useVoiceState'
 
-export type MicStatus = 'idle' | 'listen' | 'analyse' | 'ok' | 'retry' | 'error' | 'recorded'
+/** `alone` : le mot appris a été dit sans sa phrase. */
+export type MicStatus =
+  | 'idle'
+  | 'listen'
+  | 'analyse'
+  | 'ok'
+  | 'retry'
+  | 'alone'
+  | 'error'
+  | 'recorded'
 
 /** En deçà, un appui est un appui court : l'écoute continue après le relâcher. */
 const HOLD_MS = 300
@@ -84,6 +102,8 @@ const props = withDefaults(
     judge?: (alternatives: string[]) => MatchResult
     /** Mot de `expected` à dire absolument : sans lui, la phrase est refusée. */
     required?: RequiredWord
+    /** La phrase est à trouver : tant qu'elle n'est pas validée, aucun message n'en donne un mot. */
+    secret?: boolean
     /** Montre le repli « Je l'ai dit » quand il est utile ; faux pour une mesure au micro seul. */
     allowSaid?: boolean
     /** Libellé du bouton suivant ; présent, il prend la place du micro. */
@@ -101,6 +121,7 @@ const props = withDefaults(
     successHelp: undefined,
     judge: undefined,
     required: undefined,
+    secret: false,
     allowSaid: true,
     next: undefined,
     model: undefined,
@@ -109,6 +130,11 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>()
+/**
+ * Mots à marquer dans la phrase que l'activité affiche (`missing.ts`), quand il en manquait trop
+ * pour les citer ; vide le reste du temps.
+ */
+const marked = defineModel<readonly number[]>('missing', { default: () => [] })
 
 const voice = useVoiceState()
 const silent = useSilentMode()
@@ -118,9 +144,12 @@ const { threshold } = usePronunciation()
 const slots = useSlots()
 const status = ref<MicStatus>('idle')
 const interim = ref('')
-const missing = ref<string[]>([])
+/** Mots attendus absents de la dernière tentative jugée : leurs places dans la phrase. */
+const missing = ref<number[]>([])
 /** Le mot obligatoire n'a pas été dit, et ce qui a été entendu à sa place. */
 const lacking = ref<MatchResult['lacking']>()
+/** Le mot appris, dit sans sa phrase. */
+const alone = ref<string>()
 const errorMessage = ref<string | null>(null)
 /** URL `blob:` de la dernière tentative, pour « Moi ». */
 const mine = ref<string | null>(null)
@@ -186,6 +215,8 @@ const title = computed(() => {
       return imperfect.value ? 'Validé !' : 'Parfait !'
     case 'retry':
       return 'Presque !'
+    case 'alone':
+      return 'Bon début !'
     case 'error':
       return 'On réessaie ?'
     case 'recorded':
@@ -197,6 +228,27 @@ const title = computed(() => {
 
 /** Nom du modèle dans l'aide : celui du bouton qui le lit. */
 const modelName = slots.listen ? 'la phrase' : 'le modèle'
+
+/** Rien à dévoiler : la phrase est encore à trouver. */
+const hidden = computed(() => props.secret && status.value !== 'ok')
+/** Ce qui manquait à une phrase jugée, sauf si le message parle déjà du mot appris. */
+const hint = computed(() => {
+  if (status.value !== 'ok' && (status.value !== 'retry' || lacking.value)) return null
+  return missingHint(props.expected, missing.value)
+})
+watch(
+  () => (hint.value?.kind === 'part' && !hidden.value ? missing.value : []),
+  (words) => {
+    if (words.length > 0 || marked.value.length > 0) marked.value = words
+  },
+)
+
+/** « Il manquait… », sans point final. */
+const lackingText = computed(() =>
+  hint.value?.kind === 'quote' && !hidden.value
+    ? `Il manquait «\u00a0${hint.value.text}\u00a0»`
+    : 'Il manquait une partie de la phrase',
+)
 
 const help = computed(() => {
   if (silent.value) {
@@ -218,23 +270,29 @@ const help = computed(() => {
     case 'ok':
       if (props.successHelp) return props.successHelp
       // Validée mais imparfaite : ce qui manquait, puis les mots écorchés
-      if (missing.value.length > 0) {
-        const lacking = `Il manquait « ${missing.value.join(' ')} »`
-        return hasClose.value
-          ? `${lacking} ; écoute ${modelName} pour les mots en couleur.`
-          : `${lacking}.`
+      if (hint.value) {
+        // Les mots manquants sont déjà marqués dans la phrase : pas d'autre « mots en couleur »
+        return hasClose.value && hint.value.kind === 'quote'
+          ? `${lackingText.value} ; écoute ${modelName} pour les mots en couleur.`
+          : `${lackingText.value}.`
       }
       return hasClose.value ? `Écoute ${modelName} pour les mots en couleur.` : 'Bien dit.'
     case 'retry':
       if (lacking.value) {
         const { form, heard: instead } = lacking.value
+        if (hidden.value)
+          return instead
+            ? `J'ai entendu «\u00a0${instead}\u00a0» à la place du mot à trouver. Réessaie.`
+            : "Je n'ai pas entendu le mot à trouver. Réessaie."
         return instead
           ? `J'ai entendu «\u00a0${instead}\u00a0» à la place de «\u00a0${form}\u00a0». Réessaie.`
           : `Je n'ai pas entendu «\u00a0${form}\u00a0». Réessaie.`
       }
-      return missing.value.length > 0
-        ? `Il manquait « ${missing.value.join(' ')} ». Réessaie.`
-        : 'Réessaie, un peu plus lentement.'
+      return hint.value ? `${lackingText.value}. Réessaie.` : 'Réessaie, un peu plus lentement.'
+    case 'alone':
+      return hidden.value
+        ? "C'est le bon mot. Maintenant, dis toute la phrase."
+        : `Oui pour «\u00a0${alone.value}\u00a0»\u00a0! Maintenant, dis toute la phrase.`
     case 'error':
       return errorMessage.value ?? ASR_MESSAGES.other
     case 'recorded':
@@ -254,6 +312,11 @@ const help = computed(() => {
 function announceOutcome(): void {
   const parts: AnnouncementPart[] = [title.value]
   if (status.value !== 'ok' || imperfect.value || props.successHelp) parts.push(help.value)
+  // Marqués à l'écran dans la phrase : à l'oreille, il faut les dire
+  if (hint.value?.kind === 'part' && !hidden.value)
+    parts.push('Mots manquants :', {
+      en: missingGroups(props.expected, missing.value).join(', '),
+    })
   if (showHeard.value)
     parts.push("J'ai entendu :", { en: heard.value.map((word) => word.text).join(' ') })
   announce(parts)
@@ -277,6 +340,17 @@ function stopComparing(): void {
 function forgetMine(): void {
   stopComparing()
   mine.value = null
+}
+
+/** Oublie ce que la dernière tentative a donné. */
+function forgetOutcome(): void {
+  interim.value = ''
+  missing.value = []
+  lacking.value = undefined
+  alone.value = undefined
+  heard.value = []
+  lastScore.value = 0
+  errorMessage.value = null
 }
 
 // ── Appui sur le micro ───────────────────────────────────────────────────────────────────────
@@ -449,12 +523,7 @@ async function startAttempt(): Promise<void> {
   forgetMine()
   // Une lecture (phrase modèle, « Moi ») qui joue encore se coupe avant d'ouvrir le micro
   stopSpeaking()
-  interim.value = ''
-  missing.value = []
-  lacking.value = undefined
-  heard.value = []
-  lastScore.value = 0
-  errorMessage.value = null
+  forgetOutcome()
   levelSeen.value = false
   capturing.value = false
   status.value = 'listen'
@@ -517,10 +586,12 @@ async function startAttempt(): Promise<void> {
     if (turn !== attempt) return
     missing.value = result.missing
     lacking.value = result.lacking
-    status.value = result.ok ? 'ok' : 'retry'
+    alone.value = result.alone
+    status.value = result.ok ? 'ok' : isMicFailure(result) ? 'retry' : 'alone'
     // Avant l'événement : l'activité qui en sait plus remplace cette annonce par la sienne
     announceOutcome()
-    sounds.play(result.ok ? 'ok' : 'retry')
+    // Ni réussite ni échec : pas de bruitage pour le mot dit seul
+    if (status.value !== 'alone') sounds.play(result.ok ? 'ok' : 'retry')
     emit('result', result)
   } catch (error) {
     const recorded = await recording
@@ -617,12 +688,7 @@ function reset(forgetFailures = false): void {
   held.value = false
   outside.value = false
   status.value = 'idle'
-  interim.value = ''
-  missing.value = []
-  lacking.value = undefined
-  heard.value = []
-  lastScore.value = 0
-  errorMessage.value = null
+  forgetOutcome()
   if (forgetFailures) resetFailures()
 }
 
@@ -645,6 +711,8 @@ watch(
 
 onBeforeUnmount(() => {
   attempt += 1
+  // L'activité garde sa phrase, ou en affiche une autre : les marques ne valent plus
+  if (marked.value.length > 0) marked.value = []
   micEl.value?.removeEventListener('touchstart', onTouchStart)
   document.removeEventListener('selectionchange', clearSelection)
   meterOff()

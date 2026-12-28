@@ -75,7 +75,7 @@ describe('matchUtterance', () => {
     const result = matchUtterance('I would like a room', ['like room'])
     expect(result.score).toBeCloseTo(0.4)
     expect(result.ok).toBe(false)
-    expect(result.missing).toEqual(['i', 'would', 'a'])
+    expect(result.missing).toEqual([0, 1, 3])
   })
 
   it('la ponctuation et la casse ne changent jamais le score', () => {
@@ -125,7 +125,7 @@ describe('matchUtterance', () => {
     expect(matchUtterance('thank you', [])).toEqual({
       score: 0,
       ok: false,
-      missing: ['thank', 'you'],
+      missing: [0, 1],
       heard: [],
     })
   })

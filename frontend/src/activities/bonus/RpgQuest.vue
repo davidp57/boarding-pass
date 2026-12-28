@@ -27,6 +27,7 @@ import type { Choice, Dialogue, Line } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
+import MarkedText from '../MarkedText.vue'
 import { useActivity, type ActivityResult } from '../shared'
 import { plain } from '../text'
 import { useLineVoice, wait } from './voice'
@@ -59,6 +60,7 @@ const speaking = ref(false)
 const choices = ref<Choice[]>([])
 /** Réplique de l'apprenant hors roue, à dire telle quelle. */
 const toSay = ref<Line | null>(null)
+const missing = ref<readonly number[]>([])
 /** Deux répliques proches : l'apprenant touche celle qu'il a dite. */
 const doubt = ref<[number, number] | null>(null)
 /** Repli « Je l'ai dit » : la roue se touche. */
@@ -323,8 +325,15 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-else-if="toSay" class="say thumb-foot thumb-foot--tall">
-        <p class="to-say" lang="en">{{ plain(toSay.en) }}</p>
-        <MicButton :expected="plain(toSay.en)" @result="onLineResult" @said="commit()" />
+        <p class="to-say" lang="en">
+          <MarkedText :parts="[{ text: plain(toSay.en) }]" :missing="missing" />
+        </p>
+        <MicButton
+          v-model:missing="missing"
+          :expected="plain(toSay.en)"
+          @result="onLineResult"
+          @said="commit()"
+        />
       </div>
     </template>
   </div>

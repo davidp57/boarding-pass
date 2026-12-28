@@ -79,7 +79,7 @@ describe('MicButton avec la reconnaissance vocale', () => {
     FakeRecognition.last.final('I have')
     await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
-    expect(wrapper.text()).toContain('Il manquait « a reservation »')
+    expect(wrapper.text()).toContain('Il manquait «\u00a0a reservation\u00a0». Réessaie.')
     expect(wrapper.text()).not.toContain("Je l'ai dit")
 
     await wrapper.get('.mic').trigger('click')
@@ -823,8 +823,46 @@ describe('MicButton : exigence de prononciation', () => {
     await say(wrapper, 'I have a reservation for tree nice')
     expect(wrapper.get('.mic-state').text()).toBe('Validé !')
     expect(wrapper.get('.mic-help').text()).toBe(
-      'Il manquait « two » ; écoute le modèle pour les mots en couleur.',
+      'Il manquait «\u00a0two\u00a0» ; écoute le modèle pour les mots en couleur.',
     )
+  })
+
+  it('des mots séparés manquent : le message ne les recolle pas, l’activité les marque', async () => {
+    vi.useFakeTimers()
+    const phrase = "That was a close call. One more second and they'd have caught us."
+    const wrapper = mountWith(phrase, {})
+    await say(wrapper, 'That was a close call and they would')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+    expect(wrapper.get('.mic-help').text()).toBe('Il manquait une partie de la phrase. Réessaie.')
+    // « One more second », puis « have caught us. »
+    expect(wrapper.emitted('update:missing')?.slice(-1)[0]).toEqual([[5, 6, 7, 10, 11, 12]])
+    // La couleur ne s'entend pas : l'annonce cite les mots, une seule fois
+    vi.advanceTimersByTime(ANNOUNCE_DELAY_MS)
+    expect(announcement.value).toEqual([
+      'Presque !',
+      'Il manquait une partie de la phrase. Réessaie.',
+      'Mots manquants :',
+      { en: 'One more second, have caught us' },
+      "J'ai entendu :",
+      { en: 'That was a close call and they would' },
+    ])
+    // Une nouvelle tentative efface les marques
+    await wrapper.get('.mic').trigger('click')
+    expect(wrapper.emitted('update:missing')?.slice(-1)[0]).toEqual([[]])
+    vi.useRealTimers()
+  })
+
+  it('une contraction manquante est citée comme la phrase l’écrit', async () => {
+    const wrapper = mountWith("One more second and they'd have caught us.", {})
+    await say(wrapper, 'One more second and have caught us')
+    expect(wrapper.get('.mic-help').text()).toBe("Il manquait «\u00a0they'd\u00a0».")
+  })
+
+  it('rien de reconnu : pas de « il manquait », ni de phrase entière en couleur', async () => {
+    const wrapper = mountWith('I have a reservation', {})
+    await say(wrapper, 'banana')
+    expect(wrapper.get('.mic-help').text()).toBe('Réessaie, un peu plus lentement.')
+    expect(wrapper.emitted('update:missing')).toBeUndefined()
   })
 
   it('une phrase parfaite reste « Parfait ! », sans « J’ai entendu »', async () => {

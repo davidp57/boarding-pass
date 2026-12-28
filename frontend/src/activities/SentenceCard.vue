@@ -9,6 +9,7 @@ import { SpeakButton } from '@/components/voice'
 import type { LevelId } from '@/core/levels'
 import { utterance, type DeckWord } from '@/core/sentence'
 
+import MarkedText from './MarkedText.vue'
 import SentenceText from './SentenceText.vue'
 import { useActivity } from './shared'
 
@@ -21,8 +22,10 @@ const props = withDefaults(
     badge?: string
     /** Boutons qui lisent le mot seul ; faux quand l'app lit déjà la phrase (shadowing). */
     listen?: boolean
+    /** Mots manquants à marquer dans la phrase (`core/missing.ts`). */
+    missing?: readonly number[]
   }>(),
-  { badge: undefined, listen: true },
+  { badge: undefined, listen: true, missing: () => [] },
 )
 
 const { fr } = useActivity()
@@ -38,7 +41,8 @@ const parts = computed(() => utterance(props.word).parts)
         :class="{ long: word.en.length > 11, longest: word.en.length > 24 }"
         lang="en"
       >
-        {{ word.en }}
+        <template v-if="parts">{{ word.en }}</template>
+        <MarkedText v-else :parts="[{ text: word.en }]" :missing="missing" />
       </h2>
       <!-- Une expression qui se dit seule s'écoute déjà au-dessus du micro -->
       <div v-if="parts && listen" class="word-audio" role="group" aria-label="Écouter le mot">
@@ -58,7 +62,7 @@ const parts = computed(() => utterance(props.word).parts)
       <slot name="action" />
     </div>
     <div v-if="parts" class="sentence" :class="{ long: word.example.en.length > 45 }">
-      <SentenceText class="sentence-en" :word="word" />
+      <SentenceText class="sentence-en" :word="word" :missing="missing" />
       <p class="sentence-fr">{{ fr(word.example.fr) }}</p>
     </div>
   </section>

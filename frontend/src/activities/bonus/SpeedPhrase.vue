@@ -45,6 +45,7 @@ type Phase = 'ready' | 'running' | 'done'
 const index = ref(0)
 const phase = ref<Phase>('ready')
 const elapsed = ref(0)
+const missing = ref<readonly number[]>([])
 const word = computed(() => words[index.value]!)
 const saying = computed(() => utterance(word.value))
 /** L'écran dit la phrase d'exemple, pas l'expression seule : le record n'est pas le même. */
@@ -173,6 +174,7 @@ onBeforeUnmount(stopTimer)
           class="big"
           :class="{ long: saying.text.length > 24, longest: saying.text.length > 45 }"
           :word="word"
+          :missing="missing"
           :data-word="word.id"
         />
         <p class="pron-line">
@@ -199,10 +201,11 @@ onBeforeUnmount(stopTimer)
     <div v-if="phase === 'running'" class="say thumb-foot thumb-foot--tall">
       <BpButton variant="ghost" @click="skip">Passer cette phrase</BpButton>
       <MicButton
+        v-model:missing="missing"
         :expected="saying.text"
         :required="saying.required"
         :allow-said="false"
-        idle-help="Garde le doigt sur le micro et dis la phrase, tout de suite."
+        idle-help="Garde le doigt sur le micro et dis toute la phrase, tout de suite."
         @result="onResult"
       />
     </div>
@@ -239,6 +242,8 @@ onBeforeUnmount(stopTimer)
   color: var(--on-lagoon);
   --mark-ink: currentColor;
   --mark-line: var(--sun);
+  --missing-ink: var(--lagoon);
+  --missing-ground: var(--on-lagoon);
   box-shadow: var(--shadow-ticket);
   display: flex;
   flex-direction: column;

@@ -209,6 +209,38 @@ describe('ListeningQuiz : variante inverse', () => {
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
   })
 
+  it('aucun message ne donne la réponse avant l’heure ; le mot seul n’est pas un échec', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    const say = async (text: string) => {
+      await wrapper.get('.mic').trigger('click')
+      FakeRecognition.last.final(text)
+      await flushPromises()
+    }
+    await say('drop')
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('alone')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "C'est le bon mot. Maintenant, dis toute la phrase.",
+    )
+    expect(wrapper.text()).not.toContain('dropped')
+
+    await say('the boss dropped two rings')
+    expect(recorded(record)[0]![1]).toMatchObject({ questionId: 'drop', ok: true })
+  })
+
+  it('les refus ne nomment ni le mot à trouver ni les mots manquants', async () => {
+    withRecognition()
+    const { wrapper } = reverse(DROP)
+    for (const text of ['the boss lost two rings', 'the boss two rings', 'the', 'dropped rings']) {
+      await wrapper.get('.mic').trigger('click')
+      FakeRecognition.last.final(text)
+      await flushPromises()
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
+      expect(wrapper.get('.mic-help').text()).not.toMatch(/drop/)
+      expect(wrapper.find('.missing').exists()).toBe(false)
+    }
+  })
+
   it('montre les mots de la phrase que rien ne laisse deviner', () => {
     withRecognition()
     const example = { en: 'Can you give her a ride home?', fr: 'Tu peux la ramener ?' }

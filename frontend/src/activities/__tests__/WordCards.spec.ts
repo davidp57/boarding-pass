@@ -277,10 +277,36 @@ describe('WordCards : la phrase d’exemple au lieu du mot', () => {
     expect(recorded(record).map(([type]) => type)).toEqual(['word_said'])
   })
 
-  it('le mot seul ne suffit pas', async () => {
-    const { wrapper } = open([DELAY])
-    await answer(wrapper, 'Delay.')
-    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('retry')
-    expect(wrapper.get('.mic-help').text()).toContain('Il manquait')
+  it('le mot seul ne suffit pas, mais ne compte pas comme un échec', async () => {
+    const { wrapper, record } = open([DELAY], { reviewIds: new Set(['dico-delay']) })
+    for (const said of ['Delay.', 'delay', 'A delay.']) {
+      await answer(wrapper, said)
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('alone')
+      expect(wrapper.get('.mic-help').text()).toBe(
+        'Oui pour «\u00a0delay\u00a0»\u00a0! Maintenant, dis toute la phrase.',
+      )
+    }
+    expect(record).not.toHaveBeenCalled()
+    // Trois essais, et toujours pas de repli : aucun n'est un échec
+    expect(wrapper.find('.said').exists()).toBe(false)
+
+    await answer(wrapper, 'There is a delay.')
+    expect(recorded(record)).toEqual([
+      ['word_reviewed', { themeId: DICTIONARY_ID, wordId: 'dico-delay', ok: true }],
+    ])
+  })
+
+  it('les mots manquants séparés sont marqués dans la phrase, le mot appris garde sa marque', async () => {
+    const CLOSE = card('close call', 'That was a close call. One more second and it was over.')
+    const { wrapper } = open([CLOSE])
+    await answer(wrapper, 'a close call and over')
+    expect(wrapper.get('.mic-help').text()).toContain('une partie de la phrase')
+    expect(wrapper.findAll('.sentence-en .missing').map((m) => m.text())).toEqual([
+      'That was',
+      'One more second',
+      'it was',
+    ])
+    expect(wrapper.get('.sentence-en').text()).toBe(CLOSE.example.en)
+    expect(wrapper.get('.sentence-en mark').text()).toBe('close call')
   })
 })

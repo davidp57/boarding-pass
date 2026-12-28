@@ -2,7 +2,7 @@
 // navigateurs » et « Reconnaissance sur le serveur »). Écoute une phrase et la compare à la phrase
 // attendue, par la reconnaissance du navigateur ou par le serveur (`strategy.ts`).
 
-import { matchUtterance, type MatchResult } from '@/core/match'
+import { isMicFailure, matchUtterance, type MatchResult } from '@/core/match'
 
 import {
   cancelServerListening,
@@ -402,7 +402,7 @@ function startListening(Ctor: RecognitionConstructor, options: ListenOptions): P
  * Juge des alternatives reconnues. `key` identifie la phrase à dire : les échecs du repli
  * « Je l'ai dit » se comptent par clé, et une nouvelle clé repart de zéro.
  */
-export interface Scorer<T extends { ok: boolean }> {
+export interface Scorer<T extends { ok: boolean; alone?: string }> {
   key: string
   score(alternatives: string[]): T
   /** Message affiché après un score trop bas. */
@@ -415,11 +415,11 @@ export const RETRY_MESSAGE = 'Presque ! Réécoute la phrase et réessaie.'
  * Écoute l'apprenant, juge ses alternatives avec `scorer` et met à jour l'état :
  * un résultat `ok` remet les échecs à zéro, un résultat raté ou une erreur en ajoute un,
  * un micro refusé ou absent, ou une erreur réseau, active le repli tout de suite.
- * Une écoute interrompue ne compte pas.
+ * Une écoute interrompue ne compte pas, ni le mot appris dit sans sa phrase (`isMicFailure`).
  * Rejette avec une `AsrError` quand rien n'a pu être jugé.
  * Sert à toute activité qui juge autrement qu'en comparant à une phrase (mots-clés, roue de choix).
  */
-export async function listenAndScore<T extends { ok: boolean }>(
+export async function listenAndScore<T extends { ok: boolean; alone?: string }>(
   scorer: Scorer<T>,
   options: ListenOptions = {},
 ): Promise<T> {
@@ -451,7 +451,7 @@ export async function listenAndScore<T extends { ok: boolean }>(
   }
   const result = scorer.score(alternatives)
   if (result.ok) recordSuccess(scorer.key)
-  else recordFailure(scorer.key, scorer.retryMessage ?? RETRY_MESSAGE)
+  else if (isMicFailure(result)) recordFailure(scorer.key, scorer.retryMessage ?? RETRY_MESSAGE)
   return result
 }
 

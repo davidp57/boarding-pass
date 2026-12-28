@@ -60,6 +60,7 @@ const pass = ref<ShadowingPass>('slow')
 /** Le passage automatique en cours de lecture (pour l'animer). */
 const playing = ref(false)
 const said = ref(false)
+const missing = ref<readonly number[]>([])
 const done = ref(0)
 let run = 0
 
@@ -161,7 +162,12 @@ onBeforeUnmount(() => {
           Passer cette phrase
         </BpButton>
       </div>
-      <SentenceCard :word="word" :level="pronLevel(theme, word.id)" :listen="false" />
+      <SentenceCard
+        :word="word"
+        :level="pronLevel(theme, word.id)"
+        :listen="false"
+        :missing="missing"
+      />
       <ol class="passes" aria-label="Passages">
         <li
           v-for="p in SHADOWING_PASSES"
@@ -184,8 +190,9 @@ onBeforeUnmount(() => {
 
     <div v-if="pass === 'solo'" class="say thumb-foot thumb-foot--tall">
       <SentenceMic
+        v-model:missing="missing"
         :word="word"
-        idle-help="Dis la phrase tout seul, avec le même rythme."
+        idle-help="Garde le doigt sur le micro et dis toute la phrase, au même rythme."
         @result="onResult"
         @said="finishWord(true, true)"
       />

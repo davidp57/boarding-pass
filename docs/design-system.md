@@ -144,7 +144,7 @@ Un second appui arrête la lecture ; sans fichiers audio ni synthèse vocale, le
 
 ### `MicButton`
 
-Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `error` et `recorded`.
+Micro de 104 px qui écoute la phrase `expected` et passe par les états `idle`, `listen`, `analyse`, `ok`, `retry`, `alone` (le mot appris dit sans sa phrase), `error` et `recorded`.
 Il se maintient pour parler : le doigt posé enregistre, le relâcher envoie ; un appui court garde l'ancien mode (un appui pour commencer, un pour envoyer), glisser hors du bouton puis relâcher annule, Espace et Entrée maintenus font la même chose ([détails](architecture.md#maintenir-pour-parler)).
 Pendant l'appui, le bouton grossit ; tant que le micro ne capte pas encore, il reste éteint et dit « Une seconde… », puis il passe au lagon avec « Parle ! », et son anneau suit le niveau de la voix.
 Une phrase refusée affiche ce que l'app a entendu (« J'ai entendu : *walkout* »).
@@ -160,6 +160,8 @@ Le texte d'état est au-dessus, la rangée du micro en dessous ; l'activité col
 | `successHelp` | Texte sous « Parfait ! » ou « Validé ! » |
 | `judge` | Juge propre à l'activité, `(alternatives) => MatchResult` : mots-clés, roue de choix ; il remplace la comparaison à `expected`, qui reste la clé des échecs du repli et de la remise à zéro |
 | `required` | Mot à dire absolument dans `expected` ; absent, la phrase est refusée et l'aide dit ce qui a été entendu à la place ([détails](architecture.md#mot-obligatoire)) |
+| `secret` | La phrase est à trouver : tant qu'elle n'est pas validée, aucun message n'en cite un mot |
+| `v-model:missing` | Places des mots à marquer dans la phrase affichée, à passer à `MarkedText`, `SentenceText` ou `SentenceCard` ([détails](architecture.md#ce-qui-manquait)) |
 | `allowSaid` | Faux pour masquer « Je l'ai dit » (mesure au micro seul) ; vrai par défaut |
 | `next` | Libellé du bouton suivant ; présent, le micro glisse à gauche et rétrécit, et le bouton suivant apparaît à sa place, au centre |
 | `model` | Phrase lue par « Modèle » ; par défaut `expected`, sauf avec `judge` ; vide, le bouton est masqué |
