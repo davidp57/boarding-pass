@@ -21,6 +21,7 @@ Première version étiquetée.
 - Audio d'un thème à télécharger pour l'écouter hors ligne.
 - Hors ligne, le micro enregistre l'apprenant, qui se compare au modèle ; la vérification revient seule avec le réseau.
 - Un mot s'apprend dans sa phrase : le mot dit seul ne compte pas comme un échec, et les mots oubliés se voient dans la phrase.
+- Une nouvelle version s'annonce sur l'accueil, avec le choix de l'installer tout de suite ou plus tard ; l'app la cherche à chaque retour au premier plan.
 - Mon compte : mot de passe, autres appareils, export de la progression, suppression ; écran d'administration.
 - Apparence claire ou sombre, texte à la taille choisie sur le téléphone, résultats annoncés aux lecteurs d'écran.
 - Ouverture allégée : le contenu de chaque thème est un fichier à part.

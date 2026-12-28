@@ -30,8 +30,8 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [ACCUEIL](ACCUEIL/PRD.md) — du lien d'invitation à la première phrase : parcours d'accueil, thèmes à bord depuis leur page, « Continuer » sur la page d'un thème, lien d'invitation vérifié (BIZ-045→048) | ✅ |
 | [COMPTE](COMPTE/PRD.md) — mon compte (mot de passe, autres appareils, suppression), écran admin complété, mots de passe courants refusés, en-têtes de sécurité, erreurs du front remontées, mention de la voix (BIZ-049→051, TEC-020→022) | ✅ |
 | [FINITION](FINITION/PRD.md) — texte en `rem` et annonces, réglages en sous-pages, séance à reprendre et sans micro, dictionnaire avec recherche, hors ligne, poids du front, tests WebKit et accessibilité (BIZ-052→055, TEC-023→025) | ✅ |
-| [RETOURS](RETOURS/PRD.md) — corrections après les essais de la 0.2.0 sur iPhone : toute la phrase, micro hors ligne, séance en pause protégée, « hospital », mot de passe admin perdu (BIZ-056→058, TEC-026, CHR-006) | ✅ |
+| [RETOURS](RETOURS/PRD.md) — corrections après les essais de la 0.2.0 sur iPhone : toute la phrase, micro hors ligne, séance en pause protégée, « hospital », mot de passe admin perdu, mise à jour annoncée sur l'accueil (BIZ-056→059, TEC-026, CHR-006) | ✅ |
 
 ## Prochains numéros libres
 
-BIZ-059 · TEC-027 · CHR-007
+BIZ-060 · TEC-027 · CHR-007

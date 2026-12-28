@@ -14,6 +14,7 @@ import ThemeView from '../ThemeView.vue'
 import { event, memoryStorage, mountScreen, said, setupGame, TRAVEL } from './gameFixture'
 import { SUFFIX } from './leveledCatalog'
 
+vi.mock('virtual:pwa-register', () => ({ registerSW: () => vi.fn() }))
 vi.mock('@/content/themes', async () => (await import('./leveledCatalog')).leveledThemes())
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 

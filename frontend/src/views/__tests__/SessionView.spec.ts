@@ -9,6 +9,7 @@ import { MicButton } from '@/components/voice'
 import type { EventType, GameEvent, PayloadByType } from '@/core/events'
 import { useAuthStore } from '@/stores/auth'
 import * as recorder from '@/services/voice/recorder'
+import { applyUpdate, updateAvailable } from '@/services/pwa/register'
 
 import SessionView from '../SessionView.vue'
 import { memoryStorage, mountScreen, said, setupGame, TODAY, TRAVEL } from './gameFixture'
@@ -27,7 +28,7 @@ vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))
 // Le service worker n'existe pas sous Node : pas de nouvelle version à installer
 vi.mock('@/services/pwa/register', async () => {
   const { ref } = await import('vue')
-  return { updateAvailable: ref(false), applyUpdate: vi.fn() }
+  return { updateAvailable: ref(false), updating: ref(false), applyUpdate: vi.fn() }
 })
 
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()))
@@ -140,6 +141,26 @@ describe('SessionView', () => {
     expect(wrapper.get('[role="img"][aria-label^="Tampon"]').attributes('aria-label')).toContain(
       '1er mot',
     )
+  })
+
+  it('bilan : la nouvelle version s’installe, et l’accueil s’ouvre si rien ne se recharge', async () => {
+    let giveUp = (_: false) => {}
+    vi.mocked(applyUpdate).mockReturnValue(new Promise((resolve) => (giveUp = resolve)))
+    updateAvailable.value = true
+    try {
+      const { wrapper } = setup()
+      await embark(wrapper)
+      for (const step of ['Mots', 'Quiz', 'Dialogue', 'Fin']) await finishStep(wrapper, step)
+      const home = wrapper.findAll('button').find((b) => b.text() === 'Retour à l’accueil')!
+      await home.trigger('click')
+      expect(applyUpdate).toHaveBeenCalledTimes(1)
+      expect(push).not.toHaveBeenCalled()
+      giveUp(false)
+      await flushPromises()
+      expect(push).toHaveBeenCalledWith({ name: 'home' })
+    } finally {
+      updateAvailable.value = false
+    }
   })
 
   it('une fin annoncée deux fois par la même activité ne saute pas d’étape', async () => {

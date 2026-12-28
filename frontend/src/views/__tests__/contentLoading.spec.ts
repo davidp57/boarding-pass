@@ -53,6 +53,9 @@ vi.mock('@/services/pwa/chunks', () => ({
 }))
 vi.mock('@/services/pwa/register', () => ({
   updateAvailable: { value: false },
+  updatePostponed: { value: false },
+  updateStalled: { value: false },
+  updating: { value: false },
   applyUpdate: vi.fn(),
 }))
 vi.mock('@/components/ui/confetti', () => ({ celebrate: vi.fn() }))

@@ -28,6 +28,8 @@ const props = defineProps<{
   place: string
   /** Résumé d'une ligne : « 9 minutes, 5 mots dits, une scène jouée ». */
   subtitle: string
+  /** Une nouvelle version de l'app s'installe : la page va se recharger. */
+  updating?: boolean
 }>()
 
 const emit = defineEmits<{ leave: [] }>()
@@ -140,7 +142,9 @@ const level = computed(() => props.report.level)
       </section>
 
       <div class="thumb-foot">
-        <BpButton block @click="emit('leave')">Retour à l’accueil</BpButton>
+        <BpButton block :loading="updating" @click="emit('leave')">{{
+          updating ? 'Mise à jour en cours…' : 'Retour à l’accueil'
+        }}</BpButton>
       </div>
     </div>
   </section>

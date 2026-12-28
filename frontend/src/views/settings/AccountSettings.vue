@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { exportProgress } from '@/components/settings/exportProgress'
+import UpdateStalled from '@/components/shell/UpdateStalled.vue'
 import StorageUsage from '@/components/settings/StorageUsage.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import BpButton from '@/components/ui/BpButton.vue'
@@ -14,7 +15,7 @@ import TextField from '@/components/ui/TextField.vue'
 import { toast } from '@/components/ui/toasts'
 import { NetworkError } from '@/services/api'
 import { canInstall, installed, isIos, promptInstall } from '@/services/pwa/install'
-import { applyUpdate, updateAvailable } from '@/services/pwa/register'
+import { applyUpdate, updateAvailable, updateStalled, updating } from '@/services/pwa/register'
 import { VERSION_LABEL } from '@/services/version'
 import { DeletionUnconfirmed, useAuthStore } from '@/stores/auth'
 import { accountErrorMessage } from '@/views/auth/authErrors'
@@ -162,7 +163,10 @@ async function logout(): Promise<void> {
       <h2 id="s-app">L'app</h2>
       <BpCard v-if="updateAvailable" tone="sunk" class="stack">
         <p>Une nouvelle version est prête.</p>
-        <BpButton variant="sun" @click="applyUpdate">Mettre à jour maintenant</BpButton>
+        <UpdateStalled v-if="updateStalled" />
+        <BpButton variant="sun" :loading="updating" @click="applyUpdate">{{
+          updating ? 'Mise à jour en cours…' : 'Mettre à jour maintenant'
+        }}</BpButton>
       </BpCard>
       <BpButton v-if="canInstall" variant="ghost" block @click="install">
         Installer Boarding Pass sur ce téléphone

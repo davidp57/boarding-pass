@@ -302,7 +302,12 @@ Une nouvelle version ne prend la main qu'une fois tous ses fichiers rangés : l'
 Tant qu'elle attend, l'ancienne version garde ses propres morceaux.
 Les routes `/api/` ne passent jamais par son cache.
 Une nouvelle version ne coupe jamais une scène en cours : elle s'installe au retour après 30 minutes d'absence, au prochain lancement, ou quand l'interface le décide (`applyUpdate`, à un moment calme).
-Les réglages (« Mon compte et l'app ») proposent « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
+L'app cherche une nouvelle version au lancement, toutes les heures, et à chaque retour au premier plan, avec cinq minutes au moins entre deux recherches ; hors ligne, l'échec est silencieux et le retour suivant réessaie.
+Quand une version attend, l'accueil l'annonce dans une feuille du bas (`UpdateSheet`), avec « Mettre à jour » et « Plus tard ».
+La feuille ne s'ouvre nulle part ailleurs, ni par-dessus une autre feuille ; fermée, elle ne revient qu'à la prochaine ouverture de l'app.
+La mise à jour recharge la page sans rien perdre : les actions et les réglages pas encore envoyés sont dans IndexedDB, la séance en pause dans `localStorage`.
+Si le rechargement n'est pas venu au bout de 8 s, l'écran redevient utilisable et conseille de fermer puis de rouvrir l'app.
+Les réglages (« Mon compte et l'app ») proposent aussi « Mettre à jour maintenant » quand une version attend, et l'installation sur l'écran d'accueil quand le navigateur la permet.
 
 Au démarrage, un serveur injoignable, indisponible (5xx) ou muet plus de 8 s rouvre la dernière session connue ; une réponse inattendue renvoie vers la connexion plutôt que de laisser l'app bloquée.
 Le design system, les boutons voix et les routes de la coquille sont décrits dans [design-system.md](design-system.md).
