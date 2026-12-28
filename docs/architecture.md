@@ -871,7 +871,7 @@ Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jou
   - Limite : « eleven » et « one one » s'écrivent tous deux « 11 » ; les deux passent.
     C'est pourquoi l'indicatif n'a qu'un chiffre (« Ninja one »).
   - Le score ordinaire tolère toujours un nombre faux dans une phrase longue, comme n'importe quel autre mot.
-- Sans API, ou micro refusé : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
+- Sans API, micro refusé ou hors ligne : bouton « Je l'ai dit » (auto-évaluation), qui produit le même événement avec `selfAssessed: true`.
 - Les alternatives viennent de la reconnaissance du navigateur ou du serveur (voir « Reconnaissance sur le serveur ») : le comparateur et les juges ne voient pas la différence.
 - `listenAndScore(scorer)` (`services/voice/asr.ts`) écoute et confie les alternatives à un juge (`scorer.score`) ; il tient le compteur d'échecs par phrase (`scorer.key`) qui fait apparaître « Je l'ai dit ».
   `listenAndMatch` s'appuie dessus avec le comparateur ; une activité qui juge autrement (mots-clés, roue de choix) passe son propre juge.
@@ -979,6 +979,26 @@ L'app, les thèmes et les index audio sont précachés ; les fichiers audio, non
   Sans lui, le navigateur peut effacer la base locale quand la place manque, et avec elle les actions pas encore envoyées.
   Les réglages affichent la place occupée (`navigator.storage.estimate()`), et si elle est protégée.
 - Un navigateur sans ces API garde tout le reste : aucune ne lève d'erreur.
+- **Micro** : il ne fait plus qu'enregistrer (voir « Micro hors ligne »).
+- **Bandeau** (`OfflineIndicator`) : il est dans le flux, au-dessus de l'écran, et pousse le contenu vers le bas.
+  Il ne recouvre donc ni la progression ni un bouton, texte agrandi compris ; il défile avec la page.
+  Un écran plein cadre prend la place qui reste (`flex: 1`), pas toute la hauteur de l'appareil : sinon le bas de l'exercice sortirait de l'écran.
+
+## Micro hors ligne
+
+Hors ligne, personne ne peut vérifier la voix : ni notre serveur, ni celui du navigateur.
+L'app le dit dès le départ, au lieu de laisser parler pour rien.
+
+- **Le micro ne fait qu'enregistrer** : l'apprenant compare « Moi » et le modèle, puis touche « Je l'ai dit », un vrai bouton, présent dès le premier mot.
+  Les points et les révisions suivent la règle habituelle de « Je l'ai dit » (`selfAssessed`).
+- **Savoir qu'on est hors ligne** (`services/voice/network.ts`) : le navigateur prévient quand le réseau tombe.
+  Il se trompe parfois dans l'autre sens, et se dit en ligne sur un réseau qui ne mène nulle part : un envoi au serveur qui échoue vaut donc aussi « hors ligne ».
+- **Retour** : tant qu'un micro est affiché, l'app interroge `/api/health` au retour du réseau, puis toutes les 5 s.
+  Dès que le serveur répond, la vérification revient, sans recharger ni attendre un essai réussi.
+- **Réseau perdu pendant l'analyse** : l'enregistrement reste, et l'écran passe à la comparaison ; la tentative ne compte pas comme un échec.
+- **Une tentative garde son mode jusqu'au bout** : le réseau qui revient pendant un enregistrement n'en fait pas une vérification.
+- **Reconnaissance en panne, mais en ligne** (`networkError` : serveur en erreur, service de Google injoignable) : le micro reste actif, pour réessayer, et « Je l'ai dit » apparaît.
+- **Sans « Je l'ai dit »** (la phrase la plus rapide mesure un temps au micro) : l'activité dit qu'elle demande le réseau, et propose de passer la phrase.
 
 ## Se réécouter
 
@@ -1036,7 +1056,8 @@ L'app y envoie donc l'enregistrement de la phrase à son propre serveur, qui le 
   Le téléphone ne cherche pas la fin de la parole : la détection au niveau sonore, essayée d'abord, ne se déclenchait pas sur iPhone.
   Le contexte audio de la jauge est relancé dans le geste (iOS laisse muet un contexte créé hors geste).
   L'écran passe de « Je t'écoute… » à « J'analyse… » pendant l'envoi.
-- **Repli** : hors ligne, serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme pour une erreur réseau de Chrome.
+- **Repli** : serveur en erreur ou occupé, ou sans réponse en 15 s : « Je l'ai dit » apparaît tout de suite, comme quand le service de Chrome ne répond pas.
+  Serveur injoignable : voir « Micro hors ligne ».
   Rien de reconnu (silence) compte comme un échec ordinaire.
 - **Route** : `POST /api/asr` (voir [api.md](api.md#reconnaissance-vocale)), réservée aux comptes connectés.
   Le corps est l'audio brut : WebM/Opus (Chrome), MP4/AAC (Safari), Ogg/Opus (Firefox), 1 Mo et 15 s au plus.

@@ -48,6 +48,7 @@ La reconnaissance vocale est celle du navigateur quand elle est fiable ; sinon, 
   Lui aussi demande du réseau.
 - Le réglage « Reconnaissance de la voix » (automatique, navigateur, serveur) impose l'une ou l'autre sur cet appareil ; l'app dit dessous où part la voix.
 - Sans reconnaissance, sans réseau, ou si le micro est refusé, chaque activité reste faisable : le bouton « Je l'ai dit » apparaît, et l'apprenant valide lui-même sa phrase.
+  Hors ligne, le micro l'enregistre pour qu'il se compare au modèle ; la vérification revient seule avec le réseau.
   Il apparaît aussi après deux essais ratés sur la même phrase.
 - Les voix des navigateurs, en secours, varient d'un appareil à l'autre.
   L'app prend la voix de l'accent choisi dans les réglages (américain ou britannique), sinon n'importe quelle voix anglaise.
@@ -90,7 +91,7 @@ L'API est décrite dans [docs/api.md](docs/api.md).
 Le design system et la coquille du front sont décrits dans [docs/design-system.md](docs/design-system.md).
 
 Tests de bout en bout (Playwright) : `npm run test:e2e` dans `frontend/`.
-Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours sur un Android émulé (Chromium) et un iPhone émulé (WebKit) : invitation et accueil, scène, séance, thèmes hors ligne et après une mise à jour du serveur, carnet, compte et réglages, hors ligne, accessibilité.
+Il construit le front, démarre le backend sur une base SQLite jetable, puis joue les parcours sur un Android émulé (Chromium) et un iPhone émulé (WebKit) : invitation et accueil, scène, séance, thèmes hors ligne et après une mise à jour du serveur, carnet, compte et réglages, hors ligne, micro sans réseau, accessibilité.
 WebKit émulé n'est pas Safari sur iOS : il voit les écarts du moteur, pas ceux du micro ni de l'audio d'un vrai téléphone.
 `E2E_PORT` change les ports des serveurs (8123 et 8124 par défaut), quand un autre test tourne déjà sur la machine.
 Un parcours échoue aussi quand le navigateur refuse une ressource au nom de la CSP.

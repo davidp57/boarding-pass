@@ -182,3 +182,16 @@ describe('SpeedPhrase : phrase la plus rapide', () => {
     expect(record.mock.calls.filter(([type]) => type === 'sprint_completed')).toHaveLength(1)
   })
 })
+
+describe('Phrase la plus rapide, hors ligne', () => {
+  it('le chrono ne part pas : l’écran le dit et propose de passer', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const { wrapper } = mountSprint()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('le chrono demande le réseau')
+    expect(buttons(wrapper, 'Go !')).toHaveLength(0)
+    await buttons(wrapper, 'Passer cette phrase')[0]!.trigger('click')
+    expect(buttons(wrapper, 'Phrase suivante')).toHaveLength(1)
+    onLine.mockRestore()
+  })
+})

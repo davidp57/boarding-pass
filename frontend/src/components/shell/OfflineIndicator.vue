@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bandeau discret « Hors ligne, N actions en attente ». Il n'apparaît que lorsque l'appareil
+// Bandeau « Hors ligne, N actions en attente », en haut de l'écran. Il n'apparaît que lorsque l'appareil
 // est hors ligne, ou quand la synchro bute (« Réessayer » relance l'envoi).
 // Un journal plein ne se règle pas en réessayant : il renvoie vers la personne qui gère l'app.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -53,7 +53,7 @@ async function retry(): Promise<void> {
 </script>
 
 <template>
-  <div class="offline-zone" role="status" aria-live="polite">
+  <div role="status" aria-live="polite">
     <div v-if="offline || failing || full" class="offline" data-testid="offline-indicator">
       <BpIcon name="offline" :size="18" />
       <span>{{ text }}</span>
@@ -63,39 +63,28 @@ async function retry(): Promise<void> {
 </template>
 
 <style scoped>
-.offline-zone {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  height: 0;
-  display: flex;
-  justify-content: center;
-}
-
+/* Dans le flux, au-dessus de l'écran : il prend sa place, et ne recouvre donc ni la progression ni
+   un bouton, quelle que soit la taille du texte. Il défile avec la page. */
 .offline {
-  margin-top: max(8px, env(safe-area-inset-top));
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  height: fit-content;
-  padding: 6px 6px 6px 12px;
-  min-height: 36px;
-  border-radius: var(--r-pill);
+  justify-content: center;
+  gap: 2px 8px;
+  padding: max(6px, env(safe-area-inset-top)) var(--gutter) 6px;
   background: var(--ink);
   color: var(--bg);
   font-size: var(--text-14);
   font-weight: 700;
-  box-shadow: var(--shadow-ticket);
 }
 
-.offline:not(:has(button)) {
-  padding-right: 14px;
+.offline svg {
+  flex: none;
 }
 
 .offline button {
   min-height: var(--tap);
-  margin: -6px 0;
-  padding: 0 12px;
+  padding: 0 16px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--sun);

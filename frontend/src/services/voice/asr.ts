@@ -4,6 +4,7 @@
 
 import { isMicFailure, matchUtterance, type MatchResult } from '@/core/match'
 
+import { browserOffline } from './network'
 import {
   cancelServerListening,
   finishServerListening,
@@ -12,11 +13,13 @@ import {
 } from './server-asr'
 import {
   recordFailure,
+  recordHeard,
   recordMicUnavailable,
   recordNetworkError,
   recordPermissionDenied,
   recordSuccess,
   setAvailability,
+  setOffline,
 } from './state'
 import { activeStrategy } from './strategy'
 import { isTtsAvailable, stopSpeaking } from './tts'
@@ -414,7 +417,8 @@ export const RETRY_MESSAGE = 'Presque ! Réécoute la phrase et réessaie.'
 /**
  * Écoute l'apprenant, juge ses alternatives avec `scorer` et met à jour l'état :
  * un résultat `ok` remet les échecs à zéro, un résultat raté ou une erreur en ajoute un,
- * un micro refusé ou absent, ou une erreur réseau, active le repli tout de suite.
+ * un micro refusé ou absent, une reconnaissance en panne ou un réseau absent active le repli tout
+ * de suite.
  * Une écoute interrompue ne compte pas, ni le mot appris dit sans sa phrase (`isMicFailure`).
  * Rejette avec une `AsrError` quand rien n'a pu être jugé.
  * Sert à toute activité qui juge autrement qu'en comparant à une phrase (mots-clés, roue de choix).
@@ -436,6 +440,13 @@ export async function listenAndScore<T extends { ok: boolean; alone?: string }>(
         recordMicUnavailable(asrError.message)
         break
       case 'network':
+        // Celui du navigateur peut manquer seul : le nôtre répond peut-être
+        if (browserOffline() || (options.strategy ?? activeStrategy()) === 'server') {
+          setOffline(true)
+          break
+        }
+        recordNetworkError(asrError.message)
+        break
       case 'server':
         recordNetworkError(asrError.message)
         break
@@ -449,6 +460,7 @@ export async function listenAndScore<T extends { ok: boolean; alone?: string }>(
     }
     throw asrError
   }
+  recordHeard()
   const result = scorer.score(alternatives)
   if (result.ok) recordSuccess(scorer.key)
   else if (isMicFailure(result)) recordFailure(scorer.key, scorer.retryMessage ?? RETRY_MESSAGE)

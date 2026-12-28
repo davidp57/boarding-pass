@@ -492,7 +492,7 @@ describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
     expect(wrapper.get('.mic-zone').attributes('data-capture')).toBe('on')
   })
 
-  it('hors ligne : « Je l’ai dit » apparaît tout de suite', async () => {
+  it('réseau perdu pendant l’analyse : la voix reste à comparer, « Je l’ai dit » valide', async () => {
     const wrapper = mountMic()
     await wrapper.get('.mic').trigger('click')
     await flushPromises()
@@ -500,9 +500,95 @@ describe('MicButton : reconnaissance par le serveur (iPhone)', () => {
     await flushPromises()
     respond(null, 0)
     await flushPromises()
+    expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+    expect(wrapper.get('.mic-help').text()).toBe(
+      "Je n'ai pas pu envoyer ta voix. Compare avec le modèle, puis touche « Je l'ai dit ».",
+    )
+    expect(wrapper.findAll('.cmp').map((b) => b.text())).toEqual(['Moi', 'Modèle'])
+    expect(getVoiceState().offline).toBe(true)
+
+    // Le serveur répond de nouveau : la vérification revient seule, la tentative reste à valider
+    vi.mocked(fetch).mockImplementation(async () => new Response('{}'))
+    window.dispatchEvent(new Event('online'))
+    await flushPromises()
+    expect(getVoiceState().offline).toBe(false)
+    await wrapper.get('.said').trigger('click')
+    expect(wrapper.emitted('said')).toHaveLength(1)
+  })
+
+  it('serveur en erreur : le micro reste, pour réessayer', async () => {
+    const wrapper = mountMic()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    await wrapper.get('.mic').trigger('click')
+    await flushPromises()
+    respond({ detail: 'serveur occupé' }, 503)
+    await flushPromises()
     expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('error')
     expect(wrapper.find('.said').exists()).toBe(true)
-    expect(getVoiceState().networkError).toBe(true)
+    expect(getVoiceState()).toMatchObject({ offline: false, networkError: true })
+  })
+
+  describe('hors ligne', () => {
+    const go = async (online: boolean) => {
+      Object.assign(navigator, { onLine: online })
+      window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+      await flushPromises()
+    }
+    const HELP =
+      "Hors ligne, je ne peux pas vérifier ta voix. Enregistre-toi, compare, puis touche « Je l'ai dit »."
+
+    it('dès le premier mot : consigne, « Je l’ai dit », et le micro ne fait qu’enregistrer', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      expect(wrapper.get('.mic-help').text()).toBe(HELP)
+      expect(wrapper.find('.said').exists()).toBe(true)
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+      expect(wrapper.find('.cmp').text()).toBe('Moi')
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(wrapper.emitted('result')).toBeUndefined()
+    })
+
+    it('la vérification revient avec le réseau, une fois le serveur joint', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      // Le navigateur se dit en ligne, mais rien ne répond
+      fetchMock.mockImplementation(async () => new Response('', { status: 502 }))
+      await go(true)
+      expect(wrapper.get('.mic-help').text()).toBe(HELP)
+      fetchMock.mockImplementation(async () => new Response('{}'))
+      await go(true)
+      expect(wrapper.get('.mic-help').text()).toContain('Garde le doigt sur le micro')
+      expect(wrapper.find('.said').exists()).toBe(false)
+    })
+
+    it('un enregistrement commencé hors ligne se termine comme tel, réseau revenu ou non', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      fetchMock.mockImplementation(async () => new Response('{}'))
+      await go(true)
+      await wrapper.get('.mic').trigger('click')
+      await flushPromises()
+      expect(wrapper.get('.mic-zone').attributes('data-mic')).toBe('recorded')
+      expect(wrapper.find('.said').exists()).toBe(true)
+    })
+
+    it('sans « Je l’ai dit » : dit que l’exercice demande le réseau', async () => {
+      Object.assign(navigator, { onLine: false })
+      const wrapper = mountMic()
+      await wrapper.setProps({ allowSaid: false })
+      expect(wrapper.get('.mic-help').text()).toBe(
+        'Hors ligne, je ne peux pas vérifier ta voix. Cet exercice demande le réseau.',
+      )
+      expect(wrapper.get('.mic').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.said').exists()).toBe(false)
+    })
   })
 })
 

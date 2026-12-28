@@ -6,13 +6,14 @@
 // journal ; un record battu déclenche une petite fête. Le temps inclut le geste sur le micro et
 // l'analyse du navigateur : il compare une phrase à elle-même, pas à une règle absolue.
 // Sans reconnaissance vocale, l'activité n'a pas de sens (pas d'auto-évaluation) : l'hôte la masque.
+// Hors ligne, le chrono ne part pas : l'écran le dit, et propose de passer la phrase.
 // Événements : `sprint_said` par phrase validée (temps crédible seulement), `sprint_completed`.
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
 import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
-import { MicButton } from '@/components/voice'
+import { MicButton, useVoiceState } from '@/components/voice'
 import { beatsRecord, drawSprint, sprintKey, sprintTime } from '@/core/bonus'
 import type { MatchResult } from '@/core/match'
 import { utterance } from '@/core/sentence'
@@ -34,6 +35,7 @@ const emit = defineEmits<{ progress: [current: number, total: number]; done: [Ac
 
 const { record, cheer, finale, sounds } = useActivity()
 const game = useGameStore()
+const voice = useVoiceState()
 
 const words = drawSprint(props.theme, props.seed ?? freshSeed()).flatMap((id) => {
   const word = props.theme.words.find((w) => w.id === id)
@@ -161,7 +163,10 @@ onBeforeUnmount(stopTimer)
 
     <section class="card" :data-phase="phase" aria-label="Phrase à dire">
       <template v-if="phase === 'ready'">
-        <p class="tag">Prêt ? La phrase s'affiche au top.</p>
+        <p v-if="voice.offline" class="tag">
+          Hors ligne, je ne peux pas vérifier ta voix : le chrono demande le réseau.
+        </p>
+        <p v-else class="tag">Prêt ? La phrase s'affiche au top.</p>
         <p class="big mask" aria-hidden="true">· · ·</p>
         <p v-if="personalBest !== undefined" class="best">
           Ton record : <b>{{ formatSeconds(personalBest) }}</b>
@@ -211,7 +216,10 @@ onBeforeUnmount(stopTimer)
     </div>
 
     <div v-if="phase === 'ready' || phase === 'done'" class="foot thumb-foot">
-      <BpButton v-if="phase === 'ready'" @click="go">Go !</BpButton>
+      <BpButton v-if="phase === 'ready' && voice.offline" @click="skip">
+        Passer cette phrase
+      </BpButton>
+      <BpButton v-else-if="phase === 'ready'" @click="go">Go !</BpButton>
       <BpButton v-else-if="phase === 'done'" @click="next">
         {{ last ? 'Terminer' : 'Phrase suivante' }}
       </BpButton>

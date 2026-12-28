@@ -16,8 +16,13 @@ export interface VoiceState {
   /** Aucun micro utilisable (absent ou occupé). */
   micUnavailable: boolean
   /**
-   * La reconnaissance n'a pas joint son service : Chrome hors ligne, ou notre serveur hors
-   * ligne, en erreur ou muet. « Je l'ai dit » prend le relais.
+   * Pas de réseau, ou notre serveur injoignable : le micro ne fait plus qu'enregistrer, et « Je
+   * l'ai dit » valide. `network.ts` le retire dès que le serveur répond.
+   */
+  offline: boolean
+  /**
+   * En ligne, mais la reconnaissance n'a pas répondu : notre serveur en erreur, ou celui du
+   * navigateur injoignable. « Je l'ai dit » apparaît ; le micro reste, pour réessayer.
    */
   networkError: boolean
   /**
@@ -45,6 +50,7 @@ function initialState(): VoiceState {
     audioFiles: false,
     permissionDenied: false,
     micUnavailable: false,
+    offline: false,
     networkError: false,
     recordingConflict: false,
     consecutiveFailures: 0,
@@ -69,13 +75,14 @@ export function subscribeVoiceState(listener: Listener): () => void {
 
 /**
  * Le bouton « Je l'ai dit » s'affiche : API absente, micro refusé ou absent, réseau absent,
- * enregistrement qui gêne la reconnaissance, ou deux échecs.
+ * reconnaissance en panne, enregistrement qui gêne la reconnaissance, ou deux échecs.
  */
 export function needsSelfAssessment(s: Readonly<VoiceState> = state): boolean {
   return (
     !s.asrAvailable ||
     s.permissionDenied ||
     s.micUnavailable ||
+    s.offline ||
     s.networkError ||
     s.recordingConflict ||
     s.consecutiveFailures >= MAX_FAILURES
@@ -107,8 +114,18 @@ function focus(expected: string): void {
 
 export function recordSuccess(expected: string): void {
   failuresFor = expected
-  // Un micro occupé ou un réseau coupé tout à l'heure peut être revenu.
-  set({ consecutiveFailures: 0, micUnavailable: false, networkError: false, lastError: null })
+  recordHeard()
+  set({ consecutiveFailures: 0, lastError: null })
+}
+
+/** La voix a été entendue et jugée : le micro et la reconnaissance marchent de nouveau. */
+export function recordHeard(): void {
+  if (state.micUnavailable || state.networkError || state.offline)
+    set({ micUnavailable: false, networkError: false, offline: false })
+}
+
+export function setOffline(offline: boolean): void {
+  if (state.offline !== offline) set({ offline })
 }
 
 export function recordFailure(expected: string, message: string): void {
