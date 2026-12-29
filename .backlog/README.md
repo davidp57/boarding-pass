@@ -31,7 +31,7 @@ Convention : [`../docs/agents/issue-tracker.md`](../docs/agents/issue-tracker.md
 | [COMPTE](COMPTE/PRD.md) — mon compte (mot de passe, autres appareils, suppression), écran admin complété, mots de passe courants refusés, en-têtes de sécurité, erreurs du front remontées, mention de la voix (BIZ-049→051, TEC-020→022) | ✅ |
 | [FINITION](FINITION/PRD.md) — texte en `rem` et annonces, réglages en sous-pages, séance à reprendre et sans micro, dictionnaire avec recherche, hors ligne, poids du front, tests WebKit et accessibilité (BIZ-052→055, TEC-023→025) | ✅ |
 | [RETOURS](RETOURS/PRD.md) — corrections après les essais de la 0.2.0 sur iPhone : toute la phrase, micro hors ligne, séance en pause protégée, « hospital », mot de passe admin perdu, mise à jour annoncée sur l'accueil, audio hors ligne, onglet « Dico » (BIZ-056→061, TEC-026, CHR-006) | ✅ |
-| [ABANDON](ABANDON/PRD.md) — « Je donne ma langue au chat » dans le quiz inversé, le dialogue à trous et la chaîne question-réponse, mots ratés à revoir, silence au micro (BIZ-063, BIZ-064, TEC-028) | 🔄 |
+| [ABANDON](ABANDON/PRD.md) — « Je donne ma langue au chat » dans le quiz inversé, le dialogue à trous et la chaîne question-réponse, mots ratés à revoir, silence au micro (BIZ-063, BIZ-064, TEC-028) | 🧑 |
 
 ## Prochains numéros libres
 
