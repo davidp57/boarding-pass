@@ -56,6 +56,19 @@ describe('QuestionChain : chaîne question-réponse', () => {
     expect(wrapper.text()).toContain(chain.steps[0]!.reply.sample.en)
   })
 
+  it('« Je donne ma langue au chat » montre la réponse modèle, pour cette question seulement', async () => {
+    const { wrapper, record } = mount()
+    await buttons(wrapper, 'Je donne ma langue au chat')[0]!.trigger('click')
+    expect(wrapper.text()).toContain(chain.steps[0]!.reply.sample.en)
+    expect(buttons(wrapper, 'Je donne ma langue au chat')).toHaveLength(0)
+    await reply(wrapper, chain.steps[0]!.reply.sample.en)
+    expect(buttons(wrapper, 'Je donne ma langue au chat')).toHaveLength(1)
+    for (const step of chain.steps.slice(1)) await reply(wrapper, step.reply.sample.en)
+    expect(recorded(record)).toEqual([
+      ['chain_completed', { themeId: theme.id, chainId: chain.id }],
+    ])
+  })
+
   it('finit par chain_completed, sans selfAssessed quand tout passe au micro', async () => {
     const { wrapper, record } = mount()
     for (const step of chain.steps) await reply(wrapper, step.reply.sample.en)

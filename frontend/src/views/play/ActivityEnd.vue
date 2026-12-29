@@ -16,6 +16,8 @@ const props = defineProps<{
   stamp: string
   /** Lieu écrit sous le titre du tampon, au-dessus de la date. */
   place: string
+  /** L'activité reste à faire, et pourquoi : ni félicitations, ni tampon. */
+  unfinished?: string
 }>()
 
 defineEmits<{ replay: [] }>()
@@ -29,17 +31,18 @@ const stampLines = computed(() => {
 <template>
   <section class="end" aria-labelledby="end-title">
     <div class="end-head">
-      <h1 id="end-title">Bien joué !</h1>
+      <h1 id="end-title">{{ unfinished ? 'À retenter' : 'Bien joué !' }}</h1>
       <p>{{ summary }}</p>
-      <p v-if="gained !== null" class="gain">
+      <p v-if="unfinished" class="note">{{ unfinished }}</p>
+      <p v-else-if="gained !== null" class="gain">
         <FlapText :text="`+${gained} XP`" animate />
       </p>
-      <p v-if="gained === 0" class="note">
+      <p v-if="gained === 0 && !unfinished" class="note">
         L'XP de cette activité est déjà gagnée pour aujourd'hui.
       </p>
     </div>
     <div class="end-actions">
-      <PassportPage shake>
+      <PassportPage v-if="!unfinished" shake>
         <PassportStamp :title="stamp" :lines="stampLines" slam />
       </PassportPage>
       <div class="spacer" />

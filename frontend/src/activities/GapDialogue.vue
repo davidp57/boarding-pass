@@ -3,6 +3,8 @@
 // trous eux-mêmes. Toucher un mot de la banque remplit le premier trou libre ; toucher un trou
 // rempli le vide et rend le mot à la banque. « Vérifier » colore les trous justes et faux.
 // Traduction masquée par défaut, affichable ligne par ligne.
+// « Je donne ma langue au chat » remplit les trous qui restent et montre les traductions : rien ne
+// s'enregistre, le dialogue reste à faire.
 // Un dialogue juste produit `dialogue_completed` ; l'apprenant relit ensuite ses répliques à
 // voix haute, une par une, et l'activité se termine.
 import { computed, nextTick, reactive, ref } from 'vue'
@@ -16,6 +18,7 @@ import { prefersReducedMotion } from '@/design/motion'
 import type { Dialogue, Line } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
+import GiveUpButton from './GiveUpButton.vue'
 import MarkedText from './MarkedText.vue'
 import { useActivity, type ActivityResult } from './shared'
 import { freshSeed, plain, segments, shuffled } from './text'
@@ -58,9 +61,12 @@ for (const gap of gaps) needed.set(gap.text, (needed.get(gap.text) ?? 0) + 1)
 
 /** Texte posé dans chaque trou rempli. */
 const filled = reactive(new Map<string, string>())
-const verdict = reactive(new Map<string, 'ok' | 'bad'>())
+const verdict = reactive(new Map<string, 'ok' | 'bad' | 'given'>())
 const translated = reactive(new Set<string>())
 const phase = ref<'gaps' | 'read'>('gaps')
+/** L'apprenant a demandé les réponses. */
+const givenUp = ref(false)
+const thread = ref<HTMLElement | null>(null)
 
 /** Exemplaires d'un mot encore dans la banque. */
 const remaining = computed(() => {
@@ -96,7 +102,7 @@ async function place(text: string): Promise<void> {
 }
 
 function clearGap(key: string): void {
-  if (!filled.has(key) || verdict.get(key) === 'ok') return
+  if (givenUp.value || !filled.has(key) || verdict.get(key) === 'ok') return
   filled.delete(key)
   verdict.delete(key)
 }
@@ -107,11 +113,12 @@ function gapLabel(key: string): string {
   if (text === undefined) return `Trou ${n + 1}, vide`
   const state = verdict.get(key)
   if (state === 'ok') return `Trou ${n + 1} : ${text}, juste`
+  if (state === 'given') return `Trou ${n + 1} : ${text}, réponse donnée`
   return `Trou ${n + 1} : ${text}${state === 'bad' ? ', faux' : ''}. Touche pour le vider.`
 }
 
 async function check(): Promise<void> {
-  if (phase.value !== 'gaps') return
+  if (phase.value !== 'gaps' || givenUp.value) return
   let allOk = true
   for (const gap of gaps) {
     const ok = filled.get(gap.key) === gap.text
@@ -137,6 +144,26 @@ async function check(): Promise<void> {
   await record('dialogue_completed', { themeId: props.theme.id, dialogueId: props.dialogue.id })
 }
 
+async function giveUp(): Promise<void> {
+  if (phase.value !== 'gaps' || givenUp.value) return
+  givenUp.value = true
+  for (const gap of gaps) {
+    const ok = filled.get(gap.key) === gap.text
+    filled.set(gap.key, gap.text)
+    verdict.set(gap.key, ok ? 'ok' : 'given')
+  }
+  for (const line of lines) translated.add(line.id)
+  announce('Voici les réponses. Lis le dialogue, puis relis tes répliques.')
+  // Le bouton touché disparaît : sans cela, un clavier ou un lecteur d'écran perdrait sa place
+  await nextTick()
+  thread.value?.focus()
+}
+
+function startReading(): void {
+  phase.value = 'read'
+  emit('progress', 2, 2)
+}
+
 function onRead(result: MatchResult | null): void {
   if (result && !result.ok) return
   readDone.value = true
@@ -153,6 +180,13 @@ function nextRead(): void {
     return
   }
   ended = true
+  if (givenUp.value) {
+    emit('done', {
+      summary: `Dialogue « ${props.dialogue.title} » relu`,
+      unfinished: 'Tu as demandé les réponses : ce dialogue reste à faire, sans XP cette fois.',
+    })
+    return
+  }
   finale()
   emit('done', { summary: `Dialogue « ${props.dialogue.title} » complété` })
 }
@@ -167,7 +201,7 @@ emit('progress', 1, 2)
     </p>
 
     <template v-if="phase === 'gaps'">
-      <ol class="thread">
+      <ol ref="thread" class="thread" tabindex="-1">
         <li
           v-for="{ line, parts } in view"
           :key="line.id"
@@ -203,7 +237,11 @@ emit('progress', 1, 2)
         </li>
       </ol>
 
-      <div class="dock">
+      <div v-if="givenUp" class="dock">
+        <p>Voici les réponses. Lis le dialogue, puis relis tes répliques.</p>
+        <BpButton @click="startReading">Relire mes répliques</BpButton>
+      </div>
+      <div v-else class="dock">
         <ul class="bank" aria-label="Banque de mots">
           <template v-for="text in bank" :key="text">
             <li v-if="remaining.get(text)! > 0">
@@ -217,13 +255,14 @@ emit('progress', 1, 2)
           </template>
         </ul>
         <BpButton :disabled="!complete" @click="check">Vérifier</BpButton>
+        <GiveUpButton @click="giveUp" />
       </div>
     </template>
 
     <template v-else>
       <p class="kicker">
-        Tout est juste ! Relis tes répliques {{ silent ? 'dans ta tête' : 'à voix haute' }} ·
-        {{ readIndex + 1 }} sur
+        {{ givenUp ? '' : 'Tout est juste !' }} Relis tes répliques
+        {{ silent ? 'dans ta tête' : 'à voix haute' }} · {{ readIndex + 1 }} sur
         {{ learnerLines.length }}
       </p>
       <div :key="readLine.id" class="bubble me read">
@@ -373,6 +412,12 @@ emit('progress', 1, 2)
   color: var(--on-state);
   border-bottom-color: var(--ok-deep);
   animation: pop var(--t-mid) var(--ease-bounce);
+}
+
+.gap[data-state='given'] {
+  background: var(--sunk);
+  color: var(--ink);
+  border-bottom-color: var(--muted);
 }
 
 .gap[data-state='bad'] {

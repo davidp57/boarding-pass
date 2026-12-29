@@ -49,6 +49,7 @@ class QuizAnsweredPayload(ThemePayload):
     quiz_id: StrictStr = ""
     question_id: StrictStr = ""
     ok: StrictBool = False
+    given_up: StrictBool = False
 
 
 class QuizCompletedPayload(ThemePayload):

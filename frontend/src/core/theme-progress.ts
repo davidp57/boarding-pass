@@ -6,7 +6,7 @@ import type { GameEvent } from './events'
 import type { Theme } from './levels'
 import { hasGaps } from './scene'
 import { MAX_QUIZ, MAX_REVIEWS } from './session'
-import type { WordProgress } from './state'
+import { isSaid, type WordProgress } from './state'
 
 /** Une activité : jamais faite, commencée, ou faite. */
 export type ProgressStatus = 'new' | 'started' | 'done'
@@ -48,7 +48,7 @@ export type ProgressTheme = Pick<Theme, 'id'> & {
   chains?: readonly { id: string }[]
 }
 
-type WordStates = Readonly<Record<string, Pick<WordProgress, 'due'>>>
+type WordStates = Readonly<Record<string, Pick<WordProgress, 'due' | 'unsaid'>>>
 
 const once = (done: boolean): ActivityProgress => ({ status: done ? 'done' : 'new' })
 
@@ -135,7 +135,7 @@ export function themeProgress(
     }
   }
 
-  const said = theme.words.filter((w) => `${theme.id}/${w.id}` in words).length
+  const said = theme.words.filter((w) => isSaid(words[`${theme.id}/${w.id}`])).length
   const dialogues: ThemeProgress['dialogues'] = {}
   const quests: ThemeProgress['quests'] = {}
   for (const dialogue of theme.dialogues) {
@@ -233,7 +233,7 @@ export function wordsToSay<W extends { id: string }>(
     last.set(wordId, Math.max(last.get(wordId) ?? 0, Date.parse(event.ts)))
   }
   const seen = (word: W) =>
-    `${theme.id}/${word.id}` in words ? (last.get(word.id) ?? 0) : Number.NEGATIVE_INFINITY
+    isSaid(words[`${theme.id}/${word.id}`]) ? (last.get(word.id) ?? 0) : Number.NEGATIVE_INFINITY
   // Pas de soustraction : deux mots jamais dits donneraient NaN
   const order = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1)
   return [...theme.words].sort((a, b) => order(seen(a), seen(b))).slice(0, count)

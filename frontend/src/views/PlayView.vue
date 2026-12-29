@@ -130,7 +130,8 @@ const xp = useXpGain()
 // liste ne doit pas bouger en route. Une adresse ouverte directement précède le journal : la manche
 // repart quand il arrive.
 const deckKey = computed(
-  () => `${theme.value?.id}/${theme.value?.level}/${round.value}/${game.state !== null}`,
+  () =>
+    `${theme.value?.id}/${theme.value?.level}/${kind.value}/${round.value}/${game.state !== null}`,
 )
 const deck = shallowRef<{ words: Word[]; review: boolean }>()
 watch(
@@ -138,6 +139,13 @@ watch(
   () => {
     const state = game.state
     if (kind.value !== 'words' || !theme.value || !state) return
+    // `?words=` : des mots choisis, ceux qu'un quiz a vus ratés
+    const wanted = typeof route.query.words === 'string' ? route.query.words.split(',') : []
+    const chosen = theme.value.words.filter((word) => wanted.includes(word.id))
+    if (chosen.length > 0) {
+      deck.value = { words: chosen, review: false }
+      return
+    }
     const due = route.query.review ? dueWords(theme.value, state.words, state.today) : []
     deck.value =
       due.length > 0
@@ -166,6 +174,12 @@ function replay(): void {
   step.value = { current: 1, total: 1 }
   round.value += 1
 }
+
+const missedWords = computed(() => result.value?.missed ?? [])
+// « Revoir les mots ratés » garde cet écran et change d'activité : l'ancien bilan s'efface
+watch([kind, () => route.query.words], () => {
+  if (route.name === 'play') replay()
+})
 </script>
 
 <template>
@@ -191,8 +205,20 @@ function replay(): void {
       :gained="xp.gained.value"
       :stamp="STAMP_TITLES[kind] ?? 'Bravo'"
       :place="stampPlace"
+      :unfinished="result.unfinished"
       @replay="replay"
     >
+      <BpButton
+        v-if="missedWords.length > 0"
+        variant="ghost"
+        block
+        :to="{
+          name: 'play',
+          params: { themeId: theme!.id, activity: 'words' },
+          query: { ...levelQuery, words: missedWords.join(',') },
+        }"
+        >{{ missedWords.length > 1 ? 'Revoir les mots ratés' : 'Revoir le mot raté' }}</BpButton
+      >
       <BpButton
         variant="ghost"
         :to="{ name: 'theme', params: { themeId: theme!.id }, query: levelQuery }"

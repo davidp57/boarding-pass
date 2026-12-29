@@ -148,4 +148,58 @@ describe('PlayView', () => {
     })
     expect(wrapper.findComponent({ name }).exists()).toBe(true)
   })
+
+  /** Écran `/play` dont le quiz est un double, qui finit sur demande avec ce résultat. */
+  async function openQuiz(result: Record<string, unknown>) {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().account = { id: 1, username: 'you', role: 'learner' } as Account
+    useProfileStore().profile = profile
+    useGameStore().events = []
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/play/:themeId/:activity', name: 'play', component: PlayView },
+        { path: '/themes/:themeId', name: 'theme', component: { template: '<i />' } },
+        { path: '/', name: 'home', component: { template: '<i />' } },
+      ],
+    })
+    await router.push('/play/travel-airport-hotel/quiz-reverse')
+    const FakeQuiz = defineComponent({
+      name: 'ListeningQuiz',
+      emits: ['done', 'progress'],
+      setup: () => ({ result }),
+      template: '<button class="finish" @click="$emit(\'done\', result)" />',
+    })
+    const wrapper = mount(PlayView, {
+      global: { plugins: [pinia, router], stubs: { ListeningQuiz: FakeQuiz, WordCards: true } },
+    })
+    await wrapper.get('.finish').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('« Revoir les mots ratés » ouvre l’activité Mots avec ces mots-là', async () => {
+    const wrapper = await openQuiz({ summary: 'x', missed: ['please', 'room'] })
+    const link = wrapper.findAll('a').find((a) => a.text() === 'Revoir les mots ratés')!
+    await link.trigger('click')
+    await flushPromises()
+    const cards = wrapper.getComponent({ name: 'WordCards' })
+    const ids = (cards.props('words') as { id: string }[]).map((w) => w.id)
+    expect([...ids].sort()).toEqual(['please', 'room'])
+    expect(cards.props('review')).toBe(false)
+  })
+
+  it('sans mot raté, rien à revoir', async () => {
+    const wrapper = await openQuiz({ summary: 'x', missed: [] })
+    expect(wrapper.text()).not.toContain('Revoir')
+    expect(wrapper.text()).toContain('Bien joué !')
+  })
+
+  it('une activité qui reste à faire ne félicite pas', async () => {
+    const wrapper = await openQuiz({ summary: 'x', unfinished: 'Ce dialogue reste à faire.' })
+    expect(wrapper.text()).toContain('À retenter')
+    expect(wrapper.text()).toContain('Ce dialogue reste à faire.')
+    expect(wrapper.text()).not.toMatch(/Bien joué|déjà gagnée|XP/)
+  })
 })

@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { nextTick, watch } from 'vue'
 
 import type { Profile } from '@/services/api'
 import { EventQueue } from '@/services/sync'
@@ -101,6 +102,26 @@ describe('game store', () => {
 
     await expect(game.record('session_completed', {})).rejects.toThrow('Journal fermé')
     expect(server.posts).toBe(0)
+  })
+
+  it('pas d’état tant que le journal s’ouvre, même si le profil est déjà là', async () => {
+    const game = useGameStore()
+    await game.open(DB_NAME, { transport: server.transport() })
+    await game.record('word_said', said('loot'))
+    await game.close()
+
+    const seen: (boolean | undefined)[] = []
+    const stop = watch(
+      () => game.state,
+      (state) => state && seen.push(`${THEME}/loot` in state.words),
+    )
+    const opening = game.open(DB_NAME, { transport: server.transport() })
+    expect(game.state).toBeNull()
+    await opening
+    await nextTick()
+    stop()
+    // Le premier état montré connaît déjà le mot dit
+    expect(seen[0]).toBe(true)
   })
 
   it('sans profil ni compte, pas d’état', () => {

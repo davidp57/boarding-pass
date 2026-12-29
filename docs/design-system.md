@@ -229,6 +229,7 @@ L'écran Mots de la maquette montre cette disposition : la carte, l'écoute norm
   Le mot s'écoute par deux boutons ronds à côté de lui ; la phrase, par « La phrase » et « Lentement », sur la rangée de « Moi ».
   La fin propose « Rejouer », qui refait un tirage, ou « Choisir d'autres mots » ; voir [architecture.md](architecture.md#dictionnaire).
 - Fin d'une activité (`views/play/ActivityEnd.vue`) : bilan, XP gagnée et tampon, partagés par `/play` et le Dictionnaire ; `useXpGain()` calcule l'XP.
+  Une activité qui reste à faire (`unfinished`) finit sur « À retenter » et sa raison, sans tampon.
 - Séance (`/session`) : le programme du jour, puis les activités sous une barre de vol (`views/session/FlightProgress.vue`), puis le bilan (`views/session/SessionSummary.vue`).
   La croix ouvre une feuille « Mettre en pause » ou « Abandonner » ; avec une séance en pause, « Embarquer » demande d'abord s'il faut la remplacer ; le programme porte l'interrupteur « Je ne peux pas parler » ; voir [architecture.md](architecture.md#séance-de-10-minutes).
 - Thèmes : tableau des départs de tout le catalogue, les thèmes à bord en premier ; toute la ligne ouvre la page du thème.

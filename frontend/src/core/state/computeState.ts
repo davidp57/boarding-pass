@@ -36,6 +36,13 @@ export interface WordProgress {
   box: number | 'acquired'
   lastSeen: string
   due: string
+  /** Jamais dit : le mot n'est en révision que parce que l'apprenant en a demandé la réponse. */
+  unsaid?: true
+}
+
+/** Le mot a déjà été dit. Une réponse donnée au quiz le met en révision, sans le faire passer pour dit. */
+export function isSaid(progress: Pick<WordProgress, 'unsaid'> | undefined): boolean {
+  return progress !== undefined && !progress.unsaid
 }
 
 export interface MissionProgress {
@@ -224,7 +231,10 @@ export function computeState(
   const countedByDay = new Map<number, Set<string>>()
   const wordsByDay = new Map<number, Set<string>>()
   const wordsEver = new Set<string>()
-  const leitner = new Map<string, { themeId: string; wordId: string; box: number; last: number }>()
+  const leitner = new Map<
+    string,
+    { themeId: string; wordId: string; box: number; last: number; unsaid?: true }
+  >()
   const activeDays = new Set<number>()
   const todayEntries: TodayEntry[] = []
   const badges = new Map<BadgeId, number>()
@@ -296,7 +306,8 @@ export function computeState(
         const entry = leitner.get(key)
         if (event.type === 'word_said') {
           // Un mot entre en boîte 1 la première fois qu'il est dit juste.
-          if (ok && !entry) leitner.set(key, { themeId, wordId, box: 1, last: day })
+          if (ok && (!entry || entry.unsaid))
+            leitner.set(key, { themeId, wordId, box: 1, last: day })
         } else if (!ok) {
           leitner.set(key, { themeId, wordId, box: 1, last: day })
         } else if (!entry || entry.last + delayOf(entry.box) <= day) {
@@ -313,8 +324,16 @@ export function computeState(
         break
       }
       case 'quiz_answered': {
-        const { themeId, quizId, questionId, ok } = event.payload
+        const { themeId, quizId, questionId, ok, givenUp } = event.payload
         if (ok) gain('quiz_answered', `${themeId}/${quizId}/${questionId}`, day, XP.quizAnswer)
+        else if (givenUp) {
+          // Réponse donnée : le mot est à revoir dès aujourd'hui. Ce n'est ni un mot dit, ni une
+          // révision faite : aucune mission n'avance.
+          const key = `${themeId}/${questionId}`
+          const entry = leitner.get(key)
+          const unsaid = !entry || entry.unsaid ? { unsaid: true as const } : {}
+          leitner.set(key, { themeId, wordId: questionId, box: 1, last: day, ...unsaid })
+        }
         break
       }
       case 'quiz_completed': {
@@ -434,6 +453,7 @@ export function computeState(
       box: entry.box === ACQUIRED ? 'acquired' : entry.box,
       lastSeen: fromEpochDay(entry.last),
       due: fromEpochDay(dueEpoch),
+      ...(entry.unsaid ? { unsaid: true as const } : {}),
     }
     words[key] = progress
     const theme = themes.get(entry.themeId)

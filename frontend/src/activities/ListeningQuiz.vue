@@ -5,16 +5,18 @@
 // Variante inverse (`reverse`) : il voit le sens français et la phrase anglaise avec un trou à la
 // place du mot, et dit la phrase entière. La phrase française ne vient qu'après la réponse : elle
 // contient parfois le mot anglais (« Magnum »). La réponse est juste si elle passe au micro sans
-// échec, ou par « Je l'ai dit » sans échec préalable (`spokenAnswerOk`).
+// échec, ou par « Je l'ai dit » sans échec ni silence préalable (`claimedAnswerOk`).
+// « Je donne ma langue au chat » montre la réponse : la question est perdue, le quiz continue, et le
+// mot part en révision (`givenUp`).
 // Chaque réponse produit `quiz_answered`, la fin `quiz_completed` (`correct`, `total`).
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 
 import PronText from '@/components/themes/PronText.vue'
 import { announce } from '@/components/ui/announcer'
 import BpButton from '@/components/ui/BpButton.vue'
 import BpIcon from '@/components/ui/BpIcon.vue'
 import { MicButton, SpeakButton, useAudioNotice } from '@/components/voice'
-import { quizQuestions, spokenAnswerOk } from '@/core/answers'
+import { claimedAnswerOk, quizQuestions, spokenAnswerOk } from '@/core/answers'
 import { isMicFailure, type MatchResult } from '@/core/match'
 import { cloze, utterance } from '@/core/sentence'
 import { speak } from '@/services/voice/tts'
@@ -23,6 +25,7 @@ import type { Word } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { QUIZ_IDS } from './constants'
+import GiveUpButton from './GiveUpButton.vue'
 import MarkedText from './MarkedText.vue'
 import SentenceCard from './SentenceCard.vue'
 import SentenceMic from './SentenceMic.vue'
@@ -65,6 +68,9 @@ const pieces = computed(() => cloze(question.value.word.en, saying.value.parts?.
 const mic = ref<InstanceType<typeof MicButton> | null>(null)
 const picked = ref<string | null>(null)
 const answered = ref(false)
+/** L'apprenant a demandé la réponse de la question en cours. */
+const givenUp = ref(false)
+const prompt = ref<HTMLElement | null>(null)
 /** Mot que l'app n'a pas pu lire, faute de réseau : il s'écrit, pour que la question ait un sens. */
 const unheard = ref<string | null>(null)
 const written = computed(() => unheard.value === question.value.word.id)
@@ -73,6 +79,7 @@ const correct = ref(0)
 const missed: Word[] = []
 // Échecs au micro sur la question en cours (variante inverse)
 let failures = 0
+let silences = 0
 const phase = ref<'quiz' | 'final'>('quiz')
 const finalWord = computed(() => missed[0] ?? questions[questions.length - 1]!.word)
 const finished = ref(false)
@@ -111,6 +118,7 @@ async function answer(ok: boolean): Promise<void> {
     quizId,
     questionId: question.value.word.id,
     ok,
+    ...(givenUp.value ? { givenUp: true } : {}),
   })
 }
 
@@ -133,7 +141,19 @@ function onResult(result: MatchResult): void {
 function onSaid(): void {
   if (answered.value) return
   announce(["C'est noté. La bonne réponse :", { en: saying.value.text }])
-  void answer(spokenAnswerOk(failures))
+  void answer(claimedAnswerOk(failures, silences))
+}
+
+async function giveUp(): Promise<void> {
+  if (answered.value) return
+  // Une écoute en cours ne doit plus rien juger
+  mic.value?.reset()
+  givenUp.value = true
+  announce(['Ce mot part dans tes révisions. La réponse :', { en: question.value.word.en }])
+  void answer(false)
+  // Le bouton touché disparaît : sans cela, un clavier ou un lecteur d'écran perdrait sa place
+  await nextTick()
+  prompt.value?.focus()
 }
 
 async function complete(): Promise<void> {
@@ -148,6 +168,7 @@ async function complete(): Promise<void> {
   finale()
   emit('done', {
     summary: `Quiz d'écoute, ${correct.value} bonne${correct.value > 1 ? 's' : ''} réponse${correct.value > 1 ? 's' : ''} sur ${questions.length}`,
+    missed: missed.map((word) => word.id),
   })
 }
 
@@ -165,7 +186,9 @@ function next(): void {
   index.value += 1
   picked.value = null
   answered.value = false
+  givenUp.value = false
   failures = 0
+  silences = 0
   // Deux mots peuvent avoir la même phrase : le micro ne verrait pas la question changer
   mic.value?.reset(true)
   emit('progress', index.value + 1, total)
@@ -212,8 +235,10 @@ function optionState(option: string): string | undefined {
       <section
         v-else
         :key="question.word.id"
+        ref="prompt"
         :data-word="question.word.id"
         class="prompt"
+        tabindex="-1"
         aria-label="Mot à traduire"
       >
         <p v-if="!answered" class="prompt-tag">Comment dit-on en anglais :</p>
@@ -243,8 +268,16 @@ function optionState(option: string): string | undefined {
             >{{ saying.parts[2] }}</template
           >
         </p>
-        <p v-if="answered && saying.parts" class="prompt-sub">{{ fr(question.word.example.fr) }}</p>
+        <!-- Une expression qui se dit seule n'a pas de phrase autour : la réponse donnée la montre -->
+        <p v-if="givenUp && !saying.parts" class="prompt-sentence" lang="en">
+          {{ question.word.example.en }}
+        </p>
+        <p v-if="answered && (saying.parts || givenUp)" class="prompt-sub">
+          {{ fr(question.word.example.fr) }}
+        </p>
+        <p v-if="givenUp" class="prompt-tag">Ce mot part dans tes révisions.</p>
       </section>
+      <GiveUpButton v-if="reverse && !answered" @click="giveUp" />
 
       <ul v-if="!reverse" class="options" aria-label="Propositions">
         <li v-for="option in question.options" :key="option">
@@ -271,17 +304,20 @@ function optionState(option: string): string | undefined {
         <MicButton
           ref="mic"
           v-model:missing="missing"
-          secret
+          :secret="!answered"
           :expected="saying.text"
           :required="saying.required"
           :idle-help="
-            saying.parts
-              ? 'Garde le doigt sur le micro et dis toute la phrase, avec le mot qui manque.'
-              : 'Garde le doigt sur le micro et dis-le en anglais.'
+            answered
+              ? 'Tu peux la dire pour t’entraîner, ou passer à la suite.'
+              : saying.parts
+                ? 'Garde le doigt sur le micro et dis toute la phrase, avec le mot qui manque.'
+                : 'Garde le doigt sur le micro et dis-le en anglais.'
           "
           :model="answered ? undefined : ''"
           :next="answered ? (last ? 'Terminer' : 'Suivant') : undefined"
           @result="onResult"
+          @silence="silences += 1"
           @said="onSaid"
           @next="next"
         />

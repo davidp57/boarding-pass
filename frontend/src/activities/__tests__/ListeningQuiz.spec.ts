@@ -281,3 +281,118 @@ describe('ListeningQuiz : variante inverse', () => {
     expect(wrapper.text()).toContain('dis-le en anglais')
   })
 })
+
+describe('ListeningQuiz : « Je donne ma langue au chat »', () => {
+  const GIVE_UP = 'Je donne ma langue au chat'
+  const DROP = {
+    ...THEME.words[0]!,
+    id: 'drop',
+    en: 'to drop',
+    fr: 'lâcher',
+    form: 'dropped',
+    example: { en: 'The boss dropped two rings.', fr: 'Le boss a lâché deux anneaux.' },
+  }
+  const ALONE = { ...DROP, id: 'potion', en: 'I need a potion', form: 'x' }
+  const reverse = (...words: (typeof DROP)[]) =>
+    mountActivity(ListeningQuiz, { theme: THEME, words, seed: 'r', reverse: true })
+
+  it.each([
+    ['avec le micro', withRecognition],
+    ['sans reconnaissance vocale', withoutRecognition],
+  ])('%s : la réponse s’affiche, la question est perdue, le quiz continue', async (_, voice) => {
+    voice()
+    const { wrapper, record } = reverse(DROP)
+    await buttons(wrapper, GIVE_UP)[0]!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.reveal').text()).toContain('to drop')
+    expect(wrapper.text()).toContain('The boss dropped two rings.')
+    expect(wrapper.text()).toContain('Le boss a lâché deux anneaux.')
+    expect(buttons(wrapper, GIVE_UP)).toHaveLength(0)
+    expect(document.activeElement).toBe(wrapper.get('.prompt').element)
+
+    await buttons(wrapper, 'Terminer')[0]!.trigger('click')
+    await flushPromises()
+    expect(recorded(record)).toEqual([
+      [
+        'quiz_answered',
+        {
+          themeId: 'test-theme',
+          quizId: QUIZ_IDS.reverse,
+          questionId: 'drop',
+          ok: false,
+          givenUp: true,
+        },
+      ],
+      ['quiz_completed', { themeId: 'test-theme', quizId: QUIZ_IDS.reverse, correct: 0, total: 1 }],
+    ])
+    expect(wrapper.emitted('done')![0]![0]).toMatchObject({ missed: ['drop'] })
+  })
+
+  it('une expression qui se dit seule montre aussi son exemple', async () => {
+    withRecognition()
+    const { wrapper } = reverse({
+      ...ALONE,
+      example: { en: 'Help! I need a potion!', fr: 'À l’aide !' },
+    })
+    await buttons(wrapper, GIVE_UP)[0]!.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Help! I need a potion!')
+    expect(wrapper.text()).toContain('À l’aide !')
+  })
+
+  it('l’écoute en cours ne juge plus rien', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    await wrapper.get('.mic').trigger('click')
+    const listening = FakeRecognition.last
+    await buttons(wrapper, GIVE_UP)[0]!.trigger('click')
+    listening.final('The boss dropped two rings.')
+    await flushPromises()
+    expect(record).toHaveBeenCalledTimes(1)
+    expect(recorded(record)[0]![1]).toMatchObject({ ok: false, givenUp: true })
+  })
+
+  it('l’abandon d’une question ne marque pas la suivante', async () => {
+    withoutRecognition()
+    const { wrapper, record } = reverse(DROP, { ...DROP, id: 'other' })
+    await buttons(wrapper, GIVE_UP)[0]!.trigger('click')
+    await buttons(wrapper, 'Suivant')[0]!.trigger('click')
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    expect(recorded(record)[1]![1]).toMatchObject({ ok: true })
+    expect(recorded(record)[1]![1]).not.toHaveProperty('givenUp')
+  })
+
+  const silence = async (wrapper: ReturnType<typeof reverse>['wrapper']) => {
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.error('no-speech')
+    FakeRecognition.last.onend?.({} as never)
+    await flushPromises()
+  }
+
+  it('deux silences puis « Je l’ai dit » ne comptent pas comme une bonne réponse', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    await silence(wrapper)
+    await silence(wrapper)
+    await wrapper.get('.said').trigger('click')
+    await flushPromises()
+    expect(recorded(record)[0]![1]).toMatchObject({ questionId: 'drop', ok: false })
+  })
+
+  it('un silence n’enlève rien à la phrase dite ensuite au micro', async () => {
+    withRecognition()
+    const { wrapper, record } = reverse(DROP)
+    await silence(wrapper)
+    await wrapper.get('.mic').trigger('click')
+    FakeRecognition.last.final('The boss dropped two rings.')
+    await flushPromises()
+    expect(recorded(record)[0]![1]).toMatchObject({ questionId: 'drop', ok: true })
+  })
+
+  it('le quiz d’écoute n’a pas ce bouton : une réponse au hasard suffit pour avancer', () => {
+    withRecognition()
+    const { wrapper } = mountActivity(ListeningQuiz, { theme: THEME, count: 1, seed: 's' })
+    expect(buttons(wrapper, GIVE_UP)).toHaveLength(0)
+  })
+})
