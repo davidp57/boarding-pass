@@ -22,6 +22,12 @@ export const useGameStore = defineStore('game', () => {
 
   const queue = shallowRef<EventQueue | null>(null)
   const events = shallowRef<readonly GameEvent[]>([])
+  /**
+   * Le journal local s'ouvre, et n'a pas encore été lu. Le profil s'ouvre en parallèle et peut
+   * arriver avant : sans cette attente, l'état se calculerait sur un journal vide, et un écran y
+   * tirerait ses mots.
+   */
+  const opening = ref(false)
   /** Actions faites sur l'appareil, pas encore acceptées par le serveur. */
   const pendingCount = ref(0)
   const syncStatus = ref<SyncStatus>('idle')
@@ -43,7 +49,7 @@ export const useGameStore = defineStore('game', () => {
   const state = computed<GameState | null>(() => {
     const profile = profileStore.profile
     const account = auth.account
-    if (!profile || !account || today.value === null) return null
+    if (opening.value || !profile || !account || today.value === null) return null
     return computeState(events.value, { ...profile, id: String(account.id) }, themes, today.value)
   })
 
@@ -67,17 +73,23 @@ export const useGameStore = defineStore('game', () => {
     // `close` incrémente `session` avant sa première attente : le numéro se lit juste après
     const closing = close()
     const mine = session
-    await closing
-    const opened = await EventQueue.open(dbName, options)
-    if (mine !== session) {
-      // Fermé pendant l'ouverture : on ne relance pas une session qui n'existe plus
-      await opened.close()
-      return
+    opening.value = true
+    try {
+      await closing
+      const opened = await EventQueue.open(dbName, options)
+      if (mine !== session) {
+        // Fermé pendant l'ouverture : on ne relance pas une session qui n'existe plus
+        await opened.close()
+        return
+      }
+      queue.value = opened
+      unsubscribe = opened.onChange(() => void reload())
+      await reload()
+    } finally {
+      if (mine === session) opening.value = false
     }
-    queue.value = opened
-    unsubscribe = opened.onChange(() => void reload())
-    await reload()
-    opened.start()
+    if (mine !== session) return
+    queue.value?.start()
     clock = setInterval(() => (now.value = Date.now()), CLOCK_TICK)
   }
 
@@ -89,6 +101,7 @@ export const useGameStore = defineStore('game', () => {
     clock = null
     const current = queue.value
     queue.value = null
+    opening.value = false
     events.value = []
     pendingCount.value = 0
     syncStatus.value = 'idle'

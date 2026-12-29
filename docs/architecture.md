@@ -247,6 +247,7 @@ La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/
   Dans les deux cas, rien ne quitte l'appareil, et les événements des autres appareils arrivent toujours.
 
 Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState` ([coût mesuré](#coût-de-computestate)).
+Pendant l'ouverture du journal, l'état reste `null`, même si le profil est déjà là : un écran ne tire pas ses mots sur un journal vide.
 Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
 Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
 

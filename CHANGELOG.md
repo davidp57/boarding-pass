@@ -10,6 +10,7 @@ Tenu à la main ; la procédure de release est dans [CLAUDE.md](CLAUDE.md#publie
   Un dialogue à trous terminé ainsi ne rapporte rien et reste à faire.
 - « Revoir les mots ratés » à la fin d'un quiz lancé depuis un thème.
 - Quiz inversé : « Je l'ai dit » après un silence au micro ne compte plus comme une bonne réponse.
+- Une page d'activité rechargée attend la progression gardée sur l'appareil avant de tirer ses mots : elle pouvait proposer des mots nouveaux à la place des révisions.
 
 ## 0.2.0
 

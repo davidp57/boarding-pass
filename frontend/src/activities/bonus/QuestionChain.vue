@@ -2,7 +2,8 @@
 // Chaîne question-réponse (BIZ-014). Un personnage pose une question, lue à voix haute ; l'apprenant
 // répond librement au micro. Une réponse qui contient les mots-clés attendus (pas la phrase
 // exacte) débloque la question suivante, et la chaîne raconte une petite histoire. Après un échec,
-// ou avec « Je donne ma langue au chat », la réponse modèle sert d'aide ; après deux échecs, « Je l'ai dit » avance sans vérification.
+// ou avec « Je donne ma langue au chat », la réponse modèle sert d'aide ; après deux échecs,
+// « Je l'ai dit » avance sans vérification.
 // Fin : `chain_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
