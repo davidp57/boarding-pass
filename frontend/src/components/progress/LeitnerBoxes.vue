@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Mots par boîte Leitner : cinq boîtes puis les mots acquis. Chaque boîte se déplie sur ses mots.
-// Un mot entre en boîte 1 la première fois qu'il est dit juste, et monte à chaque révision réussie.
+// Un mot entre en boîte 1 la première fois qu'il est dit juste, ou quand l'apprenant en demande la
+// réponse au quiz (`unsaid`), et monte à chaque révision réussie.
 // Avec `level`, seuls les mots de ce niveau des thèmes comptent, ou ceux du dictionnaire.
 import { computed } from 'vue'
 

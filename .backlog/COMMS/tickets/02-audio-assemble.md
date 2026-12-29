@@ -1,6 +1,6 @@
 # TEC-016 — Audio assemblé et filtre radio
 
-Status: ⬜ ready
+Status: 🚫 wontfix — lot clos, voir le [PRD](../PRD.md)
 Type: feature · P2
 Files: `scripts/generate_audio.py`, `Dockerfile`, `frontend/src/services/voice/`
 

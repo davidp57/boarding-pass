@@ -110,3 +110,37 @@ describe('GapDialogue', () => {
     expect(wrapper.text()).not.toContain('Voici votre clé.')
   })
 })
+
+describe('GapDialogue : « Je donne ma langue au chat »', () => {
+  it('remplit les trous, traduit, fait relire, et n’enregistre rien', async () => {
+    const { wrapper, record } = mountGaps()
+    // Un trou juste, un trou faux, trois vides
+    await tap(wrapper, 'Hello')
+    await tap(wrapper, 'key')
+    await buttons(wrapper, 'Je donne ma langue au chat')[0]!.trigger('click')
+    await flushPromises()
+    const gaps = wrapper.findAll('.gap')
+    expect(gaps.map((g) => g.text())).toEqual(['Hello', 'room', 'key', 'key', 'ready'])
+    expect(gaps.map((g) => g.attributes('data-state'))).toEqual([
+      'ok',
+      'given',
+      'given',
+      'given',
+      'given',
+    ])
+    expect(wrapper.text()).toContain('Voici votre clé.')
+    // Une réponse donnée ne se vide pas
+    await gaps[1]!.trigger('click')
+    expect(gaps[1]!.text()).toBe('room')
+
+    await buttons(wrapper, 'Relire mes répliques')[0]!.trigger('click')
+    expect(wrapper.text()).not.toContain('Tout est juste')
+    await wrapper.get('.said').trigger('click')
+    await buttons(wrapper, 'Réplique suivante')[0]!.trigger('click')
+    await wrapper.get('.said').trigger('click')
+    await buttons(wrapper, 'Terminer')[0]!.trigger('click')
+    expect(record).not.toHaveBeenCalled()
+    expect(wrapper.emitted('done')).toHaveLength(1)
+    expect(wrapper.emitted('done')![0]![0]).toHaveProperty('unfinished')
+  })
+})

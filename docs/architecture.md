@@ -196,7 +196,7 @@ Types d'événements, centralisés dans `frontend/src/core/events.ts` ; le serve
 |---|---|
 | `word_said` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
 | `word_reviewed` | `themeId`, `wordId`, `ok`, `selfAssessed?` |
-| `quiz_answered` | `themeId`, `quizId`, `questionId`, `ok` |
+| `quiz_answered` | `themeId`, `quizId`, `questionId`, `ok`, `givenUp?` |
 | `quiz_completed` | `themeId`, `quizId`, `correct`, `total` |
 | `dialogue_completed` | `themeId`, `dialogueId` |
 | `scene_played` | `themeId`, `dialogueId` |
@@ -247,6 +247,7 @@ La file d'événements vit dans [`frontend/src/services/sync/`](../frontend/src/
   Dans les deux cas, rien ne quitte l'appareil, et les événements des autres appareils arrivent toujours.
 
 Le store `game` relit le journal à chaque changement et recalcule l'état avec `computeState` ([coût mesuré](#coût-de-computestate)).
+Pendant l'ouverture du journal, l'état reste `null`, même si le profil est déjà là : un écran ne tire pas ses mots sur un journal vide.
 Le profil est gardé dans la même base : l'app s'ouvre hors ligne sur le dernier profil connu, et une modification faite hors ligne part au retour du réseau.
 Le dernier compte connecté est gardé dans `localStorage` (identifiant et rôle, rien de secret) pour que l'app s'ouvre en mode avion.
 
@@ -826,6 +827,9 @@ Une réussite fait monter d'une boîte, un échec renvoie en boîte 1.
 Un mot sorti de la boîte 5 réussie est « acquis » et revient tous les 30 jours.
 
 - Un mot entre en boîte 1 la première fois qu'il est dit juste (`word_said`) ; seules les révisions (`word_reviewed`) le font ensuite changer de boîte.
+- Exception : un mot dont l'apprenant demande la réponse au quiz inversé (`quiz_answered` avec `givenUp`) va en boîte 1, qu'il ait déjà été dit ou non.
+  Jamais dit, il porte `unsaid` : il est à revoir, mais ne compte ni parmi les mots dits, ni pour un tampon, ni pour une mission.
+  Dans une séance, il vient en révision, et pas une seconde fois parmi les mots nouveaux.
 - Un échec sur un mot acquis le renvoie aussi en boîte 1.
 - Une réussite ne fait monter le mot que s'il était dû : réviser deux fois le même jour ne saute pas de boîte.
 - L'échéance est le jour de la dernière révision plus le délai de la boîte : un mot en boîte 1 est dû le jour même.
@@ -1332,7 +1336,9 @@ Chacune se termine par une production orale, et chaque texte français passe par
   Le trou a toujours la même largeur, et la traduction de la phrase ne vient qu'après la réponse, car elle contient parfois le mot anglais (« Magnum »).
   Une expression qui se dit seule n'a que son sens français : il n'y a pas de phrase autour.
   Le tirage évite les mots que leur traduction donne (« bus », `givesAway`), sauf si le niveau n'en a pas assez d'autres.
-  En variante inverse, une réponse est juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec préalable.
+  En variante inverse, une réponse est juste si elle passe au micro sans échec, ou par « Je l'ai dit » sans échec ni silence préalable : un silence ne montre pas que l'apprenant connaissait la réponse (`claimedAnswerOk`).
+  Un silence n'enlève rien à une phrase validée ensuite au micro, et une panne (réseau, micro refusé) n'est pas un silence.
+  `done` rend aussi les mots ratés (`missed`) : lancé depuis un thème, le bilan propose « Revoir les mots ratés », l'activité Mots avec ces mots-là (`?words=id1,id2`).
 - **Dialogue à trous** : la banque montre chaque texte de trou une fois, avec le nombre d'exemplaires restants ; un trou juste ne se vide plus.
   `dialogue_completed` part quand tout est juste, puis l'apprenant relit ses répliques au micro.
 - **Joue la scène** : l'app lit l'autre rôle (sans synthèse vocale, elle laisse le temps de lire) et enchaîne seule ; seul le micro demande un geste, sauf sur un embranchement où l'apprenant touche la réplique choisie.
@@ -1366,6 +1372,21 @@ Activités bonus côté jeu, dans `frontend/src/activities/bonus/` (règles des 
   Le micro départage (`pickChoice`) ; en cas de doute, seules les deux plus proches se touchent, ou l'apprenant redit.
   Avec « Je l'ai dit », la roue se touche.
   La fin atteinte s'affiche avec son nom, nouvelle ou déjà connue, et le compte des fins découvertes ; `quest_completed` porte la ligne de fin.
+
+### Donner sa langue au chat
+
+« Je donne ma langue au chat » (`GiveUpButton`) sort des activités où, sans la réponse, on resterait coincé.
+Il est là dès le début, avec ou sans micro, et ne fait jamais échouer toute l'activité.
+
+- **Quiz inversé** : l'écran montre le mot, sa prononciation, la phrase d'exemple et sa traduction, et permet de les écouter.
+  La question est perdue (`ok: false`, `givenUp: true`), le quiz continue, et le mot part dans les révisions du jour.
+  Une réponse fausse sans abandon ne touche pas aux révisions.
+- **Dialogue à trous** : les trous qui restent se remplissent et les traductions s'affichent, puis l'apprenant relit ses répliques.
+  `dialogue_completed` ne part pas : pas d'XP, et le dialogue reste à faire.
+  `done` porte alors `unfinished`, et le bilan ne félicite pas.
+- **Chaîne question-réponse** : la réponse modèle s'affiche, sans rien coûter, comme après une réponse refusée.
+
+Les autres activités n'en ont pas besoin : la phrase à dire y est affichée, ou une réponse au hasard suffit pour avancer.
 
 ### Continuer un thème
 

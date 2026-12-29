@@ -147,7 +147,7 @@ Réponses d'erreur : `401` sans session ; `413` au-delà de 1 Mo ou de 15 s ; `4
 
 ```json
 { "message": "TypeError: x is undefined", "stack": "at f (/assets/index-….js:1:2)",
-  "route": "session", "version": "0.2.0", "commit": "a1b2c3d" }
+  "route": "session", "version": "0.3.0", "commit": "a1b2c3d" }
 ```
 
 `route` est le nom de la route de vue-router, jamais une adresse : celle d'une invitation porte un jeton.

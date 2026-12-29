@@ -1,10 +1,13 @@
 # Lot COMMS — Prototype d'entraînement au collationnement radio
 
-Status: ⏸️ en attente
+Status: 🚫 wontfix — l'idée continue dans [VEAF-Academy](https://github.com/VEAF/VEAF-Academy)
 Branch: une pour TEC-017, une pour le reste → develop
 Ordre : TEC-017 seul, puis décision de David, puis le reste
 
-**En attente** (décision de David, 2026-12-22) : on se concentre sur Boarding Pass, ce lot est seulement préparé.
+**Clos le 2026-12-28** (décision de David) : rien ne se fera dans Boarding Pass.
+Les fichiers de ce lot restent en place, car la doc de VEAF-Academy y renvoie.
+
+Avant la clôture, le lot était en attente (décision de David, 2026-12-22) : on se concentre sur Boarding Pass, ce lot est seulement préparé.
 Reprendre par le résultat de TEC-017, puis par les enregistrements de vraies voix ; ne rien lancer sans son accord.
 L'idée du simulateur complet est rangée côté VEAF : [VEAF/website-2026#358](https://github.com/VEAF/website-2026/issues/358).
 Elle a un double objectif (David, 2026-12-22) : les communications radio, et les **procédures**.

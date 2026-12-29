@@ -1,6 +1,6 @@
 export { accorder, type Genre } from './accorder'
 export type { Catalog, CatalogTheme, GameMission, ProfileLike, RewardLike } from './catalog'
-export { computeState, drawMissions, levelTitle } from './computeState'
+export { computeState, drawMissions, isSaid, levelTitle } from './computeState'
 export type {
   BonusState,
   GameState,

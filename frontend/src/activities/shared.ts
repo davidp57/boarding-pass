@@ -17,6 +17,10 @@ import { useProfileStore } from '@/stores/profile'
 export interface ActivityResult {
   /** Phrase courte du bilan, par exemple « 5 mots dits ». */
   summary: string
+  /** Mots ratés d'un quiz, réponses données comprises : le bilan propose de les revoir. */
+  missed?: string[]
+  /** L'activité reste à faire, et pourquoi : le bilan ne félicite pas et ne tamponne rien. */
+  unfinished?: string
 }
 
 export function useActivity() {

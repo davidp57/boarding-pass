@@ -1,6 +1,6 @@
 # BIZ-039 — Exercice « Collationnement »
 
-Status: ⬜ ready
+Status: 🚫 wontfix — lot clos, voir le [PRD](../PRD.md)
 Type: feature · P2
 Files: `content/`, `frontend/src/views/`, `frontend/src/activities/`
 

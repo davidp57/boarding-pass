@@ -11,7 +11,7 @@ import { drawSeeded } from './bonus/shuffle'
 import { playLevel, type LevelId, type Leveled } from './levels'
 import type { GameEvent, PayloadByType } from './events'
 import { hasGaps } from './scene'
-import type { GameState, ProfileLike } from './state'
+import { isSaid, type GameState, type ProfileLike } from './state'
 
 /** Révisions dues prises dans une séance, au plus. */
 export const MAX_REVIEWS = 8
@@ -99,7 +99,7 @@ export function buildSession(
   if (active.length === 0)
     return { themeId: null, level: null, exhausted: false, steps: [], seconds: 0 }
 
-  const seen = (theme: PlayedTheme, wordId: string) => `${theme.id}/${wordId}` in state.words
+  const seen = (theme: PlayedTheme, wordId: string) => isSaid(state.words[`${theme.id}/${wordId}`])
   const unseen = (theme: PlayedTheme) => theme.words.filter((w) => !seen(theme, w.id))
 
   // Thème des nouveautés : un thème actif qui a encore des mots neufs, tiré au sort
@@ -108,12 +108,14 @@ export function buildSession(
   const exhausted = fresh.length === 0
 
   let reviews = state.dueReviews.slice(0, MAX_REVIEWS)
-  let newWords = unseen(theme)
-    .slice(0, MAX_NEW_WORDS)
-    .map((w) => w.id)
-
   const reviewed = (wordId: string) =>
     reviews.some((r) => r.themeId === theme.id && r.wordId === wordId)
+  // Un mot jamais dit peut être à revoir (réponse donnée au quiz) : il ne vient pas deux fois
+  let newWords = unseen(theme)
+    .map((w) => w.id)
+    .filter((id) => !reviewed(id))
+    .slice(0, MAX_NEW_WORDS)
+
   // Mots déjà vus du thème, du plus ancien au plus récent : de quoi compléter le quiz
   const practice = theme.words
     .map((w) => w.id)

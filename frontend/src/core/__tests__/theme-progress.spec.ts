@@ -189,3 +189,16 @@ describe('choix des mots', () => {
     expect(dueWords(theme, words, TODAY).map((w) => w.id)).toEqual(['room', 'hello'])
   })
 })
+
+describe('mot dont la réponse a été donnée', () => {
+  const words = {
+    ...said(['hello']),
+    [`${T}/please`]: { due: TODAY, unsaid: true as const },
+  }
+
+  it('est à revoir, mais ne compte pas parmi les mots dits', () => {
+    expect(themeProgress(theme, words, []).words.count).toEqual({ done: 1, total: 3 })
+    expect(dueWords(theme, words, TODAY).map((w) => w.id)).toEqual(['please'])
+    expect(wordsToSay(theme, words, []).map((w) => w.id)).toEqual(['please', 'room', 'hello'])
+  })
+})

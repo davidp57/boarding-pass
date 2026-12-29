@@ -1,6 +1,6 @@
 # CHR-005 — Première release, et une image Docker par version
 
-Status: 🧑 waiting-human — tout est prêt ; la fusion dans `main`, l'étiquette `v0.2.0` et le serveur restent à David
+Status: ✅ done — `v0.2.0` publiée le 2026-12-28, et la production la désigne par son numéro
 Type: maintenance · P1
 Files: `.github/workflows/docker.yml`, `pyproject.toml`, `frontend/package.json`, `docker-compose.yml`, `CHANGELOG.md`, `README.md`, `CLAUDE.md`
 
