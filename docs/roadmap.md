@@ -18,6 +18,7 @@ Le contenu et le statut de chaque lot sont dans [.backlog/](../.backlog/README.m
 13. **COMPTE** : compte de l'apprenant, écran de l'admin, durcissement du serveur. Démarre après TEC-019 (lot DONNEES).
 14. **FINITION** : confort d'usage, accessibilité, poids du front, tests. Démarre après BIZ-046 (lot ACCUEIL).
 15. **RETOURS** : corrections après les essais de la 0.2.0 sur iPhone. Livré dans la 0.2.0.
+16. **ABANDON** : « Je donne ma langue au chat », pour ne plus rester coincé sans la réponse.
 
 Les lots 11 à 14 viennent de la revue du 2026-12-27.
 Ils sont livrés, et la 0.2.0 est publiée depuis le 2026-12-28.
