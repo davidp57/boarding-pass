@@ -3,7 +3,7 @@
 Une section par version, la plus récente en tête.
 Tenu à la main ; la procédure de release est dans [CLAUDE.md](CLAUDE.md#publier-une-version).
 
-## À venir
+## 0.3.0
 
 - « Je donne ma langue au chat » dans le quiz inversé, le dialogue à trous et la chaîne question-réponse : la réponse s'affiche, et l'exercice continue.
   Au quiz inversé, la question ne rapporte rien et le mot revient dans les révisions du jour.
