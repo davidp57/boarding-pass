@@ -123,7 +123,7 @@ L'image est publiée sur GHCR, `ghcr.io/davidp57/boarding-pass`, sous ces étiqu
 
 | Étiquette | Désigne |
 |---|---|
-| `0.2.0` | Une version, qui ne change plus ([journal des versions](CHANGELOG.md)) |
+| `0.3.0` | Une version, qui ne change plus ([journal des versions](CHANGELOG.md)) |
 | `latest` | La plus haute version publiée |
 | `develop` | La dernière fusion dans `develop`, pour essayer |
 | `sha-…` | L'image d'un commit précis |
@@ -231,11 +231,11 @@ Prévoir une limite de 512 Mo (`mem_limit: 512m` dans le compose) ; à 384 Mo, l
 Une image construite avec `--build-arg ASR_MODEL=small.en` reconnaît mieux, mais met près de 2 s par phrase et demande environ 170 Mo de plus (estimé d'après la mesure sur PC, pas mesuré dans l'image) : prévoir alors 768 Mo.
 
 Le conteneur applique les migrations Alembic à chaque démarrage.
-Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.2.0", "commit": "…"}`).
+Son état de santé se lit sur `GET /api/health`, avec la version et le commit de l'image (`{"status": "ok", "version": "0.3.0", "commit": "…"}`).
 La route relit la base à chaque appel : si le fichier est absent ou illisible, elle répond 503 et Docker marque le conteneur `unhealthy`.
 Une base verrouillée un instant ne compte pas comme une panne.
 Le workflow passe ce commit à la construction (`--build-arg GIT_SHA=…`) ; une image construite à la main sans lui affiche `dev`.
-Les Réglages montrent la version et le commit en bas de « Mon compte et l'app » (« Version 0.2.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
+Les Réglages montrent la version et le commit en bas de « Mon compte et l'app » (« Version 0.3.0 (a1b2c3d) »), et le journal de `/diag-micro` commence par eux : on sait ainsi quelle image tourne sur un téléphone.
 
 ### Surveiller
 
