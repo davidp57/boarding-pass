@@ -20,4 +20,4 @@ Files: `frontend/src/activities/`, `frontend/src/core/state/computeState.ts`, `f
 
 ## Reste à faire
 
-- [ ] Essai sur iPhone.
+- [x] Essai sur iPhone, sur la 0.3.0, le 2026-12-29.

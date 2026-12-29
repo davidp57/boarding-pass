@@ -1,6 +1,6 @@
 # Lot ABANDON — « Je donne ma langue au chat »
 
-Status: 🧑 waiting-human
+Status: ✅ done
 Branch: feat/langue-au-chat → develop
 
 ## Problem Statement
