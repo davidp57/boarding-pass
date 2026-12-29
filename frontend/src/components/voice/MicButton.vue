@@ -133,7 +133,13 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ result: [result: MatchResult]; said: []; next: [] }>()
+const emit = defineEmits<{
+  result: [result: MatchResult]
+  /** Le micro marchait, et n'a rien entendu (silence, ou délai dépassé) : aucun `result`. */
+  silence: []
+  said: []
+  next: []
+}>()
 /**
  * Mots à marquer dans la phrase que l'activité affiche (`missing.ts`), quand il en manquait trop
  * pour les citer ; vide le reste du temps.
@@ -646,6 +652,8 @@ async function startAttempt(): Promise<void> {
     errorMessage.value = error instanceof Error ? error.message : ASR_MESSAGES.other
     status.value = 'error'
     announceOutcome()
+    if (error instanceof AsrError && (error.code === 'no-speech' || error.code === 'timeout'))
+      emit('silence')
   }
 }
 

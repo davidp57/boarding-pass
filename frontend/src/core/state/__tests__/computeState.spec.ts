@@ -604,3 +604,58 @@ describe('déterminisme et performance', () => {
     expect(median).toBeLessThan(100)
   })
 })
+
+describe('Réponse donnée au quiz (« Je donne ma langue au chat »)', () => {
+  const TODAY = '2026-12-20'
+  const at = (hour: number, day = TODAY) => `${day}T${hour}:00:00+01:00`
+  const givenUp = (wordId: string, ts: string) =>
+    ev('quiz_answered', ts, {
+      themeId: TRAVEL,
+      quizId: 'listening-reverse',
+      questionId: wordId,
+      ok: false,
+      givenUp: true,
+    })
+  const compute = (...events: GameEvent[]) => computeState(events, profile, catalog, TODAY)
+
+  it('un mot jamais dit est à revoir le jour même, sans passer pour dit', () => {
+    const state = compute(givenUp('w0', at(10)))
+    expect(state.words[`${TRAVEL}/w0`]).toMatchObject({ box: 1, due: TODAY, unsaid: true })
+    expect(state.dueReviews.map((w) => w.wordId)).toEqual(['w0'])
+    expect(state.xp.total).toBe(0)
+    expect(state.badges).toEqual([])
+    expect(state.missions.every((m) => m.progress === 0)).toBe(true)
+  })
+
+  it('un mot connu retombe en boîte 1, et reste un mot dit', () => {
+    const state = compute(
+      said('w0', at(10, '2026-12-10')),
+      reviewed('w0', at(10, '2026-12-11'), true),
+      reviewed('w0', at(10, '2026-12-15'), true),
+      givenUp('w0', at(10)),
+    )
+    expect(state.words[`${TRAVEL}/w0`]).toMatchObject({ box: 1, due: TODAY })
+    expect(state.words[`${TRAVEL}/w0`]).not.toHaveProperty('unsaid')
+  })
+
+  it('le dire ensuite en fait un mot dit, encore à revoir', () => {
+    const word = compute(givenUp('w0', at(10)), said('w0', at(11))).words[`${TRAVEL}/w0`]
+    expect(word).toEqual({
+      themeId: TRAVEL,
+      wordId: 'w0',
+      box: 1,
+      lastSeen: TODAY,
+      due: TODAY,
+    })
+  })
+
+  it('une réponse fausse, sans abandon, ne touche pas aux révisions', () => {
+    const wrong = ev('quiz_answered', at(10), {
+      themeId: TRAVEL,
+      quizId: 'listening-reverse',
+      questionId: 'w0',
+      ok: false,
+    })
+    expect(compute(wrong).words).toEqual({})
+  })
+})

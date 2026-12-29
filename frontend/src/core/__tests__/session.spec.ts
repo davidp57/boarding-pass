@@ -501,3 +501,20 @@ describe('sessionReport', () => {
     ])
   })
 })
+
+describe('mot jamais dit, dont la réponse a été donnée au quiz', () => {
+  it('vient en révision, et pas une seconde fois parmi les mots nouveaux', () => {
+    const word = { ...progress('travel', 'travel-1', '2026-12-20'), unsaid: true as const }
+    const id = catalog[0]!.levels.beginner!.words[0]!.id
+    const given = { ...word, wordId: id }
+    const plan = buildSession(
+      state([given], [given]),
+      catalog,
+      { id: 'p', activeThemes: ['travel'] } as never,
+      '2026-12-20',
+    )
+    expect(step(plan, 'review').wordIds).toEqual([id])
+    expect(step(plan, 'words').wordIds).toHaveLength(5)
+    expect(step(plan, 'words').wordIds).not.toContain(id)
+  })
+})

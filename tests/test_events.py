@@ -170,7 +170,7 @@ _WORD = {**_THEME, "wordId": "breakfast", "ok": True}
 VALID_PAYLOADS: dict[str, dict[str, Any]] = {
     "word_said": {**_WORD, "selfAssessed": True},
     "word_reviewed": _WORD,
-    "quiz_answered": {**_THEME, "quizId": "q", "questionId": "q1", "ok": False},
+    "quiz_answered": {**_THEME, "quizId": "q", "questionId": "q1", "ok": False, "givenUp": True},
     "quiz_completed": {**_THEME, "quizId": "q", "correct": 3, "total": 4},
     "dialogue_completed": {**_THEME, "dialogueId": "d"},
     "scene_played": {**_THEME, "dialogueId": "d"},

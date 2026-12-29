@@ -47,6 +47,8 @@ export interface QuizAnsweredPayload {
   quizId: string
   questionId: string
   ok: boolean
+  /** « Je donne ma langue au chat » : la réponse a été donnée, le mot part en révision. */
+  givenUp?: boolean
 }
 
 export interface QuizCompletedPayload {

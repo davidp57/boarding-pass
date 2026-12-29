@@ -3,6 +3,14 @@
 Une section par version, la plus récente en tête.
 Tenu à la main ; la procédure de release est dans [CLAUDE.md](CLAUDE.md#publier-une-version).
 
+## À venir
+
+- « Je donne ma langue au chat » dans le quiz inversé, le dialogue à trous et la chaîne question-réponse : la réponse s'affiche, et l'exercice continue.
+  Au quiz inversé, la question ne rapporte rien et le mot revient dans les révisions du jour.
+  Un dialogue à trous terminé ainsi ne rapporte rien et reste à faire.
+- « Revoir les mots ratés » à la fin d'un quiz lancé depuis un thème.
+- Quiz inversé : « Je l'ai dit » après un silence au micro ne compte plus comme une bonne réponse.
+
 ## 0.2.0
 
 Première version étiquetée.

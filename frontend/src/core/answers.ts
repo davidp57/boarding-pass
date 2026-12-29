@@ -31,6 +31,15 @@ export function spokenAnswerOk(micFailures: number): boolean {
   return micFailures === 0
 }
 
+/**
+ * « Je l'ai dit » au quiz inverse : après un silence au micro, rien ne montre que l'apprenant
+ * connaissait la réponse, qu'il ne voit pas encore. Un silence n'enlève rien à une phrase validée
+ * ensuite au micro.
+ */
+export function claimedAnswerOk(micFailures: number, silences: number): boolean {
+  return micFailures === 0 && silences === 0
+}
+
 export interface QuizQuestion<W> {
   word: W
   /** Sens proposés, déjà accordés, dont celui du mot, mélangés. */

@@ -2,7 +2,7 @@
 // Chaîne question-réponse (BIZ-014). Un personnage pose une question, lue à voix haute ; l'apprenant
 // répond librement au micro. Une réponse qui contient les mots-clés attendus (pas la phrase
 // exacte) débloque la question suivante, et la chaîne raconte une petite histoire. Après un échec,
-// la réponse modèle sert d'aide ; après deux échecs, « Je l'ai dit » avance sans vérification.
+// ou avec « Je donne ma langue au chat », la réponse modèle sert d'aide ; après deux échecs, « Je l'ai dit » avance sans vérification.
 // Fin : `chain_completed` (`selfAssessed` si une réponse est passée par « Je l'ai dit »).
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
@@ -25,6 +25,7 @@ import type { Chain } from '@/types/generated/theme'
 import type { Theme } from '@/core/levels'
 
 import { AFTER_SUCCESS_MS } from '../constants'
+import GiveUpButton from '../GiveUpButton.vue'
 import { useActivity, type ActivityResult } from '../shared'
 import { useFollowBottom } from '../useFollowBottom'
 
@@ -58,7 +59,9 @@ const history = computed(() =>
   }),
 )
 
-const showSample = computed(() => state.value.failures > 0)
+/** Question dont l'apprenant a demandé la réponse modèle. */
+const helped = ref<string | null>(null)
+const showSample = computed(() => state.value.failures > 0 || helped.value === step.value?.id)
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -117,6 +120,13 @@ async function advanceTo(next: ChainState): Promise<void> {
   emit('progress', next.index + 1, total)
   await scrollDown()
   void ask()
+}
+
+function giveUp(): void {
+  const current = step.value
+  if (!current) return
+  helped.value = current.id
+  announce(['Tu peux dire :', { en: current.reply.sample.en }, fr(current.reply.sample.fr)])
 }
 
 function onResult(result: MatchResult): void {
@@ -190,7 +200,10 @@ onBeforeUnmount(() => {
         Tu peux dire : <b lang="en">{{ step.reply.sample.en }}</b>
         <small>{{ fr(step.reply.sample.fr) }}</small>
       </p>
-      <p v-else class="sample">Réponds avec tes mots : quelques mots justes suffisent.</p>
+      <template v-else>
+        <p class="sample">Réponds avec tes mots : quelques mots justes suffisent.</p>
+        <GiveUpButton v-if="!accepted" @click="giveUp" />
+      </template>
       <MicButton
         :expected="`${chain.id}/${step.id}`"
         :judge="judge"
